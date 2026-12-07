@@ -650,7 +650,7 @@ function duoVideo(){return new Promise(res=>{let o=document.getElementById("duov
   o=document.createElement("div");o.id="duov";o.innerHTML=`<video src="${window.DUOURL}" playsinline autoplay preload="auto"></video><button>Passer ⏭</button>`;document.body.appendChild(o);
   fsOn();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}
   const v=o.querySelector("video");let done=0;const end=()=>{if(done)return;done=1;try{v.pause()}catch(e){}o.remove();res()};
-  v.onended=end;v.onerror=()=>{if(!v.dataset.fb&&v.src.indexOf("duo_hd")>=0){v.dataset.fb=1;v.src="assets/video/duo.mp4";v.play().catch(end)}else end()};o.querySelector("button").onclick=end;
+  v.onended=end;v.onerror=end;o.querySelector("button").onclick=end;
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)})})}
 function duoAct(u){const{y,m}=duoPair(u),F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>0);B.duo[u.side].used=1;m.vs="boom";y.vs="saber";F.forEach(x=>x.va="boom");
   hit.bm=1;let n=0,ab=0;const mv={k:3,t:"s",nm:"Attaque jointe",pw:480};
