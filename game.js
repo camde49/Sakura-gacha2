@@ -255,6 +255,14 @@ const ITEMS=[
 const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
 const itOf=id=>ITEMS.find(x=>x.id==id);
 const itD=it=>Object.keys(it.s).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · ");
+/* Rareté des objets : calculée d’après la puissance = somme des bonus (en %). Seuils du plus haut au plus bas : [puissance min, rareté]. Pour AJOUTER un palier, ajoute une ligne. */
+const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
+const itP=it=>Object.keys(it.s).reduce((a,k)=>a+it.s[k],0);
+const itR=it=>(IRT.find(x=>itP(it)>=x[0])||IRT[IRT.length-1])[1];
+const itCol=it=>{const r=R[itR(it)];return r.p||r.c};
+const itS=it=>`style="--rc:${itCol(it)}"`;
+const itB=it=>`<em class="irb">${itR(it)}</em>`;
+const itSort=(a,b)=>itP(b)-itP(a)||a.p-b.p;
 const itEq=id=>S.team.reduce((a,t)=>a+(t&&t.it?t.it.filter(x=>x==id).length:0),0);
 const itFree=id=>(S.it[id]||0)-itEq(id);
 function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)?id:null});return{...t,it}})}
@@ -319,12 +327,12 @@ function renderTab(){
  document.getElementById("w").innerHTML=h}
 function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs">${b("card","🃏 Cartes")}${b("item","🧰 Objets")}</div>`}
 function colT(k){sfx("click");COLT=k;render()}
-function itemsHTML(){const l=ITEMS.filter(it=>(S.it[it.id]||0)>0),n=l.reduce((a,it)=>a+S.it[it.id],0);
- return `<h3>Collection · Objets (${n})</h3>${colTabs()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc" onclick="io('${it.id}')"><i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis l’onglet Team (cases sous chaque carte).</p>`
+function itemsHTML(){const l=ITEMS.filter(it=>(S.it[it.id]||0)>0).sort(itSort),n=l.reduce((a,it)=>a+S.it[it.id],0);
+ return `<h3>Collection · Objets (${n})</h3>${colTabs()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis l’onglet Team (cases sous chaque carte).</p>`
  :`<div class="shempty"><span>🧰</span>Tu n’as encore aucun objet.<br>Achète-en dans Shop → 🧰 Objets !</div>`)}
 function io(id){const it=itOf(id);if(!it)return;sfx("click");
  const on=S.team.map((t,i)=>t&&t.it&&t.it.includes(id)?`${t.n}${t.sh?" ✨":""}${t.it.filter(x=>x==id).length>1?" ×2":""}`:null).filter(Boolean);
- box().innerHTML=`<div class="mb pm"><div class="itbig">${it.e}</div><h2>${it.name}</h2><p>${itD(it)}</p><p class="hint">Possédé ×${S.it[id]||0} · libre ×${itFree(id)}</p><p class="hint">${on.length?"Équipé sur : "+on.join(", "):"Équipé sur aucune carte"}</p><div class="fl"><button onclick="cm2();tab('team')">⚔️ Aller à Team</button><button onclick="cm2()">Fermer</button></div></div>`}
+ box().innerHTML=`<div class="mb pm"><div class="itbig">${it.e}</div><h2>${it.name}</h2><p><span class="irb big ${itR(it)}" ${itS(it)}>${itR(it)}</span></p><p>${itD(it)}</p><p class="hint">Puissance totale : +${itP(it)} %</p><p class="hint">Possédé ×${S.it[id]||0} · libre ×${itFree(id)}</p><p class="hint">${on.length?"Équipé sur : "+on.join(", "):"Équipé sur aucune carte"}</p><div class="fl"><button onclick="cm2();tab('team')">⚔️ Aller à Team</button><button onclick="cm2()">Fermer</button></div></div>`}
 function teamHTML(){
  const T=S.team,cs=T.map(t=>t&&POOL.find(c=>c.n==t.n));
  return `<h3>Ton équipe</h3><div class="team">${T.map((t,i)=>cs[i]?`<div class="tm"><div onclick="pk2(${i})">${kard({...cs[i],sh:t.sh},0,"")}</div><div class="its">${[0,1].map(j=>{const id=t.it&&t.it[j],it=id&&itOf(id);return `<button class="is${it?" on":""}" onclick="pi(${i},${j})">${it?it.e:"＋"}</button>`}).join("")}</div></div>`:`<div class="slot" onclick="pk2(${i})">＋</div>`).join("")}</div><p class="hint">Touche un emplacement pour choisir une carte (4 maximum) · les cases sous chaque carte servent à équiper des objets 🎒.</p>`}
@@ -378,7 +386,7 @@ function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
  if(SHT=="card"){
   h+=`<div class="shg">${sh.cards.map((n,i)=>{const c=POOL.find(x=>x.n==n),p=SHP[c.r],b=sh.bought["c"+i];
    return `<div class="shc">${kard({...c,nw:0},0,"")}<small class="own">Possédée ×${S.col[n]||0}</small><button class="shb${b?" done":""}" ${b||S.em<p?"disabled":""} onclick="buyCard(${i})">${b?"Acheté ✓":"💚 "+p}</button></div>`}).join("")}</div>`}
- else if(SHT=="item")h+=`<div class="shg it3">${sh.items.map(itOf).filter(Boolean).map(it=>{const b=sh.bought["i"+it.id];return `<div class="itt"><i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small class="own">Possédé ×${S.it[it.id]||0}</small><button class="shb${b?" done":""}" ${b||S.em<it.p?"disabled":""} onclick="buyI('${it.id}')">${b?"Acheté ✓":"💚 "+it.p}</button></div>`}).join("")}</div>`;
+ else if(SHT=="item")h+=`<div class="shg it3">${sh.items.map(itOf).filter(Boolean).sort(itSort).map(it=>{const b=sh.bought["i"+it.id];return `<div class="itt ${itR(it)}" ${itS(it)}>${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small class="own">Possédé ×${S.it[it.id]||0}</small><button class="shb${b?" done":""}" ${b||S.em<it.p?"disabled":""} onclick="buyI('${it.id}')">${b?"Acheté ✓":"💚 "+it.p}</button></div>`}).join("")}</div>`;
  else{const ks=sh.skins.map(id=>SKINS.find(k=>k.id==id)).filter(Boolean);
   h+=ks.length?`<div class="shg sk">${ks.map(k=>{const own=S.sk[k.id],p=k.p||2000;
    return `<div class="skt"><div class="ca ${k.n}"></div><b>${k.name}</b><span>Skin de ${k.c}${k.a?" · 🎞️ animé":""}</span><button class="shb${own?" done":""}" ${own||S.em<p?"disabled":""} onclick="buyS('${k.id}')">${own?"Possédé ✓":"💚 "+p}</button></div>`}).join("")}</div>`
@@ -409,10 +417,10 @@ function pm(){const m=box(),used=S.team.map((t,j)=>t&&j!=PICK?t.n:null),o=["SEC"
 function tp(k){const c=window.PL[k];const o=S.team[PICK];S.team[PICK]={n:c.n,sh:c.sh?1:0,it:o&&o.it?o.it:[null,null]};save();sfx("click");cm2();render()}
 function pi(i,j){sfx("click");ITP=[i,j];ipm()}
 function ipm(){const [i,j]=ITP,t=S.team[i];if(!t)return cm2();const cur=t.it&&t.it[j],c=POOL.find(x=>x.n==t.n);
- const l=ITEMS.filter(it=>(S.it[it.id]||0)>0||it.id==cur);
+ const l=ITEMS.filter(it=>(S.it[it.id]||0)>0||it.id==cur).sort(itSort);
  const tot=(t.it||[]).filter(Boolean).map(itOf).filter(Boolean);
  box().innerHTML=`<div class="mb pm"><h2>🎒 Objet ${j+1}/2</h2><p>${c.n}${t.sh?" ✨":""}</p>${tot.length?`<p class="hint">Équipé : ${tot.map(x=>x.e+" "+x.name).join(" · ")}</p>`:""}
- ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}"><span>${it.e} <b>${it.name}</b><small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0?"":"disabled"} onclick="ie('${it.id}')">Équiper · ×${itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
+ ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0?"":"disabled"} onclick="ie('${it.id}')">Équiper · ×${itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
  <div class="fl">${l.length?"":`<button onclick="cm2();SHT='item';tab('shop')">🛒 Aller au shop</button>`}<button onclick="cm2()">Fermer</button></div></div>`}
 function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0)return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
 function ir(){const [i,j]=ITP,t=S.team[i];if(t&&t.it){t.it[j]=null}save();sfx("click");cm2();render()}
