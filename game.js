@@ -598,11 +598,11 @@ function doAct(u,k,t){const mv=u.mv[k];B.la=null;if(has(u,"meg")&&k!=2&&u.ch>=u.
  if(!mv.pre)sfx(k==2?"ult":"hit");
  if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
  if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p"&&B.tw)twWin()}}
-function btAI(u){const a=av(u),tg=B.P.filter(x=>x.hp>0);
+function btAI(u){const dA=(x,k,t)=>k==2?(B.pend=()=>doAct(x,k,t)):doAct(x,k,t);const a=av(u),tg=B.P.filter(x=>x.hp>0);
  const k=a.includes(2)?2:a.includes(1)&&Math.random()<.8?1:a.includes(0)?0:a.includes(1)?1:-1;
  if(k<0){B.log.push(`${u.e} ${u.n} se repose.`);return}
- if(u.mv[k].ug){const m=u.mv[k],al=B.E.filter(x=>x!==u&&x.hp>0),pr=x=>(m.ugs||[]).includes(x.n)?1:0;return doAct(u,k,al.sort((p,q)=>pr(q)-pr(p)||q.ch/q.need-p.ch/p.need)[0])}if(u.mv[k].sup){const al=B.E.filter(x=>u.mv[k].rez?x.hp<=0:x.hp>0);return doAct(u,k,al.reduce((m,x)=>x.hp/x.mh<m.hp/m.mh?x:m))}
- doAct(u,k,Math.random()<.6?tg.reduce((m,x)=>x.hp<m.hp?x:m):tg[Math.random()*tg.length|0])}
+ if(u.mv[k].ug){const m=u.mv[k],al=B.E.filter(x=>x!==u&&x.hp>0),pr=x=>(m.ugs||[]).includes(x.n)?1:0;return dA(u,k,al.sort((p,q)=>pr(q)-pr(p)||q.ch/q.need-p.ch/p.need)[0])}if(u.mv[k].sup){const al=B.E.filter(x=>u.mv[k].rez?x.hp<=0:x.hp>0);return dA(u,k,al.reduce((m,x)=>x.hp/x.mh<m.hp/m.mh?x:m))}
+ dA(u,k,Math.random()<.6?tg.reduce((m,x)=>x.hp<m.hp?x:m):tg[Math.random()*tg.length|0])}
 function btStart(){const T=S.team.filter(Boolean);if(!T.length)return;sfx("click");
  const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it)),pl=[...POOL],E=[];
  while(E.length<P.length)E.push(mkU(pl.splice(Math.random()*pl.length|0,1)[0],"e",Math.random()<.001));
@@ -617,7 +617,7 @@ async function btRun(){const b=B;
    [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});b.cur=u;b.mv=null;b.info=u;u.dft=0;rb();await duoCheck(b);if(B!==b||b.over)return;rb();
    if(u.imm>0){u.imm--;if(u.jd>0)u.jd--;b.log.push(`${u.frz?"❄️":"⛓️"} ${u.e} ${u.n} est ${u.frz?"gelé":"immobilisé"} et passe son tour.`);if(!u.imm&&u.frz){u.frz=0;u.slw=25;u.slt=2}rb();await sl(900);continue}
    if(has(u,"wso")&&!u.wsd&&(u.side=="p"?b.P:b.E).filter(z=>z.hp>0).length==1){u.wsd=1;await wolSolo(u);if(B!==b)return;await sl(900);continue}
-    if(u.side=="e"){await sl(800);if(B!==b||b.over)return;if(duoOK(u)){await duoVideo();if(B!==b)return;duoAct(u);rb()}else{btAI(u);const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}}
+    if(u.side=="e"){await sl(800);if(B!==b||b.over)return;if(duoOK(u)){await duoVideo();if(B!==b)return;duoAct(u);rb()}else{btAI(u);if(b.pend){const f=b.pend;b.pend=null;await ultIntro(u,u.mv[2]);if(B!==b)return;f()}const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}}
    else if(av(u).length)await new Promise(r=>{b.res=r;rb()});
    else{b.log.push(`${u.e} ${u.n} ne peut pas agir.`);rb()}
    if(B!==b)return;await sl(900)}
@@ -627,8 +627,10 @@ async function btRun(){const b=B;
    kzTick();chkOver();if(b.over){rb();return}
   b.round++;b.log.push(`— Tour ${b.round} —`)}}
 function btDo(i){const b=B;if(!b||!b.res||b.mv==null)return;const t=(b.cur.mv[b.mv].sup?b.P:b.E)[i];if(!t||(b.cur.mv[b.mv].ex&&t===b.cur)||(b.cur.mv[b.mv].rez?t.hp>0:t.hp<=0))return;
- doAct(b.cur,b.mv,t);b.mv=null;const r=b.res;b.res=null;
-  if(b.la)castAnim().then(async po=>{if(B===b){rb();po&&po()}await kzChain();r()});else{rb();kzChain().then(r)}}
+ const u=b.cur,k=b.mv,r=b.res;b.mv=null;b.res=null;
+ const go=()=>{if(B!==b)return;doAct(u,k,t);
+  if(b.la)castAnim().then(async po=>{if(B===b){rb();po&&po()}await kzChain();r()});else{rb();kzChain().then(r)}};
+ if(k==2)ultIntro(u,u.mv[2]).then(go);else go()}
 function btMove(k){const b=B;if(!b||!b.res||b.over||!av(b.cur).includes(k))return;sfx("click");b.mv=k;
  const mm=b.cur.mv[k];if(mm.self){btDo(b.P.indexOf(b.cur));return}if(!mm.sup&&!mm.all){const tk=tauntOf(b.cur);if(tk){btDo(b.E.indexOf(tk));return}}
  const al=(mm.sup?b.P:b.E).map((u,i)=>(mm.rez?u.hp<=0:u.hp>0)&&!(mm.ex&&u===b.cur)?i:-1).filter(i=>i>=0);if(al.length==1||b.cur.mv[k].all||b.cur.mv[k].wall)btDo(al[0]);else rb()}
@@ -1181,3 +1183,47 @@ NV.wdiv=async function(u,v){const{a}=nT(u,v),us=nU(u,v),t=us[0];
   if(u.krc){const e2=uEl(u)||a;if(e2){const A2=ctr(e2);nRing(A2,"#ff7bff",3);nGlow(e2,"#e07bff",900);nPop({x:A2.x,y:A2.y-A2.h*.4},"⚡",40,900,-26)}}
   await sl(1000)}finally{d.remove()}};
 
+
+
+/* ===== Intro d'attaque ultime : bande d'énergie, portrait, noms, effets selon la rareté ===== */
+/* Couleurs par personnage : [clair, sombre, étincelles]. Les autres prennent la couleur de leur rareté. */
+const UTH={"Megumin":["#ff2a1a","#7a0010","#ffb347"],"Aqua":["#29b6ff","#0a3d91","#bff4ff"],"Satou Kazuma":["#2f5bff","#061a6b","#9fd0ff"],"Wiz":["#a24bff","#3a0a8a","#f0c8ff"],"Yunyun":["#ff3fe0","#b3124f","#ffd0f5"],"Darkness":["#ffcf1a","#8a5a00","#fff1a0"],"Wolbach":["#d8d8e0","#050507","#ffffff"],"Vanir":["#7a1fd6","#1a0033","#ff8bff"],"Chris":["#35e0d0","#06504a","#d0fff8"],"Eris":["#ff3a6e","#6a0020","#ffc0d0"],"Dust":["#ffa21a","#6b3a00","#ffe0a0"],"Beldia":["#3ad06a","#07401a","#c8ffd8"],"Mitsurugi":["#7fd7ff","#10405a","#e8f8ff"],"Sena":["#ff9ad0","#6a1a4a","#ffe0f0"],"Keith":["#bfe9ff","#1a3a5a","#ffffff"],"Luna":["#8a9cff","#1a2060","#dfe4ff"],"Grenouille géante":["#5fe07a","#0a4a1a","#d8ffe0"]};
+/* Durée (s) selon la rareté N, R, SR, SSR, UR, LR, SEC : de 1,3 s à 3 s */
+const UDUR=[1.3,1.5,1.8,2.1,2.4,2.7,3];
+function nzf(t0,d,v,ty,f){const a=ac();if(!a||mute)return;const n=Math.max(1,a.sampleRate*d|0),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.4);const s=a.createBufferSource(),g=a.createGain(),q=a.createBiquadFilter();q.type=ty;q.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(q);q.connect(g);g.connect(a.destination);s.start(a.currentTime+t0);reg(s)}
+function ultSfx(lv,T){
+ nzf(0,.45,.3,"bandpass",900);tone(180,0,.45,"sawtooth",.08,1000);           /* souffle d'arrivée */
+ nzf(.1,T*.8,.22,"lowpass",1100);                                              /* rugissement de flammes */
+ for(let i=0;i<6+lv*2;i++)nzf(.2+i*(T*.7/(6+lv*2))+(i*.037)%.05,.05,.22,"highpass",3200); /* crépitements */
+ tone(85,.28,.4,"sine",.26,38);nzf(.28,.2,.3,"lowpass",600);                    /* impact */
+ if(lv>=2){tone(880,.45,.5,"triangle",.07);tone(1320,.55,.45,"triangle",.05)}   /* onde */
+ if(lv>=3){nzf(.7,.16,.4,"highpass",2200);tone(1400,.7,.14,"sawtooth",.09,180)} /* foudre */
+ if(lv>=4)[262,330,392,523].forEach((f,i)=>tone(f,.6+i*.05,T*.55,"triangle",.05));
+ if(lv>=5){tone(48,.4,T*.7,"sawtooth",.14,28);nzf(1.0,.25,.35,"highpass",1800)}
+ if(lv>=6)for(let i=0;i<6;i++)tone(2000+i*330,.9+i*.08,.3,"sine",.05);
+ tone(300,T-.55,.55,"sawtooth",.07,1900);nzf(T-.3,.35,.32,"highpass",1500)}    /* montée vers la transition */
+async function ultIntro(u,mv){
+ const b=B;if(!u||!mv)return;
+ const lv=Math.max(0,RK.indexOf(u.r)),T=UDUR[Math.min(lv,6)],th=UTH[u.n]||[R[u.r]?(R[u.r].p||R[u.r].c):"#ff6fa8","#1a1030","#ffffff"];
+ const ar=u.side=="p"?acl(u.n,u.sh):(ART[u.n]?(u.sh&&ART[u.n].s?ART[u.n].s:ART[u.n].n):"");
+ const sp=Array.from({length:8+lv*4},(_,i)=>`<i class="ufs" style="--y:${(i*37)%100}%;--d:${((i*.137)%1.1).toFixed(2)}s;--h:${2+(i*3)%4}px;--w:${40+(i*13)%70}px"></i>`).join("");
+ const em=lv>=4?Array.from({length:10+lv*2},(_,i)=>`<i class="ufe" style="--x:${(i*53)%100}%;--d:${((i*.11)%1).toFixed(2)}s;--s:${3+(i*2)%5}px"></i>`).join(""):"";
+ const rg=lv>=2?Array.from({length:lv>=4?3:2},(_,i)=>`<i class="ufr" style="--d:${(.25+i*.22).toFixed(2)}s"></i>`).join(""):"";
+ const bolt=lv>=3?`<svg class="ufb" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="0,50 22,28 40,64 66,22 92,58 118,34"/><polyline points="300,50 278,72 260,36 234,78 208,42 182,66"/></svg>`:"";
+ const cr=lv>=5?CR.replace('class="cr"','class="ufc"'):"";
+ const d=document.createElement("div");d.id="uif";d.className="uif lv"+lv;
+ d.setAttribute("style",`--c1:${th[0]};--c2:${th[1]};--c3:${th[2]};--T:${T}s;--sh:${[0,0,2,3,5,7,9][lv]}px`);
+ d.innerHTML=`<div class="uf-dim"></div>${lv>=4?'<div class="uf-rays"></div>':""}${lv>=6?'<div class="uf-rb"></div>':""}
+ <div class="uf-wrap">${cr}${rg}<div class="uf-rot">
+  ${lv>=3?'<div class="uf-thin t1"></div><div class="uf-thin t2"></div>':""}
+  <div class="uf-band"><div class="uf-cloud"></div><div class="uf-str"></div><div class="uf-br t"></div><div class="uf-br b"></div><div class="uf-bm t"></div><div class="uf-bm b"></div></div>
+  <div class="uf-sp">${sp}</div>${bolt}
+  <div class="uf-nm"><b>${u.n}</b><small>${u.r}</small></div>
+  <div class="uf-ic">${ar?`<i class="ca ${ar}"></i>`:`<i class="em">${u.e||"✨"}</i>`}</div>
+  <div class="uf-sk"><span>${mv.nm}</span></div>
+ </div>${em}</div><div class="uf-flash"></div>`;
+ document.body.appendChild(d);ultSfx(lv,T);
+ await sl(T*1000);d.remove();
+ /* petit éclat lumineux qui fait la transition vers l'animation de l'ultime */
+ const f=document.createElement("div");f.id="uflash";f.setAttribute("style",`--c1:${th[0]}`);document.body.appendChild(f);
+ f.onanimationend=()=>f.remove();setTimeout(()=>f.remove(),900)}
