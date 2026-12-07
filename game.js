@@ -617,7 +617,7 @@ async function btRun(){const b=B;
    [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});b.cur=u;b.mv=null;b.info=u;u.dft=0;rb();await duoCheck(b);if(B!==b||b.over)return;rb();
    if(u.imm>0){u.imm--;if(u.jd>0)u.jd--;b.log.push(`${u.frz?"❄️":"⛓️"} ${u.e} ${u.n} est ${u.frz?"gelé":"immobilisé"} et passe son tour.`);if(!u.imm&&u.frz){u.frz=0;u.slw=25;u.slt=2}rb();await sl(900);continue}
    if(has(u,"wso")&&!u.wsd&&(u.side=="p"?b.P:b.E).filter(z=>z.hp>0).length==1){u.wsd=1;await wolSolo(u);if(B!==b)return;await sl(900);continue}
-    if(u.side=="e"){await sl(800);if(B!==b||b.over)return;if(duoOK(u)){await duoVideo();if(B!==b)return;duoAct(u);rb()}else{btAI(u);if(b.pend){const f=b.pend;b.pend=null;await ultIntro(u,u.mv[2]);if(B!==b)return;f()}const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}}
+    if(u.side=="e"){await sl(800);if(B!==b||b.over)return;if(duoOK(u)){await duoSeq(u);if(B!==b)return}else{btAI(u);if(b.pend){const f=b.pend;b.pend=null;await ultIntro(u,u.mv[2]);if(B!==b)return;f()}const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}}
    else if(av(u).length)await new Promise(r=>{b.res=r;rb()});
    else{b.log.push(`${u.e} ${u.n} ne peut pas agir.`);rb()}
    if(B!==b)return;await sl(900)}
@@ -640,16 +640,17 @@ function duoPair(u){const A=u.side=="p"?B.P:B.E,y=A.find(z=>z.n=="Yunyun"&&has(z
 async function duoCheck(b){for(const side of["p","e"]){const A=side=="p"?b.P:b.E;if(!A.length)continue;b.duo=b.duo||{};if(b.duo[side])continue;
   const pr=duoPair(A[0]);if(!pr)continue;const{y,m}=pr;if(y.hp<=0||m.hp<=0||y.ch<y.need||m.ch<m.need)continue;
   b.duo[side]={rd:b.round,used:0};b.log.push(`💞 ${y.n} et ${m.n} sont à leur apogée : le Duo explosif s’éveille !`);
-  y.duoAn=m.duoAn=1;rb();sfx("ult");await sl(1000);if(B!==b)return;
+  duoPre();y.duoAn=m.duoAn=1;rb();sfx("ult");await sl(1000);if(B!==b)return;
   y.duoArt=m.duoArt=1;y.duoAn=m.duoAn=2;rb();await sl(900);
   y.duoAn=m.duoAn=0;if(B===b)rb()}}
 function duoOK(u){if(!B||B.over||!u||(!has(u,"duo")&&!has(u,"meg")))return false;const pr=duoPair(u),d=B.duo&&B.duo[u.side];
   return !!(pr&&d&&!d.used&&B.round>d.rd&&pr.y.hp>0&&pr.m.hp>0&&!(pr.y.imm>0)&&!(pr.m.imm>0)&&(u==pr.y||u==pr.m))}
 function duoVideo(){return new Promise(res=>{let o=document.getElementById("duov");if(o)o.remove();
-  if(!window.DUOURL){window.DUOURL="assets/video/duo.mp4"}
-  o=document.createElement("div");o.id="duov";o.innerHTML=`<video src="${window.DUOURL}" playsinline autoplay></video><button>Passer ⏭</button>`;document.body.appendChild(o);
+  if(!window.DUOURL){window.DUOURL="assets/video/duo_hd.mp4"}
+  o=document.createElement("div");o.id="duov";o.innerHTML=`<video src="${window.DUOURL}" playsinline autoplay preload="auto"></video><button>Passer ⏭</button>`;document.body.appendChild(o);
+  fsOn();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}
   const v=o.querySelector("video");let done=0;const end=()=>{if(done)return;done=1;try{v.pause()}catch(e){}o.remove();res()};
-  v.onended=end;v.onerror=end;o.querySelector("button").onclick=end;
+  v.onended=end;v.onerror=()=>{if(!v.dataset.fb&&v.src.indexOf("duo_hd")>=0){v.dataset.fb=1;v.src="assets/video/duo.mp4";v.play().catch(end)}else end()};o.querySelector("button").onclick=end;
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)})})}
 function duoAct(u){const{y,m}=duoPair(u),F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>0);B.duo[u.side].used=1;m.vs="boom";y.vs="saber";F.forEach(x=>x.va="boom");
   hit.bm=1;let n=0,ab=0;const mv={k:3,t:"s",nm:"Attaque jointe",pw:480};
@@ -661,10 +662,10 @@ function duoAct(u){const{y,m}=duoPair(u),F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>
   sfx("ult");
   if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
   if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p"&&B.tw)twWin()}}
-async function btDuo(){const b=B;if(!b||!b.res||b.over||!duoOK(b.cur))return;sfx("click");
+async function btDuo(){const b=B;if(!b||!b.res||b.over||!duoOK(b.cur))return;fsOn();sfx("click");
   const u=b.cur,r=b.res;b.res=null;b.mv=null;rb();
-  await duoVideo();if(B!==b)return;
-  duoAct(u);rb();r()}
+  await duoSeq(u);if(B!==b)return;
+  r()}
 
 /* ===== Animations d'attaque de Megumin ===== */
 const uEl=x=>{const A=x.side=="p"?B.P:B.E;return document.querySelector(`[data-u="${x.side}${A.indexOf(x)}"]`)};
@@ -1202,28 +1203,58 @@ function ultSfx(lv,T){
  if(lv>=5){tone(48,.4,T*.7,"sawtooth",.14,28);nzf(1.0,.25,.35,"highpass",1800)}
  if(lv>=6)for(let i=0;i<6;i++)tone(2000+i*330,.9+i*.08,.3,"sine",.05);
  tone(300,T-.55,.55,"sawtooth",.07,1900);nzf(T-.3,.35,.32,"highpass",1500)}    /* montée vers la transition */
-async function ultIntro(u,mv){
+async function ultIntro(u,mv,u2){
  const b=B;if(!u||!mv)return;
- const lv=Math.max(0,RK.indexOf(u.r)),T=UDUR[Math.min(lv,6)],th=UTH[u.n]||[R[u.r]?(R[u.r].p||R[u.r].c):"#ff6fa8","#1a1030","#ffffff"];
- const ar=u.side=="p"?acl(u.n,u.sh):(ART[u.n]?(u.sh&&ART[u.n].s?ART[u.n].s:ART[u.n].n):"");
+ const tof=x=>UTH[x.n]||[R[x.r]?(R[x.r].p||R[x.r].c):"#ff6fa8","#1a1030","#ffffff"];
+ let lv=Math.max(0,RK.indexOf(u.r));if(u2)lv=Math.max(lv,RK.indexOf(u2.r),5);
+ const T=u2?3:UDUR[Math.min(lv,6)],t1=tof(u),t2=u2?tof(u2):t1,th=u2?[t2[0],t2[1],t1[0]]:t1;
+ const artOf=x=>x.side=="p"?acl(x.n,x.sh):(ART[x.n]?(x.sh&&ART[x.n].s?ART[x.n].s:ART[x.n].n):"");
+ const ic=(x,t,c)=>{const a=artOf(x);return `<div class="uf-ic ${c}" style="--ic:${t[0]}">${a?`<i class="ca ${a}"></i>`:`<i class="em">${x.e||"✨"}</i>`}</div>`};
  const sp=Array.from({length:8+lv*4},(_,i)=>`<i class="ufs" style="--y:${(i*37)%100}%;--d:${((i*.137)%1.1).toFixed(2)}s;--h:${2+(i*3)%4}px;--w:${40+(i*13)%70}px"></i>`).join("");
  const em=lv>=4?Array.from({length:10+lv*2},(_,i)=>`<i class="ufe" style="--x:${(i*53)%100}%;--d:${((i*.11)%1).toFixed(2)}s;--s:${3+(i*2)%5}px"></i>`).join(""):"";
  const rg=lv>=2?Array.from({length:lv>=4?3:2},(_,i)=>`<i class="ufr" style="--d:${(.25+i*.22).toFixed(2)}s"></i>`).join(""):"";
  const bolt=lv>=3?`<svg class="ufb" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="0,50 22,28 40,64 66,22 92,58 118,34"/><polyline points="300,50 278,72 260,36 234,78 208,42 182,66"/></svg>`:"";
  const cr=lv>=5?CR.replace('class="cr"','class="ufc"'):"";
- const d=document.createElement("div");d.id="uif";d.className="uif lv"+lv;
+ const d=document.createElement("div");d.id="uif";d.className="uif lv"+lv+(u2?" ud":"");
  d.setAttribute("style",`--c1:${th[0]};--c2:${th[1]};--c3:${th[2]};--T:${T}s;--sh:${[0,0,2,3,5,7,9][lv]}px`);
  d.innerHTML=`<div class="uf-dim"></div>${lv>=4?'<div class="uf-rays"></div>':""}${lv>=6?'<div class="uf-rb"></div>':""}
  <div class="uf-wrap">${cr}${rg}<div class="uf-rot">
   ${lv>=3?'<div class="uf-thin t1"></div><div class="uf-thin t2"></div>':""}
   <div class="uf-band"><div class="uf-cloud"></div><div class="uf-str"></div><div class="uf-br t"></div><div class="uf-br b"></div><div class="uf-bm t"></div><div class="uf-bm b"></div></div>
   <div class="uf-sp">${sp}</div>${bolt}
-  <div class="uf-nm"><b>${u.n}</b><small>${u.r}</small></div>
-  <div class="uf-ic">${ar?`<i class="ca ${ar}"></i>`:`<i class="em">${u.e||"✨"}</i>`}</div>
+  <div class="uf-nm"><b>${u.n}${u2?" × "+u2.n:""}</b><small>${u2&&RK.indexOf(u2.r)>RK.indexOf(u.r)?u2.r:u.r}</small></div>
+  ${ic(u,t1,u2?"ia":"")}${u2?ic(u2,t2,"ib"):""}
   <div class="uf-sk"><span>${mv.nm}</span></div>
  </div>${em}</div><div class="uf-flash"></div>`;
  document.body.appendChild(d);ultSfx(lv,T);
- await sl(T*1000);d.remove();
+ await sl(T*1000);d.remove();if(u2)return;
  /* petit éclat lumineux qui fait la transition vers l'animation de l'ultime */
  const f=document.createElement("div");f.id="uflash";f.setAttribute("style",`--c1:${th[0]}`);document.body.appendChild(f);
  f.onanimationend=()=>f.remove();setTimeout(()=>f.remove(),900)}
+
+
+/* ===== Attaque jointe : intro à 2 personnages → transition → vidéo plein écran → impact ===== */
+function duoPre(){try{if(!window.DUOPRE){const v=document.createElement("video");v.preload="auto";v.muted=true;v.src="assets/video/duo_hd.mp4";window.DUOPRE=v}}catch(e){}}
+function fsOn(){try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(e);if(p&&p.catch)p.catch(()=>{});window.DFS=1}}catch(e){}}
+function fsOff(){try{if(!window.DFS)return;window.DFS=0;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+/* Transition : rayons qui convergent, noyau lumineux, flash blanc, éclats — la vidéo démarre sous le flash */
+function duoTrans(){const d=document.createElement("div");d.id="dutr";
+ d.innerHTML='<i class="dtr"></i><i class="dtc"></i><i class="dtw"></i><i class="dts s1"></i><i class="dts s2"></i><i class="dts s3"></i>';document.body.appendChild(d);
+ tone(200,0,.45,"sawtooth",.1,2600);nzf(0,.45,.3,"highpass",1500);tone(70,.42,.55,"sine",.3,34);nzf(.42,.35,.4,"lowpass",900);
+ [2093,2637,3136].forEach((f,i)=>tone(f,.45+i*.05,.35,"sine",.05));
+ setTimeout(()=>d.remove(),1150)}
+/* Impact à la coupure de la vidéo : flash, tremblement de l'écran, ondes de choc, fissures, rayons, débris */
+async function duoImpact(){const w=document.getElementById("w"),d=document.createElement("div");d.id="dimp";
+ const ry=Array.from({length:18},(_,i)=>`<i class="dpr" style="--a:${i*20+(i%3)*4}deg;--l:${30+(i*17)%50}vmax;--d:${((i%4)*.03).toFixed(2)}s"></i>`).join("");
+ const db=Array.from({length:28},(_,i)=>`<i class="dpd" style="--a:${(i*47)%360}deg;--r:${28+(i*23)%72}vmin;--s:${3+(i*5)%9}px;--d:${((i%5)*.04).toFixed(2)}s"></i>`).join("");
+ d.innerHTML=`<i class="dvg"></i><i class="dw1"></i><i class="dw2"></i><i class="dw3"></i>${ry}${db}${CR.replace('class="cr"','class="dcr"')}${CR.replace('class="cr"','class="dcr c2"')}<i class="dfl"></i>`;
+ document.body.appendChild(d);if(w)w.classList.add("dshake");
+ tone(55,0,1.4,"sine",.4,22);nzf(0,.6,.55,"lowpass",700);nzf(0,.18,.6,"highpass",2500);tone(1800,0,.25,"sawtooth",.1,200);tone(48,.15,1.1,"sawtooth",.12,26);
+ [.1,.22,.35,.5,.7].forEach(t=>nzf(t,.07,.25,"highpass",3500));
+ await sl(1500);d.remove();if(w)w.classList.remove("dshake")}
+async function duoSeq(u){const b=B,pr=duoPair(u);
+ try{
+  if(pr){await ultIntro(pr.y,{nm:"Attaque jointe"},pr.m);if(B!==b)return;duoTrans();await sl(480);if(B!==b)return}
+  await duoVideo();if(B!==b)return;
+  duoAct(u);rb();await duoImpact()
+ }finally{fsOff();const x=document.getElementById("dutr");if(x&&B!==b)x.remove()}}
