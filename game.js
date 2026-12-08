@@ -409,11 +409,45 @@ function md(){const m=box(),c=SEL,own=S.col[c.n]||0,ns=S.sh[c.n]||0;window.CU=mk
  m.innerHTML=`<div class="mb"><div class="big">${kard({...c,nw:0},0,own?"":"lock")}</div><h2>${c.n}</h2><p>${c.r}</p><p>${own?"Possédée ×"+own+(ns?" · ✨ ×"+ns:""):"Non obtenue"}</p>${ns?`<div class="fl"><button class="${c.sh?"":"on"}" onclick="sv(0)">Normale</button><button class="${c.sh?"on":""}" onclick="sv(1)">✨ Shiny</button></div>`:""}${stH(window.CU)}${icoRow(window.CU,"c")}${skinHTML(c)}${sellHTML(c)}<button onclick="cm2()">Fermer</button></div>`}
 function sv(s){sfx("click");SEL={...SEL,sh:s};CONF=0;SMSG="";md()}
 function cm2(){CONF=0;SMSG="";dc();const m=document.getElementById("md");if(m)m.remove();SEL=null;PICK=null}
-function pk2(i){sfx("click");PICK=i;pm()}
-function pm(){const m=box(),used=S.team.map((t,j)=>t&&j!=PICK?t.n:null),o=["SEC","LR","UR","SSR","SR","R","N"],l=[];
- POOL.filter(c=>S.col[c.n]&&!used.includes(c.n)).sort((a,b)=>o.indexOf(a.r)-o.indexOf(b.r)).forEach(c=>{l.push(c);if(S.sh[c.n])l.push({...c,sh:1})});
- window.PL=l;
- m.innerHTML=`<div class="mb pm"><h2>Choisis une carte</h2>${l.length?`<div class="grid">${l.map((c,k)=>`<div onclick="tp(${k})">${kard(c,0,"")}</div>`).join("")}</div>`:"<p>Aucune carte disponible : invoque-en dans l’onglet Gacha !</p>"}<div class="fl">${S.team[PICK]?`<button onclick="tr()">Retirer</button>`:""}<button onclick="cm2()">Fermer</button></div></div>`}
+function pk2(i){sfx("click");PICK=i;pkQ="";pm()}
+/* --- Choix d'une carte pour l'équipe : recherche, filtres de rareté, tri, stats visibles --- */
+let pkQ="",pkR=[],pkS="rar",pkH="all";
+const pkO=["SEC","LR","UR","SSR","SR","R","N"],PKC={};
+const pkSorts=[["rar","Rareté"],["az","Nom A → Z"],["qty","Plus d’exemplaires"],["hp","PV"],["atk","Attaque"],["spd","Vitesse"]];
+const pkN=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function pkSt(c){const k=c.n+"|"+(c.sh?1:0);if(!PKC[k]){const u=mkU(c,"p",c.sh?1:0);PKC[k]={hp:u.mh,atk:Math.max(u.atk,u.spa),spd:u.spd}}return PKC[k]}
+function pkAll(){const used=S.team.map((t,j)=>t&&j!=PICK?t.n:null),l=[];
+ POOL.filter(c=>S.col[c.n]&&!used.includes(c.n)).forEach(c=>{if(cnt(c.n,0)>0)l.push(c);if(S.sh[c.n])l.push({...c,sh:1})});return l}
+function pkList(){let l=pkAll();const q=pkN(pkQ.trim());
+ if(q)l=l.filter(c=>pkN(c.n).includes(q));
+ if(pkR.length)l=l.filter(c=>pkR.includes(c.r));
+ if(pkH=="sh")l=l.filter(c=>c.sh);else if(pkH=="n")l=l.filter(c=>!c.sh);
+ const rk=c=>pkO.indexOf(c.r),sh=c=>c.sh?1:0,qt=c=>(c.sh?S.sh[c.n]:cnt(c.n,0))||0,az=(a,b)=>a.n.localeCompare(b.n,"fr")||sh(a)-sh(b);
+ const by={rar:(a,b)=>rk(a)-rk(b)||az(a,b),az,qty:(a,b)=>qt(b)-qt(a)||rk(a)-rk(b)||az(a,b),
+  hp:(a,b)=>pkSt(b).hp-pkSt(a).hp||az(a,b),atk:(a,b)=>pkSt(b).atk-pkSt(a).atk||az(a,b),spd:(a,b)=>pkSt(b).spd-pkSt(a).spd||az(a,b)};
+ return l.sort(by[pkS]||by.rar)}
+function pkBar(){const av=pkAll(),hasSh=av.some(c=>c.sh);
+ const chips=pkO.filter(r=>av.some(c=>c.r==r)).map(r=>`<button class="${pkR.includes(r)?"on":""}${r=="SEC"?" sec":""}" style="--rc:${R[r].c}" onclick="pkT('${r}')">${r}<b>${av.filter(c=>c.r==r).length}</b></button>`).join("");
+ const so=pkSorts.map(([k,t])=>`<option value="${k}"${pkS==k?" selected":""}>${t}</option>`).join("");
+ const seg=hasSh?`<div class="pkseg">${[["all","Toutes"],["n","Normales"],["sh","✨"]].map(([k,t])=>`<button class="${pkH==k?"on":""}" onclick="pkHs('${k}')">${t}</button>`).join("")}</div>`:"";
+ const act=(pkQ.trim()?1:0)+(pkR.length?1:0)+(pkH!="all"?1:0);
+ return `<div class="pkch">${chips}</div><div class="pkro"><select onchange="pkSo(this.value)" aria-label="Trier">${so}</select>${seg}${act?`<button class="pkrz" onclick="pkRz()">↺</button>`:""}</div>`}
+function pkUp(){const r=document.getElementById("pkres");if(!r)return;const l=pkList(),tot=pkAll().length;window.PL=l;
+ let h=`<div class="pki">${l.length} carte${l.length>1?"s":""}${l.length<tot?` sur ${tot}`:""}</div>`;
+ if(!l.length)h+=`<p class="hint">Aucune carte ne correspond à ta recherche.</p>`;
+ else{const g=pkS=="rar",cell=(c,k)=>{const s=pkSt(c),f=(x,v,e)=>pkS==x?`<b>${e} ${v}</b>`:`${e} ${v}`;
+   return `<div class="pkc" onclick="tp(${k})">${kard(c,0,"")}<small class="pks">${f("hp",s.hp,"❤")} ${f("atk",s.atk,"⚔")} ${f("spd",s.spd,"⚡")}</small></div>`};
+  h+=`<div class="grid">${l.map((c,k)=>(g&&(!k||l[k-1].r!=c.r)?`<h4 class="pkh" style="--rc:${R[c.r].c}">${c.r} · ${l.filter(x=>x.r==c.r).length}</h4>`:"")+cell(c,k)).join("")}</div>`}
+ r.innerHTML=h}
+function pkRe(){const b=document.getElementById("pkbar");if(b)b.innerHTML=pkBar();pkUp()}
+function pkQi(v){pkQ=v;const b=document.getElementById("pkbar");if(b)b.innerHTML=pkBar();pkUp()}
+function pkT(r){sfx("click");const i=pkR.indexOf(r);i<0?pkR.push(r):pkR.splice(i,1);pkRe();const g=document.getElementById("pkres");if(g)g.scrollTop=0}
+function pkSo(v){sfx("click");pkS=v;pkRe()}
+function pkHs(k){sfx("click");pkH=k;pkRe()}
+function pkRz(){sfx("click");pkQ="";pkR=[];pkH="all";const q=document.getElementById("pkq");if(q)q.value="";pkRe()}
+function pm(){const m=box(),rm=S.team[PICK]?`<button onclick="tr()">Retirer</button>`:"";
+ if(!pkAll().length){m.innerHTML=`<div class="mb pm"><h2>Choisis une carte</h2><p>Aucune carte disponible : invoque-en dans l’onglet Gacha !</p><div class="fl">${rm}<button onclick="cm2()">Fermer</button></div></div>`;return}
+ m.innerHTML=`<div class="mb pm pkm"><div class="pkt"><h2>Choisis une carte <small>· emplacement ${PICK+1}</small></h2><input id="pkq" class="pkq" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 Rechercher une carte…" value="${String(pkQ).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}" oninput="pkQi(this.value)"><div id="pkbar">${pkBar()}</div></div><div id="pkres" class="pkr"></div><div class="fl pkf">${rm}<button onclick="cm2()">Fermer</button></div></div>`;pkUp()}
 function tp(k){const c=window.PL[k];const o=S.team[PICK];S.team[PICK]={n:c.n,sh:c.sh?1:0,it:o&&o.it?o.it:[null,null]};save();sfx("click");cm2();render()}
 function pi(i,j){sfx("click");ITP=[i,j];ipm()}
 function ipm(){const [i,j]=ITP,t=S.team[i];if(!t)return cm2();const cur=t.it&&t.it[j],c=POOL.find(x=>x.n==t.n);

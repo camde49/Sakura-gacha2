@@ -737,3 +737,31 @@ h3{margin:14px 0 8px;font-size:15px}
 .skt.top .ca{width:min(60%,240px);margin:0 auto}
 .skt.top b{font-size:17px}
 .skt.top .shb{font-size:18px;padding:13px 6px}
+
+/* ===== Choix d'une carte pour l'équipe ===== */
+.mb.pm.pkm{display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:hidden;height:min(88vh,760px);max-height:none}
+.pkt{flex:none;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.pkt h2{margin:0;font-size:18px}
+.pkt h2 small{font-size:12px;opacity:.7;font-weight:600}
+.pkq{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;border:2px solid var(--ac2);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;outline:0}
+.pkq:focus{border-color:var(--ac)}
+.pkq::placeholder{color:#fff;opacity:.55}
+.pkch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pkch button{background:rgba(255,255,255,.12);color:#fff;border:2px solid var(--rc);font-size:13px;padding:5px 10px;border-radius:12px}
+.pkch button b{opacity:.7;font-weight:600;margin-left:4px;font-size:11px}
+.pkch button.on{background:var(--rc);text-shadow:0 0 3px rgba(0,0,0,.7)}
+.pkch button.sec.on{color:#222;text-shadow:none}
+.pkro{display:flex;gap:6px;align-items:center}
+.pkro select{flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--ac2);background:#2b1a58;color:#fff;font:inherit;font-size:13px}
+.pkseg{display:flex;gap:4px}
+.pkseg button,.pkrz{background:rgba(255,255,255,.12);color:#fff;font-size:12px;padding:7px 9px;border-radius:10px}
+.pkseg button.on{background:var(--ac)}
+.pkr{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px 8px}
+.pki{font-size:12px;opacity:.85;text-align:left;margin:0 2px 4px}
+.pkr .grid{grid-template-columns:repeat(3,1fr);gap:10px}
+.pkh{grid-column:1/-1;margin:6px 0 0;text-align:left;font-size:13px;color:var(--rc);position:sticky;top:0;z-index:2;background:rgba(22,12,52,.95);padding:5px 2px}
+.pkc{display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.pkc .k{animation:none;font-size:12px}
+.pks{font-size:12px;opacity:.95;white-space:nowrap;text-align:center}
+.pks b{color:#ffd76a;opacity:1}
+.pkf{flex:none;padding-top:8px;justify-content:center}
