@@ -164,6 +164,10 @@ let QT="d",QMSG="";
 window.qSub=k=>{QT=k;QMSG="";try{sfx("click")}catch(e){}render()};
 window.qClaim=(k,id)=>{const r=claim(k,id);if(r)done("",r)};
 window.qBonus=k=>{ensure();const q=Qs();if(!allDone(k)||bonusClaimed(k))return;if(k=="d")q.dbc=1;else q.wbc=1;give(bonusOf(k));done("Bonus",bonusOf(k))};
+/* Admin (compte camde49) : réclame d’un coup TOUS les succès non réclamés, même non terminés (diamants, émeraudes et skins) */
+window.qAdmin=()=>{if(typeof ADM!="function"||!ADM())return;ensure();const q=Qs(),got=[];
+ for(const a of AC)if(!q.ach[a.id]){q.ach[a.id]=1;q.an[a.id]=1;give(a);got.push(a)}
+ if(got.length)done(got.length+" succès",sum(got));else{QMSG="Tous les succès sont déjà réclamés";render()}};
 window.qAll=k=>{ensure();const q=Qs(),got=[];
  if(k=="a"){for(const a of AC)if(!q.ach[a.id]&&val(a)>=goal(a)&&a.id!=="a_all"){const r=claim("a",a.id);if(r)got.push(r)}
   const z=AC.find(x=>x.id==="a_all");if(z&&!q.ach.a_all&&val(z)>=goal(z)){const r=claim("a","a_all");if(r)got.push(r)}}
@@ -196,7 +200,7 @@ function listQ(k){const rows=rowsOf(k),nd=rows.filter(x=>x.e.p>=x.df.g).length,a
  +rows.map(x=>card(k,x.df,x.e)).join("")
  +`<div class="qc qbon${all?" ok":""}${bc?" cl":""}"><div class="qi">🎁</div><div class="qm"><b>Bonus : toutes les quêtes ${k=="d"?"du jour":"de la semaine"}</b><div class="qb"><i style="width:${rows.length?nd/rows.length*100:0}%"></i></div><small>${nd} / ${rows.length}</small></div><div class="qr"><span>${rwTxt(B)}</span>${bc?`<button disabled>Réclamé ✓</button>`:all?`<button onclick="qBonus('${k}')">Réclamer</button>`:`<button disabled>En cours</button>`}</div></div>`}
 function listA(){const q=Qs(),cl=AC.filter(a=>q.ach[a.id]).length,n=cntA(),cats=[];AC.forEach(a=>{if(!cats.includes(a.c))cats.push(a.c)});
- let h=`<p class="hint">Chaque succès ne se réalise qu’<b>une seule fois</b> · ${cl} / ${AC.length} réclamés</p><div class="fl"><button class="qall" ${n?"":"disabled"} onclick="qAll('a')">🎁 Tout réclamer${n?" ("+n+")":""}</button></div>`;
+ let h=`<p class="hint">Chaque succès ne se réalise qu’<b>une seule fois</b> · ${cl} / ${AC.length} réclamés</p><div class="fl"><button class="qall" ${n?"":"disabled"} onclick="qAll('a')">🎁 Tout réclamer${n?" ("+n+")":""}</button>${typeof ADM=="function"&&ADM()?`<button class="qall" style="background:#7b5cff!important;color:#fff!important" onclick="qAdmin()">🧪 Admin : tout réclamer</button>`:""}</div>`;
  for(const c of cats){const l=AC.filter(a=>a.c===c);h+=`<h4 class="qh">${c} · ${l.filter(a=>q.ach[a.id]).length}/${l.length}</h4>`;
   for(const a of l){const v=val(a),g=goal(a),ok=v>=g,got=q.ach[a.id],hide=a.secret&&!ok,p=Math.min(v,g);
    h+=`<div class="qc${ok?" ok":""}${got?" cl":""}"><div class="qi">${hide?"❔":a.ic}</div><div class="qm"><b>${hide?"???":a.n}</b><span class="qd">${hide?"Succès secret : à toi de le découvrir…":a.t}</span><div class="qb"><i style="width:${g?p/g*100:0}%"></i></div><small>${hide?"?":p.toLocaleString("fr-FR")+" / "+g.toLocaleString("fr-FR")}</small></div><div class="qr"><span>${rwTxt(a)}</span>${got?`<button disabled>Réclamé ✓</button>`:ok?`<button onclick="qClaim('a','${a.id}')">Réclamer</button>`:`<button disabled>🔒</button>`}</div></div>`}}
