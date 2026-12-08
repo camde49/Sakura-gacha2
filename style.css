@@ -686,3 +686,54 @@ h3{margin:14px 0 8px;font-size:15px}
 .uif.ud .uf-nm{left:33vw;right:33vw}
 .uif.ud .uf-nm b{font-size:clamp(12px,3.7vw,22px);letter-spacing:.1em;white-space:nowrap}
 .uif.ud .uf-sk{left:33vw;right:33vw}
+
+/* ===== Shops : la pièce la plus rare mise en valeur, le reste plus discret et plus lisible ===== */
+.shg{gap:12px}
+.shc .k{font-size:12px}
+.shc .k small{font-size:12px}
+.shc .k i{font-size:32px}
+.shc .k span,.shc .k b{font-size:12px;font-weight:700}
+.shc small.own,.itt small.own{font-size:12px;opacity:.9}
+.shb{font-size:15px;padding:10px 6px;border-radius:12px;font-variant-numeric:tabular-nums}
+.shb:disabled{opacity:.45}
+.shtag{display:block;text-align:center;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.3px;color:var(--rc);text-shadow:0 0 10px var(--rc)}
+
+/* Cartes : plus la rareté est basse, plus c'est sobre */
+.shc.sr-R .k,.shc.sr-N .k{box-shadow:none;border-width:1px;filter:saturate(.8)}
+.shc.sr-R .shb,.shc.sr-N .shb{background:rgba(31,170,107,.7)}
+.shc.sr-SR .k{box-shadow:0 0 8px -2px var(--rc)}
+.shc.sr-SSR .k,.shc.sr-UR .k{box-shadow:0 0 16px 1px var(--rc);border-width:3px}
+.shc.sr-SSR .shb,.shc.sr-UR .shb{background:linear-gradient(135deg,var(--rc),#ff8a3d);color:#2a1b4a;font-weight:800}
+.shc.top{grid-column:1/-1;align-items:center;padding:14px 10px;border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 24%,transparent),var(--pn));box-shadow:0 0 22px -4px var(--rc),inset 0 0 0 2px var(--rc)}
+.shc.top .k{width:min(52%,230px);font-size:15px}
+.shc.top .k small{font-size:15px}
+.shc.top .k i{font-size:64px}
+.shc.top .k span,.shc.top .k b{font-size:16px}
+.shc.top .shb{width:min(72%,280px);font-size:18px;padding:13px 6px}
+.shc.top small.own{font-size:13px}
+
+/* Objets */
+.shg .itt{font-size:13px;gap:5px}
+.shg .itt b{font-size:14px}
+.shg .itt span{font-size:12px;opacity:1;min-height:0;line-height:1.35}
+.shg .itt.N,.shg .itt.R{border-width:1px;box-shadow:none}
+.shg .itt.N i,.shg .itt.R i{filter:none;font-size:32px}
+.shg .itt.N .shb,.shg .itt.R .shb{background:rgba(31,170,107,.7)}
+.shg .itt.SR .shb,.shg .itt.SSR .shb,.shg .itt.UR .shb,.shg .itt.LR .shb{background:linear-gradient(135deg,var(--rc),#ff8a3d);color:#2a1b4a;font-weight:800}
+.shg .itt.top{grid-column:1/-1;padding:16px 12px;border-width:3px;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 22%,transparent),var(--pn))}
+.shg .itt.top i{font-size:60px}
+.shg .itt.top b{font-size:17px}
+.shg .itt.top span{font-size:13px}
+.shg .itt.top .shb{font-size:18px;padding:13px 6px}
+.shg .itt.top .irb{font-size:12px;padding:4px 9px}
+
+/* Skins : le plus cher / animé en vedette */
+.skt{font-size:13px;gap:6px}
+.skt b{font-size:14px}
+.skt span{font-size:12px;line-height:1.35}
+.skt:not(.top):not(.anim){opacity:.92}
+.skt.anim{box-shadow:inset 0 0 0 2px var(--ac2)}
+.skt.top{grid-column:1/-1;padding:12px;background:linear-gradient(160deg,rgba(255,111,168,.28),var(--pn));box-shadow:0 0 20px -4px var(--ac),inset 0 0 0 2px var(--ac)}
+.skt.top .ca{width:min(60%,240px);margin:0 auto}
+.skt.top b{font-size:17px}
+.skt.top .shb{font-size:18px;padding:13px 6px}
