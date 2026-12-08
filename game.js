@@ -199,7 +199,7 @@ KITS["Yunyun"]={mh:75,atk:40,spa:85,def:40,sdf:75,spd:70,ps:["tal","riv","duo"],
  {k:0,t:"s",nm:"Boule de feu",pw:66,vfx:"fire",pre:1,brn:.2,ds:"Inflige 110 % de l’attaque spéciale, avec 20 % de chances de brûler la cible (10 % de ses PV max par tour pendant 2 tours)"},
  {k:1,t:"s",nm:"Foudre",pw:90,vfx:"bolt",pre:1,cd:2,imm:.25,ds:"Inflige 150 % de l’attaque spéciale, avec 25 % de chances d’immobiliser la cible"},
  {k:2,t:"s",nm:"Light of saber",pw:156,vfx:"saber",pre:1,aoe:2,nxb:.2,ds:"Inflige 260 % de l’attaque spéciale à 2 ennemis et augmente de 20 % les dégâts de la prochaine attaque d’un allié"}]};
-function chkOver(){if(B.over)return;if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p"&&B.tw)twWin()}}
+function chkOver(){if(B.over)return;if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p")(B.tw?twWin:frWin)()}}
 PS.meg=["Passion de l’explosion","Chaque attaque réalisée donne +10 % de dégâts spéciaux (cumulable). Si son ultime est prêt mais qu’elle ne l’utilise pas ce tour-là, il gagne +50 % de dégâts et touche tous les ennemis. Après l’ultime, elle est immobilisée 5 tours"];
 KITS["Megumin"]={mh:60,atk:70,spa:130,def:25,sdf:65,spd:45,ps:["meg"],mv:[
  {k:0,t:"p",nm:"Coup de bâton",pw:60,vfx:"staff",pre:1,imm:.35,ds:"Inflige 100 % de l’attaque, avec 35 % de chances d’immobiliser la cible pendant 1 tour"},
@@ -289,10 +289,12 @@ function summon(n,c0){const cost=c0!=null?c0:n==1?50:450;
  res.forEach(c=>{S.col[c.n]=(S.col[c.n]||0)+1;if(c.sh)S.sh[c.n]=(S.sh[c.n]||0)+1});
  save();msg="";const b=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m)?c.r:m,"N"),fk=["UR","LR","SEC"].includes(b)&&!isW(res)&&!isM(res)&&(FAKEF||Math.random()<.1),sh=res.some(c=>c.sh);FAKEF=0;isW(res)?wsfx(sh):isM(res)?msfx(sh):sfx(b,fk,sh);LASTR=[res,fk];render(res,fk)}
 function rv(){if(Date.now()<(window.SPT||0))return;sfx("click");const o=document.getElementById("ov");if(o)o.classList.add("rv")}
-function free(){sfx("click");S.d+=1000;save();render()}
-function tstM(){sfx("click");FCARD="Megumin";summon(1,0)}
-function tstSh(){sfx("click");FORCE=RK[Math.random()*RK.length|0];FSH=1;summon(1,0)}
-function tst(r,f){sfx("click");FORCE=r;FAKEF=f||0;summon(1,0)}
+/* Boutons admin / test : réservés au compte « camde49 » (les comptes sont locaux à chaque appareil, ce n’est donc pas une sécurité forte, seulement un masquage pour les autres joueurs). */
+const ADM=()=>{try{return String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()=="camde49"}catch(e){return false}};
+function free(){if(!ADM())return;sfx("click");S.d+=1000;save();render()}
+function tstM(){if(!ADM())return;sfx("click");FCARD="Megumin";summon(1,0)}
+function tstSh(){if(!ADM())return;sfx("click");FORCE=RK[Math.random()*RK.length|0];FSH=1;summon(1,0)}
+function tst(r,f){if(!ADM())return;sfx("click");FORCE=r;FAKEF=f||0;summon(1,0)}
 function kard(c,i,x){return `<div class="k ${c.r} ${x||""}${c.n=="Wolbach"?" wb":""}${c.sh?" sh":""}${acl(c.n,c.sh)?" art":""}" style="--rc:${R[c.r].c};animation-delay:${x=="res"?D+i*.12:i*.12}s${c.sh?`;--ph:${(Math.random()*4.2).toFixed(2)}s`:""}"><small>${c.r}</small>${acl(c.n,c.sh)?`<i class="ca ${acl(c.n,c.sh)}"></i>`:`<i>${c.sh?(ALT[c.n]||c.s):c.e}</i>`}<span>${c.n}</span>${skOf(c.n,c.sh)&&x!="lock"?'<var class="skfx"></var><var class="skfs"></var><var class="skfb">🎨</var>':""}${c.nw?"<u>NEW</u>":""}${c.sh||(x!="res"&&S.sh[c.n])?'<ins class="sp">✨</ins>':""}${x=="lock"||!S.col[c.n]||x=="res"?"":`<em>×${c.sh?S.sh[c.n]:S.col[c.n]}</em>`}</div>`}
 function bnr(){const b=BN[BST];return `<div class="ban${b.i?" cov "+b.i:""}"${b.i?"":` style="background:linear-gradient(160deg,${b.c[0]},${b.c[1]})"`}><button class="ar" onclick="bs(-1)">◀</button><div>${b.i?`<span class="bnm${b.n.length>20?" lg":""}">Booster ${b.n}</span><small>${BST+1}/${BN.length}</small>`:`${b.e}<small>Booster ${b.n} · ${BST+1}/${BN.length}</small>`}</div><button class="ar" onclick="bs(1)">▶</button></div>`}
 function render(res,fake){
@@ -306,13 +308,13 @@ function render(res,fake){
   ${bnr()}<div class="row1"><button onclick="bc()">📖 Contenu du booster</button></div>${pityHTML()}
   <div class="row"><button ${S.d<50?"disabled":""} onclick="summon(1)">Invoquer x1<small>💎 50</small></button>
   <button ${S.d<450?"disabled":""} onclick="summon(10)">Invoquer x10<small>💎 450</small></button></div>
-  <div id="msg">${msg}</div><div class="tst"><button onclick="tst('LR')">🧪 LR</button><button onclick="tst('SEC')">🧪 Secret</button><button onclick="tst('UR',1)">🧪 Fakeout</button><button onclick="tstSh()">🧪 Shiny</button><button onclick="tstM()">🧪 Megumin</button></div>
+  <div id="msg">${msg}</div>${ADM()?`<div class="tst"><button onclick="tst('LR')">🧪 LR</button><button onclick="tst('SEC')">🧪 Secret</button><button onclick="tst('UR',1)">🧪 Fakeout</button><button onclick="tstSh()">🧪 Shiny</button><button onclick="tstM()">🧪 Megumin</button></div>`:""}
   `+
  (res?`<div id="ov" class="${res.length==1?"one":res.length==10?"ov10"+(SKIP&&RK.indexOf(best)<RK.indexOf("UR")?" rv":""):""}">${res.length==10?(()=>{const bs=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m.r)||(RK.indexOf(c.r)==RK.indexOf(m.r)&&c.sh&&!m.sh)?c:m,res[0]);if(SKIP&&RK.indexOf(bs.r)<RK.indexOf("UR"))return"";window.SPT=Date.now()+D*1000;return `<div class="spot" style="--sd:${D}s;--rc:${bs.n=="Wolbach"?"#d61fff":(R[bs.r].p||R[bs.r].c)}" onclick="rv()"><h3>✨ Meilleure carte : ${bs.r}${bs.sh?" ✨ SHINY":""}</h3><div class="sk">${kard(bs,0,"res")}</div><p>Touche pour voir toutes les cartes</p></div>`})():""}${SKIP?"":(W?wolHTML(SHN):M?megHTML(SHN):packHTML(fake,best,SHN))}${SKIP?"":`<button class="skip" style="--k:${D}s" onclick="skp()">Passer ⏩</button>`}<div class="grid">${(res.length==10&&(D=0),res.map((c,i)=>kard(c,i,"res")).join(""))}</div><button class="bt" style="animation-delay:${D+.5}s" onclick="sfx('click');render()">Continuer</button></div>`:"")}
 render();
 function tab(t){if(lk()&&t!="bt"){sfx("no");return}sfx("click");TAB=t;cm2();render()}
 function hdr(){const t=(k,l)=>`<button class="${TAB==k?"on":""}" ${lk()&&k!="bt"?" disabled":""} onclick="tab('${k}')">${l.replace(" ","<br>")}</button>`;
- return `<div class="top"><span>💎 ${S.d} · 💚 ${S.em||0}</span><span><button onclick="mt()">${mute?"🔇":"🔊"}</button> <button onclick="bk()">💾</button> <button onclick="free()">+1000 💎 (test)</button></span></div><div class="tabs">${t("gacha","🎴 Gacha")}${t("col","📚 Collection")}${t("team","⚔️ Team")}${t("shop","🛒 Shop")}${t("bt","🥊 Combat")}</div>`}
+ return `<div class="top"><span>💎 ${S.d} · 💚 ${S.em||0}</span><span><button onclick="mt()">${mute?"🔇":"🔊"}</button> <button onclick="bk()">💾</button>${ADM()?` <button onclick="free()">+1000 💎 (test)</button>`:""}</span></div><div class="tabs">${t("gacha","🎴 Gacha")}${t("col","📚 Collection")}${t("team","⚔️ Team")}${t("shop","🛒 Shop")}${t("bt","🥊 Combat")}</div>`}
 function cl(){const o=["SEC","LR","UR","SSR","SR","R","N"],l=POOL.filter(c=>c.r!="SEC"||S.col[c.n]).sort((a,b)=>(a.b||0)-(b.b||0)||o.indexOf(a.r)-o.indexOf(b.r));
  return FIL=="sh"?l.filter(c=>S.sh[c.n]).map(c=>({...c,sh:1})):l}
 function fl(f){sfx("click");FIL=f;render()}
@@ -379,7 +381,7 @@ function buyS(id){const sh=shopGen(),k=SKINS.find(x=>x.id==id);if(!k||sh.bought[
 function buyI(id){const sh=shopGen(),it=itOf(id);if(!it||sh.bought["i"+id])return;if(S.em<it.p){sfx("no");return}
   S.em-=it.p;S.it[id]=(S.it[id]||0)+1;sh.bought["i"+id]=1;save();coin();render()}
 function refShop(){sfx("click");S.shop=null;shopGen();save();render()}
-function freeE(){sfx("click");S.em+=500;save();render()}
+function freeE(){if(!ADM())return;sfx("click");S.em+=500;save();render()}
 function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
  const st=(k,t)=>`<button class="${SHT==k?"on":""}" onclick="shSub('${k}')">${t}</button>`;
  let h=`<h3>🛒 Shop</h3><div class="tabs">${st("card","🃏 Cartes")}${st("item","🧰 Objets")}${st("skin","🎨 Skins")}</div><p class="hint">Actualisation dans <b id="shT">${fmt(l)}</b> · toutes les 12 h</p>`;
@@ -391,7 +393,7 @@ function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
   h+=ks.length?`<div class="shg sk">${ks.map((k,ix)=>{const own=S.sk[k.id],p=k.p||2000;
    return `<div class="skt${ix==0?" top":""}${k.a?" anim":""}"><div class="ca ${k.n}"></div><b>${k.name}</b><span>Skin de ${k.c}${k.a?" · 🎞️ animé":""}</span><button class="shb${own?" done":""}" ${own||S.em<p?"disabled":""} onclick="buyS('${k.id}')">${own?"Possédé ✓":"💚 "+p}</button></div>`}).join("")}</div>`
   :`<div class="shempty"><span>🎨</span>Aucun skin pour le moment.<br>Les skins arrivent bientôt !</div>`}
- return h+`<div class="fl"><button onclick="refShop()">🔄 Actualiser le shop</button><button onclick="freeE()">🧪 +500 💚 (test)</button></div>`}
+ return h+`<div class="fl"><button onclick="refShop()">🔄 Actualiser le shop</button>${ADM()?`<button onclick="freeE()">🧪 +500 💚 (test)</button>`:""}</div>`}
 setInterval(()=>{if(TAB!="shop")return;const e=document.getElementById("shT");if(!e)return;const l=(shopSlot()+1)*SH12-Date.now();if(shopGen().slot!=shopSlot()||l<=0){render();return}e.textContent=fmt(l)},1000);
 function skinHTML(c){const l=SKINS.filter(k=>k.c==c.n&&S.sk[k.id]);if(!l.length)return"";const sh=c.sh?1:0,eq=S.eq[sh?c.n+"|sh":c.n]||"";
   return `<div class="sell skn"><p>🎨 Skins · ${sh?"✨ version shiny":"version normale"}</p><div class="fl"><button class="${!eq?"on":""}" onclick="eqS('${c.n}','',${sh})">Défaut</button>${l.map(k=>`<button class="${eq==k.id?"on":""}" onclick="eqS('${c.n}','${k.id}',${sh})">${k.name}${k.a?" 🎞️":""}</button>`).join("")}</div></div>`}
@@ -631,7 +633,7 @@ function doAct(u,k,t){const mv=u.mv[k];B.la=null;if(has(u,"meg")&&k!=2&&u.ch>=u.
  if(k==2)u.ch=0;B.log.splice(L,0,`${u.e} ${u.n} → ${mv.nm} sur ${tg.map(x=>x.e+" "+x.n).join(", ")} (−${n}${ab?" · 🛡️ −"+ab:""}${cr?" · 💥 critique":""}${dg?" · 💨 esquive":""}${sx.length?" · 🥷 "+sx.join(", "):""}${bmv>1?" · ⬆️ +"+Math.round((bmv-1)*100)+" %":""}${mv.dm?(isDM(t)?" · 😈 démon / mort-vivant : 350 %":" · cible normale : 150 %"):""})`);
  if(!mv.pre)sfx(k==2?"ult":"hit");
  if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
- if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p"&&B.tw)twWin()}}
+ if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p")(B.tw?twWin:frWin)()}}
 function btAI(u){const dA=(x,k,t)=>k==2?(B.pend=()=>doAct(x,k,t)):doAct(x,k,t);const a=av(u),tg=B.P.filter(x=>x.hp>0);
  const k=a.includes(2)?2:a.includes(1)&&Math.random()<.8?1:a.includes(0)?0:a.includes(1)?1:-1;
  if(k<0){B.log.push(`${u.e} ${u.n} se repose.`);return}
@@ -695,7 +697,7 @@ function duoAct(u){const{y,m}=duoPair(u),F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>
   B.log.push(`⛓️ ${y.n} et ${m.n} sont immobilisées 2 tours (défense et déf. spé −50 %)`);
   sfx("ult");
   if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
-  if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p"&&B.tw)twWin()}}
+  if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p")(B.tw?twWin:frWin)()}}
 async function btDuo(){const b=B;if(!b||!b.res||b.over||!duoOK(b.cur))return;fsOn();sfx("click");
   const u=b.cur,r=b.res;b.res=null;b.mv=null;rb();
   await duoSeq(u);if(B!==b)return;
@@ -999,8 +1001,11 @@ function btStartTw(id,f){const tw=TOWERS.find(t=>t.id==id),T=S.team.filter(Boole
    u=scU(mkU(card,"e",0),isB?c.m*c.bm:c.m);if(isB)u.boss=1;E.push(u)}
  B={P,E,round:1,order:[],cur:null,mv:null,info:null,log:[c.boss?`👑 Boss de l’étage ${f} !`:`Étage ${f} : le combat commence !`],over:null,res:null,tw:{id,f,rw:c.rw,boss:c.boss}};
  btRun().catch(e=>console.error(e));render()}
+/* Récompense à chaque victoire (en plus de la prime de première victoire d’un étage) */
+const ARC=100;
+function frWin(){if(!B||B.paid||B.tw)return;B.paid=1;S.d+=ARC;B.gain=ARC;B.log.push(`🎁 +${ARC} 💎`);save()}
 function twWin(){const w=B.tw,tw=TOWERS.find(t=>t.id==w.id);if(!tw||B.paid)return;B.paid=1;
- if(w.f>twDone(tw)){S.tw[w.id]=w.f;S.d+=w.rw;B.gain=w.rw;B.log.push(`🎁 +${w.rw} 💎`);save()}else B.gain=0}
+ if(w.f>twDone(tw)){S.tw[w.id]=w.f;S.d+=w.rw;B.gain=w.rw;B.first=1;B.log.push(`🎁 +${w.rw} 💎`)}else{S.d+=ARC;B.gain=ARC;B.log.push(`🎁 +${ARC} 💎`)}save()}
 function btNext(){const w=B&&B.tw;if(!w)return;btStartTw(w.id,w.f+1)}
 function btHTML(){
  const T=S.team.filter(Boolean);
@@ -1013,7 +1018,7 @@ function btHTML(){
  chip=(x,i)=>`<div class="u${x.vs&&!["staff","fire","bolt","saber","bomb",...Object.keys(NV)].includes(x.vs)?" atk"+(x.side=="e"?" e":""):""}${x.va?" va-"+x.va:""}${x.duoAn?" duo"+x.duoAn:""}${x.boss?" boss":""}${x.hp<=0?" dead":""}${x.hp>0&&(x.tnt>0||x.ut>0||x.adv>0)?" dkaura":""}${cur==x&&!b.over?" cur":""}${b.mv!=null&&b.res&&(b.cur.mv[b.mv].rez?x.hp<=0:x.hp>0)&&(x.side=="p")==!!b.cur.mv[b.mv].sup?" tg":""}${x.fx?" hit":""}"${x.vs?` style="--vc:${VC[x.vs]}"`:""} data-u="${x.side}${i}" onclick="btU('${x.side}',${i})"><b class="inf" onclick="event.stopPropagation();btI('${x.side}',${i})">ⓘ</b>${x.fx?`<b class="fx">${x.fx}</b>`:""}${x.duoAn==1?`<var class="duofx"></var>`:""}${x.va?`<var class="vfx v-${x.va}"></var>`:""}${x.hp>0?stfx(x):""}${bacl(x)?`<i class="ca ${bacl(x)}"></i>`:`<i>${x.e}</i>`}<span>${x.n}</span>${hb(x)}<div class="bar ch"><div style="width:${Math.min(100,x.ch/x.need*100)}%"></div></div><small>${x.hp}/${x.mh}${x.shd>0?" 🛡️"+Math.round(x.shd):""}</small></div>`;
  let ap="";
  if(b.over){const w=b.tw,tw=w&&TOWERS.find(t=>t.id==w.id),nx=!!(w&&tw&&b.over=="p"&&w.f<tw.floors);
-   ap=`<div class="bres">${b.over=="p"?"🏆 Victoire !":"💀 Défaite…"}${w&&b.over=="p"?`<div class="hint">${b.gain?"🎁 +"+b.gain+" 💎 (première victoire)":"Étage déjà validé · pas de récompense"}</div>`:""}<div class="row1">${nx?`<button onclick="btNext()">▶ Étage ${w.f+1}</button>`:""}<button onclick="btReset()">${w?"🗼 Retour à la tour":"Rejouer"}</button></div></div>`}
+   ap=`<div class="bres">${b.over=="p"?"🏆 Victoire !":"💀 Défaite…"}${!w&&b.over=="p"&&b.gain?`<div class="hint">🎁 +${b.gain} 💎</div>`:""}${w&&b.over=="p"?`<div class="hint">${b.gain?"🎁 +"+b.gain+" 💎"+(b.first?" (première victoire)":" (victoire)"):""}</div>`:""}<div class="row1">${nx?`<button onclick="btNext()">▶ Étage ${w.f+1}</button>`:""}<button onclick="btReset()">${w?"🗼 Retour à la tour":"Rejouer"}</button></div></div>`}
  else if(cur&&cur.side=="p"&&b.res){const a=av(cur);
   ap=`<div class="actp"><p class="hint">${cur.e} ${cur.n} : ${b.mv!=null?"choisis une cible":"choisis une action"}</p><div class="acts">${cur.mv.map((m,k)=>`<button ${a.includes(k)?"":"disabled"} class="${b.mv==k?"on":""}" onclick="btMove(${k})">${mi(m,k)} ${m.nm}<small>${k==0?(cur.bcd>0?"pause":"∞"):k==1?(cur.cd>0?"⏳"+cur.cd:"prête"):Math.floor(cur.ch)+"/"+cur.need}</small></button>`).join("")}</div>${duoOK(cur)?`<button class="duob" onclick="btDuo()">💞 Attaque jointe<small>${duoPair(cur).y.n} + ${duoPair(cur).m.n} · 800 % att. spé de Megumin sur tous les ennemis</small></button>`:""}<div class="fl"><button onclick="btPass()">Passer</button></div></div>`}
  const inf=f?`<div class="binf"><b>${f.e} ${f.n}</b> (${f.side=="p"?"toi":"bot"})<br>❤️ ${f.hp}/${f.mh} · 🗡️ ${f.atk} · ✨ ${f.spa} · 🛡️ ${f.def} · 🔰 ${f.sdf} · ⚡ ${f.spd}${f.shd>0?" · 🛡️ "+Math.round(f.shd):""}${f.sdb>0?" · 🔰+20 % ("+f.sdb+" t)":""}${f.imm>0?(f.frz?" · ❄️ gelé":" · ⛓️ immobilisé"):""}${f.rev>0?" · 👁️ révélé":""}${f.brn>0?" · 🔥 brûlé":""}${f.sdd>0?" · 🔰 −20 %":""}${f.slt>0?" · 🐌 −"+f.slw+" %":""}${f.dfd?" · 🛡️ −"+5*f.dfd+" déf":""}${f.ak?" · 🗡️ +"+5*f.ak+" %":""}${f.cur&&f.cur.t>0?" · ☠️ maudit":""}${f.dft>0?" · 🛡️ −10 %":""}${f.jd>0?" · 💞 déf −50 %":""}${icoRow(f,"b")}<p class="hint">Touche une icône pour voir le détail</p></div>`:"";
