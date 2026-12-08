@@ -58,8 +58,8 @@ const shinies=()=>Object.keys(S.sh||{}).filter(n=>S.sh[n]>0).length;
 const floors=()=>Object.values(S.tw||{}).reduce((a,b)=>a+(+b||0),0);
 const teamN=()=>(S.team||[]).filter(Boolean).length;
 const AC=[];
-const A=(id,c,ic,n,t,g,v,d,e,secret)=>AC.push({id,c,ic,n,t,g,v,d:d||0,e:e||0,secret:!!secret});
-const C1="🎴 Invocations",C2="💎 Raretés",C3="📚 Collection",C4="⚔️ Combat",C5="🗼 La Tour",C6="🛒 Shop & trésors",C7="📜 Quêtes";
+const A=(id,c,ic,n,t,g,v,d,e,secret,sk)=>AC.push({id,c,ic,n,t,g,v,d:d||0,e:e||0,secret:!!secret,sk:sk||""});
+const C1="🎴 Invocations",C2="💎 Raretés",C3="📚 Collection",C4="⚔️ Combat",C5="🗼 La Tour",C6="🛒 Shop & trésors",C7="📜 Quêtes",C8="🃏 Cartes";
 A("a_s1",C1,"🎴","Première invocation","Fais une invocation",1,()=>st("summon"),50);
 A("a_x10",C1,"🔟","Tirage ×10","Fais une invocation ×10",1,()=>st("summon10"),80);
 A("a_s10",C1,"🎴","Apprenti invocateur","Fais 10 invocations",10,()=>st("summon"),100);
@@ -78,6 +78,9 @@ A("a_col25",C3,"📚","Belle collection","Possède 25 cartes différentes",25,ow
 A("a_col50",C3,"📚","Grande collection","Possède 50 cartes différentes",50,owned,500,100);
 A("a_colall",C3,"👑","Complétiste","Possède toutes les cartes (hors Secrètes)",()=>total(),owned,3000,500);
 A("a_team",C3,"⚔️","Équipe au complet","Compose une équipe de 4 cartes",4,teamN,100);
+/* Succès de cartes : 💎 + un skin exclusif de la carte (skins définis dans skins.js, jamais vendus au shop) */
+A("a_megult",C8,"💥","EXPLOSIONNN !!","Tue 100 ennemis avec l’attaque ultime de Megumin",100,()=>st("megkill"),1000,0,false,"megumin-punk");
+A("a_frwin",C8,"🧝","Mage millénaire","Gagne 100 combats avec Frieren dans ton équipe",100,()=>st("frwin"),1000,0,false,"frieren-rose");
 A("a_b1",C4,"⚔️","Premier combat","Lance un combat",1,()=>st("battle"),50);
 A("a_w1",C4,"🏆","Première victoire","Gagne un combat",1,()=>st("win"),100);
 A("a_w10",C4,"🏆","Combattant","Gagne 10 combats",10,()=>st("win"),200);
@@ -109,7 +112,9 @@ A("a_all",C7,"🏅","Chasseur de succès","Réclame tous les autres succès",()=
 const ICON={summon:"🎴",summon10:"🔟",cards:"🃏",rplus:"⭐",srplus:"💜",ssrplus:"🌟",battle:"⚔️",win:"🏆",flawless:"🛡️",ult:"💥",towin:"🗼",boss:"👑",buy:"🛒",sell:"♻️",equipskin:"🎨",equipitem:"🎒",dailyall:"📅"};
 const val=a=>{try{return+a.v()||0}catch(e){return 0}};
 const goal=a=>typeof a.g=="function"?a.g():a.g;
-const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:""].filter(Boolean).join(" · ");
+const skList=r=>[].concat(r&&r.sk||[]).filter(Boolean);
+const skName=id=>{const k=SKINS.find(x=>x.id==id);return k?k.name:id};
+const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:"",...skList(r).map(id=>"🎨 Skin "+skName(id))].filter(Boolean).join(" · ");
 
 /* ---------- Dates & hasard (le même tirage toute la journée / semaine, propre à chaque compte) ---------- */
 const pad=n=>String(n).padStart(2,"0");
@@ -149,11 +154,11 @@ function checkAch(){const q=Qs();for(const a of AC){if(q.an[a.id])continue;if(va
 function emit(ev,n,info){try{if(n==null)n=1;if(!(n>0))return;ensure();bump(ev,n,info);checkAch();save();badge()}catch(e){console.error("[quêtes]",e)}}
 
 /* ---------- Réclamer ---------- */
-const give=r=>{S.d=(S.d||0)+(r.d||0);S.em=(S.em||0)+(r.e||0)};
+const give=r=>{S.d=(S.d||0)+(r.d||0);S.em=(S.em||0)+(r.e||0);skList(r).forEach(id=>{S.sk=S.sk||{};S.sk[id]=1})};
 function claim(k,id){ensure();const q=Qs();
  if(k=="a"){const a=AC.find(x=>x.id===id);if(!a||q.ach[id]||val(a)<goal(a))return null;q.ach[id]=1;give(a);return a}
  const e=arrOf(k).find(x=>x.id===id),df=defs(k).find(x=>x.id===id);if(!e||!df||e.c||e.p<df.g)return null;e.c=1;give(df);return df}
-const sum=l=>l.reduce((s,r)=>({d:s.d+(r.d||0),e:s.e+(r.e||0)}),{d:0,e:0});
+const sum=l=>l.reduce((s,r)=>({d:s.d+(r.d||0),e:s.e+(r.e||0),sk:s.sk.concat(skList(r))}),{d:0,e:0,sk:[]});
 const done=(msg,r)=>{QMSG="🎁 "+(msg?msg+" · ":"")+rwTxt(r);save();try{coin()}catch(e){}render()};
 let QT="d",QMSG="";
 window.qSub=k=>{QT=k;QMSG="";try{sfx("click")}catch(e){}render()};
@@ -217,7 +222,7 @@ hook("summon",function(o,a){const prev=LASTR,r=o.apply(this,a);
   emit("shiny",n(c=>c.sh));emit("newcard",n(c=>c.nw))}}catch(e){console.error("[quêtes]",e)}return r});
 /* fin de combat (détecté deux fois pour ne rien rater, une seule prise en compte par combat) */
 function endBattle(){try{const b=window.B||(typeof B!="undefined"?B:null);if(!b||!b.over||b.qd)return;b.qd=1;
- emit("battle");if(b.over=="p"){emit("win");const P=(b.P||[]).filter(u=>!u.dbl);if(P.length&&P.every(u=>u.hp>0))emit("flawless");if(b.tw){emit("towin");if(b.tw.boss)emit("boss")}}}catch(e){console.error("[quêtes]",e)}}
+ emit("battle");if(b.over=="p"){emit("win");if((b.P||[]).some(u=>u.n=="Frieren"&&!u.dbl))emit("frwin");const P=(b.P||[]).filter(u=>!u.dbl);if(P.length&&P.every(u=>u.hp>0))emit("flawless");if(b.tw){emit("towin");if(b.tw.boss)emit("boss")}}}catch(e){console.error("[quêtes]",e)}}
 hook("chkOver",function(o,a){const r=o.apply(this,a);endBattle();return r});
 hook("rb",function(o,a){const r=o.apply(this,a);endBattle();return r});
 hook("twWin",function(o,a){const w=typeof B!="undefined"&&B?B.tw:null,b0=w?+((S.tw||{})[w.id]||0):0,r=o.apply(this,a);
@@ -225,6 +230,9 @@ hook("twWin",function(o,a){const w=typeof B!="undefined"&&B?B.tw:null,b0=w?+((S.
 /* ultimes lancés par le joueur */
 hook("doAct",function(o,a){const u=a[0],k=a[1],mv=u&&u.mv?u.mv[k]:null,r=o.apply(this,a);
  try{if(k==2&&u&&u.side=="p"&&mv&&!mv.auto&&typeof B!="undefined"&&B&&!B.over)emit("ult")}catch(e){}return r});
+/* ennemis tués par l’ultime de Megumin (le joueur la lance : côté "p") */
+hook("doAct",function(o,a){const u=a[0],k=a[1],T=typeof B!="undefined"&&B&&u&&u.side=="p"&&u.n=="Megumin"&&k==2?B.E.filter(z=>z.hp>0):null,r=o.apply(this,a);
+ try{if(T){const n=T.filter(z=>z.hp<=0).length;if(n>0)emit("megkill",n)}}catch(e){}return r});
 /* shop, ventes, skins, objets */
 const buy=(name,evs)=>hook(name,function(o,a){const e0=S.em,r=o.apply(this,a);try{if(S.em<e0){emit("buy");evs.forEach(x=>emit(x))}}catch(e){}return r});
 buy("buyCard",["buycard"]);buy("buyS",["buyskin"]);buy("buyI",["buyitem"]);

@@ -380,13 +380,13 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const shopSlot=()=>Math.floor(Date.now()/SH12);
 function shopGen(){const sl=shopSlot();if(S.shop&&S.shop.slot==sl){if(!S.shop.items){S.shop.items=shuf(ITEMS.map(k=>k.id)).slice(0,6);save()}return S.shop}
  const cards=[];for(const r of["UR","SSR","SR","R"])shuf(POOL.filter(c=>c.r==r)).slice(0,SHN[r]).forEach(c=>cards.push(c.n));
- S.shop={slot:sl,cards,skins:shuf(SKINS.map(k=>k.id)).slice(0,5),items:shuf(ITEMS.map(k=>k.id)).slice(0,6),bought:{}};save();return S.shop}
+ S.shop={slot:sl,cards,skins:shuf(SKINS.filter(k=>!k.nb).map(k=>k.id)).slice(0,5),items:shuf(ITEMS.map(k=>k.id)).slice(0,6),bought:{}};save();return S.shop}
 const fmt=ms=>{const t=Math.max(0,ms/1000|0),f=n=>String(n).padStart(2,"0");return f(t/3600|0)+":"+f(t%3600/60|0)+":"+f(t%60)};
 function shSub(k){sfx("click");SHT=k;render()}
 function buyCard(i){const sh=shopGen(),n=sh.cards[i],c=POOL.find(x=>x.n==n);if(!c||sh.bought["c"+i])return;
  const p=SHP[c.r];if(S.em<p){sfx("no");return}
  S.em-=p;S.col[n]=(S.col[n]||0)+1;sh.bought["c"+i]=1;save();coin();render()}
-function buyS(id){const sh=shopGen(),k=SKINS.find(x=>x.id==id);if(!k||sh.bought["s"+id]||S.sk[id])return;
+function buyS(id){const sh=shopGen(),k=SKINS.find(x=>x.id==id);if(!k||k.nb||sh.bought["s"+id]||S.sk[id])return;
  const p=k.p||2000;if(S.em<p){sfx("no");return}
  S.em-=p;S.sk[id]=1;sh.bought["s"+id]=1;save();coin();render()}
 function buyI(id){const sh=shopGen(),it=itOf(id);if(!it||sh.bought["i"+id])return;if(S.em<it.p){sfx("no");return}
