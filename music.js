@@ -6,7 +6,7 @@
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3"};
- const VOL=.35,DUCK=.1,FADE=600; // volume normal, volume pendant une invocation, durée du fondu (ms)
+ const VOL=.15,DUCK=.05,FADE=600; // volume normal, volume pendant une invocation, durée du fondu (ms)
  const A={};let cur=null,duck=false;
  function el(k){if(!A[k]){const a=new Audio(SRC[k]);a.loop=true;a.preload="auto";a.volume=0;A[k]=a}return A[k]}
  function want(){try{if(mute)return null}catch(e){}
