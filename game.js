@@ -12,6 +12,8 @@ const ALT={"Luna":"🌑","Sena":"💜","Keith":"❄️","Grenouille géante":"�
 let D=1.35,mute=false,AC,FORCE=null,FSH=0,FAKEF=0,TAB="gacha",FIL="all",SEL=null,PICK=null,BST=0,B=null;
 try{mute=localStorage.getItem("sg-mute")=="1"}catch(e){}
 const RK=Object.keys(R);
+/* Volume des gros sons « vidéo » (attaque jointe, animations de Megumin / Frieren) : 0.4 = 40 % de leur volume d’origine, multiplié par le curseur Effets. Pour les baisser/monter : change VOLV. */
+const VOLV=.4;
 let FXV=1;try{const x=parseFloat(localStorage.getItem("sg-fx"));if(x>=0&&x<=1)FXV=x}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.mg=AC.createGain();AC.mg.gain.value=FXV;AC.mg.connect(AC.destination)}catch(e){}}if(AC&&AC.state=="suspended")AC.resume();return AC}
 const SRC=new Set();function reg(n){SRC.add(n);n.onended=()=>SRC.delete(n)}
@@ -43,7 +45,7 @@ const MT=4.6,isM=r=>!!(r&&r.some(c=>c.n=="Megumin")),MGA=window.MEGUMIN_AUDIO;
 let MGB=null,MGD=0;
 function mpre(){const a=ac();if(!a||MGD)return;MGD=1;try{const s=atob(MGA.split(",")[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);a.decodeAudioData(u.buffer,b=>{MGB=b},()=>{MGD=0})}catch(e){MGD=0}}
 document.addEventListener("pointerdown",mpre,{once:true});
-function mplay(wait,off){const a=ac();if(!a||mute||!MGB)return;if(off>=MGB.duration)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=MGB;s.connect(g);g.connect((a.mg||a.destination));s.start(a.currentTime+wait,off);reg(s)}
+function mplay(wait,off){const a=ac();if(!a||mute||!MGB)return;if(off>=MGB.duration)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95*VOLV;s.buffer=MGB;s.connect(g);g.connect((a.mg||a.destination));s.start(a.currentTime+wait,off);reg(s)}
 function msfx(sh){
  window.MGK=(window.MGK||0)+1;const k=window.MGK,st=performance.now();
  tone(70,0,1.3,"sawtooth",.07,150);tone(120,.3,1,"sine",.05,420);[.5,.8,1.05].forEach(x=>tone(60,x,.2,"sine",.2,40));
@@ -92,7 +94,7 @@ function sfx(k,fk,sh){
 function vm(){sfx("click");const mu=Math.round((window.MUV?MUV():.5)*100),fx=Math.round(FXV*100);
  box().innerHTML=`<div class="mb pm"><h2>🔊 Son</h2><label class="vr"><span>🎵 Musique <b id="v-mu">${mu}%</b></span><input type="range" min="0" max="100" value="${mu}" oninput="vs('mu',this.value)"></label><label class="vr"><span>🔔 Effets <b id="v-fx">${fx}%</b></span><input type="range" min="0" max="100" value="${fx}" oninput="vs('fx',this.value)" onchange="sfx('click')"></label><div class="fl"><button onclick="mt();vm()">${mute?"🔇 Réactiver le son":"🔊 Tout couper"}</button><button onclick="cm2()">Fermer</button></div></div>`}
 function vs(k,v){v=Math.max(0,Math.min(1,(+v||0)/100));const e=document.getElementById("v-"+k);if(e)e.textContent=Math.round(v*100)+"%";
- if(k=="fx"){FXV=v;try{localStorage.setItem("sg-fx",v)}catch(e){}if(AC&&AC.mg)AC.mg.gain.value=v;const d=document.querySelector("#duov video");if(d)d.volume=v}
+ if(k=="fx"){FXV=v;try{localStorage.setItem("sg-fx",v)}catch(e){}if(AC&&AC.mg)AC.mg.gain.value=v;const d=document.querySelector("#duov video");if(d)d.volume=v*VOLV}
  else if(window.setMUV)setMUV(v)}
 function mt(){mute=!mute;try{localStorage.setItem("sg-mute",mute?"1":"0")}catch(e){}if(!mute)sfx("click");render()}
 const CR='<svg class="cr" viewBox="0 0 130 180"><polyline points="65,0 60,40 72,70 58,110 68,150 64,180"/><polyline points="60,40 30,60 10,90"/><polyline points="72,70 105,85 125,120"/><polyline points="58,110 35,135 20,170"/></svg>';
@@ -696,7 +698,7 @@ function duoVideo(){return new Promise(res=>{let o=document.getElementById("duov
   if(!window.DUOURL){window.DUOURL="assets/video/duo_hd.mp4"}
   o=document.createElement("div");o.id="duov";o.innerHTML=`<video src="${window.DUOURL}" playsinline autoplay preload="auto"></video><button>Passer ⏭</button>`;document.body.appendChild(o);
   fsOn();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}
-  const v=o.querySelector("video");try{v.volume=FXV}catch(e){}let done=0;const end=()=>{if(done)return;done=1;try{v.pause()}catch(e){}o.remove();res()};
+  const v=o.querySelector("video");try{v.volume=FXV*VOLV}catch(e){}let done=0;const end=()=>{if(done)return;done=1;try{v.pause()}catch(e){}o.remove();res()};
   v.onended=end;v.onerror=end;o.querySelector("button").onclick=end;
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(end)})})}
 function duoAct(u){const{y,m}=duoPair(u),F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>0);B.duo[u.side].used=1;m.vs="boom";y.vs="saber";F.forEach(x=>x.va="boom");
