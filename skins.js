@@ -12,5 +12,7 @@ SKINS.push(
 
 /* Correctifs chargés à la suite, dans l'ordre, après game.js :
    - itemicons.js  : icônes des objets dessinées en SVG (plus d'emoji)
-   - boosterbase.js : le contenu d'un booster montre les cartes sans le skin équipé */
-(function(){const F=["itemicons.js","boosterbase.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i];s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();
+   - boosterbase.js : cartes sans le skin équipé (contenu du booster, shop, onglet Gacha)
+   - quests.js     : quêtes quotidiennes, hebdomadaires et succès (onglet « 📜 Quêtes »)
+   Le « ?v=… » force le navigateur à recharger ces fichiers quand on les met à jour (change le numéro à chaque modif). */
+(function(){const V=4,F=["itemicons.js","boosterbase.js","quests.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();
