@@ -20,6 +20,18 @@
      7.7 – 9.1   explosion de mana doré derrière elle : cercles géants, rayons, ondes, secousse
      9.1 – 9.9   tout se condense vers la carte
      9.9 – 10.0  dernier flash doré, la carte apparaît au premier plan
+
+   OPTIMISATIONS (performances) :
+   - le cercle magique central est découpé en 6 anneaux + 1 noyau, chacun sur sa propre couche GPU :
+     la rotation ne repeint plus le SVG à chaque image (avant : 6 groupes SVG animés + 2 ombres portées
+     recalculées en continu) ;
+   - qualité adaptative : si l'appareil est lent (ou « économie d'animations » activée), la classe « srlo »
+     coupe les mélanges (mix-blend-mode), les ombres portées, les plus gros calques et réduit les particules ;
+   - particules : canvas en résolution 1x, 60 images/s max (écrans 120 Hz), retrait par échange (pas de splice),
+     particules invisibles non dessinées, quantité réglée en direct selon la fluidité ;
+   - son : un seul tampon de bruit blanc réutilisé ;
+   - HTML de la scène mis en cache ; la scène est masquée (display:none) à la fin pour stopper
+     toutes ses animations infinies pendant l'écran de résultat.
    ===================================================================== */
 (function(){
 if(typeof render!=="function"||typeof POOL==="undefined"||typeof ac!=="function"){console.warn("[serie-fx] game.js introuvable : animation non installée");return}
@@ -28,6 +40,9 @@ const T={ST:10,TR:4.8,EXP:7.7,CND:9.1,FIN:9.9};
 const p=s=>+(s/T.ST*100).toFixed(2)+"%";
 const isS=r=>!!(r&&r.some(c=>c.n=="Serie"));
 const isOther=r=>(typeof isW=="function"&&isW(r))||(typeof isM=="function"&&isM(r));
+
+/* Appareil faible / « réduire les animations » : on démarre directement en mode allégé (classe srlo) */
+const WEAK=(()=>{try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4}catch(e){return false}})();
 
 /* ---------- Générateurs SVG : cercles magiques et runes (sans police, tout est dessiné) ---------- */
 const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
@@ -44,21 +59,25 @@ function star(n,k,r,a0){let s="";for(let i=0;i<=n;i++){const q=PT(r,RAD(a0+360/n
 const SVGH='<svg class="src%C" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 
 /* Cercle principal : plusieurs anneaux, runes, étoiles, hexagramme, fleur centrale.
-   draw=true : les traits se dessinent un à un (--d = délai, --l = durée) */
+   draw=true : les traits se dessinent un à un (--d = délai, --l = durée).
+   draw=true  → 6 SVG empilés (un par anneau, chacun tourne comme un bloc sur sa couche GPU) + 1 SVG fixe (noyau)
+   draw=false → un seul SVG statique (cercles géants de l'explosion) */
 function circ(draw,seed){
  const R=rng(seed),dr=(l,d)=>draw?` class="dr" pathLength="1" style="--l:${l}s;--d:${d}s"`:"",fi=d=>draw?` class="fi" style="--d:${d}s"`:"";
  const ci=(r,w,l,d)=>`<circle cx="200" cy="200" r="${r}" stroke-width="${w}"${dr(l,d)}/>`;
  let tk="";for(let i=0;i<72;i++){const a=RAD(i*5),e=PT(190,a),s=PT(i%6?185:177,a);tk+="M"+f1(e[0])+" "+f1(e[1])+"L"+f1(s[0])+" "+f1(s[1])}
  let sm="";for(let i=0;i<6;i++){const c=PT(92,RAD(i*60));sm+=`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="10" stroke-width="1.6"${dr(.7,3.6+i*.12)}/>`}
  let pt="";for(let i=0;i<8;i++){const a=RAD(i*45+22.5),s=PT(22,a),e=PT(52,a),c=PT(57,a);pt+="M"+f1(s[0])+" "+f1(s[1])+"L"+f1(e[0])+" "+f1(e[1])+`M${f1(c[0]+3)} ${f1(c[1])}A3 3 0 1 0 ${f1(c[0]-3)} ${f1(c[1])}A3 3 0 1 0 ${f1(c[0]+3)} ${f1(c[1])}`}
- return SVGH.replace("%C",draw?" srdraw":"")+
- `<g class="rg g1">${ci(190,3,1.6,1)}${ci(183,1.2,1.4,1.3)}<path d="${tk}" stroke-width="1.3"${fi(1.8)}/></g>`+
- `<g class="rg g2"><circle cx="200" cy="200" r="171" stroke-width="3" stroke-dasharray="1.2 7"${fi(1.9)}/></g>`+
- `<g class="rg g3">${ci(160,1.6,1.3,2.1)}${ci(138,1.6,1.3,2.3)}<path d="${runes(R,44,149,3.1)}" stroke-width="1.35"${fi(2.6)}/></g>`+
- `<g class="rg g4"><path d="${star(12,5,134,-90)}" stroke-width="1.3"${dr(1.6,2.8)}/><path d="${star(3,1,118,-90)}${star(3,1,118,90)}" stroke-width="2"${dr(1.4,3.1)}/>${ci(118,1.4,1.2,3.3)}</g>`+
- `<g class="rg g5">${ci(92,2.2,1.1,3.5)}${sm}<path d="${star(8,3,80,-90)}" stroke-width="1.4"${dr(1.4,3.7)}/></g>`+
- `<g class="rg g6">${ci(58,1.8,1,3.9)}<path d="${pt}" stroke-width="1.5"${dr(1.2,4)}/></g>`+
- `<path d="M200 164L206 194L236 200L206 206L200 236L194 206L164 200L194 194Z" stroke-width="2"${dr(.9,4.3)}/>${ci(20,2,.7,4.2)}<circle class="srdot" cx="200" cy="200" r="5" fill="currentColor" stroke="none"/></svg>`}
+ const G=[
+  `${ci(190,3,1.6,1)}${ci(183,1.2,1.4,1.3)}<path d="${tk}" stroke-width="1.3"${fi(1.8)}/>`,
+  `<circle cx="200" cy="200" r="171" stroke-width="3" stroke-dasharray="1.2 7"${fi(1.9)}/>`,
+  `${ci(160,1.6,1.3,2.1)}${ci(138,1.6,1.3,2.3)}<path d="${runes(R,44,149,3.1)}" stroke-width="1.35"${fi(2.6)}/>`,
+  `<path d="${star(12,5,134,-90)}" stroke-width="1.3"${dr(1.6,2.8)}/><path d="${star(3,1,118,-90)}${star(3,1,118,90)}" stroke-width="2"${dr(1.4,3.1)}/>${ci(118,1.4,1.2,3.3)}`,
+  `${ci(92,2.2,1.1,3.5)}${sm}<path d="${star(8,3,80,-90)}" stroke-width="1.4"${dr(1.4,3.7)}/>`,
+  `${ci(58,1.8,1,3.9)}<path d="${pt}" stroke-width="1.5"${dr(1.2,4)}/>`];
+ const mid=`<path d="M200 164L206 194L236 200L206 206L200 236L194 206L164 200L194 194Z" stroke-width="2"${dr(.9,4.3)}/>${ci(20,2,.7,4.2)}<circle class="srdot" cx="200" cy="200" r="5" fill="currentColor" stroke="none"/></svg>`;
+ if(!draw)return SVGH.replace("%C","")+G.map((h,i)=>`<g class="rg g${i+1}">${h}</g>`).join("")+mid;
+ return '<div class="srst">'+G.map((h,i)=>SVGH.replace("%C"," srdraw rs r"+(i+1))+h+"</svg>").join("")+SVGH.replace("%C"," srdraw")+mid+"</div>"}
 
 /* Anneau d'inscriptions (cercles concentriques supplémentaires) */
 function band(seed,draw,base){
@@ -102,7 +121,7 @@ const CSS=`
 .srmg{position:absolute;left:var(--cx);top:var(--cy);width:0;height:0;animation:srMg ${T.ST}s linear both}
 @keyframes srMg{0%,${p(E-.05)}{transform:scale(1);opacity:1}${p(E+.15)}{transform:scale(1.32)}${p(E+.5)}{transform:scale(1.06)}${p(C)}{transform:scale(1.06);opacity:1;animation-timing-function:cubic-bezier(.55,0,.9,.35)}${p(F-.05)}{transform:scale(.06);opacity:.9}${p(F)},100%{transform:scale(.04);opacity:0}}
 .srcir{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);margin:calc(var(--cs)/-2) 0 0 calc(var(--cs)/-2);opacity:0;color:#ffdc82;
- filter:drop-shadow(0 0 4px rgba(255,200,90,.9)) drop-shadow(0 0 16px rgba(255,160,40,.55));animation:srCir ${T.ST}s linear both}
+ filter:drop-shadow(0 0 7px rgba(255,185,70,.75));animation:srCir ${T.ST}s linear both}
 @keyframes srCir{0%,${p(1)}{opacity:0;transform:scale(.6) rotate(0deg)}${p(1.8)}{opacity:1;transform:scale(.72) rotate(8deg)}${p(6.2)}{opacity:1;transform:scale(1) rotate(60deg)}100%{opacity:1;transform:scale(1.1) rotate(150deg)}}
 .srbd{position:absolute;left:0;top:0;width:calc(var(--cs)*var(--k));height:calc(var(--cs)*var(--k));margin:calc(var(--cs)*var(--k)/-2) 0 0 calc(var(--cs)*var(--k)/-2);opacity:0;color:#ffcf5e;animation:srBd .9s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes srBd{from{opacity:0;transform:scale(.55)}to{opacity:.85;transform:scale(1)}}
@@ -111,6 +130,11 @@ const CSS=`
 .src .rg{transform-box:view-box;transform-origin:50% 50%;animation:srRot 60s linear infinite}
 .src .g2{animation-duration:36s;animation-direction:reverse}.src .g3{animation-duration:80s}.src .g4{animation-duration:44s;animation-direction:reverse}.src .g5{animation-duration:28s}.src .g6{animation-duration:20s;animation-direction:reverse}
 .srgc .src .rg{animation:none}
+/* cercle central : un SVG par anneau, la rotation se fait sur la couche GPU (pas de repeinture du SVG) */
+.srst{position:relative;width:100%;height:100%}
+.srst>.src{position:absolute;left:0;top:0}
+.rs{will-change:transform;animation:srRot 60s linear infinite}
+.rs.r2{animation-duration:36s;animation-direction:reverse}.rs.r3{animation-duration:80s}.rs.r4{animation-duration:44s;animation-direction:reverse}.rs.r5{animation-duration:28s}.rs.r6{animation-duration:20s;animation-direction:reverse}
 @keyframes srRot{to{transform:rotate(360deg)}}
 .srdraw .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:srDr var(--l) var(--d) ease-out forwards}
 .srdraw .fi{opacity:0;animation:srFI .9s var(--d) ease-out forwards}
@@ -166,16 +190,26 @@ const CSS=`
 .srbar.t{top:0;animation:srBT .8s .7s ease-out both}.srbar.b{bottom:0;animation:srBB .8s .7s ease-out both}
 @keyframes srBT{from{transform:translateY(-100%)}to{transform:none}}
 @keyframes srBB{from{transform:translateY(100%)}to{transform:none}}
+/* mode allégé (appareil lent, ou bascule automatique si la fluidité chute) :
+   plus de mélanges de calques, moins d'ombres portées, plus petits calques, moins d'ondes et de cercles géants */
+.srlo .srrays,.srlo .srcore,.srlo .srcol,.srlo .srwv{mix-blend-mode:normal}
+.srlo .srrays{--rs:calc(var(--m)*2.4);will-change:auto}
+.srlo .srwv.x,.srlo .srgc.z{display:none}
+.srlo .srcir{filter:none}
+.srlo .srsil{filter:drop-shadow(0 0 10px #ffb43a)}
+.srlo .srban b{filter:none}
 `;
 const st=document.createElement("style");st.id="sr-style";st.textContent=CSS;document.head.appendChild(st);
 
-/* ---------- Scène ---------- */
-function scene(sh,art){
- return `<div class="srw"><div class="srcam"><div class="srcam2">
+/* ---------- Scène (HTML mis en cache : il ne dépend que de « shiny » et de l'illustration) ---------- */
+const SC={};
+function scene(sh,art){const k=(sh?1:0)+"|"+art;return SC[k]||(SC[k]=buildScene(sh,art))}
+function buildScene(sh,art){
+ return `<div class="srw${WEAK?" srlo":""}"><div class="srcam"><div class="srcam2">
   <div class="srbg"></div><div class="srrays"></div>
   <div class="srgc" style="--k:1.75;--rt:130deg">${circ(false,11)}</div>
   <div class="srgc" style="--k:2.6;--rt:-170deg">${circ(false,23)}</div>
-  <div class="srgc" style="--k:3.6;--rt:210deg">${band(41,false)}</div>
+  <div class="srgc z" style="--k:3.6;--rt:210deg">${band(41,false)}</div>
   <div class="srmg">
    <div class="srbd" style="--k:1.28;--d:3.6s;--sp:90s;--dr:normal">${band(5,true,3.6)}</div>
    <div class="srbd" style="--k:1.62;--d:3.95s;--sp:120s;--dr:reverse">${band(17,true,3.95)}</div>
@@ -187,7 +221,7 @@ function scene(sh,art){
   <div class="srcol"></div>
   <div class="srfig"><div class="srfl">${SIL}<div class="srart ${art}"></div><div class="srh l ${art}"></div><div class="srh r ${art}"></div></div></div>
   <canvas class="srcv"></canvas>
-  <div class="srwv" style="--d:${E}s"></div><div class="srwv" style="--d:${E+.25}s"></div><div class="srwv" style="--d:${E+.5}s"></div>
+  <div class="srwv" style="--d:${E}s"></div><div class="srwv x" style="--d:${E+.25}s"></div><div class="srwv x" style="--d:${E+.5}s"></div>
  </div></div>
  <div class="srvig"></div>
  <div class="srban"><small>◆ CARTE SECRÈTE ◆</small><b>SERIE</b></div>
@@ -197,47 +231,56 @@ function scene(sh,art){
 /* ---------- Particules (canvas) : poussière d'or, spirale de mana, explosion, condensation ---------- */
 function particles(w,cx,cy){
  const cv=w.querySelectorAll("canvas.srcv");if(cv.length<2||!cv[0].getContext)return;
- const dpr=Math.min(1.5,window.devicePixelRatio||1),W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight;
- const X=[cv[0],cv[1]].map(c=>{c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);return g});
+ /* résolution 1x : ce sont des lueurs floues, la netteté retina ne se voit pas et coûte 2 à 4 fois plus */
+ const W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight;
+ const X=[cv[0],cv[1]].map(c=>{c.width=Math.round(W);c.height=Math.round(H);c.style.width=W+"px";c.style.height=H+"px";return c.getContext("2d")});
  const mk=(a,b,c)=>{const s=document.createElement("canvas");s.width=s.height=64;const g=s.getContext("2d"),q=g.createRadialGradient(32,32,0,32,32,32);
   q.addColorStop(0,"rgba(255,255,255,1)");q.addColorStop(.2,a);q.addColorStop(.5,b);q.addColorStop(1,c);g.fillStyle=q;g.fillRect(0,0,64,64);return s};
  const SG=mk("rgba(255,244,196,.95)","rgba(255,200,90,.42)","rgba(255,170,40,0)"),SM=mk("rgba(214,255,226,.95)","rgba(150,240,190,.4)","rgba(120,230,170,0)");
  const S=Math.max(.55,Math.min(W,H)/700),rnd=(a,b)=>a+Math.random()*(b-a),PS=[],mx=Math.max(W,H);
  const spr=()=>Math.random()<.16?SM:SG;
- let t0=0,last=0,a1=0,a2=0,a3=0,burst=0,cond=0,fin=0,done=0;
- for(let i=0;i<12;i++)PS.push({k:"bk",x:rnd(0,W),y:rnd(0,H),vx:rnd(-9,9),vy:rnd(-14,-3),s:rnd(16,46)*S,a:0,l:99,m:SG,f:1});
+ /* Q = quantité de particules (1 = plein, 0.3 = minimum) : baisse toute seule si l'appareil rame */
+ let t0=0,last=0,a1=0,a2=0,a3=0,burst=0,cond=0,fin=0,done=0,Q=WEAK?.55:1,ema=16.7,lo=WEAK;
+ const cnt=n=>Math.max(1,Math.round(n*Q));
+ const rm=i=>{const l=PS.pop();if(i<PS.length)PS[i]=l};   /* retrait par échange : l'ordre n'a pas d'importance en mélange additif */
+ for(let i=0,n=cnt(12);i<n;i++)PS.push({k:"bk",x:rnd(0,W),y:rnd(0,H),vx:rnd(-9,9),vy:rnd(-14,-3),s:rnd(16,46)*S,a:0,l:99,m:SG,f:1});
  const kill=()=>{done=1;cv.forEach(c=>c.remove())};
  function frame(now){
   if(done)return;if(!w.isConnected){done=1;return}
   if(!t0)t0=last=now;
-  const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+  const raw=Math.min(100,now-last);
+  if(raw<10){requestAnimationFrame(frame);return}      /* écrans 120/144 Hz : on plafonne à ~60 images/s */
+  const t=(now-t0)/1000,dt=raw/1000;last=now;
   if(t>T.ST+1.3)return kill();
+  /* qualité adaptative : si les images durent trop longtemps, on réduit les particules puis on passe en mode allégé */
+  if(t>.6){ema=ema*.92+raw*.08;if(ema>25&&Q>.3)Q=Math.max(.3,Q*.985);if(!lo&&Q<.75){lo=true;w.classList.add("srlo")}}
   /* poussière d'or tout du long */
-  if(t>.3&&t<C-.1){a1+=dt*26;while(a1>=1){a1--;PS.push({k:"du",x:rnd(0,W),y:rnd(H*.3,H),vx:rnd(-8,8),vy:-rnd(10,36)*S,s:rnd(1.6,4.6)*S,a:0,l:rnd(3,6.5),m:spr(),f:0})}}
+  if(t>.3&&t<C-.1){a1+=dt*26*Q;while(a1>=1){a1--;PS.push({k:"du",x:rnd(0,W),y:rnd(H*.3,H),vx:rnd(-8,8),vy:-rnd(10,36)*S,s:rnd(1.6,4.6)*S,a:0,l:rnd(3,6.5),m:spr(),f:0})}}
   /* accumulation de mana : spirale vers le centre */
-  if(t>3&&t<6.6){a2+=dt*(30+(t-3)/3.6*190);while(a2>=1){a2--;PS.push({k:"in",an:rnd(0,6.283),R0:rnd(.5,.9)*mx,sp:rnd(1.4,3)*(Math.random()<.5?-1:1),x:cx,y:cy,s:rnd(1.8,4.6)*S,a:0,l:rnd(1.1,2.1),m:spr(),f:0})}}
+  if(t>3&&t<6.6){a2+=dt*(30+(t-3)/3.6*190)*Q;while(a2>=1){a2--;PS.push({k:"in",an:rnd(0,6.283),R0:rnd(.5,.9)*mx,sp:rnd(1.4,3)*(Math.random()<.5?-1:1),x:cx,y:cy,s:rnd(1.8,4.6)*S,a:0,l:rnd(1.1,2.1),m:spr(),f:0})}}
   /* explosion de mana doré */
   if(!burst&&t>=E){burst=1;
-   for(let i=0;i<300;i++){const an=rnd(0,6.283),v=rnd(160,1100)*S;PS.push({k:"sp",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:rnd(1.8,7)*S,a:0,l:rnd(.9,2.2),m:spr(),f:Math.random()<.22?1:0,dr:rnd(1.4,2.4)})}
-   for(let i=0;i<70;i++){const an=rnd(0,6.283),v=rnd(40,260)*S;PS.push({k:"em",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-40*S,s:rnd(1.8,4)*S,a:0,l:rnd(1.8,3.4),m:SG,f:0,dr:.8})}
-   for(let i=0;i<44;i++){const an=rnd(0,6.283),v=rnd(900,1800)*S;PS.push({k:"st",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:1,a:0,l:rnd(.4,.9),f:Math.random()<.3?1:0,dr:3})}}
-  if(t>=E&&t<C-.2){a3+=dt*110;while(a3>=1){a3--;const an=rnd(0,6.283),v=rnd(60,420)*S;PS.push({k:"sp",x:cx+Math.cos(an)*rnd(0,60)*S,y:cy+Math.sin(an)*rnd(0,60)*S,vx:Math.cos(an)*v,vy:Math.sin(an)*v-rnd(0,60)*S,s:rnd(1.6,5)*S,a:0,l:rnd(.9,1.8),m:spr(),f:Math.random()<.18?1:0,dr:1.2})}}
+   for(let i=0,n=cnt(300);i<n;i++){const an=rnd(0,6.283),v=rnd(160,1100)*S;PS.push({k:"sp",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:rnd(1.8,7)*S,a:0,l:rnd(.9,2.2),m:spr(),f:Math.random()<.22?1:0,dr:rnd(1.4,2.4)})}
+   for(let i=0,n=cnt(70);i<n;i++){const an=rnd(0,6.283),v=rnd(40,260)*S;PS.push({k:"em",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-40*S,s:rnd(1.8,4)*S,a:0,l:rnd(1.8,3.4),m:SG,f:0,dr:.8})}
+   for(let i=0,n=cnt(44);i<n;i++){const an=rnd(0,6.283),v=rnd(900,1800)*S;PS.push({k:"st",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:1,a:0,l:rnd(.4,.9),f:Math.random()<.3?1:0,dr:3})}}
+  if(t>=E&&t<C-.2){a3+=dt*110*Q;while(a3>=1){a3--;const an=rnd(0,6.283),v=rnd(60,420)*S;PS.push({k:"sp",x:cx+Math.cos(an)*rnd(0,60)*S,y:cy+Math.sin(an)*rnd(0,60)*S,vx:Math.cos(an)*v,vy:Math.sin(an)*v-rnd(0,60)*S,s:rnd(1.6,5)*S,a:0,l:rnd(.9,1.8),m:spr(),f:Math.random()<.18?1:0,dr:1.2})}}
   /* condensation : tout est aspiré vers la carte */
   if(!cond&&t>=C){cond=1;
    for(const q of PS){if(q.k=="bk"||q.k=="st")continue;q.cd=1;q.x0=q.x;q.y0=q.y;q.ca=0;q.cl=rnd(.55,.8);q.sw=rnd(-60,60)*S;q.al0=Math.max(.5,q.al||.5)}
-   for(let i=0;i<190;i++){const an=rnd(0,6.283),r=rnd(.25,.75)*mx;PS.push({k:"cn",cd:1,x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,x0:cx+Math.cos(an)*r,y0:cy+Math.sin(an)*r,ca:-rnd(0,.45),cl:rnd(.45,.6),sw:rnd(-60,60)*S,s:rnd(1.8,4.6)*S,a:0,l:9,m:spr(),f:Math.random()<.2?1:0,al0:.9})}}
+   for(let i=0,n=cnt(190);i<n;i++){const an=rnd(0,6.283),r=rnd(.25,.75)*mx;PS.push({k:"cn",cd:1,x:cx+Math.cos(an)*r,y:cy+Math.sin(an)*r,x0:cx+Math.cos(an)*r,y0:cy+Math.sin(an)*r,ca:-rnd(0,.45),cl:rnd(.45,.6),sw:rnd(-60,60)*S,s:rnd(1.8,4.6)*S,a:0,l:9,m:spr(),f:Math.random()<.2?1:0,al0:.9})}}
   /* dernier flash : gerbe d'étincelles */
-  if(!fin&&t>=F){fin=1;for(let i=0;i<110;i++){const an=rnd(0,6.283),v=rnd(120,700)*S;PS.push({k:"sp",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:rnd(1.6,4.6)*S,a:0,l:rnd(.6,1.3),m:spr(),f:1,dr:2.2})}}
+  if(!fin&&t>=F){fin=1;for(let i=0,n=cnt(110);i<n;i++){const an=rnd(0,6.283),v=rnd(120,700)*S;PS.push({k:"sp",x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,s:rnd(1.6,4.6)*S,a:0,l:rnd(.6,1.3),m:spr(),f:1,dr:2.2})}}
   const g0=X[0],g1=X[1];g0.clearRect(0,0,W,H);g1.clearRect(0,0,W,H);g0.globalCompositeOperation="lighter";g1.globalCompositeOperation="lighter";
   for(let i=PS.length-1;i>=0;i--){const q=PS[i];let al=0,s=q.s;
    if(q.cd){q.ca+=dt;if(q.ca<0)continue;const u=Math.min(1,q.ca/q.cl),e=u*u*u;
-    q.x=q.x0+(cx-q.x0)*e+Math.sin(Math.PI*u)*q.sw*(1-u);q.y=q.y0+(cy-q.y0)*e;al=q.al0*(1-.12*u);s*=1-.55*u;if(u>=1){PS.splice(i,1);continue}}
-   else{q.a+=dt;const u=q.a/q.l;if(u>=1){PS.splice(i,1);continue}
+    q.x=q.x0+(cx-q.x0)*e+Math.sin(Math.PI*u)*q.sw*(1-u);q.y=q.y0+(cy-q.y0)*e;al=q.al0*(1-.12*u);s*=1-.55*u;if(u>=1){rm(i);continue}}
+   else{q.a+=dt;const u=q.a/q.l;if(u>=1){rm(i);continue}
     if(q.k=="du"){q.x+=(q.vx+Math.sin(q.a*1.7+q.l)*6)*dt;q.y+=q.vy*dt;al=Math.pow(Math.sin(Math.PI*u),.8)*.85}
     else if(q.k=="in"){const r=q.R0*Math.pow(1-u,1.7),an=q.an+q.sp*u*u;q.x=cx+Math.cos(an)*r;q.y=cy+Math.sin(an)*r;al=Math.min(1,u*3)*.9;s*=1+u*.4}
     else if(q.k=="bk"){q.x+=q.vx*dt;q.y+=q.vy*dt;const k=t<3.5?0:t>C?Math.max(0,1-(t-C)/.6):Math.min(1,(t-3.5)/1.2);al=.17*k;if(q.y<-60)q.y=H+60;q.a=0}
     else{const dd=Math.exp(-(q.dr||1.5)*dt);q.vx*=dd;q.vy*=dd;if(q.k=="em")q.vy-=30*S*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;al=Math.pow(1-u,1.3)*(q.k=="em"?.7+.3*Math.sin(q.a*18):1)}}
-   const g=q.f?g1:g0;g.globalAlpha=Math.max(0,Math.min(1,al));
+   if(al<.02)continue;                                  /* invisible : on ne dessine pas */
+   const g=q.f?g1:g0;g.globalAlpha=Math.min(1,al);
    if(q.k=="st"){g.strokeStyle="rgba(255,228,150,1)";g.lineWidth=1.4*S;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*.05,q.y-q.vy*.05);g.stroke()}
    else{const d=s*2.2;g.drawImage(q.m,q.x-d/2,q.y-d/2,d,d)}}
   /* point de lumière qui se concentre sur la carte */
@@ -247,13 +290,15 @@ function particles(w,cx,cy){
  requestAnimationFrame(frame)}
 
 /* ---------- Son : nappe, cloches, montée de mana, chœur, explosion, flash (même moteur audio que le jeu) ---------- */
+let NBUF=null;   /* tampon de bruit blanc partagé (généré une seule fois) */
 function sound(sh){
  const a=ac();if(!a||mute)return;const T0=a.currentTime,OUT=a.mg||a.destination;
  const osc=(f,t,d,v,ty,atk,f2)=>{const o=a.createOscillator(),g=a.createGain(),s=T0+t;o.type=ty||"sine";o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+Math.max(.01,atk||.01));g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(OUT);o.start(s);o.stop(s+d+.05);reg(o)};
- const nz=(t,d,v,f1,f2,q)=>{const n=Math.max(1,a.sampleRate*d|0),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+ const nz=(t,d,v,f1,f2,q)=>{
+  if(!NBUF||NBUF.sampleRate!==a.sampleRate){const n=Math.max(1,a.sampleRate*2|0),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;NBUF=b}
   const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),st=T0+t;fl.type="bandpass";fl.Q.value=q||1.2;fl.frequency.setValueAtTime(f1,st);fl.frequency.exponentialRampToValueAtTime(f2,st+d);
-  g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(v,st+d*.8);g.gain.exponentialRampToValueAtTime(.0001,st+d);s.buffer=b;s.connect(fl);fl.connect(g);g.connect(OUT);s.start(st);reg(s)};
+  g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(v,st+d*.8);g.gain.exponentialRampToValueAtTime(.0001,st+d);s.buffer=NBUF;s.loop=true;s.connect(fl);fl.connect(g);g.connect(OUT);s.start(st);s.stop(st+d+.05);reg(s)};
  osc(55,0,9.6,.075,"sine",3.2);osc(82.4,.4,9.2,.045,"sine",3.6);osc(110,1,8.8,.03,"triangle",4);
  [[1,1046.5],[1.5,1318.5],[2,1568],[2.5,1046.5],[3,1318.5],[3.5,2093],[3.9,1568],[4.3,2093]].forEach(([t,f])=>{tone(f,t,1.3,"sine",.045);tone(f*2.76,t,.5,"sine",.012)});
  nz(3,3.4,.1,300,5400,2.2);osc(130.8,3,3.5,.06,"triangle",3,392);osc(196,3.2,3.3,.045,"sine",3,587);
@@ -290,7 +335,10 @@ function attach(res){
  ov.insertAdjacentHTML("afterbegin",scene(sh,art));
  const w=ov.querySelector(".srw");w.style.setProperty("--cx",cx+"px");w.style.setProperty("--cy",cy+"px");
  try{stopSnd()}catch(e){}
- sound(sh);particles(w,cx,cy)}
+ sound(sh);particles(w,cx,cy);
+ /* 5. scène terminée (fondu fini) : display:none arrête toutes ses animations infinies (rotations, cheveux…)
+       qui continueraient sinon à tourner, invisibles, pendant tout l'écran de résultat */
+ setTimeout(()=>{if(w.isConnected)w.style.display="none"},(F+.05+.95)*1000+250)}
 
 const _render=render;
 render=function(res,fake){
