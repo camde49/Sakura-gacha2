@@ -2,10 +2,12 @@
    - Gacha / Team : musique du menu principal (continue sans redémarrer d'un onglet à l'autre)
    - Collection   : musique de la collection
    - Shop         : musique du shop
-   - Combat       : aucune musique
+   - Combat       : « Combat libre » → combat-libre.mp3 ; « Tours » → tour.mp3 ;
+                    aucune musique pendant un combat (ni sur l'écran de victoire / défaite)
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
- const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3"};
+ const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
+  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3"};
  const FADE=600; // durée du fondu (ms)
  let MV=.5;try{const x=parseFloat(localStorage.getItem("sg-mu"));if(x>=0&&x<=1)MV=x}catch(e){} // curseur Musique (0 à 1), 50 % par défaut
  const vol=()=>(duck?MV*.1:MV*.3); // volume réel ; réduit pendant une invocation
@@ -13,7 +15,10 @@
  function el(k){if(!A[k]){const a=new Audio(SRC[k]);a.loop=true;a.preload="auto";a.volume=0;A[k]=a}return A[k]}
  function want(){try{if(mute)return null}catch(e){}
   const t=(typeof TAB!="undefined")?TAB:"gacha";
-  return t=="bt"?null:t=="col"?"col":t=="shop"?"shop":"menu"}
+  if(t=="bt"){ // onglet Combat : B = combat en cours (ou écran de résultat), BT = sous-menu « free » / « tower »
+   let fight=false,tw=false;try{fight=!!B;tw=BT=="tower"}catch(e){}
+   return fight?null:tw?"tower":"free"}
+  return t=="col"?"col":t=="shop"?"shop":"menu"}
  function fade(a,to,stop){clearInterval(a._f);const from=a.volume,n=Math.max(1,FADE/40);let i=0;
   a._f=setInterval(()=>{i++;a.volume=Math.max(0,Math.min(1,from+(to-from)*i/n));
    if(i>=n){clearInterval(a._f);if(stop)a.pause()}},40)}
