@@ -95,7 +95,29 @@ sakura:`<path d="M10 50L9 27L21 36L32 19L43 36L55 27L54 50Z" fill="#e8b73a" ${O}
 <path d="M32 19L43 36L54 50H32Z" fill="#c8922a" opacity=".55"/>
 <rect x="10" y="46" width="44" height="10" rx="2" fill="#c8922a" ${O}/>
 <circle cx="20" cy="51" r="2.3" fill="#ff7fae"/><circle cx="32" cy="51" r="2.3" fill="#ff7fae"/><circle cx="44" cy="51" r="2.3" fill="#ff7fae"/>
-${blossom(9,26,6.5)}${blossom(32,17,8)}${blossom(55,26,6.5)}`
+${blossom(9,26,6.5)}${blossom(32,17,8)}${blossom(55,26,6.5)}`,
+/* Talismans : charme de papier orné d'un sceau à la lettre de la rareté */
+"tal-n":`<path d="M32 3V9" fill="none" stroke="#c8922a" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="17" y="9" width="30" height="46" rx="4" fill="#f6ecd2" ${O}/>
+<rect x="21" y="13" width="22" height="38" rx="2" fill="none" stroke="#c8922a" stroke-width="1.2"/>
+<circle cx="32" cy="32" r="11.5" fill="#8d96a6" ${O}/>
+<text x="32" y="37" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="16" fill="#fff" stroke="#3a4150" stroke-width=".8">N</text>
+<path d="M27 55L25 62M32 55V63M37 55L39 62" fill="none" stroke="#d94a5a" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M25 18H39M25 46H39" stroke="#8d96a6" stroke-width="1.6" stroke-linecap="round"/>`,
+"tal-r":`<path d="M32 3V9" fill="none" stroke="#c8922a" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="17" y="9" width="30" height="46" rx="4" fill="#f6ecd2" ${O}/>
+<rect x="21" y="13" width="22" height="38" rx="2" fill="none" stroke="#c8922a" stroke-width="1.2"/>
+<circle cx="32" cy="32" r="11.5" fill="#3f8cf0" ${O}/>
+<text x="32" y="37" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="16" fill="#fff" stroke="#173a73" stroke-width=".8">R</text>
+<path d="M27 55L25 62M32 55V63M37 55L39 62" fill="none" stroke="#d94a5a" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M25 18H39M25 46H39" stroke="#3f8cf0" stroke-width="1.6" stroke-linecap="round"/>`,
+"tal-sr":`<path d="M32 3V9" fill="none" stroke="#c8922a" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="17" y="9" width="30" height="46" rx="4" fill="#f6ecd2" ${O}/>
+<rect x="21" y="13" width="22" height="38" rx="2" fill="none" stroke="#c8922a" stroke-width="1.2"/>
+<circle cx="32" cy="32" r="11.5" fill="#a455f0" ${O}/>
+<text x="32" y="36" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="12" fill="#fff" stroke="#43157a" stroke-width=".8">SR</text>
+<path d="M27 55L25 62M32 55V63M37 55L39 62" fill="none" stroke="#d94a5a" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M25 18H39M25 46H39" stroke="#a455f0" stroke-width="1.6" stroke-linecap="round"/>`
 };
 
 const svg=b=>`<svg class="ii" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${b}</svg>`;

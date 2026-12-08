@@ -257,21 +257,26 @@ const ITEMS=[
 {id:"mage",name:"Anneau du mage",e:"💠",s:{spa:6,sdf:6},p:280},
 {id:"cape",name:"Cape de l’aventurier",e:"🧣",s:{mh:6,spd:6},p:280},
 {id:"force2",name:"Pierre de force ancestrale",e:"🗿",s:{atk:20},p:500},
-{id:"sakura",name:"Couronne de Sakura",e:"🌸",s:{mh:5,atk:5,spa:5,def:5,sdf:5,spd:5},p:900}];
+{id:"sakura",name:"Couronne de Sakura",e:"🌸",s:{mh:5,atk:5,spa:5,def:5,sdf:5,spd:5},p:900},
+/* Talismans : r = rareté forcée de l’objet, only = rareté des cartes qui peuvent l’équiper */
+{id:"tal-n",name:"Talisman Normal",e:"N",s:{mh:100,atk:100,spa:100,def:100,sdf:100,spd:100},p:500,r:"UR",only:"N"},
+{id:"tal-r",name:"Talisman Rare",e:"R",s:{mh:50,atk:50,spa:50,def:50,sdf:50,spd:50},p:1000,r:"UR",only:"R"},
+{id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
 const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
 const itOf=id=>ITEMS.find(x=>x.id==id);
-const itD=it=>Object.keys(it.s).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · ");
+const itD=it=>(it.only?`Toutes les stats +${it.s.mh} %`:Object.keys(it.s).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · "))+(it.only?` · Cartes ${it.only} uniquement`:"");
+const itOk=(it,n)=>{if(!it||!it.only)return true;const c=POOL.find(x=>x.n==n);return !!c&&c.r==it.only};
 /* Rareté des objets : calculée d’après la puissance = somme des bonus (en %). Seuils du plus haut au plus bas : [puissance min, rareté]. Pour AJOUTER un palier, ajoute une ligne. */
 const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
 const itP=it=>Object.keys(it.s).reduce((a,k)=>a+it.s[k],0);
-const itR=it=>(IRT.find(x=>itP(it)>=x[0])||IRT[IRT.length-1])[1];
+const itR=it=>it.r||(IRT.find(x=>itP(it)>=x[0])||IRT[IRT.length-1])[1];
 const itCol=it=>{const r=R[itR(it)];return r.p||r.c};
 const itS=it=>`style="--rc:${itCol(it)}"`;
 const itB=it=>`<em class="irb">${itR(it)}</em>`;
 const itSort=(a,b)=>itP(b)-itP(a)||a.p-b.p;
 const itEq=id=>S.team.reduce((a,t)=>a+(t&&t.it?t.it.filter(x=>x==id).length:0),0);
 const itFree=id=>(S.it[id]||0)-itEq(id);
-function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)?id:null});return{...t,it}})}
+function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)&&itOk(itOf(id),t.n)?id:null});return{...t,it}})}
 function applyIt(u,ids){const tot={},nm=[];(ids||[]).forEach(id=>{const it=itOf(id);if(!it)return;nm.push(it.e+" "+it.name);for(const k in it.s)tot[k]=(tot[k]||0)+it.s[k]});
  for(const k in tot){const f=1+tot[k]/100;if(k=="mh"){u.mh=Math.round(u.mh*f);u.hp=u.mh}else u[k]=Math.round(u[k]*f)}
  u.itn=nm.join(" · ");return u}
@@ -462,9 +467,9 @@ function ipm(){const [i,j]=ITP,t=S.team[i];if(!t)return cm2();const cur=t.it&&t.
  const l=ITEMS.filter(it=>(S.it[it.id]||0)>0||it.id==cur).sort(itSort);
  const tot=(t.it||[]).filter(Boolean).map(itOf).filter(Boolean);
  box().innerHTML=`<div class="mb pm"><h2>🎒 Objet ${j+1}/2</h2><p>${c.n}${t.sh?" ✨":""}</p>${tot.length?`<p class="hint">Équipé : ${tot.map(x=>x.e+" "+x.name).join(" · ")}</p>`:""}
- ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0?"":"disabled"} onclick="ie('${it.id}')">Équiper · ×${itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
+ ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0&&itOk(it,t.n)?"":"disabled"} onclick="ie('${it.id}')">${itOk(it,t.n)?"Équiper · ×"+itFree(it.id):"Cartes "+it.only+" uniquement"}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
  <div class="fl">${l.length?"":`<button onclick="cm2();SHT='item';tab('shop')">🛒 Aller au shop</button>`}<button onclick="cm2()">Fermer</button></div></div>`}
-function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0)return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
+function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0||!itOk(itOf(id),t.n))return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
 function ir(){const [i,j]=ITP,t=S.team[i];if(t&&t.it){t.it[j]=null}save();sfx("click");cm2();render()}
 function tr(){S.team[PICK]=null;save();cm2();render()}
 const VC={fire:"#ff7a2f",bolt:"#ffe84a",saber:"#ffd34a",staff:"#ffffff",bomb:"#ff9a3c",boom:"#ff4a1c"};
