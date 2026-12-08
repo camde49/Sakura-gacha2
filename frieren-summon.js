@@ -22,7 +22,7 @@ const isF=r=>!!(r&&r.some(c=>c.n=="Frieren"));
 const FRA=window.FRIEREN_AUDIO;let FRB=null,FRD=0;
 function fpre(){const a=ac();if(!a||FRD||!FRA)return;FRD=1;try{const s=atob(FRA.split(",")[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);a.decodeAudioData(u.buffer,b=>{FRB=b},()=>{FRD=0})}catch(e){FRD=0}}
 document.addEventListener("pointerdown",fpre,{once:true});
-function fvPlay(wait,off){const a=ac();if(!a||mute||!FRB||off>=FRB.duration)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=FRB;s.connect(g);g.connect(a.destination);s.start(a.currentTime+wait,off);reg(s)}
+function fvPlay(wait,off){const a=ac();if(!a||mute||!FRB||off>=FRB.duration)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=FRB;s.connect(g);g.connect((a.mg||a.destination));s.start(a.currentTime+wait,off);reg(s)}
 
 /* ---------- géométrie : 6 cercles en ellipse autour du booster ---------- */
 const RX=.37,RY=.47,CDm=.36;                       /* rayons de l'ellipse et diamètre d'un cercle (fractions de --ms) */
