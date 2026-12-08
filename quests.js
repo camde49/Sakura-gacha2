@@ -183,12 +183,23 @@ function badge(){const e=document.getElementById("qbd");if(!e)return;const n=cla
 
 /* ---------- Notifications ---------- */
 let TQ=[],TB=0;
+/* Pendant un combat, les notifications sont retenues (elles masquaient la barre de tours et les PV) ;
+   à la fin du combat elles s'affichent, regroupées en une seule s'il y en a plusieurs. */
+const inBattle=()=>{try{return typeof B!="undefined"&&!!B&&!B.over&&TAB=="bt"}catch(e){return false}};
 function toast(ic,ti,tx,rw){TQ.push({ic,ti,tx,rw});if(!TB)nextToast()}
-function nextToast(){const t=TQ.shift();if(!t){TB=0;return}TB=1;
+function nextToast(){
+ if(inBattle()||!TQ.length){TB=0;return}
+ let t;
+ if(TQ.length>2){const l=TQ.splice(0,TQ.length),n=l.length,names=l.slice(0,3).map(x=>x.tx).join(" · ")+(n>3?" …":"");
+  t={ic:"🏆",ti:n+" notifications",tx:names,rw:"Récompenses à récupérer dans l’onglet Quêtes"}}
+ else t=TQ.shift();
+ TB=1;
  let e=document.getElementById("qtoast");if(!e){e=document.createElement("div");e.id="qtoast";document.body.appendChild(e)}
  e.innerHTML=`<i>${t.ic}</i><div><b>${t.ti}</b><span>${t.tx}</span>${t.rw?`<em>${t.rw}</em>`:""}</div>`;e.className="show";
  try{tone(880,0,.1,"triangle",.09);tone(1320,.09,.16,"triangle",.09)}catch(x){}
  setTimeout(()=>{e.className="";setTimeout(nextToast,350)},2600)}
+/* reprend l'affichage des notifications retenues dès que le combat est fini */
+setInterval(()=>{if(!TB&&TQ.length&&!inBattle())nextToast()},500);
 
 /* ---------- Affichage ---------- */
 function card(k,df,e){const p=Math.min(e.p,df.g),ok=e.p>=df.g;
