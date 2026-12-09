@@ -1,0 +1,123 @@
+/* =====================================================================
+   PROFIL JOUEUR — bouton en haut à gauche, fenêtre de profil, customisation
+   Chargé par accounts-ui.js (donc APRÈS game.js & co), qui réaffiche ensuite le jeu.
+   Ne modifie game.js que par « enveloppes » : hdr() (barre du haut) et shopHTML() (onglet Customisation).
+   Données du joueur : S.prof = { ic, bn, fav:{n,sh}, team:[4 × {n,sh}|null] } et S.cus = { idCustom:1 }
+   (tout est dans S, donc enregistré par save() et inclus dans le code de sauvegarde 💾).
+
+   AJOUTER UNE CUSTOM PLUS TARD (icône ou bannière) :
+     SGCUS.icons.push({id:"sakura",n:"Sakura",bg:"url(assets/images/x.webp) center/cover",g:"",free:0});
+     SGCUS.banners.push({id:"nuit",n:"Nuit",bg:"url(assets/images/y.webp) center/cover",free:0});
+   Elle apparaît verrouillée 🔒 tant que S.cus["sakura"] n'est pas à 1 (à donner depuis le shop).
+   ===================================================================== */
+(function(){
+const A=window.SG_ACCOUNT||{name:"Joueur"};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const clk=()=>{try{sfx("click")}catch(e){}};
+
+/* ---------- Customisation : couleurs de base (gratuites) ---------- */
+const PAL=[["red","Rouge","#d6383f"],["pink","Rose","#ff6fa8"],["orange","Orange","#ff9a3d"],["yellow","Jaune","#ffcf4a"],
+ ["green","Vert","#2fbf71"],["blue","Bleu","#3d8bff"],["purple","Violet","#9b5cff"],["black","Noir","#2b2b3a"],["white","Blanc","#f2f2f7"]];
+const dk=c=>`color-mix(in srgb,${c} 55%,#000)`;
+const SGCUS=window.SGCUS={
+ icons:PAL.map(([id,n,c])=>({id,n,bg:c,free:1})),
+ banners:PAL.map(([id,n,c])=>({id,n,bg:`linear-gradient(135deg,${c},${dk(c)})`,free:1}))};
+const owned=x=>!!(x.free||(S.cus&&S.cus[x.id]));
+const find=(l,id)=>l.find(x=>x.id==id&&owned(x))||l[0];
+const DEF_IC="red",DEF_BN="pink";
+
+/* ---------- Données du profil (toujours normalisées) ---------- */
+function P(){
+ const p=(S.prof&&typeof S.prof=="object")?S.prof:(S.prof={});
+ p.ic=p.ic||DEF_IC;p.bn=p.bn||DEF_BN;
+ if(!Array.isArray(p.team))p.team=[];
+ while(p.team.length<4)p.team.push(null);p.team.length=4;
+ if(!S.cus||typeof S.cus!="object")S.cus={};
+ return p}
+const card=x=>{if(!x||!x.n)return null;const c=POOL.find(q=>q.n==x.n);if(!c)return null;
+ return(x.sh?(S.sh[c.n]||0)>0:cnt(c.n,0)>0)?{...c,sh:x.sh?1:0}:null};
+const ic=()=>find(SGCUS.icons,P().ic),bn=()=>find(SGCUS.banners,P().bn);
+const glyph=i=>i.g!==undefined?i.g:"👤";
+
+/* ---------- Statistiques ---------- */
+const W={N:1,R:2,SR:4,SSR:8,UR:15,LR:30,SEC:50};
+function stats(){
+ const L=POOL.filter(c=>c.r!="SEC"||S.col[c.n]),own=L.filter(c=>S.col[c.n]>0),
+  tot=POOL.reduce((s,c)=>s+(+S.col[c.n]||0),0),shT=POOL.reduce((s,c)=>s+(+S.sh[c.n]||0),0),shU=POOL.filter(c=>S.sh[c.n]>0).length,
+  /* Niveau : chaque carte différente rapporte de l'XP selon sa rareté (×2 si tu la possèdes en shiny), 10 XP = 1 niveau */
+  xp=own.reduce((s,c)=>s+(W[c.r]||1)*(S.sh[c.n]>0?2:1),0);
+ return{tot,uni:own.length,all:L.length,shT,shU,xp,lv:1+Math.floor(xp/10),pr:xp%10*10}}
+
+/* ---------- Barre du haut : bouton Profil à gauche, 🔊 et 💾 à droite ---------- */
+const _hdr=hdr;
+hdr=function(){
+ const h=_hdr(),m=h.match(/^<div class="top"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/div>([\s\S]*)$/);
+ if(!m)return h;
+ const i=ic(),dis=lk()?" disabled":"";
+ return `<div class="top ptop"><button id="pbtn" class="pbtn" aria-label="Profil" onclick="profOpen()"${dis} style="background:${i.bg}">${glyph(i)}</button>`+
+  `<div class="pcur"><small>${esc(A.name)}</small>${m[1]}</div><span class="pact">${m[2]}</span></div>${m[3]}`};
+function pbtn(){const b=document.getElementById("pbtn");if(b){const i=ic();b.style.background=i.bg;b.textContent=glyph(i)}}
+
+/* ---------- Fenêtre de profil ---------- */
+const avatar=(i,cl)=>`<span class="pav ${cl||""}" style="background:${i.bg}">${glyph(i)}</span>`;
+function head(){return `<div class="pbn" style="background:${bn().bg}">${avatar(ic())}</div>`}
+function profOpen(){clk();draw()}
+function draw(){
+ const p=P(),s=stats(),f=card(p.fav);
+ const tm=p.team.map((t,j)=>{const c=card(t);
+  return c?`<div onclick="profPick(${j})">${kard(c,0,"")}</div>`:`<div class="slot" onclick="profPick(${j})">＋</div>`}).join("");
+ box().innerHTML=`<div class="mb pm prof">${head()}
+  <h2 class="pnm">${esc(A.name)}</h2>
+  <div class="plv"><b>Niveau ${s.lv}</b><div class="pxb"><i style="width:${s.pr}%"></i></div><small>${s.xp%10}/10 XP vers le niveau ${s.lv+1}</small></div>
+  <div class="pst"><span><b>${s.tot}</b>🃏 Cartes<small>${s.uni}/${s.all} différentes</small></span><span><b>${s.shT}</b>✨ Shiny<small>${s.shU} différent${s.shU>1?"s":""}</small></span></div>
+  <h3>⭐ Carte préférée</h3>
+  ${f?`<div class="big pfav" onclick="profPick('f')">${kard(f,0,"")}</div>`:`<div class="slot pfav0" onclick="profPick('f')">＋<small>Choisir ma carte préférée</small></div>`}
+  <h3>⚔️ Mon équipe <small class="hint">(affichage uniquement)</small></h3>
+  <div class="team">${tm}</div>
+  <div class="fl"><button onclick="profCus()">🎨 Personnaliser</button><button onclick="sgAcc()">⚙️ Compte</button></div>
+  <div class="fl"><button onclick="cm2()">Fermer</button></div></div>`}
+
+/* ---------- Choix d'une carte (favorite = 'f', équipe = 0..3) ---------- */
+let PRS=null,PRL=[];
+function plist(slot){
+ const o=["SEC","LR","UR","SSR","SR","R","N"],t=P().team,
+  used=new Set(slot=="f"?[]:t.map((x,j)=>x&&j!==slot?x.n+"|"+(x.sh?1:0):null).filter(Boolean)),l=[];
+ POOL.forEach(c=>{if(cnt(c.n,0)>0&&!used.has(c.n+"|0"))l.push({...c,sh:0});if(cnt(c.n,1)>0&&!used.has(c.n+"|1"))l.push({...c,sh:1})});
+ return l.sort((a,b)=>o.indexOf(a.r)-o.indexOf(b.r)||(a.b||0)-(b.b||0)||b.sh-a.sh)}
+function profPick(slot){clk();PRS=slot;PRL=plist(slot);const cur=slot=="f"?P().fav:P().team[slot];
+ box().innerHTML=`<div class="mb pm"><h2>${slot=="f"?"⭐ Carte préférée":"⚔️ Équipe · emplacement "+(slot+1)}</h2>
+  ${PRL.length?`<p class="hint">Touche une carte pour la choisir</p><div class="grid pgr">${PRL.map((c,i)=>`<div onclick="profSet(${i})">${kard(c,0,"")}</div>`).join("")}</div>`:`<p class="hint">Tu ne possèdes aucune carte disponible pour l’instant.</p>`}
+  <div class="fl">${cur?`<button onclick="profClr()">Retirer</button>`:""}<button onclick="profOpen()">← Retour</button></div></div>`}
+function profSet(i){const c=PRL[i];if(!c)return;const v={n:c.n,sh:c.sh?1:0},p=P();
+ if(PRS=="f")p.fav=v;else p.team[PRS]=v;save();clk();draw()}
+function profClr(){const p=P();if(PRS=="f")p.fav=null;else p.team[PRS]=null;save();clk();draw()}
+
+/* ---------- Personnalisation de l'icône et de la bannière ---------- */
+function sw(kind,l,cur){return l.map(x=>owned(x)
+ ?`<button class="sw${x.id==cur?" on":""}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="background:${x.bg}" onclick="profCh('${kind}','${x.id}')">${kind=="ic"?glyph(x):""}</button>`
+ :`<button class="sw lock" title="${esc(x.n)} (verrouillé)" disabled>🔒</button>`).join("")}
+function profCus(){clk();
+ box().innerHTML=`<div class="mb pm prof">${head()}<h2>🎨 Personnaliser</h2>
+  <h3>Icône</h3><div class="psw">${sw("ic",SGCUS.icons,ic().id)}</div>
+  <h3>Bannière</h3><div class="psw bnr">${sw("bn",SGCUS.banners,bn().id)}</div>
+  <p class="hint">Plus d’icônes et de bannières bientôt, à débloquer dans le shop (onglet Customisation).</p>
+  <div class="fl"><button onclick="profOpen()">← Retour</button></div></div>`}
+function profCh(kind,id){const p=P();if(kind=="ic")p.ic=id;else p.bn=id;save();clk();pbtn();profCus()}
+
+Object.assign(window,{profOpen,profPick,profSet,profClr,profCus,profCh});
+
+/* ---------- Shop : nouvel onglet « Customisation » (vide pour le moment) ---------- */
+const _shop=shopHTML;
+shopHTML=function(){
+ const cus=SHT=="cus",tb=`<button class="${cus?"on":""}" onclick="shSub('cus')">🖌️<br>Customisation</button>`;
+ let h;
+ if(cus){SHT="skin";try{h=_shop()}finally{SHT="cus"}}else h=_shop();
+ const K='</div><p class="hint">',a=h.indexOf(K);
+ if(a<0)return h;
+ let hd=h.slice(0,a);
+ if(cus)hd=hd.replace(/class="on"/g,'class=""');
+ hd+=tb;
+ if(!cus)return hd+h.slice(a);
+ const e=h.indexOf("</p>",a),f=h.lastIndexOf('<div class="fl">');
+ return hd+h.slice(a,e+4)+`<div class="shempty"><span>🖌️</span>Aucune customisation pour le moment.<br>Les icônes et bannières arrivent bientôt !</div>`+(f>e?h.slice(f):"")};
+})();
