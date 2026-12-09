@@ -2,7 +2,7 @@
    Surcharge cl() (liste affichée, utilisée aussi par op(i) pour ouvrir une carte)
    et la branche « cartes » de renderTab(). Le reste du jeu n'est pas modifié. */
 let cfQ="",cfR=[],cfB=-1,cfO="all",cfS="def",cfOpen=false;
-const CF_RK=["N","R","SR","SSR","UR","LR","SEC"],CF_ORD=["SEC","LR","UR","SSR","SR","R","N"];
+const CF_RK=["N","R","SR","SSR","UR","LR","SEC","Special"],CF_ORD=["Special","SEC","LR","UR","SSR","SR","R","N"];
 const CF_SORTS=[["def","Par booster"],["rar","Par rareté"],["az","Nom A → Z"],["za","Nom Z → A"],["qty","Plus d’exemplaires"]];
 const cfN=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const cfE=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -10,7 +10,7 @@ const cfClick=()=>{try{sfx("click")}catch(e){}};
 function cfAct(){return(cfQ.trim()?1:0)+(cfR.length?1:0)+(cfB>=0?1:0)+(cfO!="all"?1:0)+(cfS!="def"?1:0)}
 
 cl=function(){
- let l=POOL.filter(c=>c.r!="SEC"||S.col[c.n]);
+ let l=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]);
  if(FIL=="sh")l=l.filter(c=>S.sh[c.n]).map(c=>({...c,sh:1}));
  const q=cfN(cfQ.trim());
  if(q)l=l.filter(c=>cfN(c.n).includes(q));
@@ -29,8 +29,8 @@ cl=function(){
  return l.sort(by[cfS]||by.def)};
 
 function cfPanel(){
- const hasSec=POOL.some(c=>c.r=="SEC"&&S.col[c.n]);
- const chips=CF_RK.filter(r=>r!="SEC"||hasSec).map(r=>`<button class="cfc${cfR.includes(r)?" on":""}${r=="SEC"?" sec":""}" style="--rc:${R[r].c}" onclick="cfT('${r}')">${r}</button>`).join("");
+ const hasSec=POOL.some(c=>["SEC","Special"].includes(c.r)&&S.col[c.n]);
+ const chips=CF_RK.filter(r=>!["SEC","Special"].includes(r)||hasSec).map(r=>`<button class="cfc${cfR.includes(r)?" on":""}${r=="SEC"||r=="Special"?" sec":""}" style="--rc:${R[r].c}" onclick="cfT('${r}')">${r}</button>`).join("");
  const ow=[["all","Toutes"],["own","Possédées"],["miss","Manquantes"]].map(([k,t])=>`<button class="${cfO==k?"on":""}" onclick="cfOw('${k}')">${t}</button>`).join("");
  const bs=`<option value="-1">Tous les boosters</option>`+BN.map((b,i)=>`<option value="${i}"${cfB==i?" selected":""}>${cfE(b.n)}</option>`).join("");
  const so=CF_SORTS.map(([k,t])=>`<option value="${k}"${cfS==k?" selected":""}>${t}</option>`).join("");
@@ -63,5 +63,5 @@ function cfRz(){cfClick();cfQ="";cfR=[];cfB=-1;cfO="all";cfS="def";cfRe()}
 const cfOrig=renderTab;
 renderTab=function(){
  if(!(TAB=="col"&&COLT!="item"))return cfOrig();
- const L=POOL.filter(c=>c.r!="SEC"||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
+ const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
  document.getElementById("w").innerHTML=hdr()+`<h3>Collection · ${own}/${L.length}</h3>${colTabs()}<div class="fl"><button class="${FIL=="all"?"on":""}" onclick="fl('all')">Toutes</button><button class="${FIL=="sh"?"on":""}" onclick="fl('sh')">✨ Shiny (${ns})</button><button style="background:#1faa6b;color:#fff" onclick="SMSG='';dm()">♻️ Vendre doublons</button></div><div id="cfbox"><div class="cf">${cfBar()}</div><div id="cfres">${cfGrid()}</div></div>`};

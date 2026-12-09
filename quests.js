@@ -52,8 +52,8 @@ const WQ=[
 
 /* ---------- Succès (une seule fois chacun) ---------- */
 const st=k=>(S.q&&S.q.st&&S.q.st[k])||0;
-const owned=()=>POOL.filter(c=>c.r!=="SEC"&&S.col[c.n]).length;
-const total=()=>POOL.filter(c=>c.r!=="SEC").length;
+const owned=()=>POOL.filter(c=>c.r!=="SEC"&&c.r!=="Special"&&S.col[c.n]).length;
+const total=()=>POOL.filter(c=>c.r!=="SEC"&&c.r!=="Special").length;
 const shinies=()=>Object.keys(S.sh||{}).filter(n=>S.sh[n]>0).length;
 const floors=()=>Object.values(S.tw||{}).reduce((a,b)=>a+(+b||0),0);
 const teamN=()=>(S.team||[]).filter(Boolean).length;

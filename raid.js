@@ -326,7 +326,7 @@ KITS.Spiegel={mh:90,atk:60,spa:95,def:55,sdf:70,spd:65,ps:["spm"],mv:[
  {k:2,t:"s",nm:"Miroir infini",pw:Math.round(260*.6),aoe:9,wall:1,vfx:"frstorm",pre:1,ds:"Inflige 260 % de l’attaque spéciale à tous les ennemis (remplacée par la technique copiée)"}]};
 BAL.Spiegel={cd:3,nd:140};
 ALT["Spiegel"]="🔷";
-if(!POOL.some(c=>c.n=="Spiegel"))POOL.push({n:"Spiegel",e:"💎",r:"SEC",a:10,h:10,b:1,s:"🔷",kit:1});
+if(!POOL.some(c=>c.n=="Spiegel"))POOL.push({n:"Spiegel",e:"💎",r:"Special",a:10,h:10,b:1,s:"🔷",kit:1});
 const _roll=roll;
 roll=function(){const c=POOL.find(x=>x.n=="Spiegel"),i=c?POOL.indexOf(c):-1;if(i>=0)POOL.splice(i,1);
  try{return _roll.apply(this,arguments)}finally{if(i>=0)POOL.splice(i,0,c)}};

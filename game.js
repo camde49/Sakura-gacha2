@@ -1,5 +1,5 @@
 
-const R={N:{c:"#9aa3b2",w:54.4},R:{c:"#4da3ff",w:30},SR:{c:"#c36bff",w:11},SSR:{c:"#ffcf4a",w:3},UR:{c:"#ff5ad1",w:1},LR:{c:"#6b6b78",p:"#b3122b",w:.5},SEC:{c:"#fff",p:"#fff",w:.1}};
+const R={N:{c:"#9aa3b2",w:54.4},R:{c:"#4da3ff",w:30},SR:{c:"#c36bff",w:11},SSR:{c:"#ffcf4a",w:3},UR:{c:"#ff5ad1",w:1},LR:{c:"#6b6b78",p:"#b3122b",w:.5},SEC:{c:"#fff",p:"#fff",w:.1},Special:{c:"#2ff3e0",p:"#ff5ad1",w:0}};
 const POOL=[
 {n:"Luna",k:"Chibi Ninja",e:"📋",r:"N",a:1,h:2,kit:1},{n:"Sena",e:"⚖️",r:"N",a:1,h:3,kit:1},
 {n:"Keith",e:"⚔️",r:"N",a:2,h:1,kit:1},{n:"Grenouille géante",e:"🐸",r:"N",a:2,h:2,kit:1},
@@ -312,7 +312,7 @@ function kard(c,i,x){return `<div class="k ${c.r} ${x||""}${c.n=="Wolbach"?" wb"
 function bnr(){const b=BN[BST];return `<div class="ban${b.i?" cov "+b.i:""}"${b.i?"":` style="background:linear-gradient(160deg,${b.c[0]},${b.c[1]})"`}><button class="ar" onclick="bs(-1)">◀</button><div>${b.i?`<span class="bnm${b.n.length>20?" lg":""}">Booster ${b.n}</span><small>${BST+1}/${BN.length}</small>`:`${b.e}<small>Booster ${b.n} · ${BST+1}/${BN.length}</small>`}</div><button class="ar" onclick="bs(1)">▶</button></div>`}
 function render(res,fake){
  if(TAB!="gacha")return renderTab();
- const order=["LR","UR","SSR","SR","R","N"],own=POOL.filter(c=>c.r!="SEC"&&S.col[c.n]).length,tot=POOL.filter(c=>c.r!="SEC").length,best=res?[...res].sort((a,b)=>Object.keys(R).indexOf(b.r)-Object.keys(R).indexOf(a.r))[0].r:"N";
+ const order=["LR","UR","SSR","SR","R","N"],own=POOL.filter(c=>c.r!="SEC"&&c.r!="Special"&&S.col[c.n]).length,tot=POOL.filter(c=>c.r!="SEC"&&c.r!="Special").length,best=res?[...res].sort((a,b)=>Object.keys(R).indexOf(b.r)-Object.keys(R).indexOf(a.r))[0].r:"N";
  const SHN=!!(res&&res.some(c=>c.sh));const W=isW(res),M=!W&&isM(res);D=SKIP?0:(W?WT:M?MT:TM(fake,SHN));
  const coll=[...POOL].filter(c=>c.r!="SEC").sort((a,b)=>order.indexOf(a.r)-order.indexOf(b.r))
   .map(c=>kard(c,0,S.col[c.n]?"":"lock")).join("");
@@ -328,11 +328,11 @@ render();
 function tab(t){if(lk()&&t!="bt"){sfx("no");return}sfx("click");TAB=t;cm2();render()}
 function hdr(){const t=(k,l)=>`<button class="${TAB==k?"on":""}" ${lk()&&k!="bt"?" disabled":""} onclick="tab('${k}')">${l.replace(" ","<br>")}</button>`;
  return `<div class="top"><span>💎 ${S.d} · 💚 ${S.em||0}</span><span><button onclick="vm()">${mute?"🔇":"🔊"}</button> <button onclick="bk()">💾</button>${ADM()?` <button onclick="free()">+1000 💎 (test)</button>`:""}</span></div><div class="tabs">${t("gacha","🎴 Gacha")}${t("col","📚 Collection")}${t("team","⚔️ Team")}${t("shop","🛒 Shop")}${t("bt","🥊 Combat")}</div>`}
-function cl(){const o=["SEC","LR","UR","SSR","SR","R","N"],l=POOL.filter(c=>c.r!="SEC"||S.col[c.n]).sort((a,b)=>(a.b||0)-(b.b||0)||o.indexOf(a.r)-o.indexOf(b.r));
+function cl(){const o=["Special","SEC","LR","UR","SSR","SR","R","N"],l=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]).sort((a,b)=>(a.b||0)-(b.b||0)||o.indexOf(a.r)-o.indexOf(b.r));
  return FIL=="sh"?l.filter(c=>S.sh[c.n]).map(c=>({...c,sh:1})):l}
 function fl(f){sfx("click");FIL=f;render()}
 function renderTab(){
- const L=POOL.filter(c=>c.r!="SEC"||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
+ const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
  let h=hdr();
  if(TAB=="col"&&COLT=="item"){h+=itemsHTML()}else if(TAB=="col"){
   const l=cl();
@@ -352,7 +352,7 @@ function teamHTML(){
  const T=S.team,cs=T.map(t=>t&&POOL.find(c=>c.n==t.n));
  return `<h3>Ton équipe</h3><div class="team">${T.map((t,i)=>cs[i]?`<div class="tm"><div onclick="pk2(${i})">${kard({...cs[i],sh:t.sh},0,"")}</div><div class="its">${[0,1].map(j=>{const id=t.it&&t.it[j],it=id&&itOf(id);return `<button class="is${it?" on":""}" onclick="pi(${i},${j})">${it?it.e:"＋"}</button>`}).join("")}</div></div>`:`<div class="slot" onclick="pk2(${i})">＋</div>`).join("")}</div><p class="hint">Touche un emplacement pour choisir une carte (4 maximum) · les cases sous chaque carte servent à équiper des objets 🎒.</p>`}
 
-const EMV={N:1,R:3,SR:10,SSR:40,UR:150,LR:600,SEC:1500},emP=(c,sh)=>EMV[c.r]*(sh?5:1);
+const EMV={N:1,R:3,SR:10,SSR:40,UR:150,LR:600,SEC:1500,Special:2500},emP=(c,sh)=>EMV[c.r]*(sh?5:1);
 let CONF=0,SMSG="";
 const cnt=(n,sh)=>sh?(S.sh[n]||0):Math.max(0,(S.col[n]||0)-(S.sh[n]||0));
 function doSell(c,sh,q){if(q<=0||q>cnt(c.n,sh))return 0;const g=emP(c,sh)*q;
@@ -363,7 +363,7 @@ function coin(){tone(1250,0,.08,"triangle",.1);tone(1700,.07,.14,"triangle",.1)}
 function sellN(q){const c=SEL,sh=!!c.sh,n=cnt(c.n,sh),k=q=="d"?n-1:q;if(k<=0)return;
  if(k>=n&&!CONF){CONF=1;SMSG="";return md()}
  const g=doSell(c,sh,k);CONF=0;SMSG=`+${g} 💚 (${k} carte${k>1?"s":""} vendue${k>1?"s":""})`;save();coin();render();md()}
-function dupList(){const o=["SEC","LR","UR","SSR","SR","R","N"],r={};
+function dupList(){const o=["Special","SEC","LR","UR","SSR","SR","R","N"],r={};
  POOL.forEach(c=>{const d=cnt(c.n,0)-1;if(d>0){const x=r[c.r]||(r[c.r]={k:0,g:0});x.k+=d;x.g+=d*emP(c,0)}});
  return o.filter(k=>r[k]).map(k=>({r:k,...r[k]}))}
 function dm(){sfx("click");const l=dupList(),tot=l.reduce((s,x)=>s+x.g,0),nb=l.reduce((s,x)=>s+x.k,0);
@@ -427,7 +427,7 @@ function cm2(){CONF=0;SMSG="";dc();const m=document.getElementById("md");if(m)m.
 function pk2(i){sfx("click");PICK=i;pkQ="";pm()}
 /* --- Choix d'une carte pour l'équipe : recherche, filtres de rareté, tri, stats visibles --- */
 let pkQ="",pkR=[],pkS="rar",pkH="all";
-const pkO=["SEC","LR","UR","SSR","SR","R","N"],PKC={};
+const pkO=["Special","SEC","LR","UR","SSR","SR","R","N"],PKC={};
 const pkSorts=[["rar","Rareté"],["az","Nom A → Z"],["qty","Plus d’exemplaires"],["hp","PV"],["atk","Attaque"],["spd","Vitesse"]];
 const pkN=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function pkSt(c){const k=c.n+"|"+(c.sh?1:0);if(!PKC[k]){const u=mkU(c,"p",c.sh?1:0);PKC[k]={hp:u.mh,atk:Math.max(u.atk,u.spa),spd:u.spd}}return PKC[k]}
@@ -442,7 +442,7 @@ function pkList(){let l=pkAll();const q=pkN(pkQ.trim());
   hp:(a,b)=>pkSt(b).hp-pkSt(a).hp||az(a,b),atk:(a,b)=>pkSt(b).atk-pkSt(a).atk||az(a,b),spd:(a,b)=>pkSt(b).spd-pkSt(a).spd||az(a,b)};
  return l.sort(by[pkS]||by.rar)}
 function pkBar(){const av=pkAll(),hasSh=av.some(c=>c.sh);
- const chips=pkO.filter(r=>av.some(c=>c.r==r)).map(r=>`<button class="${pkR.includes(r)?"on":""}${r=="SEC"?" sec":""}" style="--rc:${R[r].c}" onclick="pkT('${r}')">${r}<b>${av.filter(c=>c.r==r).length}</b></button>`).join("");
+ const chips=pkO.filter(r=>av.some(c=>c.r==r)).map(r=>`<button class="${pkR.includes(r)?"on":""}${r=="SEC"||r=="Special"?" sec":""}" style="--rc:${R[r].c}" onclick="pkT('${r}')">${r}<b>${av.filter(c=>c.r==r).length}</b></button>`).join("");
  const so=pkSorts.map(([k,t])=>`<option value="${k}"${pkS==k?" selected":""}>${t}</option>`).join("");
  const seg=hasSh?`<div class="pkseg">${[["all","Toutes"],["n","Normales"],["sh","✨"]].map(([k,t])=>`<button class="${pkH==k?"on":""}" onclick="pkHs('${k}')">${t}</button>`).join("")}</div>`:"";
  const act=(pkQ.trim()?1:0)+(pkR.length?1:0)+(pkH!="all"?1:0);

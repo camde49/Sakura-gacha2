@@ -82,9 +82,9 @@ const ic=()=>find(SGCUS.icons,P().ic),bn=()=>find(SGCUS.banners,P().bn);
 const glyph=i=>i.g!==undefined?i.g:"👤";
 
 /* ---------- Statistiques ---------- */
-const W={N:1,R:2,SR:4,SSR:8,UR:15,LR:30,SEC:50};
+const W={N:1,R:2,SR:4,SSR:8,UR:15,LR:30,SEC:50,Special:80};
 function stats(){
- const L=POOL.filter(c=>c.r!="SEC"||S.col[c.n]),own=L.filter(c=>S.col[c.n]>0),
+ const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]>0),
   tot=POOL.reduce((s,c)=>s+(+S.col[c.n]||0),0),shT=POOL.reduce((s,c)=>s+(+S.sh[c.n]||0),0),shU=POOL.filter(c=>S.sh[c.n]>0).length,
   /* Niveau : chaque carte différente rapporte de l'XP selon sa rareté (×2 si tu la possèdes en shiny), 10 XP = 1 niveau */
   xp=own.reduce((s,c)=>s+(W[c.r]||1)*(S.sh[c.n]>0?2:1),0);
@@ -122,7 +122,7 @@ function draw(){
 /* ---------- Choix d'une carte (favorite = 'f', équipe = 0..3) ---------- */
 let PRS=null,PRL=[];
 function plist(slot){
- const o=["SEC","LR","UR","SSR","SR","R","N"],t=P().team,
+ const o=["Special","SEC","LR","UR","SSR","SR","R","N"],t=P().team,
   used=new Set(slot=="f"?[]:t.map((x,j)=>x&&j!==slot?x.n+"|"+(x.sh?1:0):null).filter(Boolean)),l=[];
  POOL.forEach(c=>{if(cnt(c.n,0)>0&&!used.has(c.n+"|0"))l.push({...c,sh:0});if(cnt(c.n,1)>0&&!used.has(c.n+"|1"))l.push({...c,sh:1})});
  return l.sort((a,b)=>o.indexOf(a.r)-o.indexOf(b.r)||(a.b||0)-(b.b||0)||b.sh-a.sh)}

@@ -62,6 +62,9 @@ h3{margin:14px 0 8px;font-size:15px}
 .LR small{color:#ddd}
 .SEC{background:linear-gradient(160deg,#fff,#dde4ff);color:#222;border-color:#fff;animation:pop .45s both,glowS 1.2s ease-in-out infinite alternate}
 .SEC small{color:#556}
+.Special{background:linear-gradient(160deg,#0b3b45,#2a1450 55%,#0b3b45);color:#e9fffd;border-color:#2ff3e0;animation:pop .45s both,glowP 1.3s ease-in-out infinite alternate}
+.Special small{color:#bff}
+@keyframes glowP{from{box-shadow:0 0 10px 2px #2ff3e0}to{box-shadow:0 0 26px 8px #ff5ad1}}
 @keyframes glowL{to{box-shadow:0 0 0 1px #bbb,0 0 22px 5px #b3122b}}
 @keyframes glowS{from{box-shadow:0 0 10px 2px var(--g1,#fff)}to{box-shadow:0 0 26px 8px var(--g2,#bfe3ff)}}
 .res.LR{animation:out .6s cubic-bezier(.2,1.2,.4,1) both,glowL 1.4s ease-in-out infinite alternate}
@@ -88,7 +91,7 @@ h3{margin:14px 0 8px;font-size:15px}
 .mb.pm .grid{width:100%}
 .big{width:200px}
 .big .k{font-size:14px}.big .k i{font-size:84px}.big .k b{font-size:20px}.big .k small{font-size:15px}.big .k em{font-size:15px}
-.big .k:not(.LR):not(.SEC){color:var(--tx)}
+.big .k:not(.LR):not(.SEC):not(.Special){color:var(--tx)}
 .ban{display:flex;align-items:center;justify-content:space-between;color:#fff}
 .ar{background:rgba(0,0,0,.3);color:#fff;font-size:18px;padding:10px 14px;border-radius:50%}
 .row1{margin-bottom:6px}.row1 button{width:100%;background:var(--pn);color:var(--tx);font-size:14px}
@@ -571,7 +574,7 @@ h3{margin:14px 0 8px;font-size:15px}
 .itrow{border-left:4px solid var(--rc,#9aa3b2)}
 .itrow .irb{margin-left:2px}
 .itt.SSR,.itc.SSR,.itt.UR,.itc.UR{box-shadow:0 0 14px 0 var(--rc),inset 0 0 16px -6px var(--rc)}
-.itt.LR,.itc.LR{box-shadow:0 0 16px 1px var(--rc),inset 0 0 18px -6px var(--rc)}
+.itt.Special,.itc.Special,.itt.LR,.itc.LR{box-shadow:0 0 16px 1px var(--rc),inset 0 0 18px -6px var(--rc)}
 
 /* ===== Intro d'attaque ultime ===== */
 .uif{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;--is:min(34vw,168px,24vh);--bh:min(32vh,260px);animation:ufIn .15s both}
