@@ -42,6 +42,7 @@ window.drOpen=function(){
   ${MSG?`<p class="drm">${MSG}</p>`:""}
   ${ok?`<button class="shb drg1" onclick="drClaim()">Réclamer · ${txt(rew(n))}</button>`:`<p class="hint" style="text-align:center">✅ Récompense du jour réclamée · prochaine dans <b>${dur(nextReset()-Date.now())}</b></p>`}</div>`;
  o.className="drov";
+ o.onclick=e=>{if(e.target===o)drClose()};
 };
 window.drClose=function(){const o=document.getElementById("drov");if(o)o.remove();MSG="";try{render()}catch(e){}};
 
