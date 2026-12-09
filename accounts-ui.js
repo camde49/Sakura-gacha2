@@ -1,6 +1,6 @@
 /* Gestion du compte — chargé après combat-ui.js.
    Le bouton « compte » n'est plus dans l'en-tête : il est maintenant dans la fenêtre de profil (bouton ⚙️ Compte, voir profile.js).
-   Ici : fenêtre de compte (déconnexion / changement de compte / suppression) + chargement de profile.js. */
+   Ici : fenêtre de compte (déconnexion / changement de compte / suppression) + chargement de profile.js et rules.js. */
 (function(){
 const A=window.SG_ACCOUNT||{name:"?"};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -13,11 +13,11 @@ window.sgDel=function(){clk();
  box().innerHTML=`<div class="mb pm"><h2>Supprimer ce compte ?</h2><p>Le compte « ${esc(A.name)} » et toute sa sauvegarde seront effacés de cet appareil. Pense à copier ton code de sauvegarde 💾 avant si tu veux pouvoir le récupérer.</p><div class="fl"><button style="background:#d6383f" onclick="sgDelOk()">Supprimer définitivement</button><button onclick="cm2()">Annuler</button></div></div>`};
 window.sgDelOk=function(){SGAccounts.remove(A.id,true)};
 
-/* Profil joueur : profile.js enveloppe hdr() et shopHTML(), puis on réaffiche le jeu. */
-const s=document.createElement("script");s.src="profile.js";
-s.onload=()=>{try{render()}catch(e){console.error(e)}};
-s.onerror=()=>{console.error("[profil] échec de chargement de profile.js")};
-document.body.appendChild(s);
+/* Modules chargés ici : profile.js (profil joueur : enveloppe hdr() et shopHTML()) et rules.js (plafond de bouclier, soin du boss de raid), puis on réaffiche le jeu. */
+["profile.js","rules.js"].forEach(f=>{const s=document.createElement("script");s.src=f;
+ s.onload=()=>{try{render()}catch(e){console.error(e)}};
+ s.onerror=()=>{console.error("[chargement] échec de",f)};
+ document.body.appendChild(s)});
 
 try{render()}catch(e){console.error(e)}
 })();
