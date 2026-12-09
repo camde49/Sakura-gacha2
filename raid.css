@@ -1,0 +1,44 @@
+/* =====================================================================
+   RAID — styles (voir raid.js). Les illustrations sont dans raid-art.css.
+   ===================================================================== */
+.rdb{margin:8px 0;padding:14px;border-radius:18px;border:2px solid #b98cff;background:linear-gradient(160deg,rgba(120,70,220,.38),rgba(30,16,70,.55));box-shadow:0 0 18px rgba(150,100,255,.35)}
+.rdh{display:flex;align-items:center;gap:12px}
+.rdh .rdi{flex:none;width:74px;height:74px;border-radius:14px;border:2px solid #d9c2ff;overflow:hidden;box-shadow:0 0 14px #9a6bff}
+.rdh .rdi .ca{display:block;width:100%;height:100%;margin:0;border-radius:0;background-size:cover}
+.rdh b{display:block;font-size:19px;letter-spacing:.4px}
+.rdh small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.rdcd{font-variant-numeric:tabular-nums;font-weight:800;color:#ffe27a}
+.rdt{display:flex;gap:8px;margin:10px 0 0}
+.rdt span{flex:1;padding:8px 6px;border-radius:12px;background:rgba(0,0,0,.28);text-align:center;font-size:13px;font-weight:700}
+.rdt button{flex:1;background:rgba(255,255,255,.16);color:var(--tx);font-size:13px;padding:8px 6px}
+.rdd{margin:10px 0;padding:12px;border-radius:16px;background:var(--pn);border:2px solid transparent}
+.rdd.easy{border-color:#4cd964}.rdd.normal{border-color:#ffcf4a}.rdd.hard{border-color:#ff5a6e}
+.rdd.done{opacity:.7}
+.rdd h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rdd h4 em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.3)}
+.rdd p{margin:3px 0;font-size:12.5px;line-height:1.4}
+.rdd .rdr{font-size:12px;opacity:.9}
+.rdd .rdp{display:flex;gap:4px;margin:6px 0}
+.rdd .rdp i{flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.2)}
+.rdd .rdp i.on{background:linear-gradient(90deg,#b98cff,#ffe27a);box-shadow:0 0 6px #b98cff}
+.rdd button.go{width:100%;margin-top:6px;font-size:15px;background:linear-gradient(135deg,#8a5cff,#d36bff)}
+.rdd button.go:disabled{background:var(--pn);color:var(--tx)}
+.rdw{margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(255,90,110,.2);border:1px solid rgba(255,120,140,.6);font-size:12.5px;line-height:1.4}
+.rdemp{text-align:center;padding:30px 12px;border-radius:18px;background:var(--pn);font-size:14px;margin:10px 0}
+.rdemp span{display:block;font-size:42px;margin-bottom:6px}
+
+/* ----- cartes Spiegel (copies) pendant le combat ----- */
+.cbt .u.spgu{border-color:#c9a0ff!important;box-shadow:0 0 12px 2px rgba(170,120,255,.75)}
+.cbt .u.spgu>i.ca{filter:saturate(.8) brightness(.95)}
+.cbt .u.spgu::after{background:linear-gradient(115deg,rgba(150,100,255,.22) 0,transparent 40%),linear-gradient(transparent 52%,rgba(8,4,24,.55) 74%,rgba(8,4,24,.92))}
+.cbt .u.spgu .un::before{content:"💎 ";font-size:.9em}
+.cbt .u.spgu .spgs{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:12px;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 48%,rgba(190,150,255,.4) 52%,transparent 65%) 150% 0/250% 100% no-repeat;mix-blend-mode:screen;animation:spgSh 3.2s ease-in-out infinite}
+@keyframes spgSh{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+.cbt .u.spgb{border-color:#ffe27a!important;box-shadow:0 0 18px 4px rgba(190,140,255,.85),0 0 0 2px rgba(255,226,122,.8)}
+.cbt .u.spgb>i.ca{background-position:center 12%}
+
+/* ----- animation « le cristal se transforme » ----- */
+.spgtxt{position:fixed;left:0;right:0;top:34%;z-index:80;text-align:center;pointer-events:none;color:#fff;font-weight:900;letter-spacing:4px;text-transform:uppercase;font-size:clamp(18px,5.6vw,34px);text-shadow:0 0 12px #b98cff,0 0 28px #8a5cff,0 3px 5px #000;animation:spgTx 2.2s ease-out forwards}
+.spgtxt small{display:block;font-size:.4em;letter-spacing:3px;color:#e6d4ff;margin-top:6px}
+@keyframes spgTx{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.spgbg{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(120,70,220,.35),rgba(10,4,30,.78));opacity:0}
