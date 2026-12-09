@@ -768,3 +768,7 @@ h3{margin:14px 0 8px;font-size:15px}
 .vr{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px;text-align:left;font-size:14px;margin:6px 0}
 .vr span{display:flex;justify-content:space-between}
 .vr input[type=range]{width:100%;accent-color:#ff7eb6}
+.bimg2{background-image:url("assets/images/bimg2.webp")}
+.bimg2P{background-image:url("assets/images/bimg2P.webp")}
+.ban.cov.bimg2{background-position:center}
+.bi.bimg2{background-position:22% center}

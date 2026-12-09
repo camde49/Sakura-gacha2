@@ -98,7 +98,7 @@ function vs(k,v){v=Math.max(0,Math.min(1,(+v||0)/100));const e=document.getEleme
  else if(window.setMUV)setMUV(v)}
 function mt(){mute=!mute;try{localStorage.setItem("sg-mute",mute?"1":"0")}catch(e){}if(!mute)sfx("click");render()}
 const CR='<svg class="cr" viewBox="0 0 130 180"><polyline points="65,0 60,40 72,70 58,110 68,150 64,180"/><polyline points="60,40 30,60 10,90"/><polyline points="72,70 105,85 125,120"/><polyline points="58,110 35,135 20,170"/></svg>';
-const BN=[{n:"Konosuba",e:"🌸",i:"bimg0",pk:"bimgP",c:["#ff8ac0","#7b5cff"]},{n:"Frieren : examen des mages de première classe",e:"🔥",i:"bimg1",pk:"bimg1P",c:["#ff9a3c","#c1121f"]},{n:"Abysses",e:"🌊",c:["#3ad1ff","#1d3f9f"]}];
+const BN=[{n:"Konosuba",e:"🌸",i:"bimg0",pk:"bimgP",c:["#ff8ac0","#7b5cff"]},{n:"Frieren : examen des mages de première classe",e:"🔥",i:"bimg1",pk:"bimg1P",c:["#ff9a3c","#c1121f"]},{n:"Solo leveling : Île de Jeju",e:"🌊",i:"bimg2",pk:"bimg2P",c:["#8a5cff","#e0243c"]}];
 [[1,"N","Scharf","🥼",1,2,"✨"],[1,"N","Ehre","🪨",1,3,"✨"],[1,"N","Richter","🎩",2,1,"✨"],[1,"N","Laufen","🥢",2,2,"✨"],
 [1,"R","Kanne","🌿",3,3,"✨"],[1,"R","Lawine","💙",1,6,"✨"],[1,"R","Methode","🩸",3,2,"✨"],
 [1,"SR","Land","🧐",4,3,"✨"],[1,"SR","Wirbel","🧊",4,5,"✨"],[1,"SR","Denken","🧙",5,4,"✨"],
