@@ -3,16 +3,21 @@
    - Collection   : musique de la collection
    - Shop         : musique du shop
    - Combat       : « Combat libre » → combat-libre.mp3 ; « Tours » → tour.mp3 (menus de l'onglet Combat) ;
+                    « Raid » → raid.mp3 (menu du raid) ;
                     quand un combat se lance : une musique tirée au hasard dans BATTLE (jamais deux fois la
                     même d'affilée) pendant tout le combat ; plus de musique sur l'écran de victoire / défaite.
+                    Exception : un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
-  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3"};
+  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",raid:"assets/music/raid.mp3",
+  "raid-spiegel":"assets/music/raid-spiegel.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
  BATTLE.forEach(n=>{SRC[n]="assets/music/"+n+".mp3"});
+ /* musique du combat selon le raid (id du raid → clé de SRC). Un raid absent d'ici utilise la musique de combat aléatoire. */
+ const RAIDM={spiegel:"raid-spiegel"};
  let fB=null,fK=null; // combat en cours (objet B) et musique tirée pour lui
  const FADE=600; // durée du fondu (ms)
  let MV=.5;try{const x=parseFloat(localStorage.getItem("sg-mu"));if(x>=0&&x<=1)MV=x}catch(e){} // curseur Musique (0 à 1), 50 % par défaut
@@ -21,13 +26,14 @@
  function el(k){if(!A[k]){const a=new Audio(SRC[k]);a.loop=true;a.preload="auto";a.volume=0;A[k]=a}return A[k]}
  function want(){try{if(mute)return null}catch(e){}
   const t=(typeof TAB!="undefined")?TAB:"gacha";
-  if(t=="bt"){ // onglet Combat : B = combat en cours (ou écran de résultat), BT = sous-menu « free » / « tower »
-   let fight=false,tw=false;try{fight=!!B;tw=BT=="tower"}catch(e){}
-   if(fight){let over=true;try{over=!!B.over}catch(e){}
+  if(t=="bt"){ // onglet Combat : B = combat en cours (ou écran de résultat), BT = sous-menu « free » / « tower » / « raid »
+   let fight=false,tw=false,rd=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid"}catch(e){}
+   if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
+    if(rk)return rk;                           // combat de raid : musique du raid
     if(B!==fB){fB=B;const l=BATTLE.filter(n=>n!==fK);fK=l[Math.floor(Math.random()*l.length)]}  // nouveau combat : nouveau tirage
     return fK}
-   return tw?"tower":"free"}
+   return tw?"tower":rd?"raid":"free"}
   return t=="col"?"col":t=="shop"?"shop":"menu"}
  function fade(a,to,stop){clearInterval(a._f);const from=a.volume,n=Math.max(1,FADE/40);let i=0;
   a._f=setInterval(()=>{i++;a.volume=Math.max(0,Math.min(1,from+(to-from)*i/n));
