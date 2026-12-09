@@ -9,5 +9,4 @@
 .skSe2{background-image:url("assets/images/skSe2.webp"),linear-gradient(160deg,#6b5a45,#2a2218);background-position:center 12%}
 /* Icônes d'objets du raid : assets/images/it-mimic.webp, it-stille.webp, it-insigne.webp */
 img.ii{object-fit:contain}
-/* Bannière de la boutique du raid : assets/images/raidShop.webp · image du succès « Collectionneur de miroirs » : assets/images/raidAch.webp */
-.rdban{height:clamp(110px,30vw,180px);margin:8px 0;border-radius:16px;border:2px solid #b98cff;box-shadow:0 0 16px rgba(150,100,255,.4);background:url("assets/images/raidShop.webp") center/cover no-repeat,linear-gradient(160deg,#4a3a2a,#1d1530)}
+/* Image du succès « Collectionneur de miroirs » : assets/images/raidAch.webp */

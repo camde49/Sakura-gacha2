@@ -354,7 +354,7 @@ const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60),j=Math.
 const nf=n=>n.toLocaleString("fr-FR");
 function raidShopHTML(R,tk){
  const W=shp().b,rows=CFG.shop.slice().sort((a,b)=>b.price*(b.cap?b.cap/b.per:1)-a.price*(a.cap?a.cap/a.per:1));
- let h=`<h3>🛒 Boutique du raid ${R.name}</h3><div class="rdban"></div><div class="rdb"><div class="rdt"><span>${R.te} ${tk} ${R.tok}</span></div><p class="hint" style="text-align:center">La boutique se remet à zéro chaque mercredi à 12 h · dans <b>${dur(wkNext()-Date.now())}</b></p>${RMSG?`<p class="sellmsg" style="text-align:center">${RMSG}</p>`:""}</div>`;
+ let h=`<h3>🛒 Boutique du raid ${R.name}</h3><div class="rdb"><div class="rdt"><span>${R.te} ${tk} ${R.tok}</span></div><p class="hint" style="text-align:center">La boutique se remet à zéro chaque mercredi à 12 h · dans <b>${dur(wkNext()-Date.now())}</b></p>${RMSG?`<p class="sellmsg" style="text-align:center">${RMSG}</p>`:""}</div>`;
  const bt=(x,dis,t)=>`<button class="shb${dis==2?" done":""}" ${dis?"disabled":""} onclick="raidBuy('${x.id}')">${t}</button>`;
  const sk=rows.filter(x=>x.t=="skin").map(x=>({x,k:SKINS.find(q=>q.id==x.ref)})).filter(o=>o.k);
  if(sk.length)h+=`<div class="shg sk">${sk.map((o,i)=>{const own=S.sk[o.k.id];return `<div class="skt${i==0?" top":""}"><div class="ca ${o.k.n}"></div><b>${o.k.name}</b><span>Skin de ${o.k.c}</span>${bt(o.x,own?2:(tk<o.x.price?1:0),own?"Possédé ✓":R.te+" "+o.x.price)}</div>`}).join("")}</div>`;

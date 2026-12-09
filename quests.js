@@ -93,6 +93,7 @@ shin("a_shyun","⚡","Yunyun brillante","Yunyun","pb-ac-yunyun");
 shin("a_shchr","🥷","Chris brillante","Chris","pb-ac-chris");
 shin("a_shfri","🧝","Frieren brillante","Frieren","pb-ac-frieren");
 shin("a_shfer","🔮","Fern brillante","Fern","pb-ac-fern");
+shin("a_shsen","📖","Sense brillante","Sense","pb-ac-sense");
 A("a_duo50",C8,"💞","Explosion en duo","Réalise 50 fois l’attaque jointe de Megumin et Yunyun",50,()=>st("duo"),1500,300,false,"","pb-ac-duo");
 A("a_lkwin",C8,"❄️","Eau et glace","Gagne 50 combats avec Lawine et Kanne dans la même équipe",50,()=>st("lkwin"),1500,300,false,"","pb-ac-lawkan");
 A("a_b1",C4,"⚔️","Premier combat","Lance un combat",1,()=>st("battle"),50);
