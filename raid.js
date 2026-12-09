@@ -333,9 +333,12 @@ roll=function(){const c=POOL.find(x=>x.n=="Spiegel"),i=c?POOL.indexOf(c):-1;if(i
 
 /* succès « Maître du miroir » (onglet Quêtes) : gagner le raid dans les 3 difficultés → la carte Spiegel (1 exemplaire) */
 const ACH={id:"a_spiegel",c:"🪞 Raid",ic:"🪞",n:"Maître du miroir",t:"Bats le raid Spiegel dans les 3 difficultés (Facile, Normal, Difficile) · récompense : la carte Spiegel (1 exemplaire)",g:3,v:()=>DK.filter(d=>S.rv&&S.rv[d]).length,d:0,e:0,secret:false,sk:""};
+/* succès « Collectionneur de miroirs » : récupérer tous les articles de la boutique du raid (chaque skin possédé, chaque objet et chaque ressource achetés au moins une fois) */
+const ACH2={id:"a_rshop",c:"🪞 Raid",ic:'<img src="assets/images/raidAch.webp" alt="🛒" style="width:40px;height:40px;border-radius:50%;object-fit:cover">',n:"Collectionneur de miroirs",t:"Récupère tous les articles de la boutique du raid : les 2 skins, les 3 objets, des diamants et des émeraudes",g:()=>CFG.shop.length,
+ v:()=>{const rb=S.rbt||{};return CFG.shop.filter(x=>x.t=="skin"?(S.sk&&S.sk[x.ref]):rb[x.id]).length},d:2000,e:400,secret:false,sk:""};
 let tr=0;const iv=setInterval(()=>{
  if(window.SGQ&&window.SGQ.AC){clearInterval(iv);const A=window.SGQ.AC;
-  if(!A.some(a=>a.id==ACH.id)){const last=A.length&&A[A.length-1].id=="a_all"?A.pop():null;A.push(ACH);if(last)A.push(last)}}
+  const last=A.length&&A[A.length-1].id=="a_all"?A.pop():null;for(const x of[ACH,ACH2])if(!A.some(a=>a.id==x.id))A.push(x);if(last)A.push(last)}
  else if(++tr>150)clearInterval(iv)},300);
 setInterval(()=>{try{
  if(S.rcard||!(S.q&&S.q.ach&&S.q.ach.a_spiegel)||(B&&!B.over))return;
@@ -351,7 +354,7 @@ const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60),j=Math.
 const nf=n=>n.toLocaleString("fr-FR");
 function raidShopHTML(R,tk){
  const W=shp().b,rows=CFG.shop.slice().sort((a,b)=>b.price*(b.cap?b.cap/b.per:1)-a.price*(a.cap?a.cap/a.per:1));
- let h=`<h3>🛒 Boutique du raid ${R.name}</h3><div class="rdb"><div class="rdt"><span>${R.te} ${tk} ${R.tok}</span></div><p class="hint" style="text-align:center">La boutique se remet à zéro chaque mercredi à 12 h · dans <b>${dur(wkNext()-Date.now())}</b></p>${RMSG?`<p class="sellmsg" style="text-align:center">${RMSG}</p>`:""}</div>`;
+ let h=`<h3>🛒 Boutique du raid ${R.name}</h3><div class="rdban"></div><div class="rdb"><div class="rdt"><span>${R.te} ${tk} ${R.tok}</span></div><p class="hint" style="text-align:center">La boutique se remet à zéro chaque mercredi à 12 h · dans <b>${dur(wkNext()-Date.now())}</b></p>${RMSG?`<p class="sellmsg" style="text-align:center">${RMSG}</p>`:""}</div>`;
  const bt=(x,dis,t)=>`<button class="shb${dis==2?" done":""}" ${dis?"disabled":""} onclick="raidBuy('${x.id}')">${t}</button>`;
  const sk=rows.filter(x=>x.t=="skin").map(x=>({x,k:SKINS.find(q=>q.id==x.ref)})).filter(o=>o.k);
  if(sk.length)h+=`<div class="shg sk">${sk.map((o,i)=>{const own=S.sk[o.k.id];return `<div class="skt${i==0?" top":""}"><div class="ca ${o.k.n}"></div><b>${o.k.name}</b><span>Skin de ${o.k.c}</span>${bt(o.x,own?2:(tk<o.x.price?1:0),own?"Possédé ✓":R.te+" "+o.x.price)}</div>`}).join("")}</div>`;
@@ -371,5 +374,5 @@ window.raidBuy=function(id,q){
   if(n<1){sfx("no");return}
   W[id]=(W[id]||0)+n;cost=n*x.price;const g=n*x.per;
   if(x.t=="dia"){S.d+=g;nm=nf(g)+" 💎"}else{S.em=(S.em||0)+g;nm=nf(g)+" 💚"}}
- S.rt[R.id]=tk-cost;RMSG="Acheté : "+nm;save();try{coin()}catch(e){}rb()};
+ S.rt[R.id]=tk-cost;if(!S.rbt||typeof S.rbt!="object")S.rbt={};S.rbt[id]=1;RMSG="Acheté : "+nm;save();try{coin()}catch(e){}try{if(window.SGQ)SGQ.emit("raidbuy",1)}catch(e){}rb()};
 })();
