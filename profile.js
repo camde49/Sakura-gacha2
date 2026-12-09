@@ -42,6 +42,14 @@ const PICS=[
  {id:"pf-megumin-feu",n:"Megumin flamboyante",r:"LR",p:5000}];
 PICS.forEach(x=>SGCUS.icons.push({id:x.id,n:x.n,bg:`url(assets/images/${x.f||x.id}.webp) center/cover`,g:"",free:0,r:x.r,p:x.p}));
 
+/* Bannières à acheter (même principe que PICS). */
+const BANS=[
+ {id:"pb-feu",n:"Au coin du feu",r:"UR",p:3000},
+ {id:"pb-konosuba",n:"Konosuba !",r:"SSR",p:1500},
+ {id:"pb-marche",n:"En route !",r:"SR",p:800},
+ {id:"pb-ko",n:"Après la bataille",r:"R",p:400}];
+BANS.forEach(x=>SGCUS.banners.push({id:x.id,n:x.n,bg:`url(assets/images/${x.id}.webp) center/cover`,free:0,r:x.r,p:x.p}));
+
 const owned=x=>!!(x.free||(S.cus&&S.cus[x.id]));
 const find=(l,id)=>l.find(x=>x.id==id&&owned(x))||l[0];
 const DEF_IC="red",DEF_BN="pink";
@@ -141,17 +149,32 @@ shopHTML=function(){
  const e=h.indexOf("</p>",a),f=h.lastIndexOf('<div class="fl">');
  return hd+h.slice(a,e+4)+cusHTML()+(f>e?h.slice(f):"")};
 
-/* ---------- Shop : liste des icônes (toujours toutes visibles, de la plus rare à la plus commune) ---------- */
-const RO=["LR","UR","SSR","SR","R","N"];
+/* ---------- Shop : 4 icônes + 4 bannières tirées au hasard, renouvelées toutes les 12 h comme le reste du shop ----------
+   (tirage enregistré dans S.shop.cus : il est remis à zéro avec le shop). La plus rare de chaque liste est mise en valeur. */
+const RO=["LR","UR","SSR","SR","R","N"],NIC=4,NBN=4;
+const bySort=(a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||b.p-a.p;
+function cusPick(){
+ const sh=shopGen();
+ if(!sh.cus||!Array.isArray(sh.cus.ic)||!Array.isArray(sh.cus.bn)){
+  sh.cus={ic:shuf(PICS.map(x=>x.id)).slice(0,NIC),bn:shuf(BANS.map(x=>x.id)).slice(0,NBN)};save()}
+ const get=(ids,l)=>ids.map(id=>l.find(i=>i.id==id)).filter(Boolean).sort(bySort);
+ return{ic:get(sh.cus.ic,SGCUS.icons),bn:get(sh.cus.bn,SGCUS.banners)}}
+const tag='<em class="shtag">⭐ La plus rare du shop</em>';
 function cusHTML(){
- const l=PICS.map(x=>SGCUS.icons.find(i=>i.id==x.id)).filter(Boolean).sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||b.p-a.p),cur=P().ic;
- return `<p class="hint">Icônes de profil · ${l.filter(x=>owned(x)).length}/${l.length} possédées</p><div class="shg it3">${l.map(x=>{
-  const own=owned(x),eq=cur==x.id,col=R[x.r].p||R[x.r].c;
-  return `<div class="itt ${x.r}" style="--rc:${col}"><em class="irb">${x.r}</em><i><span class="cuic" style="background:${x.bg}"></span></i><b>${esc(x.n)}</b>`+
-   (own?`<small class="own">Possédée</small><button class="shb${eq?" done":""}" ${eq?"disabled":""} onclick="cusEq('${x.id}')">${eq?"Équipée ✓":"Équiper"}</button>`
-       :`<small class="own">Icône de profil</small><button class="shb" ${S.em<x.p?"disabled":""} onclick="cusBuy('${x.id}')">💚 ${x.p}</button>`)+`</div>`}).join("")}</div>`}
-function cusBuy(id){const x=SGCUS.icons.find(i=>i.id==id);if(!x||x.free||owned(x))return;if((S.em||0)<x.p){try{sfx("no")}catch(e){}return}
+ const{ic:li,bn:lb}=cusPick(),cur=P().ic,curB=P().bn,col=x=>R[x.r].p||R[x.r].c;
+ const icons=li.map((x,ix)=>{const own=owned(x),eq=cur==x.id;
+  return `<div class="itt ${x.r}${ix==0?" top":""}" style="--rc:${col(x)}">${ix==0?tag:""}<em class="irb">${x.r}</em><i><span class="cuic" style="background:${x.bg}"></span></i><b>${esc(x.n)}</b>`+
+   (own?`<small class="own">Possédée</small><button class="shb${eq?" done":""}" ${eq?"disabled":""} onclick="cusEq('ic','${x.id}')">${eq?"Équipée ✓":"Équiper"}</button>`
+       :`<small class="own">Icône de profil</small><button class="shb" ${S.em<x.p?"disabled":""} onclick="cusBuy('${x.id}')">💚 ${x.p}</button>`)+`</div>`}).join("");
+ const bans=lb.map((x,ix)=>{const own=owned(x),eq=curB==x.id;
+  return `<div class="cubn ${x.r}${ix==0?" top":""}" style="--rc:${col(x)}">${ix==0?tag:""}<div class="im" style="background:${x.bg}"><em class="irb">${x.r}</em></div>`+
+   `<div class="bd"><b>${esc(x.n)}</b>`+
+   (own?`<button class="shb${eq?" done":""}" ${eq?"disabled":""} onclick="cusEq('bn','${x.id}')">${eq?"Équipée ✓":"Équiper"}</button>`
+       :`<button class="shb" ${S.em<x.p?"disabled":""} onclick="cusBuy('${x.id}')">💚 ${x.p}</button>`)+`</div></div>`}).join("");
+ return `<h4 class="bh">🖼️ Icônes de profil</h4><div class="shg it3">${icons}</div><h4 class="bh">🎞️ Bannières de profil</h4><div class="cubl">${bans}</div>`}
+const cusFind=id=>SGCUS.icons.find(i=>i.id==id)||SGCUS.banners.find(i=>i.id==id);
+function cusBuy(id){const x=cusFind(id);if(!x||x.free||owned(x))return;if((S.em||0)<x.p){try{sfx("no")}catch(e){}return}
  S.em-=x.p;P();S.cus[id]=1;save();try{coin()}catch(e){}try{window.SGQ&&SGQ.emit("buy")}catch(e){}render()}
-function cusEq(id){const x=SGCUS.icons.find(i=>i.id==id);if(!x||!owned(x))return;P().ic=id;save();clk();render()}
+function cusEq(kind,id){const x=cusFind(id);if(!x||!owned(x))return;const p=P();if(kind=="bn")p.bn=id;else p.ic=id;save();clk();render()}
 Object.assign(window,{cusBuy,cusEq});
 })();
