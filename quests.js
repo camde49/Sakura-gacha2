@@ -58,7 +58,7 @@ const shinies=()=>Object.keys(S.sh||{}).filter(n=>S.sh[n]>0).length;
 const floors=()=>Object.values(S.tw||{}).reduce((a,b)=>a+(+b||0),0);
 const teamN=()=>(S.team||[]).filter(Boolean).length;
 const AC=[];
-const A=(id,c,ic,n,t,g,v,d,e,secret,sk)=>AC.push({id,c,ic,n,t,g,v,d:d||0,e:e||0,secret:!!secret,sk:sk||""});
+const A=(id,c,ic,n,t,g,v,d,e,secret,sk,cu)=>AC.push({id,c,ic,n,t,g,v,d:d||0,e:e||0,secret:!!secret,sk:sk||"",cu:cu||""});
 const C1="🎴 Invocations",C2="💎 Raretés",C3="📚 Collection",C4="⚔️ Combat",C5="🗼 La Tour",C6="🛒 Shop & trésors",C7="📜 Quêtes",C8="🃏 Cartes";
 A("a_s1",C1,"🎴","Première invocation","Fais une invocation",1,()=>st("summon"),50);
 A("a_x10",C1,"🔟","Tirage ×10","Fais une invocation ×10",1,()=>st("summon10"),80);
@@ -81,6 +81,16 @@ A("a_team",C3,"⚔️","Équipe au complet","Compose une équipe de 4 cartes",4,
 /* Succès de cartes : 💎 + un skin exclusif de la carte (skins définis dans skins.js, jamais vendus au shop) */
 A("a_megult",C8,"💥","EXPLOSIONNN !!","Tue 100 ennemis avec l’attaque ultime de Megumin",100,()=>st("megkill"),1000,0,false,"megumin-punk");
 A("a_frwin",C8,"🧝","Mage millénaire","Gagne 100 combats avec Frieren dans ton équipe",100,()=>st("frwin"),1000,0,false,"frieren-rose");
+/* Succès « bannières » : récompense = une bannière de profil (cu = id défini dans profile.js, liste REW) + 💎 / 💚 */
+const kono=()=>POOL.filter(c=>!(c.b>0));                    /* cartes du booster Konosuba, Secrète comprise */
+A("a_konoall",C8,"🌸","Toute la bande","Obtiens toutes les cartes du booster Konosuba, y compris la Secrète",()=>kono().length,()=>kono().filter(c=>S.col[c.n]>0).length,3000,600,false,"","pb-ac-bande");
+const shin=(id,ic,n,card,cu)=>A(id,C8,ic,n,"Obtiens "+card+" en version shiny",1,()=>(S.sh&&S.sh[card]>0)?1:0,1000,200,false,"",cu);
+shin("a_shmeg","💥","Megumin brillante","Megumin","pb-ac-megumin");
+shin("a_shaqua","💧","Aqua brillante","Aqua","pb-ac-aqua");
+shin("a_shdar","🛡️","Darkness brillante","Darkness","pb-ac-darkness");
+shin("a_shkaz","🗡️","Kazuma brillant","Satou Kazuma","pb-ac-kazuma");
+shin("a_shyun","⚡","Yunyun brillante","Yunyun","pb-ac-yunyun");
+shin("a_shchr","🥷","Chris brillante","Chris","pb-ac-chris");
 A("a_b1",C4,"⚔️","Premier combat","Lance un combat",1,()=>st("battle"),50);
 A("a_w1",C4,"🏆","Première victoire","Gagne un combat",1,()=>st("win"),100);
 A("a_w10",C4,"🏆","Combattant","Gagne 10 combats",10,()=>st("win"),200);
@@ -114,7 +124,9 @@ const val=a=>{try{return+a.v()||0}catch(e){return 0}};
 const goal=a=>typeof a.g=="function"?a.g():a.g;
 const skList=r=>[].concat(r&&r.sk||[]).filter(Boolean);
 const skName=id=>{const k=SKINS.find(x=>x.id==id);return k?k.name:id};
-const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:"",...skList(r).map(id=>"🎨 Skin "+skName(id))].filter(Boolean).join(" · ");
+const cuList=r=>[].concat(r&&r.cu||[]).filter(Boolean);
+const cuName=id=>{try{const b=SGCUS.banners.find(x=>x.id==id);return b?b.n:id}catch(e){return id}};
+const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:"",...skList(r).map(id=>"🎨 Skin "+skName(id)),...cuList(r).map(id=>"🖼️ Bannière "+cuName(id))].filter(Boolean).join(" · ");
 
 /* ---------- Dates & hasard (le même tirage toute la journée / semaine, propre à chaque compte) ---------- */
 const pad=n=>String(n).padStart(2,"0");
@@ -154,11 +166,11 @@ function checkAch(){const q=Qs();for(const a of AC){if(q.an[a.id])continue;if(va
 function emit(ev,n,info){try{if(n==null)n=1;if(!(n>0))return;ensure();bump(ev,n,info);checkAch();save();badge()}catch(e){console.error("[quêtes]",e)}}
 
 /* ---------- Réclamer ---------- */
-const give=r=>{S.d=(S.d||0)+(r.d||0);S.em=(S.em||0)+(r.e||0);skList(r).forEach(id=>{S.sk=S.sk||{};S.sk[id]=1})};
+const give=r=>{S.d=(S.d||0)+(r.d||0);S.em=(S.em||0)+(r.e||0);skList(r).forEach(id=>{S.sk=S.sk||{};S.sk[id]=1});cuList(r).forEach(id=>{S.cus=S.cus||{};S.cus[id]=1})};
 function claim(k,id){ensure();const q=Qs();
  if(k=="a"){const a=AC.find(x=>x.id===id);if(!a||q.ach[id]||val(a)<goal(a))return null;q.ach[id]=1;give(a);return a}
  const e=arrOf(k).find(x=>x.id===id),df=defs(k).find(x=>x.id===id);if(!e||!df||e.c||e.p<df.g)return null;e.c=1;give(df);return df}
-const sum=l=>l.reduce((s,r)=>({d:s.d+(r.d||0),e:s.e+(r.e||0),sk:s.sk.concat(skList(r))}),{d:0,e:0,sk:[]});
+const sum=l=>l.reduce((s,r)=>({d:s.d+(r.d||0),e:s.e+(r.e||0),sk:s.sk.concat(skList(r)),cu:s.cu.concat(cuList(r))}),{d:0,e:0,sk:[],cu:[]});
 const done=(msg,r)=>{QMSG="🎁 "+(msg?msg+" · ":"")+rwTxt(r);save();try{coin()}catch(e){}render()};
 let QT="d",QMSG="";
 window.qSub=k=>{QT=k;QMSG="";try{sfx("click")}catch(e){}render()};
@@ -274,7 +286,7 @@ css.textContent=`.tabs button{position:relative}
 .qc.cl{opacity:.55}.qc.cl.ok{box-shadow:none}
 .qc.qbon{background:linear-gradient(160deg,rgba(255,207,74,.16),var(--pn))}
 .qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:84px}
-.qr span{font-size:12px;font-weight:700;white-space:nowrap}
+.qr span{font-size:12px;font-weight:700;text-align:center;line-height:1.25;max-width:140px}
 .qr button{width:100%;font-size:12px;padding:7px 6px;border-radius:10px;background:#1faa6b;color:#fff}
 .qr button:disabled{background:var(--pn);color:var(--tx);opacity:.55}
 .qall{background:linear-gradient(135deg,#ffcf4a,#ff9a2f)!important;color:#2a1b4a!important;font-weight:800}

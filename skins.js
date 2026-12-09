@@ -18,4 +18,4 @@ SKINS.push(
    - boosterbase.js : cartes sans le skin équipé (contenu du booster, shop, onglet Gacha)
    - quests.js     : quêtes quotidiennes, hebdomadaires et succès (onglet « 📜 Quêtes »)
    Le « ?v=… » force le navigateur à recharger ces fichiers quand on les met à jour (change le numéro à chaque modif). */
-(function(){const V=7,F=["itemicons.js","boosterbase.js","quests.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();
+(function(){const V=8,F=["itemicons.js","boosterbase.js","quests.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();

@@ -48,6 +48,16 @@ const BANS=[
  {id:"pb-konosuba",n:"Konosuba !",r:"SSR",p:1500},
  {id:"pb-marche",n:"En route !",r:"SR",p:800},
  {id:"pb-ko",n:"Après la bataille",r:"R",p:400}];
+/* Bannières à débloquer avec des succès (jamais vendues au shop) : voir quests.js (cu:"id"). */
+const REW=[
+ {id:"pb-ac-bande",n:"Toute la bande",r:"LR"},
+ {id:"pb-ac-megumin",n:"Explosion étincelante",r:"UR"},
+ {id:"pb-ac-aqua",n:"Éventail divin",r:"UR"},
+ {id:"pb-ac-darkness",n:"Surprise de Darkness",r:"UR"},
+ {id:"pb-ac-kazuma",n:"Pouvoir de Kazuma",r:"UR"},
+ {id:"pb-ac-yunyun",n:"Feux d’artifice",r:"UR"},
+ {id:"pb-ac-chris",n:"Voleuse de la nuit",r:"UR"}];
+REW.forEach(x=>SGCUS.banners.push({id:x.id,n:x.n,bg:`url(assets/images/${x.id}.webp) center/cover`,free:0,r:x.r,nb:1}));
 BANS.forEach(x=>SGCUS.banners.push({id:x.id,n:x.n,bg:`url(assets/images/${x.id}.webp) center/cover`,free:0,r:x.r,p:x.p}));
 
 const owned=x=>!!(x.free||(S.cus&&S.cus[x.id]));
@@ -123,12 +133,12 @@ function profClr(){const p=P();if(PRS=="f")p.fav=null;else p.team[PRS]=null;save
 /* ---------- Personnalisation de l'icône et de la bannière ---------- */
 function sw(kind,l,cur){return l.map(x=>owned(x)
  ?`<button class="sw${x.id==cur?" on":""}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="background:${x.bg}" onclick="profCh('${kind}','${x.id}')">${kind=="ic"?glyph(x):""}</button>`
- :`<button class="sw lock" title="${esc(x.n)} (verrouillé)" disabled>🔒</button>`).join("")}
+ :"").join("")}   /* seules les icônes / bannières possédées sont affichées */
 function profCus(){clk();
  box().innerHTML=`<div class="mb pm prof">${head()}<h2>🎨 Personnaliser</h2>
   <h3>Icône</h3><div class="psw">${sw("ic",SGCUS.icons,ic().id)}</div>
   <h3>Bannière</h3><div class="psw bnr">${sw("bn",SGCUS.banners,bn().id)}</div>
-  <p class="hint">Plus d’icônes et de bannières bientôt, à débloquer dans le shop (onglet Customisation).</p>
+  <p class="hint">Seules tes icônes et bannières sont affichées : achète-en dans le shop (onglet Customisation) ou gagne des bannières avec les succès.</p>
   <div class="fl"><button onclick="profOpen()">← Retour</button></div></div>`}
 function profCh(kind,id){const p=P();if(kind=="ic")p.ic=id;else p.bn=id;save();clk();pbtn();profCus()}
 
@@ -151,7 +161,7 @@ shopHTML=function(){
 
 /* ---------- Shop : 4 icônes + 4 bannières tirées au hasard, renouvelées toutes les 12 h comme le reste du shop ----------
    (tirage enregistré dans S.shop.cus : il est remis à zéro avec le shop). La plus rare de chaque liste est mise en valeur. */
-const RO=["LR","UR","SSR","SR","R","N"],NIC=4,NBN=4;
+const RO=["LR","UR","SSR","SR","R","N"],NIC=5,NBN=4;   /* 5 icônes (1 en grand + 4 en grille) et 4 bannières à chaque rotation */
 const bySort=(a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||b.p-a.p;
 function cusPick(){
  const sh=shopGen();
