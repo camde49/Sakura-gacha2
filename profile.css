@@ -42,3 +42,9 @@
 .sw{flex:none;width:46px;height:46px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.35);font-size:22px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
 .sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--ac),0 0 12px var(--ac)}
 .psw.bnr .sw{width:64px;height:36px;border-radius:10px}
+
+/* --- icônes à acheter dans le shop (onglet Customisation) --- */
+.itt i .cuic{display:block;width:68px;height:68px;margin:0 auto;border-radius:50%;border:3px solid var(--rc,#fff);box-sizing:border-box;background-size:cover!important;background-position:center!important;box-shadow:0 0 10px -1px var(--rc,#fff)}
+/* carte LR dans le shop : fond sombre assorti au texte clair (la règle générale .LR met le texte en clair) */
+.shg .itt.LR{background:linear-gradient(160deg,#0c0c14,#262636);color:#eee}
+.shg .itt.LR b{color:#fff}

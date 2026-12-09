@@ -22,6 +22,26 @@ const dk=c=>`color-mix(in srgb,${c} 55%,#000)`;
 const SGCUS=window.SGCUS={
  icons:PAL.map(([id,n,c])=>({id,n,bg:c,free:1})),
  banners:PAL.map(([id,n,c])=>({id,n,bg:`linear-gradient(135deg,${c},${dk(c)})`,free:1}))};
+/* ---------- Icônes à acheter dans le shop (onglet Customisation) ----------
+   f = fichier assets/images/<f>.webp · r = rareté · p = prix en 💚 émeraudes.
+   Pour en ajouter une : copie l'image (carrée) dans assets/images/ et ajoute une ligne ici. */
+const PICS=[
+ {id:"pf-chomu-dort",n:"Chomusuke endormi",r:"N",p:150},
+ {id:"pf-chomu-vol",n:"Chomusuke curieux",r:"N",p:150},
+ {id:"pf-frieren-echarpe",n:"Frieren frileuse",r:"R",p:300},
+ {id:"pf-fern-grr",n:"Fern boudeuse",r:"R",p:300},
+ {id:"pf-frieren-nouilles",n:"Frieren gourmande",r:"R",p:300},
+ {id:"pf-darkness",n:"Darkness chibi",r:"SR",p:600},
+ {id:"pf-yunyun",n:"Yunyun chibi",r:"SR",p:600},
+ {id:"pf-wiz",n:"Wiz chibi",r:"SR",p:600},
+ {id:"pf-aqua",n:"Aqua chibi",r:"SSR",p:1200},
+ {id:"pf-fern-sticker",n:"Fern étincelante",r:"SSR",p:1200},
+ {id:"pf-frieren-coeur",n:"Frieren au cœur tendre",r:"SSR",p:1200},
+ {id:"pf-megumin-chibi",n:"Megumin chibi",r:"UR",p:2500},
+ {id:"pf-frieren-baton",n:"Frieren chibi",r:"UR",p:2500},
+ {id:"pf-megumin-feu",n:"Megumin flamboyante",r:"LR",p:5000}];
+PICS.forEach(x=>SGCUS.icons.push({id:x.id,n:x.n,bg:`url(assets/images/${x.f||x.id}.webp) center/cover`,g:"",free:0,r:x.r,p:x.p}));
+
 const owned=x=>!!(x.free||(S.cus&&S.cus[x.id]));
 const find=(l,id)=>l.find(x=>x.id==id&&owned(x))||l[0];
 const DEF_IC="red",DEF_BN="pink";
@@ -119,5 +139,19 @@ shopHTML=function(){
  hd+=tb;
  if(!cus)return hd+h.slice(a);
  const e=h.indexOf("</p>",a),f=h.lastIndexOf('<div class="fl">');
- return hd+h.slice(a,e+4)+`<div class="shempty"><span>🖌️</span>Aucune customisation pour le moment.<br>Les icônes et bannières arrivent bientôt !</div>`+(f>e?h.slice(f):"")};
+ return hd+h.slice(a,e+4)+cusHTML()+(f>e?h.slice(f):"")};
+
+/* ---------- Shop : liste des icônes (toujours toutes visibles, de la plus rare à la plus commune) ---------- */
+const RO=["LR","UR","SSR","SR","R","N"];
+function cusHTML(){
+ const l=PICS.map(x=>SGCUS.icons.find(i=>i.id==x.id)).filter(Boolean).sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||b.p-a.p),cur=P().ic;
+ return `<p class="hint">Icônes de profil · ${l.filter(x=>owned(x)).length}/${l.length} possédées</p><div class="shg it3">${l.map(x=>{
+  const own=owned(x),eq=cur==x.id,col=R[x.r].p||R[x.r].c;
+  return `<div class="itt ${x.r}" style="--rc:${col}"><em class="irb">${x.r}</em><i><span class="cuic" style="background:${x.bg}"></span></i><b>${esc(x.n)}</b>`+
+   (own?`<small class="own">Possédée</small><button class="shb${eq?" done":""}" ${eq?"disabled":""} onclick="cusEq('${x.id}')">${eq?"Équipée ✓":"Équiper"}</button>`
+       :`<small class="own">Icône de profil</small><button class="shb" ${S.em<x.p?"disabled":""} onclick="cusBuy('${x.id}')">💚 ${x.p}</button>`)+`</div>`}).join("")}</div>`}
+function cusBuy(id){const x=SGCUS.icons.find(i=>i.id==id);if(!x||x.free||owned(x))return;if((S.em||0)<x.p){try{sfx("no")}catch(e){}return}
+ S.em-=x.p;P();S.cus[id]=1;save();try{coin()}catch(e){}try{window.SGQ&&SGQ.emit("buy")}catch(e){}render()}
+function cusEq(id){const x=SGCUS.icons.find(i=>i.id==id);if(!x||!owned(x))return;P().ic=id;save();clk();render()}
+Object.assign(window,{cusBuy,cusEq});
 })();
