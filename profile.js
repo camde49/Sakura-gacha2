@@ -56,7 +56,11 @@ const REW=[
  {id:"pb-ac-darkness",n:"Surprise de Darkness",r:"UR"},
  {id:"pb-ac-kazuma",n:"Pouvoir de Kazuma",r:"UR"},
  {id:"pb-ac-yunyun",n:"Feux d’artifice",r:"UR"},
- {id:"pb-ac-chris",n:"Voleuse de la nuit",r:"UR"}];
+ {id:"pb-ac-chris",n:"Voleuse de la nuit",r:"UR"},
+ {id:"pb-ac-duo",n:"Explosion en duo",r:"UR"},
+ {id:"pb-ac-frieren",n:"Magie millénaire",r:"LR"},
+ {id:"pb-ac-fern",n:"Cercles magiques",r:"UR"},
+ {id:"pb-ac-lawkan",n:"Lawine et Kanne",r:"UR"}];
 REW.forEach(x=>SGCUS.banners.push({id:x.id,n:x.n,bg:`url(assets/images/${x.id}.webp) center/cover`,free:0,r:x.r,nb:1}));
 BANS.forEach(x=>SGCUS.banners.push({id:x.id,n:x.n,bg:`url(assets/images/${x.id}.webp) center/cover`,free:0,r:x.r,p:x.p}));
 

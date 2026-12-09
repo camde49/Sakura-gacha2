@@ -91,6 +91,10 @@ shin("a_shdar","🛡️","Darkness brillante","Darkness","pb-ac-darkness");
 shin("a_shkaz","🗡️","Kazuma brillant","Satou Kazuma","pb-ac-kazuma");
 shin("a_shyun","⚡","Yunyun brillante","Yunyun","pb-ac-yunyun");
 shin("a_shchr","🥷","Chris brillante","Chris","pb-ac-chris");
+shin("a_shfri","🧝","Frieren brillante","Frieren","pb-ac-frieren");
+shin("a_shfer","🔮","Fern brillante","Fern","pb-ac-fern");
+A("a_duo50",C8,"💞","Explosion en duo","Réalise 50 fois l’attaque jointe de Megumin et Yunyun",50,()=>st("duo"),1500,300,false,"","pb-ac-duo");
+A("a_lkwin",C8,"❄️","Eau et glace","Gagne 50 combats avec Lawine et Kanne dans la même équipe",50,()=>st("lkwin"),1500,300,false,"","pb-ac-lawkan");
 A("a_b1",C4,"⚔️","Premier combat","Lance un combat",1,()=>st("battle"),50);
 A("a_w1",C4,"🏆","Première victoire","Gagne un combat",1,()=>st("win"),100);
 A("a_w10",C4,"🏆","Combattant","Gagne 10 combats",10,()=>st("win"),200);
@@ -249,7 +253,7 @@ hook("summon",function(o,a){const prev=LASTR,r=o.apply(this,a);
   emit("shiny",n(c=>c.sh));emit("newcard",n(c=>c.nw))}}catch(e){console.error("[quêtes]",e)}return r});
 /* fin de combat (détecté deux fois pour ne rien rater, une seule prise en compte par combat) */
 function endBattle(){try{const b=window.B||(typeof B!="undefined"?B:null);if(!b||!b.over||b.qd)return;b.qd=1;
- emit("battle");if(b.over=="p"){emit("win");if((b.P||[]).some(u=>u.n=="Frieren"&&!u.dbl))emit("frwin");const P=(b.P||[]).filter(u=>!u.dbl);if(P.length&&P.every(u=>u.hp>0))emit("flawless");if(b.tw){emit("towin");if(b.tw.boss)emit("boss")}}}catch(e){console.error("[quêtes]",e)}}
+ emit("battle");if(b.over=="p"){emit("win");if((b.P||[]).some(u=>u.n=="Frieren"&&!u.dbl))emit("frwin");if((b.P||[]).some(u=>u.n=="Lawine"&&!u.dbl)&&(b.P||[]).some(u=>u.n=="Kanne"&&!u.dbl))emit("lkwin");const P=(b.P||[]).filter(u=>!u.dbl);if(P.length&&P.every(u=>u.hp>0))emit("flawless");if(b.tw){emit("towin");if(b.tw.boss)emit("boss")}}}catch(e){console.error("[quêtes]",e)}}
 hook("chkOver",function(o,a){const r=o.apply(this,a);endBattle();return r});
 hook("rb",function(o,a){const r=o.apply(this,a);endBattle();return r});
 hook("twWin",function(o,a){const w=typeof B!="undefined"&&B?B.tw:null,b0=w?+((S.tw||{})[w.id]||0):0,r=o.apply(this,a);
@@ -258,6 +262,8 @@ hook("twWin",function(o,a){const w=typeof B!="undefined"&&B?B.tw:null,b0=w?+((S.
 hook("doAct",function(o,a){const u=a[0],k=a[1],mv=u&&u.mv?u.mv[k]:null,r=o.apply(this,a);
  try{if(k==2&&u&&u.side=="p"&&mv&&!mv.auto&&typeof B!="undefined"&&B&&!B.over)emit("ult")}catch(e){}return r});
 /* ennemis tués par l’ultime de Megumin (le joueur la lance : côté "p") */
+/* attaque jointe Megumin + Yunyun réalisée par le joueur */
+hook("duoAct",function(o,a){const side=a[0]&&a[0].side,r=o.apply(this,a);try{if(side=="p")emit("duo")}catch(e){}return r});
 hook("doAct",function(o,a){const u=a[0],k=a[1],T=typeof B!="undefined"&&B&&u&&u.side=="p"&&u.n=="Megumin"&&k==2?B.E.filter(z=>z.hp>0):null,r=o.apply(this,a);
  try{if(T){const n=T.filter(z=>z.hp<=0).length;if(n>0)emit("megkill",n)}}catch(e){}return r});
 /* shop, ventes, skins, objets */
