@@ -42,3 +42,4 @@
 .spgtxt small{display:block;font-size:.4em;letter-spacing:3px;color:#e6d4ff;margin-top:6px}
 @keyframes spgTx{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 .spgbg{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(120,70,220,.35),rgba(10,4,30,.78));opacity:0}
+.u.spgflip{transition:none}

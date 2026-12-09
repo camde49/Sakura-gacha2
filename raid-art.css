@@ -5,3 +5,7 @@
    Tant qu'un fichier est absent, un dégradé violet + l'emoji de la carte s'affichent à la place. */
 .carSpg{background-image:url("assets/images/carSpg.webp"),radial-gradient(circle at 50% 45%,#e6d4ff 0,#9a6bff 32%,#2a0f5a 78%);background-position:center center}
 .carFSp{background-image:url("assets/images/carFSp.webp"),linear-gradient(160deg,#2c2c66,#0b0b22);background-position:center 8%}
+/* Skin de Sense (boutique de skins) : assets/images/skSe2.webp */
+.skSe2{background-image:url("assets/images/skSe2.webp"),linear-gradient(160deg,#6b5a45,#2a2218);background-position:center 12%}
+/* Icônes d'objets du raid : assets/images/it-mimic.webp, it-stille.webp, it-insigne.webp */
+img.ii{object-fit:contain}
