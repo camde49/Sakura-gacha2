@@ -31,28 +31,29 @@ hit=function(a,d,mv){
  return _hit.call(this,a,d,mv)};
 
 /* ---------- 2) Nerf de Darkness ----------
+   Nerf 2 (Avant : −70 %/−70 %/−25 %, bouclier 40 % → maintenant −60 %/−60 %/−20 %, bouclier 30 %)
    Avant → après :
    · Endurance de croisée (passif) : −25 % → −20 % de dégâts subis
-   · Je dois encaisser les attaques ! : −80 % → −70 %
-   · Croisé indestructible : 1er tour −80 % → −70 % · 2e tour −30 % → −25 % · bouclier 50 % → 40 % des PV max
+   · Je dois encaisser les attaques ! : −80 % → −60 %
+   · Croisé indestructible : 1er tour −80 % → −60 % · 2e tour −30 % → −25 % · bouclier 50 % → 40 % des PV max
    · Jauge d’ultime : 130 → 150 de dégâts nécessaires
    Inchangés : soin de 5 % par attaque subie, bouclier de 10 % par tour de « Je dois encaisser… », stats. */
-const DK={base:.2,adv:.7,ult1:.7,ult2:.25};
+const DK={base:.2,adv:.6,ult1:.6,ult2:.2};
 BAL.Darkness.nd=150;
 dkRed=function(d){return Math.max(DK.base,d.adv>0?DK.adv:0,d.ut>0?(d.ut>=2?DK.ult1:DK.ult2):0)};
 PS.dkp=["Endurance de croisée","Réduit de 20 % chaque attaque subie (non cumulable avec ses propres réductions de dégâts). Chaque attaque subie la soigne de 5 % de ses PV max. Au premier tour, attire toutes les attaques ennemies sur elle"];
-KITS.Darkness.mv[1].ds="Pendant 2 tours : réduit de 70 % les dégâts subis et gagne un bouclier de 10 % de ses PV max à la fin de chaque tour";
-KITS.Darkness.mv[2].ds="Pendant 2 tours, attire toutes les attaques ennemies sur elle. 1er tour : réduit de 70 % les dégâts subis. 2e tour : réduit de seulement 25 % les dégâts subis mais gagne un bouclier de 40 % de ses PV max. À la fin de l’ultime, le bouclier de l’ultime disparaît et, si elle est encore en vie, l’allié ayant la plus haute attaque gagne +10 % d’attaque pendant 2 tours pour chaque attaque reçue pendant l’ultime";
+KITS.Darkness.mv[1].ds="Pendant 2 tours : réduit de 60 % les dégâts subis et gagne un bouclier de 10 % de ses PV max à la fin de chaque tour";
+KITS.Darkness.mv[2].ds="Pendant 2 tours, attire toutes les attaques ennemies sur elle. 1er tour : réduit de 60 % les dégâts subis. 2e tour : réduit de seulement 20 % les dégâts subis mais gagne un bouclier de 30 % de ses PV max. À la fin de l’ultime, le bouclier de l’ultime disparaît et, si elle est encore en vie, l’allié ayant la plus haute attaque gagne +10 % d’attaque pendant 2 tours pour chaque attaque reçue pendant l’ultime";
 /* fonctions de game.js reprises avec les nouvelles valeurs (textes du journal et bouclier de l’ultime) */
 function dkSelf(u,k,mv){
- if(mv.dkadv){u.adv=2;u.advf=1;u.fx="🟡 −70 %";B.log.push(`🟡 ${u.e} ${u.n} → ${mv.nm} (dégâts subis −70 % et +10 % de bouclier par tour pendant 2 tours)`)}
- else{u.ut=2;u.utf=1;u.uhc=0;u.fx="📣 Provocation";B.log.push(`📣 ${u.e} ${u.n} → ${mv.nm} : toutes les attaques ennemies sont attirées sur elle pendant 2 tours (1er tour : −70 % de dégâts subis)`);u.ch=0}
+ if(mv.dkadv){u.adv=2;u.advf=1;u.fx="🟡 −60 %";B.log.push(`🟡 ${u.e} ${u.n} → ${mv.nm} (dégâts subis −60 % et +10 % de bouclier par tour pendant 2 tours)`)}
+ else{u.ut=2;u.utf=1;u.uhc=0;u.fx="📣 Provocation";B.log.push(`📣 ${u.e} ${u.n} → ${mv.nm} : toutes les attaques ennemies sont attirées sur elle pendant 2 tours (1er tour : −60 % de dégâts subis)`);u.ch=0}
  u.vs=mv.vfx;u.va=mv.vfx;if(mv.pre)B.la={u,mv};if(!mv.pre)sfx(k==2?"ult":"click")}
 function dkTick(u){
  if(u.dkbt>0){if(u.dkbf)u.dkbf=0;else{u.dkbt--;if(u.dkbt==0){u.dkb=0;B.log.push(`⚔️ ${u.e} ${u.n} : fin du bonus d’attaque du Croisé indestructible`)}}}
  if(u.adv>0){if(u.advf)u.advf=0;else{const g=Math.round(u.mh*.1);u.shd=Math.min(u.mh,Math.round((u.shd||0)+g));u.fx="🛡️+"+g;u.adv--;B.log.push(`🟡 ${u.e} ${u.n} gagne ${g} de bouclier (Je dois encaisser les attaques !)`)}}
  if(u.ut>0){if(u.utf)u.utf=0;else{u.ut--;
-  if(u.ut==1){const b0=u.shd||0;u.shd=Math.min(u.mh,Math.round(b0+u.mh*.4));const g=Math.round(u.shd-b0);u.ush=g;u.fx="🛡️+"+g;B.log.push(`🔰 ${u.e} ${u.n} : 2e tour du Croisé indestructible (dégâts subis −25 %, bouclier +${g})`)}
+  if(u.ut==1){const b0=u.shd||0;u.shd=Math.min(u.mh,Math.round(b0+u.mh*.3));const g=Math.round(u.shd-b0);u.ush=g;u.fx="🛡️+"+g;B.log.push(`🔰 ${u.e} ${u.n} : 2e tour du Croisé indestructible (dégâts subis −20 %, bouclier +${g})`)}
   else if(u.ut==0){const n=u.uhc||0;u.uhc=0;
    if(u.ush>0&&u.hp>0){const lost=Math.min(u.shd||0,u.ush);u.shd=Math.max(0,(u.shd||0)-u.ush);u.fx="🛡️−"+lost;B.log.push(`🛡️ ${u.e} ${u.n} : le bouclier du Croisé indestructible disparaît (−${lost})`)}u.ush=0;
    if(u.hp>0&&n>0){const AL=(u.side=="p"?B.P:B.E).filter(x=>x!=u&&x.hp>0);
@@ -64,9 +65,9 @@ window.dkSelf=dkSelf;window.dkTick=dkTick;
 /* textes de la fiche de statuts (game.js les écrit en dur) */
 const _stx=stx;
 stx=function(u){return _stx(u)
- .replace("dégâts subis −80 % et +10 % de bouclier par tour","dégâts subis −70 % et +10 % de bouclier par tour")
- .replace("attire toutes les attaques, dégâts subis −80 %","attire toutes les attaques, dégâts subis −70 %")
- .replace("attire toutes les attaques, dégâts subis −30 %","attire toutes les attaques, dégâts subis −25 %")};
+ .replace("dégâts subis −80 % et +10 % de bouclier par tour","dégâts subis −60 % et +10 % de bouclier par tour")
+ .replace("attire toutes les attaques, dégâts subis −80 %","attire toutes les attaques, dégâts subis −60 %")
+ .replace("attire toutes les attaques, dégâts subis −30 %","attire toutes les attaques, dégâts subis −20 %")};
 
 /* ---------- 3) Ubel : passif « Haine accumulée » ----------
    · Copie une attaque ennemie utilisée plus de 2 fois (avant : 3), 1 fois par attaque
@@ -100,4 +101,22 @@ doAct=function(u,k,t){
 /* frieren.js réécrit PS.ubl après nous : on verrouille donc la description */
 const UBL=["Haine accumulée","Plus elle a de malus, plus ses stats augmentent (+5 % par malus, max 25 %). Quand une attaque ennemie a été utilisée plus de 2 fois, la copie sur un ennemi au hasard (1 fois par attaque ; ni ultimes ni attaques visant des alliés). Si elle est frappée 2 fois d’affilée, elle copie automatiquement la dernière attaque subie (hors ultime) ; cette copie ne compte pas dans la limite d’1 copie par attaque"];
 Object.defineProperty(PS,"ubl",{configurable:true,enumerable:true,get:()=>UBL,set:()=>{}});
+
+/* ---------- 4) Buff de Megumin ----------
+   · À la fin de chaque tour : +25 % de sa jauge d’ultime
+   · Si elle devait mourir avec au moins 50 % d’ultime : elle survit à 1 PV, consomme 50 % de sa jauge,
+     récupère 50 % de ses PV max et gagne définitivement +30 % de défense et de défense spéciale. */
+PS.meg[1]+=". À la fin de chaque tour : +25 % d’ultime. Si elle devait mourir avec au moins 50 % d’ultime : elle survit à 1 PV, consomme 50 % de sa jauge, récupère 50 % de ses PV max et gagne définitivement +30 % de défense et de défense spéciale";
+const _kzTickM=kzTick;
+kzTick=function(){_kzTickM.apply(this,arguments);const b=B;if(!b||b.over)return;
+ for(const u of[...b.P,...b.E])if(u.hp>0&&has(u,"meg")&&u.ch<u.need){u.ch=Math.min(u.need,u.ch+Math.round(u.need*.25));u.fx="💥+25 %"}};
+const _koM=ko;
+ko=function(u){
+ if(u.hp<=0&&!u.dead&&has(u,"meg")&&u.ch>=u.need*.5){
+  u.ch=Math.max(0,u.ch-Math.round(u.need*.5));u.hp=1;
+  const h=Math.round(u.mh*.5);u.hp=Math.min(u.mh,1+h);u.imm=0;u.frz=0;u.brn=0;
+  u.def=Math.round(u.def*1.3);u.sdf=Math.round(u.sdf*1.3);u.mgs=1;
+  u.fx="💥 Survie";B.log.push(`💥 ${u.e} ${u.n} refuse de tomber : elle survit à 1 PV, consomme 50 % de son ultime, récupère ${h} PV et gagne +30 % de défense et de défense spéciale (permanent) !`);
+  return}
+ return _koM.apply(this,arguments)};
 })();

@@ -61,7 +61,7 @@ PS.sir=["Corps indestructible","−25 % de dégâts reçus. Si un ennemi utilise
 PS.stk=["Instinct sauvage","Sous 50 % de PV : mode rage pendant 2 tours (toutes ses stats +50 %)"];
 PS.stu=["Maîtrise des arcanes","Plus il est lent, plus son attaque spéciale augmente (jusqu’à +100 %). Chaque tour, il perd 20 % de vitesse"];
 PS.ska=["Prédateur aérien","À chaque attaque avancée ou ultime : +10 % d’esquive et +30 % de vitesse"];
-PS.sfo=["Supériorité numérique","Les dégâts infligés augmentent de 150 % par autre fourmi présente sur le terrain"];
+PS.sfo=["Supériorité numérique","Les dégâts infligés augmentent de 25 % par autre fourmi présente sur le terrain"];
 
 /* ---------- Kits ---------- */
 const M=(k,t,nm,pct,o)=>({k,t,nm,pw:P(pct),so:1,pre:1,...o});
@@ -156,7 +156,7 @@ K("Goto Ryuji",["sgr"],[
 K("Sung Jin Woo",["sjw"],[
  M(0,"p","Frappe des ombres",90,{xb:"sstrike",vfx:"sSj0",ds:"Inflige 90 % de l’attaque, +25 % par allié vivant dans l’équipe"}),
  M(1,"s","Extraction des ombres",150,{imm:.5,cd:2,vfx:"sSj1",ds:"Inflige 150 % de l’attaque spéciale, 50 % de chances d’immobiliser"}),
- U(2,"Ombre",{sf:"sjwshadow",vfx:"",pre:0,ds:"Ouvre un menu : dépense un pourcentage de l’ultime pour invoquer des ombres (Igris 80 %, Iron 60 %, Tank 40 %, Tusk 40 %, Kaisel 70 %, Fourmis de l’ombre 10 %). Utilisable dès 10 % d’ultime"})]);
+ U(2,"Ombre",{sf:"sjwshadow",vfx:"",pre:0,ds:"Ouvre un menu : dépense un pourcentage de l’ultime pour invoquer des ombres (Igris 80 %, Iron 60 %, Tank 40 %, Tusk 40 %, Kaisel 70 %, Fourmis de l’ombre 10 %), 2 ombres maximum par tour. Utilisable dès 10 % d’ultime"})]);
 K("Beru",["sbe"],[
  M(0,"p","Griffes du roi",140,{bld:.4,vfx:"sBe0",ds:"Inflige 140 % de l’attaque, 40 % de chances d’infliger saignement"}),
  M(1,"p","Dévoration",120,{ls:.4,cd:3,vfx:"sBe1",ds:"Inflige 120 % de l’attaque et se soigne de 40 % des dégâts infligés"}),
@@ -225,7 +225,7 @@ function hitCore(a,d,mv){
  if(has(a,"sgr")&&d.boss)pw*=1.5;
  if(has(a,"scj")&&m2.t=="s"){const nb=live(FO(a)).filter(x=>x.brn>0).length;if(nb)pw*=1+.2*nb}
  if(has(a,"stu")&&m2.t=="s"&&a.o){const r=Math.max(0,1-spd(a)/a.o.spd);pw*=1+Math.min(1,r)}
- if(has(a,"sfo")){const n=live(AL(a)).filter(z=>z!==a&&has(z,"sfo")).length;if(n)pw*=1+1.5*n}
+ if(has(a,"sfo")){const n=live(AL(a)).filter(z=>z!==a&&has(z,"sfo")).length;if(n)pw*=1+.25*n}
  if(m2.xb=="sstrike")pw*=1+.25*live(AL(a)).filter(z=>z!==a).length;
  if(m2.xb=="burn2"&&d.brn>0){pw*=2;d.brnC=1}
  if(m2.xb=="exec"&&d.hp<=d.mh*.5)cr+=.5;
@@ -356,16 +356,16 @@ async function shadowMenu(j){const b=B;if(!b||j.hp<=0)return;const need=j.need,m
    const o=document.createElement("div");o.className="sol-menu";document.body.appendChild(o);
    const draw=()=>{const cur=pctNow();
     o.innerHTML=`<div class="sol-mbox"><h3>Ombre</h3><p class="sol-gauge"><span>Ultime disponible</span><b>${cur} %</b></p><div class="sol-gbar"><i style="width:${Math.min(100,cur)}%"></i></div>`+
-     Object.keys(SCOST).map(n=>{const c=SCOST[n],ok=cur>=c&&canSummon(j,n);return `<button class="sol-sb" data-n="${n}" ${ok?"":"disabled"}><i class="ca ${ART[n].n}"></i><span><b>${n}</b><small>${SDESC[n]}</small></span><em>${c} %</em></button>`}).join("")+
+     Object.keys(SCOST).map(n=>{const c=SCOST[n],ok=cur>=c&&canSummon(j,n)&&made.length<2;return `<button class="sol-sb" data-n="${n}" ${ok?"":"disabled"}><i class="ca ${ART[n].n}"></i><span><b>${n}</b><small>${SDESC[n]}</small></span><em>${c} %</em></button>`}).join("")+
      `<button class="sol-done">${made.length?"Terminer":"Annuler"}</button></div>`;
-    o.querySelectorAll(".sol-sb").forEach(bt=>bt.onclick=async()=>{const n=bt.dataset.n,c=SCOST[n];if(pctNow()<c||!canSummon(j,n))return;sfx("click");
+    o.querySelectorAll(".sol-sb").forEach(bt=>bt.onclick=async()=>{const n=bt.dataset.n,c=SCOST[n];if(made.length>=2||pctNow()<c||!canSummon(j,n))return;sfx("click");
      j.ch=Math.max(0,j.ch-Math.round(need*c/100));o.style.display="none";const u=summon(j,n);made.push(u);lg(`${j.n} invoque ${n} (${c} % de l’ultime)`);rb();await NV.sSummon(u,c);
-     if(B!==b){o.remove();res();return}o.style.display="";draw()});
+     if(B!==b){o.remove();res();return}if(made.length>=2){o.remove();res();return}o.style.display="";draw()});
     o.querySelector(".sol-done").onclick=()=>{sfx("click");o.remove();res()}};
    draw()});
  }else{
   const opts=Object.keys(SCOST).sort(()=>Math.random()-.5);
-  for(const n of opts){const c=SCOST[n];if(pctNow()>=c&&canSummon(j,n)&&(n=="Fourmis de l’ombre"?Math.random()<.4:true)){j.ch=Math.max(0,j.ch-Math.round(need*c/100));const u=summon(j,n);made.push(u);lg(`${j.n} invoque ${n}`);rb();await NV.sSummon(u,c);if(B!==b)return}}}
+  for(const n of opts){const c=SCOST[n];if(made.length<2&&pctNow()>=c&&canSummon(j,n)&&(n=="Fourmis de l’ombre"?Math.random()<.4:true)){j.ch=Math.max(0,j.ch-Math.round(need*c/100));const u=summon(j,n);made.push(u);lg(`${j.n} invoque ${n}`);rb();await NV.sSummon(u,c);if(B!==b)return}}}
  if(B!==b)return;
  if(!made.length&&j.side=="e"&&pctNow()>=10&&canSummon(j,"Fourmis de l’ombre")){j.ch=Math.max(0,j.ch-Math.round(need*.1));const u=summon(j,"Fourmis de l’ombre");made.push(u);lg(`${j.n} invoque Fourmis de l’ombre`);rb();await NV.sSummon(u,10);if(B!==b)return}
  if(made.length){j.sc=j.sc||0;checkDomain(j);onSummon(j)}

@@ -34,8 +34,8 @@ const CFG={
   easy:  {l:"Facile",    c:"easy",   tok:3 },
   /* hp/atk/def : multiplicateurs appliqués à Frieren · red : dégâts reçus en moins · shd : bouclier de fin de tour (% PV max)
      stMax : nombre de statuts qu'on peut lui infliger en même temps (0 = immunisée à tous les statuts) · rage : bonus sous 50 % de PV */
-  normal:{l:"Normal",    c:"normal", tok:8,  hp:3,   atk:1,    def:1.2, red:.15, shd:.08, stMax:1, rage:0},
-  hard:  {l:"Difficile", c:"hard",   tok:15, hp:4.5, atk:1.15, def:1.4, red:.25, shd:.10, stMax:0, rage:.25}
+  normal:{l:"Normal",    c:"normal", tok:8,  hp:3,   atk:1,    def:1.2, red:.15, shd:.04, stMax:1, rage:0},
+  hard:  {l:"Difficile", c:"hard",   tok:15, hp:4.5, atk:1.15, def:1.4, red:.25, shd:.05, stMax:0, rage:.25}
  }
 };
 const DK=["easy","normal","hard"];
@@ -45,16 +45,16 @@ ART["Spiegel"]={n:"carSpg"};
 ART["Frieren Spiegel"]={n:"carFSp"};
 
 /* ---------- Passifs du boss ---------- */
-PS.spg1=["Reflet de Spiegel","Subit 15 % de dégâts en moins. Ne peut subir qu’un seul statut à la fois (1 tour maximum) et un statut qui fait perdre un tour (immobilisation, gel, sommeil, paralysie, confusion) au plus tous les 3 tours. À la fin de chaque tour : bouclier de 8 % de ses PV max"];
-PS.spg2=["Reflet de Spiegel (maître)","Subit 25 % de dégâts en moins et est immunisée à tous les statuts. À la fin de chaque tour : bouclier de 10 % de ses PV max. Sous 50 % de PV : « Miroir brisé » (+25 % d’attaque et d’attaque spéciale, une seule fois)"];
+PS.spg1=["Reflet de Spiegel","Subit 15 % de dégâts en moins. Ne peut subir qu’un seul statut à la fois (1 tour maximum) et un statut qui fait perdre un tour (immobilisation, gel, sommeil, paralysie, confusion) au plus tous les 3 tours. Un tour sur deux, à la fin du tour : bouclier de 4 % de ses PV max"];
+PS.spg2=["Reflet de Spiegel (maître)","Subit 25 % de dégâts en moins et est immunisée à tous les statuts. Un tour sur deux, à la fin du tour : bouclier de 5 % de ses PV max. Sous 50 % de PV : « Miroir brisé » (+25 % d’attaque et d’attaque spéciale, une seule fois)"];
 
 /* ---------- Données de sauvegarde : S.rd (essais de l'heure) et S.rt (tokens) ---------- */
 const cyc=()=>Math.floor(Date.now()/CFG.cycleMs);
 const curRaid=()=>CFG.raids[cyc()%CFG.raids.length];
 const rById=id=>CFG.raids.find(r=>r.id==id)||CFG.raids[0];
 function rs(){
- if(!S.rd||typeof S.rd!="object"||S.rd.c!==cyc())S.rd={c:cyc(),a:{},u:{},w:{}};
- for(const k of["a","u","w"])if(!S.rd[k]||typeof S.rd[k]!="object")S.rd[k]={};
+ if(!S.rd||typeof S.rd!="object"||S.rd.c!==cyc())S.rd={c:cyc(),a:{},u:{},w:{},k:{}};
+ for(const k of["a","u","w","k"])if(!S.rd[k]||typeof S.rd[k]!="object")S.rd[k]={};
  if(!S.rt||typeof S.rt!="object")S.rt={};
  return S.rd}
 const kOf=(R,d)=>R.id+"."+d;
@@ -76,8 +76,8 @@ window.raidView=function(v){sfx("click");RDV=v;rb()};
 
 const DESC={
  easy:"4 cartes Spiegel (des cristaux). Chacune copie à l’identique la carte en face d’elle : apparence, stats, passifs et techniques.",
- normal:`Boss : <b>Frieren Spiegel</b> (skin exclusif). −${Math.round(CFG.diff.normal.red*100)} % de dégâts reçus, un seul statut à la fois (1 tour max), pas plus d’une neutralisation (immobilisation, sommeil…) tous les 3 tours, un bouclier à chaque tour.`,
- hard:`<b>Frieren Spiegel</b> accompagnée de 3 Spiegel qui copient tes cartes. Le boss est <b>immunisée à tous les statuts</b>, −${Math.round(CFG.diff.hard.red*100)} % de dégâts reçus, bouclier à chaque tour et rage sous 50 % de PV.`};
+ normal:`Boss : <b>Frieren Spiegel</b> (skin exclusif). −${Math.round(CFG.diff.normal.red*100)} % de dégâts reçus, un seul statut à la fois (1 tour max), pas plus d’une neutralisation (immobilisation, sommeil…) tous les 3 tours, un petit bouclier un tour sur deux.`,
+ hard:`<b>Frieren Spiegel</b> accompagnée de 3 Spiegel qui copient tes cartes. Le boss est <b>immunisée à tous les statuts</b>, −${Math.round(CFG.diff.hard.red*100)} % de dégâts reçus, petit bouclier un tour sur deux et rage sous 50 % de PV.`};
 function raidHTML(){
  const R=curRaid(),st=rs(),T=S.team.filter(Boolean);RDCY=cyc();
  const tk=S.rt[R.id]||0;
@@ -123,11 +123,12 @@ window.raidGo=function(d){
  sfx("click");
  st.a[key]=used(R,d)+1;st.u[key]=[...(st.u[key]||[]),...T.map(t=>t.n)];save();   /* l'essai est consommé dès le lancement */
  const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it)),E=[];
- if(d=="easy"){for(let i=0;i<4;i++)E.push(mkPlace(i%P.length))}
+ const kl=Math.min(st.k[key]||0,d=="easy"?4:3);   /* les Spiegel tués lors d’un essai précédent ne reviennent pas */
+ if(d=="easy"){for(let i=0;i<4-kl;i++)E.push(mkPlace(i%P.length))}
  else{const bs=mkBoss(d);if(!bs){st.a[key]--;save();return}E.push(bs);
-  if(d=="hard")for(let i=0;i<3;i++)E.push(mkPlace(i%P.length))}
+  if(d=="hard")for(let i=0;i<3-kl;i++)E.push(mkPlace(i%P.length))}
  const b=B={P,E,round:1,order:[],cur:null,mv:null,info:null,over:null,res:null,
-  log:[`${R.e} Raid ${R.name} — ${f.l} (essai ${st.a[key]}/${CFG.tries})`],rd:{id:R.id,d,key,cy:st.c}};
+  log:[`${R.e} Raid ${R.name} — ${f.l} (essai ${st.a[key]}/${CFG.tries})`].concat(kl?[`${R.e} ${kl} Spiegel déjà détruit${kl>1?"s":""} lors d’un essai précédent : ils ne reviennent pas`]:[]),rd:{id:R.id,d,key,cy:st.c}};
  render();raidStart(b).catch(e=>{console.error("[raid]",e);if(B===b&&!b.rvd)btRun().catch(x=>console.error(x))})};
 
 /* ---------- Animation d'entrée : les cristaux Spiegel copient les cartes en face ---------- */
@@ -228,12 +229,17 @@ const _kzTick=kzTick;
 kzTick=function(){
  _kzTick.apply(this,arguments);
  const b=B;if(!b)return;
- for(const u of b.E){if(!u.spgb||u.hp<=0)continue;const f=CFG.diff[u.spgb],s0=u.shd||0;
+ for(const u of b.E){if(!u.spgb||u.hp<=0||b.round%2==0)continue;const f=CFG.diff[u.spgb],s0=u.shd||0;
   u.shd=Math.min(u.mh,Math.round(s0+u.mh*f.shd));u.fx="🛡️+"+Math.round(u.shd-s0);
   b.log.push(`${u.e} ${u.n} : éclat de miroir, bouclier +${Math.round(u.shd-s0)}`);
   if(f.rage&&!u.enr&&u.hp<u.mh*.5){u.enr=1;u.atk=Math.round(u.atk*(1+f.rage));u.spa=Math.round(u.spa*(1+f.rage));
    b.log.push(`💥 ${u.e} ${u.n} : « Miroir brisé » ! Attaque et attaque spéciale +${Math.round(f.rage*100)} %`)}}
  for(const u of[...b.P,...b.E])if(u.hp>0&&u.stl&&(b.round+1)%2==1)b.log.push(`${u.e} ${u.n} (Stille) : vitesse +100 % au prochain tour, attaque de base uniquement`)};
+
+/* ---------- Spiegel détruits : ils ne reviennent pas aux essais suivants ---------- */
+const _koR=ko;
+ko=function(u){const was=u.hp<=0&&u.dead;_koR.apply(this,arguments);
+ try{if(B&&B.rd&&u.side=="e"&&(u.spgp||u.spgc)&&u.hp<=0&&!u.kcnt&&!u.boss){u.kcnt=1;const st=rs();if(B.rd.cy===st.c){st.k[B.rd.key]=(st.k[B.rd.key]||0)+1;save()}}}catch(e){console.error("[raid]",e)}};
 
 /* ---------- Victoire : tokens de raid ---------- */
 const _frWin=frWin;

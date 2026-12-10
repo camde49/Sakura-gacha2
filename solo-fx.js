@@ -51,9 +51,18 @@ st.textContent=`
 .u .sx-bd{position:absolute;left:3px;bottom:26px;width:12px;height:16px;z-index:4;pointer-events:none}
 .u .sx-bd.bld{background:radial-gradient(circle at 50% 70%,#ff4a4a,#a30c0c);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;clip-path:polygon(50% 0,100% 60%,85% 100%,15% 100%,0 60%);filter:drop-shadow(0 0 3px #f00)}
 .u .sx-bd.acc{left:18px;width:12px;height:12px;border:2px solid #ffd34a;border-radius:50%;background:linear-gradient(135deg,transparent 42%,#ffd34a 42% 58%,transparent 58%)}
-.sx-dom{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.sx-dom i{position:absolute;left:50%;top:56%;width:130vmax;height:56vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(40,0,70,0) 30%,rgba(12,0,30,.55) 62%,rgba(0,0,0,.75) 100%)}
-.sx-dom svg{position:absolute;left:50%;top:56%;width:96vmin;height:96vmin;transform:translate(-50%,-50%) scaleY(.42);opacity:.5;animation:soldr 40s linear infinite}
+.sx-dom{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;animation:soldin 1.6s ease-out both}
+@keyframes soldin{from{opacity:0}to{opacity:1}}
+.sx-dom i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 56%,rgba(60,10,110,.10) 0,rgba(30,0,64,.38) 45%,rgba(8,0,22,.68) 100%);animation:soldp 5s ease-in-out infinite}
+@keyframes soldp{0%,100%{opacity:.82}50%{opacity:1}}
+.sx-dom svg{position:absolute;left:50%;top:56%;width:104vmin;height:104vmin;transform:translate(-50%,-50%) scaleY(.42);opacity:.7;filter:drop-shadow(0 0 6px #8a4bff);animation:soldr 40s linear infinite}
+.sx-dom svg.r2{width:72vmin;height:72vmin;opacity:.55;animation:soldr2 26s linear infinite}
+.sx-dom b{position:absolute;bottom:-8vmax;width:26vmin;height:44vmax;border-radius:50%;background:radial-gradient(ellipse at 50% 100%,rgba(70,10,130,.55),rgba(30,0,60,.25) 55%,transparent 72%);filter:blur(10px);animation:soldw 9s ease-in infinite}
+@keyframes soldw{0%{transform:translateY(8vmax) scaleX(.8);opacity:0}25%{opacity:.9}100%{transform:translateY(-22vmax) scaleX(1.5);opacity:0}}
+.sx-dom s{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#c9a0ff;box-shadow:0 0 8px 2px #8a4bff;text-decoration:none;animation:soldm 7s linear infinite}
+@keyframes soldm{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-105vh) translateX(24px);opacity:0}}
+.sx-dom em{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:700 10px/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#d9c2ff;text-shadow:0 0 8px #8a4bff,0 0 16px #5b1fd0;padding:4px 10px;border:1px solid rgba(160,110,255,.6);border-radius:10px;background:rgba(20,0,40,.55);animation:soldp 4s ease-in-out infinite;white-space:nowrap}
+@keyframes soldr2{to{transform:translate(-50%,-50%) scaleY(.42) rotate(-360deg)}}
 @keyframes soldr{to{transform:translate(-50%,-50%) scaleY(.42) rotate(360deg)}}
 `;
 document.head.appendChild(st);
@@ -463,14 +472,14 @@ NV.sFo2=async(u,v)=>{const{a,A,Ts,us}=who(u,v);if(!a||!Ts.length)return;const d=
  await wait(1500);flash("rgba(140,70,255,.7)",.4);Ts.forEach(T=>{ring(T,AN,3.4);shock({x:T.x,y:T.y+40},AN,260,600);burst(T,AN,12,110);smoke(T,"#1a0a40",6,56,700);hitS()});shakeScr(1);await wait(700);await d.off(240)};
 
 /* ========================= État persistant sur les cartes de combat ========================= */
-function apply(){const b=window.B;if(!b)return;
+function apply(){const b=(typeof B!="undefined")?B:null;if(!b)return;
  for(const u of[...b.P,...b.E]){const e=uEl(u);if(!e)continue;
   e.classList.toggle("sol-rage",u.rgt>0&&u.hp>0);e.classList.toggle("sol-shade",!!u.shade&&u.hp>0);e.classList.toggle("sol-sh",!!u.isSh&&u.hp>0);e.classList.toggle("sol-trf",!!u.trf&&u.hp>0);e.classList.toggle("sol-wall",(u.rdt>0||(u.tnt>0&&SOLO.SOLO_NAMES.has(u.n)))&&u.hp>0);
   if(u.shade){const sp=e.querySelector(":scope > span");if(sp&&!/ ombre$/.test(sp.textContent))sp.textContent=u.n+" ombre"}
   const bd=(c,on)=>{let x=e.querySelector(":scope > .sx-bd."+c);if(on&&!x){x=document.createElement("var");x.className="sx-bd "+c;e.appendChild(x)}else if(!on&&x)x.remove()};
   bd("bld",u.bld>0&&u.hp>0);bd("acc",u.acct>0&&u.accv>0&&u.hp>0)}
  let dm=document.querySelector(".sx-dom");const on=b.dom&&(b.dom.p||b.dom.e)&&!b.over;
- if(on&&!dm){dm=document.createElement("div");dm.className="sx-dom";dm.innerHTML=`<i></i><svg viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="${VI}" stroke-width="1.2"/><circle r="40" fill="none" stroke="${VI}" stroke-width=".6" stroke-dasharray="3 2"/><polygon points="${poly(6,34)}" fill="none" stroke="#c9a8ff" stroke-width="1"/><polygon points="${poly(6,34,30)}" fill="none" stroke="#c9a8ff" stroke-width="1"/></svg>`;document.body.appendChild(dm)}
+ if(on&&!dm){dm=document.createElement("div");dm.className="sx-dom";dm.innerHTML=`<i></i>${Array.from({length:7},(_,k)=>`<b style="left:${k*15-4}%;animation-delay:${-k*1.3}s;animation-duration:${8+k%3*2}s"></b>`).join("")}${Array.from({length:22},(_,k)=>`<s style="left:${(k*37)%100}%;animation-delay:${-(k*0.9)%7}s;animation-duration:${5+k%4*1.5}s"></s>`).join("")}<em>Domaine du monarque</em><svg class="r2" viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="#a574ff" stroke-width=".8"/><polygon points="${poly(3,40)}" fill="none" stroke="#a574ff" stroke-width=".8"/><polygon points="${poly(3,40,60)}" fill="none" stroke="#a574ff" stroke-width=".8"/></svg><svg viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="${VI}" stroke-width="1.2"/><circle r="40" fill="none" stroke="${VI}" stroke-width=".6" stroke-dasharray="3 2"/><polygon points="${poly(6,34)}" fill="none" stroke="#c9a8ff" stroke-width="1"/><polygon points="${poly(6,34,30)}" fill="none" stroke="#c9a8ff" stroke-width="1"/></svg>`;document.body.appendChild(dm)}
  else if(!on&&dm)dm.remove()}
 if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{apply()}catch(e){}return r}}
 })();
