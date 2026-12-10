@@ -278,7 +278,7 @@ const itB=it=>`<em class="irb">${itR(it)}</em>`;
 const itSort=(a,b)=>itP(b)-itP(a)||a.p-b.p;
 const itEq=id=>S.team.reduce((a,t)=>a+(t&&t.it?t.it.filter(x=>x==id).length:0),0);
 const itFree=id=>(S.it[id]||0)-itEq(id);
-function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)&&itOk(itOf(id),t.n)?id:null});return{...t,it}})}
+function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)&&itOk(itOf(id),t.n)?id:null});if(it[0]&&it[0]==it[1]){used[it[1]]--;it[1]=null}return{...t,it}})}
 function applyIt(u,ids){const tot={},nm=[];(ids||[]).forEach(id=>{const it=itOf(id);if(!it)return;nm.push(it.e+" "+it.name);for(const k in it.s)tot[k]=(tot[k]||0)+it.s[k]});
  for(const k in tot){const f=1+tot[k]/100;if(k=="mh"){u.mh=Math.round(u.mh*f);u.hp=u.mh}else u[k]=Math.round(u[k]*f)}
  u.itn=nm.join(" · ");return u}
@@ -393,7 +393,7 @@ function buyS(id){const sh=shopGen(),k=SKINS.find(x=>x.id==id);if(!k||k.nb||sh.b
  S.em-=p;S.sk[id]=1;sh.bought["s"+id]=1;save();coin();render()}
 function buyI(id){const sh=shopGen(),it=itOf(id);if(!it||sh.bought["i"+id])return;if(S.em<it.p){sfx("no");return}
   S.em-=it.p;S.it[id]=(S.it[id]||0)+1;sh.bought["i"+id]=1;save();coin();render()}
-function refShop(){sfx("click");S.shop=null;shopGen();save();render()}
+function refShop(){if(!ADM())return;sfx("click");S.shop=null;shopGen();save();render()}
 function freeE(){if(!ADM())return;sfx("click");S.em+=500;save();render()}
 function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
  const st=(k,t)=>`<button class="${SHT==k?"on":""}" onclick="shSub('${k}')">${t}</button>`;
@@ -406,7 +406,7 @@ function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
   h+=ks.length?`<div class="shg sk">${ks.map((k,ix)=>{const own=S.sk[k.id],p=k.p||2000;
    return `<div class="skt${ix==0?" top":""}${k.a?" anim":""}"><div class="ca ${k.n}"></div><b>${k.name}</b><span>Skin de ${k.c}${k.a?" · 🎞️ animé":""}</span><button class="shb${own?" done":""}" ${own||S.em<p?"disabled":""} onclick="buyS('${k.id}')">${own?"Possédé ✓":"💚 "+p}</button></div>`}).join("")}</div>`
   :`<div class="shempty"><span>🎨</span>Aucun skin pour le moment.<br>Les skins arrivent bientôt !</div>`}
- return h+`<div class="fl"><button onclick="refShop()">🔄 Actualiser le shop</button>${ADM()?`<button onclick="freeE()">🧪 +500 💚 (test)</button>`:""}</div>`}
+ return h+`<div class="fl">${ADM()?`<button onclick="refShop()">🧪 Actualiser le shop</button><button onclick="freeE()">🧪 +500 💚 (test)</button>`:""}</div>`}
 setInterval(()=>{if(TAB!="shop")return;const e=document.getElementById("shT");if(!e)return;const l=(shopSlot()+1)*SH12-Date.now();if(shopGen().slot!=shopSlot()||l<=0){render();return}e.textContent=fmt(l)},1000);
 function skinHTML(c){const l=SKINS.filter(k=>k.c==c.n&&S.sk[k.id]);if(!l.length)return"";const sh=c.sh?1:0,eq=S.eq[sh?c.n+"|sh":c.n]||"";
   return `<div class="sell skn"><p>🎨 Skins · ${sh?"✨ version shiny":"version normale"}</p><div class="fl"><button class="${!eq?"on":""}" onclick="eqS('${c.n}','',${sh})">Défaut</button>${l.map(k=>`<button class="${eq==k.id?"on":""}" onclick="eqS('${c.n}','${k.id}',${sh})">${k.name}${k.a?" 🎞️":""}</button>`).join("")}</div></div>`}
@@ -469,9 +469,9 @@ function ipm(){const [i,j]=ITP,t=S.team[i];if(!t)return cm2();const cur=t.it&&t.
  const l=ITEMS.filter(it=>(S.it[it.id]||0)>0||it.id==cur).sort(itSort);
  const tot=(t.it||[]).filter(Boolean).map(itOf).filter(Boolean);
  box().innerHTML=`<div class="mb pm"><h2>🎒 Objet ${j+1}/2</h2><p>${c.n}${t.sh?" ✨":""}</p>${tot.length?`<p class="hint">Équipé : ${tot.map(x=>x.e+" "+x.name).join(" · ")}</p>`:""}
- ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0&&itOk(it,t.n)?"":"disabled"} onclick="ie('${it.id}')">${itOk(it,t.n)?"Équiper · ×"+itFree(it.id):"Cartes "+it.only+" uniquement"}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
+ ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0&&itOk(it,t.n)&&!(t.it&&t.it[1-j]==it.id)?"":"disabled"} onclick="ie('${it.id}')">${!itOk(it,t.n)?"Cartes "+it.only+" uniquement":(t.it&&t.it[1-j]==it.id)?"Déjà équipé sur ce perso":"Équiper · ×"+itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
  <div class="fl">${l.length?"":`<button onclick="cm2();SHT='item';tab('shop')">🛒 Aller au shop</button>`}<button onclick="cm2()">Fermer</button></div></div>`}
-function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0||!itOk(itOf(id),t.n))return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
+function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0||!itOk(itOf(id),t.n)||(t.it&&t.it[1-j]==id))return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
 function ir(){const [i,j]=ITP,t=S.team[i];if(t&&t.it){t.it[j]=null}save();sfx("click");cm2();render()}
 function tr(){S.team[PICK]=null;save();cm2();render()}
 const VC={fire:"#ff7a2f",bolt:"#ffe84a",saber:"#ffd34a",staff:"#ffffff",bomb:"#ff9a3c",boom:"#ff4a1c"};
