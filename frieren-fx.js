@@ -80,19 +80,25 @@ stx=function(u){let h=_stx(u);const sc=has(u,"sch")?null:ALLY(u).find(z=>z.hp>0&
 
 /* ---------- Height of the magic : Frieren reste à 1 PV, l'animation se joue, puis elle meurt ---------- */
 const _ko=ko;
+/* fin forcée de « Height of the magic » : évite qu'une Frieren reste bloquée à 1 PV (combat impossible à gagner) */
+function hmFinish(u){if(!u.hpend)return;u.hpend=0;u.hp=0;lg(`🌌 ${u.e} ${u.n} s’éteint.`);ko(u)}
+const _chkO=chkOver;
+chkOver=function(){const b=B;if(b&&!b.over)for(const u of[...b.P,...b.E])if(u.hpend&&(Date.now()-(u.hpts||0)>6000||!b.hmN)){try{hmFinish(u)}catch(e){console.error(e)}}
+ return _chkO.apply(this,arguments)};
 ko=function(u){const b=B;
- if(u.hpend){if(u.hp<=0)u.hp=1;return}                                /* en attente de l'animation */
+ if(u.hpend){if(Date.now()-(u.hpts||0)>6000){hmFinish(u);return}if(u.hp<=0)u.hp=1;return}   /* en attente de l'animation (6 s max) */
  if(b&&u.hp<=0&&!u.dead&&has(u,"frp")&&u.ultu&&!u.hom&&!(u.gsv&&!u.gsu)&&b.lhD===u&&b.lhA&&b.lhA.hp>0&&b.lhA.side!=u.side){
   u.hom=1;const a=b.lhA,dmg=Math.max(1,b.lhHp-(u.hp+Math.round(u.shd||0))),r=Math.round(dmg*1.5);
-  u.hp=1;u.hpend=1;u.fx="🌌";
+  u.hp=1;u.hpend=1;u.hpts=Date.now();b.hmN=(b.hmN||0)+1;u.fx="🌌";
   lg(`🌌 ${u.e} ${u.n} encaisse un coup mortel et reste à 1 PV : « Height of the magic » !`);
-  queue({fn:async()=>{const b2=B;if(!b2||u.dead)return;
+  queue({fn:async()=>{const b2=B;if(!b2)return;try{if(u.dead||!u.hpend)return;
    try{await NV.frheight(u,"frheight",a,a.hp-r<=0)}catch(e){console.error(e)}
    if(B!==b2)return;
    a.hp-=r;a.fx="🌌−"+r;lg(`🌌 ${a.e} ${a.n} subit ${r} dégâts (150 % de ${dmg})`);
    if(a.hp<=0){a.erased=1;a.noRez=1;a.hp=0}
    ko(a);
    u.hpend=0;u.hp=0;lg(`🌌 ${u.e} ${u.n} s’éteint.`);ko(u);
+   }finally{b2.hmN=Math.max(0,(b2.hmN||1)-1);if(u.hpend)hmFinish(u)}
    chkOver();rb();await sl(500)}});
   return}
  return _ko(u)};
