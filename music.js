@@ -11,7 +11,7 @@
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
-  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour-donjon.mp3",raid:"assets/music/raid.mp3",
+  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
@@ -27,13 +27,13 @@
  function want(){try{if(mute)return null}catch(e){}
   const t=(typeof TAB!="undefined")?TAB:"gacha";
   if(t=="bt"){ // onglet Combat : B = combat en cours (ou écran de résultat), BT = sous-menu « free » / « tower » / « raid »
-   let fight=false,tw=false,rd=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid"}catch(e){}
+   let fight=false,tw=false,rd=false,dj=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid";dj=BT=="dungeon"}catch(e){}
    if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
     if(rk)return rk;                           // combat de raid : musique du raid
     if(B!==fB){fB=B;const l=BATTLE.filter(n=>n!==fK);fK=l[Math.floor(Math.random()*l.length)]}  // nouveau combat : nouveau tirage
     return fK}
-   return tw?"tower":rd?"raid":"free"}
+   return tw?"tower":rd?"raid":dj?"dungeon":"free"}
   return t=="col"?"col":t=="shop"?"shop":"menu"}
  function fade(a,to,stop){clearInterval(a._f);const from=a.volume,n=Math.max(1,FADE/40);let i=0;
   a._f=setInterval(()=>{i++;a.volume=Math.max(0,Math.min(1,from+(to-from)*i/n));
