@@ -58,7 +58,9 @@ btStart=function(){
  btRun().catch(e=>console.error(e));render()};
 
 /* ---------- Récompense de victoire ---------- */
+const _frWprev=frWin;
 frWin=function(){
+ if(B&&B.rd)return _frWprev.apply(this,arguments);   /* raid : jetons gérés par raid.js */
  if(!B||B.paid||B.tw)return;
  B.paid=1;
  const f=B.frs;
