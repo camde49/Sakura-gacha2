@@ -51,7 +51,8 @@ st.textContent=`
 .u .sx-bd{position:absolute;left:3px;bottom:26px;width:12px;height:16px;z-index:4;pointer-events:none}
 .u .sx-bd.bld{background:radial-gradient(circle at 50% 70%,#ff4a4a,#a30c0c);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;clip-path:polygon(50% 0,100% 60%,85% 100%,15% 100%,0 60%);filter:drop-shadow(0 0 3px #f00)}
 .u .sx-bd.acc{left:18px;width:12px;height:12px;border:2px solid #ffd34a;border-radius:50%;background:linear-gradient(135deg,transparent 42%,#ffd34a 42% 58%,transparent 58%)}
-.sx-dom{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;overflow:hidden;animation:soldin 1.6s ease-out both}
+.sx-dom{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;overflow:hidden;animation:soldin 1.6s ease-out both}
+#w{position:relative;z-index:1}
 @keyframes soldin{from{opacity:0}to{opacity:1}}
 .sx-dom i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% var(--cy,50%),rgba(60,10,110,.10) 0,rgba(30,0,64,.38) 45%,rgba(8,0,22,.68) 100%);animation:soldp 5s ease-in-out infinite}
 @keyframes soldp{0%,100%{opacity:.82}50%{opacity:1}}

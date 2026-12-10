@@ -90,6 +90,6 @@ function fiApply(res){
 
 /* bouton de test, comme pour Megumin */
 window.tstF=function(){if(!ADM())return;sfx("click");FCARD="Frieren";summon(1,0)};
-function fiTst(){if(TAB!="gacha")return;const t=document.querySelector(".tst");if(t&&!t.querySelector(".tstf")){const b=document.createElement("button");b.className="tstf";b.textContent="🧪 Frieren";b.setAttribute("onclick","tstF()");t.appendChild(b)}}
+function fiTst(){}
 fiTst();
 })();

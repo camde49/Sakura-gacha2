@@ -305,7 +305,6 @@ function rv(){if(Date.now()<(window.SPT||0))return;sfx("click");const o=document
 /* Boutons admin / test : réservés au compte « camde49 » (les comptes sont locaux à chaque appareil, ce n’est donc pas une sécurité forte, seulement un masquage pour les autres joueurs). */
 const ADM=()=>{try{return String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()=="camde49"}catch(e){return false}};
 function free(){if(!ADM())return;sfx("click");S.d+=1000;save();render()}
-function tstM(){if(!ADM())return;sfx("click");FCARD="Megumin";summon(1,0)}
 function tstSh(){if(!ADM())return;sfx("click");FORCE=RK[Math.random()*RK.length|0];FSH=1;summon(1,0)}
 function tst(r,f){if(!ADM())return;sfx("click");FORCE=r;FAKEF=f||0;summon(1,0)}
 function kard(c,i,x){return `<div class="k ${c.r} ${x||""}${c.n=="Wolbach"?" wb":""}${c.sh?" sh":""}${acl(c.n,c.sh)?" art":""}" style="--rc:${R[c.r].c};animation-delay:${x=="res"?D+i*.12:i*.12}s${c.sh?`;--ph:${(Math.random()*4.2).toFixed(2)}s`:""}"><small>${c.r}</small>${acl(c.n,c.sh)?`<i class="ca ${acl(c.n,c.sh)}"></i>`:`<i>${c.sh?(ALT[c.n]||c.s):c.e}</i>`}<span>${c.n}</span>${skOf(c.n,c.sh)&&x!="lock"?'<var class="skfx"></var><var class="skfs"></var><var class="skfb">🎨</var>':""}${c.nw?"<u>NEW</u>":""}${c.sh||(x!="res"&&S.sh[c.n])?'<ins class="sp">✨</ins>':""}${x=="lock"||!S.col[c.n]||x=="res"?"":`<em>×${c.sh?S.sh[c.n]:S.col[c.n]}</em>`}</div>`}
@@ -321,7 +320,7 @@ function render(res,fake){
   ${bnr()}<div class="row1"><button onclick="bc()">📖 Contenu du booster</button></div>${pityHTML()}
   <div class="row"><button ${S.d<50?"disabled":""} onclick="summon(1)">Invoquer x1<small>💎 50</small></button>
   <button ${S.d<450?"disabled":""} onclick="summon(10)">Invoquer x10<small>💎 450</small></button></div>
-  <div id="msg">${msg}</div>${ADM()?`<div class="tst"><button onclick="tst('LR')">🧪 LR</button><button onclick="tst('SEC')">🧪 Secret</button><button onclick="tst('UR',1)">🧪 Fakeout</button><button onclick="tstSh()">🧪 Shiny</button><button onclick="tstM()">🧪 Megumin</button></div>`:""}
+  <div id="msg">${msg}</div>${ADM()?`<div class="tst"><button onclick="tst('LR')">🧪 LR</button><button onclick="tst('SEC')">🧪 Secret</button><button onclick="tst('UR',1)">🧪 Fakeout</button><button onclick="tstSh()">🧪 Shiny</button></div>`:""}
   `+
  (res?`<div id="ov" class="${res.length==1?"one":res.length==10?"ov10"+(SKIP&&RK.indexOf(best)<RK.indexOf("UR")?" rv":""):""}">${res.length==10?(()=>{const bs=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m.r)||(RK.indexOf(c.r)==RK.indexOf(m.r)&&c.sh&&!m.sh)?c:m,res[0]);if(SKIP&&RK.indexOf(bs.r)<RK.indexOf("UR"))return"";window.SPT=Date.now()+D*1000;return `<div class="spot" style="--sd:${D}s;--rc:${bs.n=="Wolbach"?"#d61fff":(R[bs.r].p||R[bs.r].c)}" onclick="rv()"><h3>✨ Meilleure carte : ${bs.r}${bs.sh?" ✨ SHINY":""}</h3><div class="sk">${kard(bs,0,"res")}</div><p>Touche pour voir toutes les cartes</p></div>`})():""}${SKIP?"":(W?wolHTML(SHN):M?megHTML(SHN):packHTML(fake,best,SHN))}${SKIP?"":`<button class="skip" style="--k:${D}s" onclick="skp()">Passer ⏩</button>`}<div class="grid">${(res.length==10&&(D=0),res.map((c,i)=>kard(c,i,"res")).join(""))}</div><button class="bt" style="animation-delay:${D+.5}s" onclick="sfx('click');render()">Continuer</button></div>`:"")}
 render();

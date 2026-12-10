@@ -11,7 +11,7 @@
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
-  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",raid:"assets/music/raid.mp3",
+  free:"assets/music/combat-libre.mp3",tower:"assets/music/tour-donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];

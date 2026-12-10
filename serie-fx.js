@@ -350,6 +350,6 @@ render=function(res,fake){
 
 /* bouton de test (admin), comme « 🧪 Frieren » */
 window.tstSe=function(){if(!ADM())return;sfx("click");FCARD="Serie";summon(1,0)};
-function seTst(){if(TAB!="gacha")return;const t=document.querySelector(".tst");if(t&&!t.querySelector(".tstse")){const b=document.createElement("button");b.className="tstse";b.textContent="🧪 Serie";b.setAttribute("onclick","tstSe()");t.appendChild(b)}}
+function seTst(){}
 seTst();
 })();
