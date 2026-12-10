@@ -14,7 +14,7 @@ window.sgDel=function(){clk();
 window.sgDelOk=function(){SGAccounts.remove(A.id,true)};
 
 /* Modules chargés ici : profile.js (profil joueur : enveloppe hdr() et shopHTML()) et rules.js (plafond de bouclier, soin du boss de raid), puis on réaffiche le jeu. */
-["profile.js","rules.js"].forEach(f=>{const s=document.createElement("script");s.src=f;
+["profile.js","rules.js","sung-summon.js"].forEach(f=>{const s=document.createElement("script");s.src=f;
  s.onload=()=>{try{render()}catch(e){console.error(e)}};
  s.onerror=()=>{console.error("[chargement] échec de",f)};
  document.body.appendChild(s)});
