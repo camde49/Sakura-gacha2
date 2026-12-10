@@ -1,5 +1,6 @@
 /* Nouveaux skins (boutique Skins) — chargé après game.js.
-   Les images sont dans assets/images/ (skUbe, skFer, skSen, skFri = fixes ; skFe2, skWir, skLaw = animées). */
+   Les images sont dans assets/images/ (skUbe, skFer, skSen, skFri = fixes ; skFe2, skWir, skLaw = animées).
+   Solo Leveling : skSjw, skCha, skChoi, skBer = fixes ; skSjwA, skChoiA, skChaA = animées. */
 SKINS.push(
 {id:"ubel-lumiere",name:"Anneaux de Lumière",c:"Ubel",n:"skUbe",p:2000},
 {id:"fern-cercle",name:"Cercle Magique",c:"Fern",n:"skFer",p:2000},
@@ -8,6 +9,14 @@ SKINS.push(
 {id:"fern-lune",name:"Clair de Lune",c:"Fern",n:"skFe2",p:10000,a:1},
 {id:"wirbel-sourire",name:"Sourire Complice",c:"Wirbel",n:"skWir",p:10000,a:1},
 {id:"lawine-glace",name:"Éclats de Glace",c:"Lawine",n:"skLaw",p:10000,a:1},
+/* Solo Leveling */
+{id:"sjw-chasseur",name:"Chasseur Solitaire",c:"Sung Jin Woo",n:"skSjw",p:2000},
+{id:"cha-etoiles",name:"Lumière des Étoiles",c:"Cha Hae-In",n:"skCha",p:2000},
+{id:"choi-flammes",name:"Mage des Flammes",c:"Choi Jong-in",n:"skChoi",p:2000},
+{id:"beru-roi",name:"Roi des Fourmis",c:"Beru",n:"skBer",p:2000},
+{id:"sjw-ombres",name:"Monarque des Ombres",c:"Sung Jin Woo",n:"skSjwA",p:10000,a:1},
+{id:"choi-dragon",name:"Dragon Ardent",c:"Choi Jong-in",n:"skChoiA",p:10000,a:1},
+{id:"cha-brise",name:"Brise de Printemps",c:"Cha Hae-In",n:"skChaA",p:10000,a:1},
 /* Skins de succès : nb:1 = jamais vendus au shop, uniquement gagnés en récompense */
 {id:"megumin-punk",name:"Explosion Punk",c:"Megumin",n:"skMe2",p:0,nb:1},
 {id:"frieren-rose",name:"Rose Noire",c:"Frieren",n:"skFr2",p:0,nb:1}
