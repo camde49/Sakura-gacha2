@@ -3,7 +3,8 @@
    · 100 étages de plus en plus durs : puissance, rareté et nombre d'adversaires augmentent
    · étages normaux : adversaires tirés AU HASARD (la rareté est elle aussi tirée au sort autour de la rareté de l'étage)
    · 1 boss tous les 10 étages (10, 20 … 100) : ÉQUIPE FIXE, voir BOSSES ci-dessous
-   · récompense à la première victoire : 100 💎 par étage, 450 💎 par boss
+   · récompense à la première victoire : 100 💎 par étage, 450 💎 par boss · rejouer un étage déjà vaincu : 10 💎
+   · 8 succès « 🗼 La Tour » ajoutés à l'onglet Quêtes (voir ACH en bas du fichier)
    · la progression déjà sauvegardée (S.tw.defi) est conservée
    Pour équilibrer : change STEP (difficulté), BOSSES (équipes) ou les fonctions baseRar / count.
    ===================================================================== */
@@ -13,7 +14,7 @@ const TW=TOWERS.find(t=>t.id=="defi");
 if(!TW){console.error("[tour] « Tour du Défi » introuvable");return}
 
 /* ---------- Réglages ---------- */
-const FLOORS=100,RW=100,RWB=450;
+const FLOORS=100,RW=100,RWB=450,REPLAY=10;   /* REPLAY : 💎 gagnés en rejouant un étage déjà vaincu */
 const STEP=.0245;                                   /* gain de puissance par étage après le 10e */
 const power=f=>f<=10?.6+.11*(f-1):1.59+STEP*(f-10); /* ×0,6 à l'étage 1 · ×1,59 à l'étage 10 · ×3,8 à l'étage 100 */
 const RAR=["N","R","SR","SSR","UR","LR","SEC"];
@@ -73,6 +74,36 @@ btStartTw=function(id,f){
   over:null,res:null,tw:{id,f,rw:c.rw,boss:c.boss}};
  btRun().catch(e=>console.error(e));render()};
 
+/* ---------- Récompense de victoire : première victoire = prime de l'étage, rejeu = 10 💎 ---------- */
+twWin=function(){
+ const w=B&&B.tw,tw=w&&TOWERS.find(t=>t.id==w.id);
+ if(!tw||B.paid)return;
+ B.paid=1;
+ if(w.f>twDone(tw)){S.tw[w.id]=w.f;S.d+=w.rw;B.gain=w.rw;B.first=1;B.log.push(`🎁 +${w.rw} 💎`)}
+ else{S.d+=REPLAY;B.gain=REPLAY;B.log.push(`🎁 +${REPLAY} 💎`)}
+ try{   /* statistiques pour les succès : victoire sans perdre d'allié */
+  const P=(B.P||[]).filter(u=>!u.dbl);
+  if(window.SGQ&&P.length&&P.every(u=>u.hp>0)){SGQ.emit("tflaw",1);if(w.boss)SGQ.emit("tbflaw",1)}
+ }catch(e){console.error("[tour]",e)}
+ save()};
+
+/* ---------- Succès de la tour (catégorie « 🗼 La Tour » de l'onglet Quêtes, déjà alimentée par quests.js) ---------- */
+const st=k=>(S.q&&S.q.st&&S.q.st[k])||0,fl=()=>+((S.tw||{}).defi||0),C5="🗼 La Tour";
+const ACH=[
+ {id:"a_t50",ic:"🗼",n:"À mi-chemin",t:"Franchis l’étage 50 de la Tour du Défi",g:50,v:fl,d:2500,e:500},
+ {id:"a_t75",ic:"🗼",n:"Presque au sommet",t:"Franchis l’étage 75 de la Tour du Défi",g:75,v:fl,d:4000,e:800},
+ {id:"a_t100",ic:"🏯",n:"Conquérant de la Tour",t:"Franchis l’étage 100 : bats les Quatre Calamités",g:100,v:fl,d:8000,e:1500},
+ {id:"a_tw25",ic:"⚔️",n:"Habitué de la Tour",t:"Gagne 25 combats dans la Tour",g:25,v:()=>st("towin"),d:500,e:100},
+ {id:"a_tw100",ic:"⚔️",n:"Seigneur de la Tour",t:"Gagne 100 combats dans la Tour",g:100,v:()=>st("towin"),d:2000,e:400},
+ {id:"a_bs10",ic:"👑",n:"Chasseur de gardiens",t:"Bats 10 fois un boss de la Tour",g:10,v:()=>st("boss"),d:800,e:150},
+ {id:"a_tfl10",ic:"🛡️",n:"Ascension parfaite",t:"Gagne 10 combats de la Tour sans perdre d’allié",g:10,v:()=>st("tflaw"),d:800,e:150},
+ {id:"a_bsfl",ic:"🛡️",n:"Boss sans égratignure",t:"Bats un boss de la Tour sans perdre d’allié",g:1,v:()=>st("tbflaw"),d:1000,e:200}
+].map(a=>({...a,c:C5,secret:false,sk:"",cu:""}));
+let tries=0;const iv=setInterval(()=>{
+ if(window.SGQ&&window.SGQ.AC){clearInterval(iv);const A=window.SGQ.AC,last=A.length&&A[A.length-1].id=="a_all"?A.pop():null;   /* « Chasseur de succès » reste en dernier */
+  for(const x of ACH)if(!A.some(a=>a.id==x.id))A.push(x);if(last)A.push(last)}
+ else if(++tries>150)clearInterval(iv)},300);
+
 /* ---------- Affichage : la tour est découpée en paliers de 10 étages ---------- */
 let TWPG=0;
 window.twPg=function(p){sfx("click");TWPG=p;rb()};
@@ -90,5 +121,5 @@ towerHTML=function(){
    info=c.boss?`${c.team.map(e=>e.c).join(", ")} · puissance ×${c.m.toFixed(2)} (chef ×${(c.m*c.team[0].k).toFixed(2)})`
     :`${c.n} adversaire${c.n>1?"s":""} aléatoire${c.n>1?"s":""} · ${c.lo==c.hi?c.lo:c.lo+"–"+c.hi} · puissance ×${c.m.toFixed(2)}`;
   rows+=`<div class="tf ${st}${c.boss?" bs":""}"><span class="tn">${c.boss?"👑":f}</span><div class="ti"><b>${c.boss?"Boss · ":""}Étage ${f}${c.boss?" — "+c.name:""}</b><small>${info}</small></div><span class="tr">${st=="done"?"✅":"💎 "+c.rw}</span>${st=="lock"?`<button disabled>🔒</button>`:`<button onclick="btStartTw('${tw.id}',${f})">${st=="done"?"Rejouer":"Combattre"}</button>`}</div>`}
- return `${sel}<h3>${tw.e} ${tw.name} · ${dn}/${tw.floors} étages</h3><p class="hint">Première victoire : 💎 ${RW} par étage, 💎 ${RWB} par boss (tous les 10 étages). Adversaires aléatoires de plus en plus forts, boss à équipe fixe.</p>${nav}<p class="hint">Étages ${(cur-1)*10+1} à ${cur*10}</p>${rows}`};
+ return `${sel}<h3>${tw.e} ${tw.name} · ${dn}/${tw.floors} étages</h3><p class="hint">Première victoire : 💎 ${RW} par étage, 💎 ${RWB} par boss (tous les 10 étages) · rejouer un étage : 💎 ${REPLAY}. Adversaires aléatoires de plus en plus forts, boss à équipe fixe.</p>${nav}<p class="hint">Étages ${(cur-1)*10+1} à ${cur*10}</p>${rows}`};
 })();
