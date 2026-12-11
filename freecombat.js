@@ -3,6 +3,8 @@
    Chargé en dernier (voir FILES dans accounts.js), après game.js, combat-ui.js, etc.
    · Série : chaque victoire d'affilée augmente la puissance des adversaires ET les 💎 gagnés.
      Une défaite (ou un abandon, ou une page fermée en plein combat) remet la série à 0.
+   · Niveau des adversaires : ils prennent le niveau de TA carte la plus haute niveau (parmi les cartes possédées).
+     Même formule que pour tes cartes (levels.js) : niveau 1 = 50 % des stats, niveau 100 = 100 %. Se cumule avec la série.
    · Nombre d'adversaires aléatoire (de 1 à « taille de ton équipe + 1 », 4 max) :
      moins il y en a, plus ils sont puissants.
    · Boss : une chance de tomber sur un boss (de plus en plus fréquente avec la série), récompense ×2.
@@ -31,6 +33,15 @@ const rw=(s,boss)=>Math.round((ARCV()+RW*s)*(boss?BOSSRW:1));
 const bc=s=>Math.min(BOSSMAX,BOSS0+BOSSP*s);
 const rnd=a=>a[Math.random()*a.length|0];
 const plural=(n,w)=>n+" "+w+(n>1?"s":"");
+/* niveau de ta carte la plus haute niveau (cartes possédées) — 100 si le système de niveaux est absent */
+const topLv=()=>{
+ try{
+  const X=window.LEVELS;if(!X||typeof X.lvOf!="function")return 100;
+  let m=0;for(const c of POOL){if((S.col[c.n]||0)>0)m=Math.max(m,X.lvOf(c.n))}
+  return m||1}
+ catch(e){return 100}};
+/* coefficient de stats d'un niveau (même formule que tes cartes) */
+const lvm=L=>{const X=window.LEVELS;return X&&typeof X.mult=="function"?X.mult(L):1};
 
 /* ---------- Lancement d'un combat libre ---------- */
 const _btStart=btStart;
@@ -43,16 +54,19 @@ btStart=function(){
  if(!B||B===prev||B.tw)return;
  const b=B,P=b.P,s=streak(),boss=Math.random()<bc(s);
  const n=boss?1+(Math.random()*Math.min(3,P.length)|0):1+(Math.random()*Math.min(4,P.length+1)|0);
- const m=pw(s)*Math.pow(P.length/n,EXP);
+ const lvl=topLv();
+ const mp=pw(s)*Math.pow(P.length/n,EXP);   /* puissance liée à la série et au nombre d'adversaires */
+ const m=mp*lvm(lvl);                       /* … × coefficient du niveau de ta meilleure carte */
  const E=[],pool=[...POOL],fin=u=>{delete u.twm;return u};
  if(boss){
   const off=Math.min(2,Math.floor(s/4)),r=BOSSR[off+(Math.random()*2|0)],l=POOL.filter(x=>x.r==r&&x.n!="Spiegel");
   const u=fin(scU(mkU(l.length?rnd(l):rnd(POOL),"e",0),m*BOSSM));u.boss=1;E.push(u)}
  while(E.length<n){const card=pool.splice(Math.random()*pool.length|0,1)[0];E.push(fin(scU(mkU(card,"e",Math.random()<.001),m)))}
+ E.forEach(u=>{u.lv=lvl});
  b.E=E;
- b.frs={s,boss,n,m,rw:rw(s,boss)};
+ b.frs={s,boss,n,m,lvl,rw:rw(s,boss)};
  b.log=[boss?`👑 Un boss apparaît : ${E[0].e} ${E[0].n} !`:"Le combat commence !",
-  `⚔️ ${plural(n,"adversaire")} · puissance ×${m.toFixed(2)}`];
+  `⚔️ ${plural(n,"adversaire")} · niveau ${lvl} · puissance ×${mp.toFixed(2)}`];
  if(s>0)b.log.push(`🔥 Série de ${plural(s,"victoire")} : 💎 ${b.frs.rw} à gagner`);
  S.fpend=1;save();
  btRun().catch(e=>console.error(e));render()};
@@ -70,8 +84,8 @@ frWin=function(){
 
 /* ---------- Affichage : menu du combat libre + écran de fin ---------- */
 const menu=h=>{
- const s=streak(),T=S.team.filter(Boolean).length,mx=Math.min(4,T+1);
- const info=`<p class="hint">Tes ${plural(T,"carte")} affrontent de 1 à ${plural(mx,"adversaire")} aléatoires : moins ils sont nombreux, plus ils sont puissants.<br>🔥 Série de victoires : <b>${s}</b> · record : ${+S.fb||0}<br>Prochaine victoire : 💎 ${rw(s,0)} (boss : 💎 ${rw(s,1)}) · adversaires ×${pw(s).toFixed(2)} · 👑 chance de boss : ${Math.round(bc(s)*100)} %<br>Une défaite remet la série à 0.</p>`;
+ const s=streak(),T=S.team.filter(Boolean).length,mx=Math.min(4,T+1),L=topLv();
+ const info=`<p class="hint">Tes ${plural(T,"carte")} affrontent de 1 à ${plural(mx,"adversaire")} aléatoires : moins ils sont nombreux, plus ils sont puissants.<br>⭐ Les adversaires ont le niveau de ta carte la plus haute niveau : <b>Niv. ${L}</b><br>🔥 Série de victoires : <b>${s}</b> · record : ${+S.fb||0}<br>Prochaine victoire : 💎 ${rw(s,0)} (boss : 💎 ${rw(s,1)}) · adversaires ×${pw(s).toFixed(2)} · 👑 chance de boss : ${Math.round(bc(s)*100)} %<br>Une défaite remet la série à 0.</p>`;
  return h.replace(/<p class="hint">Tes \d+ carte[^<]*<\/p>/,()=>info)};
 const result=(h,b)=>{
  const f=b.frs;let t="";
