@@ -1,7 +1,7 @@
 /* 4e booster : « Permanent » — chargé juste après game.js (voir FILES dans accounts.js).
    Ajoute au jeu, sans toucher à game.js :
    - la bannière (BN) : image intégrée en data-URI (pas de fichier à ajouter dans assets/images)
-   - les cartes du booster (POOL) : pour l'instant 10 cartes N (Dragon Ball), illustrations dans assets/images/perm*.webp (normal + shiny « s »)
+   - les cartes du booster (POOL) : pour l'instant 20 cartes N (Dragon Ball, Naruto, One Piece), illustrations dans assets/images/perm*.webp (normal + shiny « s »)
    Pour ajouter des cartes : ajouter une ligne dans CARDS (rareté, nom, code image, emoji, attaque, PV, emoji shiny) puis déposer permXX.webp / permXXs.webp.
    Les cartes sans fiche de combat (kit) utilisent les stats générées automatiquement d'après leur rareté. */
 (function(){
@@ -23,7 +23,10 @@ const PB=BN.length-1;
 const CARDS=[
 ["N","Dende","De","🌱",1,3,"💚"],["N","Nail","Na","🧘",2,2,"✨"],["N","Cui","Cu","🕶️",2,1,"💜"],["N","Dodoria","Do","🐷",2,3,"🩷"],
 ["N","Zarbon","Za","💎",2,2,"🌿"],["N","Bulma","Bu","📡",1,2,"🌀"],["N","Soldat de Freezer","So","🪖",1,2,"👾"],["N","Saibamen","Sa","🥬",2,1,"⚡"],
-["N","Chaozu","Ch","🪆",1,3,"🔮"],["N","Yajirobe","Ya","🍖",1,3,"🗡️"]
+["N","Chaozu","Ch","🪆",1,3,"🔮"],["N","Yajirobe","Ya","🍖",1,3,"🗡️"],
+["N","Fishbone","Fi","🐟",2,2,"🌊"],["N","Haruno Sakura (PTS)","Sk","🌸",1,3,"💮"],["N","Ino Yamanaka","In","🌼",1,2,"💜"],["N","Tenten","Te","🎀",2,1,"🗡️"],
+["N","Baggy le clown","Bg","🤡",2,2,"🎪"],["N","Capitaine Kuro","Ku","🐈‍⬛",2,2,"🔪"],["N","Don Krieg","Dk","🛡️",2,3,"🏴‍☠️"],["N","Wapol","Wa","👑",1,3,"🦷"],
+["N","Usopp (PTS)","Us","🎯",1,2,"🌟"],["N","Franky (PTS)","Fr","🦾",2,2,"⭐"]
 ];
 let css="";
 CARDS.forEach(([r,n,k,e,a,h,s])=>{
