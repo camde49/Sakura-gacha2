@@ -122,7 +122,7 @@ window.raidGo=function(d){
  if(!f||!T.length||st.w[key]||used(R,d)>=CFG.tries||lockedCards(R,d).length)return;
  sfx("click");
  st.a[key]=used(R,d)+1;st.u[key]=[...(st.u[key]||[]),...T.map(t=>t.n)];save();   /* l'essai est consommé dès le lancement */
- const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it)),E=[];
+ const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),ciOf(t.n))),E=[];
  const kl=Math.min(st.k[key]||0,d=="easy"?4:3);   /* les Spiegel tués lors d’un essai précédent ne reviennent pas */
  if(d=="easy"){for(let i=0;i<4-kl;i++)E.push(mkPlace(i%P.length))}
  else{const bs=mkBoss(d);if(!bs){st.a[key]--;save();return}E.push(bs);

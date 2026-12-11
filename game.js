@@ -276,9 +276,21 @@ const itCol=it=>{const r=R[itR(it)];return r.p||r.c};
 const itS=it=>`style="--rc:${itCol(it)}"`;
 const itB=it=>`<em class="irb">${itR(it)}</em>`;
 const itSort=(a,b)=>itP(b)-itP(a)||a.p-b.p;
-const itEq=id=>S.team.reduce((a,t)=>a+(t&&t.it?t.it.filter(x=>x==id).length:0),0);
+/* Objets : équipés par CARTE (S.ci = {nom de la carte:[objet1,objet2]}) depuis la Collection, donc actifs dans tous les modes
+   (combat libre, tours, raid, donjon, boss…) dès que la carte combat. Un objet peut être désactivé par un passif/mode précis. */
+const ciOf=n=>{const a=S.ci&&S.ci[n];return a?[a[0]||null,a[1]||null]:[null,null]};
+const itEq=id=>Object.keys(S.ci||{}).reduce((a,n)=>a+(S.ci[n]||[]).filter(x=>x==id).length,0);
 const itFree=id=>(S.it[id]||0)-itEq(id);
-function fixIt(){const used={};S.team=S.team.map(t=>{if(!t)return t;const it=[0,1].map(j=>{const id=t.it&&t.it[j];if(!id||!itOf(id))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)&&itOk(itOf(id),t.n)?id:null});if(it[0]&&it[0]==it[1]){used[it[1]]--;it[1]=null}return{...t,it}})}
+function fixIt(){
+ if(!S.ci||typeof S.ci!="object"||Array.isArray(S.ci)){S.ci={};   /* ancienne sauvegarde : on reprend les objets des cases de Team */
+  (S.team||[]).forEach(t=>{if(t&&t.it&&(t.it[0]||t.it[1])&&!S.ci[t.n])S.ci[t.n]=[t.it[0]||null,t.it[1]||null]})}
+ const used={};
+ for(const n of Object.keys(S.ci)){const a=S.ci[n];
+  if(!Array.isArray(a)||!(S.col[n]>0)){delete S.ci[n];continue}
+  const r=[0,1].map(j=>{const id=a[j];if(!id||!itOf(id)||!itOk(itOf(id),n))return null;used[id]=(used[id]||0)+1;return used[id]<=(S.it[id]||0)?id:null});
+  if(r[0]&&r[0]==r[1]){used[r[1]]--;r[1]=null}
+  if(r[0]||r[1])S.ci[n]=r;else delete S.ci[n]}
+ S.team=S.team.map(t=>t?{...t,it:ciOf(t.n)}:t)}   /* t.it = simple copie de lecture des objets de la carte */
 function applyIt(u,ids){const tot={},nm=[];(ids||[]).forEach(id=>{const it=itOf(id);if(!it)return;nm.push(it.e+" "+it.name);for(const k in it.s)tot[k]=(tot[k]||0)+it.s[k]});
  for(const k in tot){const f=1+tot[k]/100;if(k=="mh"){u.mh=Math.round(u.mh*f);u.hp=u.mh}else u[k]=Math.round(u[k]*f)}
  u.itn=nm.join(" · ");return u}
@@ -342,14 +354,14 @@ function renderTab(){
 function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs">${b("card","🃏 Cartes")}${b("item","🧰 Objets")}</div>`}
 function colT(k){sfx("click");COLT=k;render()}
 function itemsHTML(){const l=ITEMS.filter(it=>(S.it[it.id]||0)>0).sort(itSort),n=l.reduce((a,it)=>a+S.it[it.id],0);
- return `<h3>Collection · Objets (${n})</h3>${colTabs()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis l’onglet Team (cases sous chaque carte).</p>`
+ return `<h3>Collection · Objets (${n})</h3>${colTabs()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis la Collection : touche une carte, puis une case 🎒 (valable dans tous les modes).</p>`
  :`<div class="shempty"><span>🧰</span>Tu n’as encore aucun objet.<br>Achète-en dans Shop → 🧰 Objets !</div>`)}
 function io(id){const it=itOf(id);if(!it)return;sfx("click");
- const on=S.team.map((t,i)=>t&&t.it&&t.it.includes(id)?`${t.n}${t.sh?" ✨":""}${t.it.filter(x=>x==id).length>1?" ×2":""}`:null).filter(Boolean);
- box().innerHTML=`<div class="mb pm"><div class="itbig">${it.e}</div><h2>${it.name}</h2><p><span class="irb big ${itR(it)}" ${itS(it)}>${itR(it)}</span></p><p>${itD(it)}</p><p class="hint">Puissance totale : +${itP(it)} %</p><p class="hint">Possédé ×${S.it[id]||0} · libre ×${itFree(id)}</p><p class="hint">${on.length?"Équipé sur : "+on.join(", "):"Équipé sur aucune carte"}</p><div class="fl"><button onclick="cm2();tab('team')">⚔️ Aller à Team</button><button onclick="cm2()">Fermer</button></div></div>`}
+ const on=Object.keys(S.ci||{}).filter(n=>(S.ci[n]||[]).includes(id));
+ box().innerHTML=`<div class="mb pm"><div class="itbig">${it.e}</div><h2>${it.name}</h2><p><span class="irb big ${itR(it)}" ${itS(it)}>${itR(it)}</span></p><p>${itD(it)}</p><p class="hint">Puissance totale : +${itP(it)} %</p><p class="hint">Possédé ×${S.it[id]||0} · libre ×${itFree(id)}</p><p class="hint">${on.length?"Équipé sur : "+on.join(", "):"Équipé sur aucune carte"}</p><div class="fl"><button onclick="cm2();COLT='card';tab('col')">🃏 Aller à la Collection</button><button onclick="cm2()">Fermer</button></div></div>`}
 function teamHTML(){
  const T=S.team,cs=T.map(t=>t&&POOL.find(c=>c.n==t.n));
- return `<h3>Ton équipe</h3><div class="team">${T.map((t,i)=>cs[i]?`<div class="tm"><div onclick="pk2(${i})">${kard({...cs[i],sh:t.sh},0,"")}</div><div class="its">${[0,1].map(j=>{const id=t.it&&t.it[j],it=id&&itOf(id);return `<button class="is${it?" on":""}" onclick="pi(${i},${j})">${it?it.e:"＋"}</button>`}).join("")}</div></div>`:`<div class="slot" onclick="pk2(${i})">＋</div>`).join("")}</div><p class="hint">Touche un emplacement pour choisir une carte (4 maximum) · les cases sous chaque carte servent à équiper des objets 🎒.</p>`}
+ return `<h3>Ton équipe</h3><div class="team">${T.map((t,i)=>cs[i]?`<div class="tm"><div onclick="pk2(${i})">${kard({...cs[i],sh:t.sh},0,"")}</div><div class="its">${ciOf(t.n).map(id=>{const it=id&&itOf(id);return `<span class="is${it?" on":""}">${it?it.e:"·"}</span>`}).join("")}</div></div>`:`<div class="slot" onclick="pk2(${i})">＋</div>`).join("")}</div><p class="hint">Touche un emplacement pour choisir une carte (4 maximum) · les objets 🎒 s’équipent depuis la Collection (touche une carte) et servent dans tous les modes.</p>`}
 
 const EMV={N:1,R:3,SR:10,SSR:40,UR:150,LR:600,SEC:1500,Special:2500},emP=(c,sh)=>EMV[c.r]*(sh?5:1);
 let CONF=0,SMSG="";
@@ -417,10 +429,10 @@ function bkm(t){const e=document.getElementById("bkm");if(e)e.textContent=t}
 function bkc(){const t=document.getElementById("bkt");t.select();let ok=0;try{ok=document.execCommand("copy")}catch(e){}
  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>bkm("Code copié ✓"),()=>bkm("Copie impossible : appuie longuement sur le code pour le copier."));else bkm(ok?"Code copié ✓":"Copie impossible : appuie longuement sur le code pour le copier.")}
 function bki(){try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("bkt").value.trim()))));
- if(!o||typeof o.col!="object")throw 0;S=Object.assign(S,o);S.it=(S.it&&typeof S.it=="object")?S.it:{};fixIt();save();cm2();render()}catch(e){bkm("Code invalide.")}}
+ if(!o||typeof o.col!="object")throw 0;S=Object.assign(S,o);S.it=(S.it&&typeof S.it=="object")?S.it:{};if(!o.ci)S.ci=null;fixIt();save();cm2();render()}catch(e){bkm("Code invalide.")}}
 function box(){let m=document.getElementById("md");if(!m){m=document.createElement("div");m.id="md";m.onclick=e=>{if(e.target==m)cm2()};document.body.appendChild(m)}return m}
 function md(){const m=box(),c=SEL,own=S.col[c.n]||0,ns=S.sh[c.n]||0;window.CU=mkU(c,"p",c.sh?1:0);
- m.innerHTML=`<div class="mb"><div class="big">${kard({...c,nw:0},0,own?"":"lock")}</div><h2>${c.n}</h2><p>${c.r}</p><p>${own?"Possédée ×"+own+(ns?" · ✨ ×"+ns:""):"Non obtenue"}</p>${ns?`<div class="fl"><button class="${c.sh?"":"on"}" onclick="sv(0)">Normale</button><button class="${c.sh?"on":""}" onclick="sv(1)">✨ Shiny</button></div>`:""}${stH(window.CU)}${icoRow(window.CU,"c")}${skinHTML(c)}${sellHTML(c)}<button onclick="cm2()">Fermer</button></div>`}
+ m.innerHTML=`<div class="mb"><div class="big">${kard({...c,nw:0},0,own?"":"lock")}</div><h2>${c.n}</h2><p>${c.r}</p><p>${own?"Possédée ×"+own+(ns?" · ✨ ×"+ns:""):"Non obtenue"}</p>${ns?`<div class="fl"><button class="${c.sh?"":"on"}" onclick="sv(0)">Normale</button><button class="${c.sh?"on":""}" onclick="sv(1)">✨ Shiny</button></div>`:""}${stH(window.CU)}${icoRow(window.CU,"c")}${ciHTML(c)}${skinHTML(c)}${sellHTML(c)}<button onclick="cm2()">Fermer</button></div>`}
 function sv(s){sfx("click");SEL={...SEL,sh:s};CONF=0;SMSG="";md()}
 function cm2(){CONF=0;SMSG="";dc();const m=document.getElementById("md");if(m)m.remove();SEL=null;PICK=null}
 function pk2(i){sfx("click");PICK=i;pkQ="";pm()}
@@ -462,16 +474,20 @@ function pkRz(){sfx("click");pkQ="";pkR=[];pkH="all";const q=document.getElement
 function pm(){const m=box(),rm=S.team[PICK]?`<button onclick="tr()">Retirer</button>`:"";
  if(!pkAll().length){m.innerHTML=`<div class="mb pm"><h2>Choisis une carte</h2><p>Aucune carte disponible : invoque-en dans l’onglet Gacha !</p><div class="fl">${rm}<button onclick="cm2()">Fermer</button></div></div>`;return}
  m.innerHTML=`<div class="mb pm pkm"><div class="pkt"><h2>Choisis une carte <small>· emplacement ${PICK+1}</small></h2><input id="pkq" class="pkq" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 Rechercher une carte…" value="${String(pkQ).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}" oninput="pkQi(this.value)"><div id="pkbar">${pkBar()}</div></div><div id="pkres" class="pkr"></div><div class="fl pkf">${rm}<button onclick="cm2()">Fermer</button></div></div>`;pkUp()}
-function tp(k){const c=window.PL[k];const o=S.team[PICK];S.team[PICK]={n:c.n,sh:c.sh?1:0,it:o&&o.it?o.it:[null,null]};save();sfx("click");cm2();render()}
-function pi(i,j){sfx("click");ITP=[i,j];ipm()}
-function ipm(){const [i,j]=ITP,t=S.team[i];if(!t)return cm2();const cur=t.it&&t.it[j],c=POOL.find(x=>x.n==t.n);
+function tp(k){const c=window.PL[k];S.team[PICK]={n:c.n,sh:c.sh?1:0,it:ciOf(c.n)};save();sfx("click");cm2();render()}
+/* Objets d'une carte (depuis la Collection) : ITP=[nom de la carte, case 0/1] */
+function ciHTML(c){if(!(S.col[c.n]>0))return"";const e=ciOf(c.n),k=POOL.findIndex(x=>x.n==c.n);
+ return `<div class="its ci">${[0,1].map(j=>{const it=e[j]&&itOf(e[j]);return `<button class="is${it?" on":""}" onclick="pi(${k},${j})">${it?it.e:"＋"}</button>`}).join("")}</div><p class="hint">🎒 Objets de la carte · actifs dans tous les modes</p>`}
+function ipx(){if(SEL)md();else cm2()}
+function pi(k,j){const c=POOL[k];if(!c)return;sfx("click");ITP=[c.n,j];ipm()}
+function ipm(){const [n,j]=ITP,c=POOL.find(x=>x.n==n);if(!c)return cm2();const e=ciOf(n),cur=e[j];
  const l=ITEMS.filter(it=>(S.it[it.id]||0)>0||it.id==cur).sort(itSort);
- const tot=(t.it||[]).filter(Boolean).map(itOf).filter(Boolean);
- box().innerHTML=`<div class="mb pm"><h2>🎒 Objet ${j+1}/2</h2><p>${c.n}${t.sh?" ✨":""}</p>${tot.length?`<p class="hint">Équipé : ${tot.map(x=>x.e+" "+x.name).join(" · ")}</p>`:""}
- ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0&&itOk(it,t.n)&&!(t.it&&t.it[1-j]==it.id)?"":"disabled"} onclick="ie('${it.id}')">${!itOk(it,t.n)?"Cartes "+it.only+" uniquement":(t.it&&t.it[1-j]==it.id)?"Déjà équipé sur ce perso":"Équiper · ×"+itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
- <div class="fl">${l.length?"":`<button onclick="cm2();SHT='item';tab('shop')">🛒 Aller au shop</button>`}<button onclick="cm2()">Fermer</button></div></div>`}
-function ie(id){const [i,j]=ITP,t=S.team[i];if(!t||itFree(id)<=0||!itOk(itOf(id),t.n)||(t.it&&t.it[1-j]==id))return;t.it=t.it||[null,null];t.it[j]=id;save();sfx("click");cm2();render()}
-function ir(){const [i,j]=ITP,t=S.team[i];if(t&&t.it){t.it[j]=null}save();sfx("click");cm2();render()}
+ const tot=e.filter(Boolean).map(itOf).filter(Boolean);
+ box().innerHTML=`<div class="mb pm"><h2>🎒 Objet ${j+1}/2</h2><p>${c.n}</p>${tot.length?`<p class="hint">Équipé : ${tot.map(x=>x.e+" "+x.name).join(" · ")}</p>`:""}
+ ${l.length?l.map(it=>`<div class="itrow${it.id==cur?" cur":""}" ${itS(it)}><span>${it.e} <b>${it.name}</b> ${itB(it)}<small>${itD(it)}</small></span>${it.id==cur?`<button onclick="ir()">Retirer</button>`:`<button ${itFree(it.id)>0&&itOk(it,n)&&e[1-j]!=it.id?"":"disabled"} onclick="ie('${it.id}')">${!itOk(it,n)?"Cartes "+it.only+" uniquement":e[1-j]==it.id?"Déjà équipé sur cette carte":"Équiper · ×"+itFree(it.id)}</button>`}</div>`).join(""):`<p class="hint">Tu n’as aucun objet.<br>Achète-en dans le Shop → 🧰 Objets.</p>`}
+ <div class="fl">${l.length?"":`<button onclick="cm2();SHT='item';tab('shop')">🛒 Aller au shop</button>`}<button onclick="ipx()">Retour</button></div></div>`}
+function ie(id){const [n,j]=ITP,e=ciOf(n);if(!n||itFree(id)<=0||!itOk(itOf(id),n)||e[1-j]==id)return;e[j]=id;S.ci[n]=e;fixIt();save();sfx("click");render();ipx()}
+function ir(){const [n,j]=ITP,e=ciOf(n);if(!n)return;e[j]=null;if(e[0]||e[1])S.ci[n]=e;else delete S.ci[n];fixIt();save();sfx("click");render();ipx()}
 function tr(){S.team[PICK]=null;save();cm2();render()}
 const VC={fire:"#ff7a2f",bolt:"#ffe84a",saber:"#ffd34a",staff:"#ffffff",bomb:"#ff9a3c",boom:"#ff4a1c"};
 function bacl(x){return x.duoArt?(x.n=="Yunyun"?"carYd":"carRd"):acl(x.n,x.sh)}
@@ -652,7 +668,7 @@ function btAI(u){const dA=(x,k,t)=>k==2?(B.pend=()=>doAct(x,k,t)):doAct(x,k,t);c
  if(u.mv[k].ug){const m=u.mv[k],al=B.E.filter(x=>x!==u&&x.hp>0),pr=x=>(m.ugs||[]).includes(x.n)?1:0;return dA(u,k,al.sort((p,q)=>pr(q)-pr(p)||q.ch/q.need-p.ch/p.need)[0])}if(u.mv[k].sup){const al=B.E.filter(x=>u.mv[k].rez?x.hp<=0:x.hp>0);return dA(u,k,al.reduce((m,x)=>x.hp/x.mh<m.hp/m.mh?x:m))}
  dA(u,k,Math.random()<.6?tg.reduce((m,x)=>x.hp<m.hp?x:m):tg[Math.random()*tg.length|0])}
 function btStart(){const T=S.team.filter(Boolean);if(!T.length)return;sfx("click");
- const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it)),pl=[...POOL],E=[];
+ const P=T.map(t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),ciOf(t.n))),pl=[...POOL],E=[];
  while(E.length<P.length)E.push(mkU(pl.splice(Math.random()*pl.length|0,1)[0],"e",Math.random()<.001));
  B={P,E,round:1,order:[],cur:null,mv:null,info:null,log:["Le combat commence !"],over:null,res:null};btRun().catch(e=>console.error(e));render()}
 async function btRun(){const b=B;
@@ -1006,7 +1022,7 @@ function towerHTML(){const tw=TOWERS[TWI]||TOWERS[0],dn=twDone(tw);
  return `${sel}<h3>${tw.e} ${tw.name} · ${dn}/${tw.floors} étages</h3><p class="hint">Récompense à la première victoire de chaque étage. Étage ${tw.floors} : 💎 ${twFloor(tw,tw.floors).rw}</p>${rows}`}
 function btStartTw(id,f){const tw=TOWERS.find(t=>t.id==id),T=S.team.filter(Boolean);
  if(!tw||!T.length||f<1||f>tw.floors||f>twDone(tw)+1)return;sfx("click");
- const c=twFloor(tw,f),P=T.map(t=>applyIt(mkU(POOL.find(x=>x.n==t.n),"p",t.sh),t.it)),E=[],
+ const c=twFloor(tw,f),P=T.map(t=>applyIt(mkU(POOL.find(x=>x.n==t.n),"p",t.sh),ciOf(t.n))),E=[],
   pick=r=>{const l=POOL.filter(x=>x.r==r);return l[Math.random()*l.length|0]};
  for(let i=0;i<c.n;i++){const isB=c.boss&&i==0,
    card=isB?(c.card?POOL.find(x=>x.n==c.card):pick(c.rar)):pick(c.boss?c.addRar:c.rar),

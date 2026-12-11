@@ -15,7 +15,7 @@ const CFG={
  streak:10, chance:.05,
  hp:1.0,      /* (inutilisé tant que hpFixed est > 0) PV du boss = total des PV max de ton équipe × hp */
  hpMin:300,
- hpFixed:4500, /* PV du boss : valeur fixe (mets 0 pour revenir au calcul « PV de ton équipe × hp ») */
+ hpFixed:7500, /* PV du boss : valeur fixe (mets 0 pour revenir au calcul « PV de ton équipe × hp ») */
  stat:2,      /* multiplicateur de ses stats : attaque (dégâts), attaque spé, défense et défense spé (1.5 = plus facile, 2 = plus dur) */
  hit:.015     /* puissance des coups : 100 % d'attaque ≈ 1,5 % des PV moyens avant bonus (les bonus du boss montent jusqu'à ×5) */
 };
@@ -323,7 +323,7 @@ const RO=["Special","SEC","LR","UR","SSR","SR","R","N"];
 function ownedCards(){const l=[];
  POOL.filter(c=>S.col[c.n]).forEach(c=>{if(cnt(c.n,0)>0)l.push(c);if(S.sh[c.n])l.push({...c,sh:1})});
  return l.sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||a.n.localeCompare(b.n,"fr")||(a.sh?1:0)-(b.sh?1:0))}
-const mkP=t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it);
+const mkP=t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),ciOf(t.n));   /* objets de la carte (Collection) */
 /* ouvre l'écran ; résout true (équipe prête dans b.P / b.lhRes) ou false (annulé, test admin seulement) */
 function pickTeam(b,canCancel){return new Promise(res=>{
  const all=ownedCards(),need=Math.min(NT,new Set(all.map(c=>c.n)).size);

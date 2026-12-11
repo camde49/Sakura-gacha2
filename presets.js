@@ -5,7 +5,7 @@ const TP_MAX=10;
 let tpM="";
 const tpE=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const tpL=()=>{if(!Array.isArray(S.tp))S.tp=[];return S.tp};
-const tpIt=t=>[(t.it&&t.it[0])||null,(t.it&&t.it[1])||null];
+const tpIt=t=>[null,null];   /* les objets sont équipés par carte (Collection) : ils ne font plus partie des presets */
 const tpSlots=T=>{const a=T.slice(0,4).map(t=>t?{n:t.n,sh:t.sh?1:0,it:tpIt(t)}:null);while(a.length<4)a.push(null);return a};
 const tpFind=id=>tpL().find(p=>p.id==id);
 const tpOk=t=>!!(t&&POOL.some(c=>c.n==t.n)&&cnt(t.n,!!t.sh)>0);

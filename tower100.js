@@ -61,7 +61,7 @@ btStartTw=function(id,f){
  const T=S.team.filter(Boolean);
  if(!T.length||f<1||f>tw.floors||f>twDone(tw)+1)return;
  sfx("click");
- const c=twFloor(tw,f),P=T.map(t=>applyIt(mkU(POOL.find(x=>x.n==t.n),"p",t.sh),t.it)),E=[];
+ const c=twFloor(tw,f),P=T.map(t=>applyIt(mkU(POOL.find(x=>x.n==t.n),"p",t.sh),ciOf(t.n))),E=[];
  if(c.team){
   c.team.forEach((e,i)=>{const card=POOL.find(x=>x.n==e.c);if(!card)return;
    const u=scU(mkU(card,"e",0),c.m*e.k);if(i==0)u.boss=1;E.push(u)})}

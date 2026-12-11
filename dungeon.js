@@ -153,7 +153,7 @@ function mkPlayers(r,bf){
  r.team.forEach((m,i)=>{
   if(m.dead)return;const c=POOL.find(x=>x.n==m.n);if(!c)return;
   const tm=S.team.find(t=>t&&t.n==m.n&&!!t.sh==!!m.sh);
-  const u=applyIt(mkU(c,"p",m.sh?1:0),tm&&tm.it?tm.it:[]),md=m.mods||{};
+  const u=applyIt(mkU(c,"p",m.sh?1:0),ciOf(m.n)),md=m.mods||{};
   if(md.hp||bf.hpp)u.mh=Math.max(1,Math.round(u.mh*(1+(md.hp||0)+bf.hpp)));
   if(md.atk){u.atk=Math.round(u.atk*(1+md.atk));u.spa=Math.round(u.spa*(1+md.atk))}
   if(md.spd||bf.spd)u.spd=Math.round(u.spd*(1+(md.spd||0)+bf.spd));

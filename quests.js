@@ -17,7 +17,7 @@ const BONUS_D={d:120,e:40}, BONUS_W={d:600,e:150};
 
 /* ---------- Quêtes quotidiennes ---------- */
 const hasSkin=()=>Object.keys(S.sk||{}).some(k=>S.sk[k]);
-const hasItem=()=>Object.keys(S.it||{}).some(k=>S.it[k]>0)||(S.team||[]).some(t=>t&&t.it&&t.it.some(Boolean));
+const hasItem=()=>Object.keys(S.it||{}).some(k=>S.it[k]>0)||Object.keys(S.ci||{}).length>0;
 const DQ=[
  {id:"d_sum",   t:"Fais 3 invocations",                      ev:"summon",   g:3,  d:60},
  {id:"d_sum10", t:"Fais une invocation ×10",                 ev:"summon10", g:1,  d:100},
@@ -272,7 +272,7 @@ const buy=(name,evs)=>hook(name,function(o,a){const e0=S.em,r=o.apply(this,a);tr
 buy("buyCard",["buycard"]);buy("buyS",["buyskin"]);buy("buyI",["buyitem"]);
 hook("doSell",function(o,a){const g=o.apply(this,a);try{if(g>0)emit("sell",+a[2]||1)}catch(e){}return g});
 hook("eqS",function(o,a){const key=a[2]?a[0]+"|sh":a[0],b=S.eq[key],r=o.apply(this,a);try{if(a[1]&&S.eq[key]===a[1]&&b!==a[1])emit("equipskin")}catch(e){}return r});
-hook("ie",function(o,a){const c=()=>(S.team||[]).reduce((s,t)=>s+(t&&t.it?t.it.filter(Boolean).length:0),0),b=c(),r=o.apply(this,a);try{if(c()>b)emit("equipitem")}catch(e){}return r});
+hook("ie",function(o,a){const c=()=>Object.keys(S.ci||{}).reduce((s,n)=>s+(S.ci[n]||[]).filter(Boolean).length,0),b=c(),r=o.apply(this,a);try{if(c()>b)emit("equipitem")}catch(e){}return r});
 
 /* ---------- Styles ---------- */
 const css=document.createElement("style");
