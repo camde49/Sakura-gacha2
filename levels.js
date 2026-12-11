@@ -3,7 +3,7 @@
    1. Chaque carte a un niveau (1 à 100), commun à sa version normale et shiny : S.lv = {nom:{l:niveau, x:EXP dans le niveau}}.
       Les stats « de base » du jeu sont celles du NIVEAU 100. Au niveau 1, une carte a MIN % de ses stats (PV, attaques,
       défenses ; la vitesse n'est réduite que d'un tiers de cet écart pour ne pas bouleverser l'ordre des tours).
-   2. Nourriture : S.fd = {id:quantité}. S'achète au Shop (onglet 🧰 Objets, en bas) avec des 💚 et se donne depuis la
+   2. Nourriture : S.fd = {id:quantité}. S'achète au Shop (onglet 🧰 Objets, en bas) avec des 💚 ou des 💎 et se donne depuis la
       Collection (touche une carte → 🍙 Nourrir).
    3. Chaque ennemi tué donne de l'EXP à tous tes alliés encore debout (tous les modes). Le niveau gagné en plein combat
       s'applique au combat suivant.
@@ -18,14 +18,15 @@ const CFG={
  kill:40,       /* EXP de base par ennemi tué (× rareté de l'ennemi ; boss ×4 ; Lei Heng : 1500) */
  boss:4,
  lei:1500,
- gift:{onigiri:20,dango:10,bento:5,festin:1}   /* cadeau unique de départ */
+ gift:{onigiri:10,dango:10,bento:8,festin:32},   /* cadeau unique de départ : ≈ 342 000 EXP = 2 cartes de 1 à 100 (il en faut 157 485 par carte) */
+ giftOld:{onigiri:20,dango:10,bento:5,festin:1}    /* ancien cadeau (v1) : on ne donne que la différence aux joueurs qui l'ont déjà reçu */
 };
 const RAR={N:.6,R:.8,SR:1,SSR:1.3,UR:1.7,LR:2.2,SEC:2.5,Special:2.5};
 const FOODS=[
- {id:"onigiri",name:"Onigiri",e:"🍙",xp:150,p:25},
- {id:"dango",name:"Dango sakura",e:"🍡",xp:500,p:80},
- {id:"bento",name:"Bento",e:"🍱",xp:2000,p:300},
- {id:"festin",name:"Festin impérial",e:"🎏",xp:10000,p:1300}];
+ {id:"onigiri",name:"Onigiri",e:"🍙",xp:150,p:8,d:10},        /* p = prix en 💚 · d = prix en 💎 */
+ {id:"dango",name:"Dango sakura",e:"🍡",xp:500,p:25,d:30},
+ {id:"bento",name:"Bento",e:"🍱",xp:2000,p:90,d:100},
+ {id:"festin",name:"Festin impérial",e:"🎏",xp:10000,p:400,d:450}];
 const fOf=id=>FOODS.find(f=>f.id==id);
 /* EXP nécessaire pour passer du niveau L au niveau L+1 (≈ 157 000 EXP en tout pour 1 → 100) */
 const lvNeed=L=>Math.round(30+8*L+.35*L*L);
@@ -33,7 +34,8 @@ const lvNeed=L=>Math.round(30+8*L+.35*L*L);
 /* ---------- Données ---------- */
 if(!S.lv||typeof S.lv!="object"||Array.isArray(S.lv))S.lv={};
 if(!S.fd||typeof S.fd!="object"||Array.isArray(S.fd))S.fd={};
-if(!S.fdG){S.fdG=1;for(const k in CFG.gift)S.fd[k]=(S.fd[k]||0)+CFG.gift[k];try{save()}catch(e){}}
+if(S.fdG!==2){const old=S.fdG==1?CFG.giftOld:{};S.fdG=2;
+ for(const k in CFG.gift){const n=Math.max(0,CFG.gift[k]-(old[k]||0));if(n)S.fd[k]=(S.fd[k]||0)+n}try{save()}catch(e){}}
 const owned=n=>(S.col[n]||0)>0;
 const rec=n=>{const r=S.lv[n];return r&&r.l>=1?r:{l:1,x:0}};
 /* niveau d'une carte (une carte non possédée est montrée au niveau max : ses stats « de base ») */
@@ -129,14 +131,16 @@ window.fdGive=function(k,id,qty){
  save();sfx("click");render();fdm(k)};
 
 /* ---------- Shop : nourriture (sous les objets) ---------- */
-window.buyF=function(id,qty){
- const f=fOf(id);if(!f)return;const q=+qty||1,p=f.p*q;
- if(S.em<p){sfx("no");return}
- S.em-=p;S.fd[id]=(S.fd[id]||0)+q;save();try{coin()}catch(e){}sfx("click");render()};
+window.buyF=function(id,qty,cur){
+ const f=fOf(id);if(!f)return;const q=+qty||1,dia=cur=="d",p=(dia?f.d:f.p)*q;
+ if((dia?S.d:S.em)<p){sfx("no");return}
+ if(dia)S.d-=p;else S.em-=p;
+ S.fd[id]=(S.fd[id]||0)+q;save();try{coin()}catch(e){}sfx("click");render()};
 function foodShop(){
- return `<h3 style="margin-top:14px">🍙 Nourriture · EXP pour tes cartes</h3><p class="hint">Toujours en stock · se donne depuis la Collection (touche une carte → 🍙 Nourrir).</p>
+ return `<h3 style="margin-top:14px">🍙 Nourriture · EXP pour tes cartes</h3><p class="hint">Toujours en stock · 💚 ou 💎 · se donne depuis la Collection (touche une carte → 🍙 Nourrir).</p>
  <div class="shg it3 fdshop">${FOODS.map(f=>`<div class="itt N" style="--rc:#6ad06a"><i>${f.e}</i><b>${f.name}</b><span>+${f.xp} EXP</span><small class="own">Possédé ×${S.fd[f.id]||0}</small>
-  <div class="fb"><button class="shb" ${S.em<f.p?"disabled":""} onclick="buyF('${f.id}',1)">💚 ${f.p}</button><button class="shb" ${S.em<f.p*10?"disabled":""} onclick="buyF('${f.id}',10)">×10 · 💚 ${f.p*10}</button></div></div>`).join("")}</div>`}
+  <div class="fb"><button class="shb" ${S.em<f.p?"disabled":""} onclick="buyF('${f.id}',1)">💚 ${f.p}</button><button class="shb" ${S.em<f.p*10?"disabled":""} onclick="buyF('${f.id}',10)">×10 · 💚 ${f.p*10}</button></div>
+  <div class="fb"><button class="shb" ${S.d<f.d?"disabled":""} onclick="buyF('${f.id}',1,'d')">💎 ${f.d}</button><button class="shb" ${S.d<f.d*10?"disabled":""} onclick="buyF('${f.id}',10,'d')">×10 · 💎 ${f.d*10}</button></div></div>`).join("")}</div>`}
 const _shopHTML=shopHTML;
 shopHTML=function(){let h=_shopHTML.apply(this,arguments);try{if(SHT=="item"&&typeof h=="string")h+=foodShop()}catch(e){console.error("[niveaux] shop",e)}return h};
 
