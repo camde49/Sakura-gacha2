@@ -19,12 +19,15 @@ SKINS.push(
 {id:"cha-brise",name:"Brise de Printemps",c:"Cha Hae-In",n:"skChaA",p:10000,a:1},
 /* Skins de succès : nb:1 = jamais vendus au shop, uniquement gagnés en récompense */
 {id:"megumin-punk",name:"Explosion Punk",c:"Megumin",n:"skMe2",p:0,nb:1},
-{id:"frieren-rose",name:"Rose Noire",c:"Frieren",n:"skFr2",p:0,nb:1}
+{id:"frieren-rose",name:"Rose Noire",c:"Frieren",n:"skFr2",p:0,nb:1},
+{id:"sjw-monarque",name:"Ombre Souveraine",c:"Sung Jin Woo",n:"skSjwR",p:0,nb:1},
+{id:"cha-lumiere",name:"Lumière de la Chasseuse",c:"Cha Hae-In",n:"skChaR",p:0,nb:1}
 );
 
 /* Correctifs chargés à la suite, dans l'ordre, après game.js :
    - itemicons.js  : icônes des objets dessinées en SVG (plus d'emoji)
    - boosterbase.js : cartes sans le skin équipé (contenu du booster, shop, onglet Gacha)
    - quests.js     : quêtes quotidiennes, hebdomadaires et succès (onglet « 📜 Quêtes »)
+   - shiny-rewards.js : succès shiny (icônes, bannière, skins) ajoutés aux succès de quests.js
    Le « ?v=… » force le navigateur à recharger ces fichiers quand on les met à jour (change le numéro à chaque modif). */
-(function(){const V=12,F=["itemicons.js","boosterbase.js","quests.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();
+(function(){const V=13,F=["itemicons.js","boosterbase.js","quests.js","shiny-rewards.js"];(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();

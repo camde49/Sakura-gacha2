@@ -130,8 +130,8 @@ const goal=a=>typeof a.g=="function"?a.g():a.g;
 const skList=r=>[].concat(r&&r.sk||[]).filter(Boolean);
 const skName=id=>{const k=SKINS.find(x=>x.id==id);return k?k.name:id};
 const cuList=r=>[].concat(r&&r.cu||[]).filter(Boolean);
-const cuName=id=>{try{const b=SGCUS.banners.find(x=>x.id==id);return b?b.n:id}catch(e){return id}};
-const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:"",...skList(r).map(id=>"🎨 Skin "+skName(id)),...cuList(r).map(id=>"🖼️ Bannière "+cuName(id))].filter(Boolean).join(" · ");
+const cuName=id=>{try{const b=SGCUS.banners.find(x=>x.id==id)||SGCUS.icons.find(x=>x.id==id);return b?b.n:id}catch(e){return id}};
+const rwTxt=r=>[r.d?"💎 "+r.d:"",r.e?"💚 "+r.e:"",...skList(r).map(id=>"🎨 Skin "+skName(id)),...cuList(r).map(id=>(/^pf-/.test(id)?"👤 Icône ":"🖼️ Bannière ")+cuName(id))].filter(Boolean).join(" · ");
 
 /* ---------- Dates & hasard (le même tirage toute la journée / semaine, propre à chaque compte) ---------- */
 const pad=n=>String(n).padStart(2,"0");
