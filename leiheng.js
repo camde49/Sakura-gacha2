@@ -3,6 +3,10 @@
    · à partir de 10 victoires consécutives : 5 % de chance par combat libre
    · le moteur n'est pas modifié : tout passe par des « enveloppes » actives seulement si Lei Heng est là
    · images : assets/images/lei-heng.webp et assets/images/lei-heng-arme.webp
+   · avant le combat : écran de sélection de 12 persos (6 sur le terrain + 6 en réserve : un allié remplace chaque K.O.)
+   · musique du combat : assets/music/battle-leiheng.mp3 (branchée dans music.js via b.lhMusic)
+   · voix : assets/audio/leiheng/ — une réplique tirée au hasard (jamais la même deux fois de suite) à chaque début de tour,
+     et 8SV-030.wav quand il lance son ultime
    Pour équilibrer : change CFG ci-dessous.
    ===================================================================== */
 (function(){
@@ -169,7 +173,8 @@ kzTick=function(){
  const best=live(b.P).filter(p=>p.lhDmg>0).sort((x,y)=>y.lhDmg-x.lhDmg)[0];
  if(best){best.prey=1;best.ch=Math.max(0,best.ch-Math.round(best.need*.15));best.fx="🎯";lg(`🎯 ${best.e} ${best.n} devient la proie (Prey) : −15 % d’ultime`)}
  b.P.forEach(p=>p.lhDmg=0);
- gauge(u,b.round+1)};
+ gauge(u,b.round+1);
+ if(b.lh6&&!b.over&&u.hp>0&&b.P.some(p=>p.hp>0))turnVoice()};   /* début du tour suivant */
 function gauge(u,r){const L=u.lei;u.ch=L.ult?100:L.ultAt?Math.max(0,100-(L.ultAt-r)*33):0}
 
 /* Statuts bloquants : une seule attaque perdue par tour */
@@ -214,6 +219,7 @@ async function attack(b,u,id){
  const prey=F.find(p=>p.prey),t=prey&&(m.lei=="tc"||m.lei=="st"||m.lei=="bs")?prey:rnd(F);
  const s=shoot(L,m);
  if(k==2){
+  voice(ULTV);
   s.used=L.str;s.hurt=tooHurt(u);L.str=0;L.main=t;
   m.aoe=m.lei=="tc"?1+Math.min(2,Math.floor(s.used/10)):(s.used>=25?9:3);
   if(s.hurt)lg(`💥 Ultime brisé : ${NAME} a trop souffert ce tour (−80 % de dégâts)`);
@@ -273,22 +279,137 @@ stx=function(u){const h=_stx(u),bo=[],ma=[],L=u.lei;
  const j=h.lastIndexOf("</div>");
  return h.slice(0,i)+add(bo)+H+h.slice(i+H.length,j)+add(ma)+h.slice(j)};
 
+/* ---------- Voix (réplique à chaque début de tour, ultime) ---------- */
+const VDIR="assets/audio/leiheng/";
+const VOICES=["026","027","028","029","031","032"].map(n=>VDIR+"8SV-"+n+".wav");   /* tirées au hasard à chaque début de tour */
+const ULTV=VDIR+"8SV-030.wav";                                                       /* réservée à l’ultime */
+const VA={};let vLast=-1,vCur=null;
+function vEl(src){if(!VA[src]){const a=new Audio(src);a.preload="auto";VA[src]=a}return VA[src]}
+function voice(src){try{
+ let m=false;try{m=!!mute}catch(e){}
+ if(m)return;
+ if(vCur){vCur.pause()}
+ const a=vEl(src);a.currentTime=0;let v=1;try{if(typeof FXV=="number")v=FXV}catch(e){}
+ a.volume=Math.max(0,Math.min(1,v));vCur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function turnVoice(){let i;do{i=Math.random()*VOICES.length|0}while(i===vLast&&VOICES.length>1);vLast=i;voice(VOICES[i])}
+function preloadVoices(){try{[...VOICES,ULTV].forEach(vEl)}catch(e){}}
+
+/* ---------- Écran de sélection : 12 persos (6 terrain + 6 réserve) ---------- */
+const NF=6,NR=6,NT=NF+NR;
+const css2=document.createElement("style");css2.textContent=`
+.lh-sel{position:fixed;inset:0;z-index:210;overflow:clip;display:flex;flex-direction:column;gap:6px;padding:10px 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(circle at 50% 0,#3a060cf2,#080203fa);color:#fff;overflow:hidden}
+.lh-sel .lhh{text-align:center}.lh-sel .lhh small{letter-spacing:4px;color:#ffb347}.lh-sel .lhh b{display:block;font-size:22px;text-shadow:0 0 14px #ff3a1a}.lh-sel .lhh em{font-size:12px;opacity:.8;font-style:normal}
+.lh-sel h4{margin:2px 0 0;font-size:13px;color:#ffb347}
+.lh-sel .brow{grid-template-columns:repeat(6,1fr);gap:4px;margin:0}
+.lh-sel .brow .u{min-height:0;padding:3px 2px;font-size:10px;cursor:pointer}
+.lh-sel .brow .u span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
+.lh-sel .lhe{display:flex;align-items:center;justify-content:center;min-height:54px;opacity:.45;border:1px dashed #ffffff66;border-radius:8px;font-size:20px}
+.lh-sel .lhs.lhh{outline:2px solid #ffe27a;box-shadow:0 0 12px #ffe27a}
+.lh-sel .lhb{display:flex;gap:6px}.lh-sel .lhb input{flex:1;min-width:0}
+.lh-sel .lhp{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:0;isolation:isolate}
+.lh-sel .lhc{position:relative;cursor:pointer}.lh-sel .lhc.on{outline:3px solid #ffe27a;border-radius:10px;box-shadow:0 0 14px #ffb347}.lh-sel .lhc.alt{opacity:.7;outline:2px dashed #ffb347;border-radius:10px}
+.lh-sel .lhn{position:absolute;top:2px;right:2px;font-size:11px;background:#ffe27a;color:#300;border-radius:8px;padding:0 5px;pointer-events:none}.lh-sel .lhn:empty{display:none}
+.lh-sel .lhf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none;position:relative;z-index:3}.lh-sel .lhf button{flex:1 1 auto;padding:8px 6px;font-size:13px}.lh-sel .lhf .go{flex:2 1 100%}
+.lh-sel .lhf .go{font-weight:800;background:#c4161c;color:#fff}.lh-sel .lhf button:disabled{opacity:.4}
+.lh6 .blog+.brow{grid-template-columns:repeat(3,1fr)}
+@media(min-width:640px){.lh6 .blog+.brow{grid-template-columns:repeat(6,1fr)}}
+.lhres{text-align:center;font-size:13px;margin:4px 0;color:#ffb347}.lhres span{font-size:18px;margin:0 2px}
+@media(max-width:560px){.lh-sel .brow .u{font-size:9px}}`;
+document.head.appendChild(css2);
+const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const RO=["Special","SEC","LR","UR","SSR","SR","R","N"];
+function ownedCards(){const l=[];
+ POOL.filter(c=>S.col[c.n]).forEach(c=>{if(cnt(c.n,0)>0)l.push(c);if(S.sh[c.n])l.push({...c,sh:1})});
+ return l.sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||a.n.localeCompare(b.n,"fr")||(a.sh?1:0)-(b.sh?1:0))}
+const mkP=t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),t.it);
+/* ouvre l'écran ; résout true (équipe prête dans b.P / b.lhRes) ou false (annulé, test admin seulement) */
+function pickTeam(b,canCancel){return new Promise(res=>{
+ const all=ownedCards(),need=Math.min(NT,new Set(all.map(c=>c.n)).size);
+ const sel=[];let hold=-1,qq="",rar="",cur=[];
+ S.team.filter(Boolean).forEach(t=>{if(sel.length<NT&&POOL.find(c=>c.n==t.n)&&sel.every(x=>x.n!=t.n))sel.push({n:t.n,sh:t.sh?1:0,it:t.it||[null,null]})});
+ const o=document.createElement("div");o.className="lh-sel";
+ const rs=RO.filter(r=>all.some(c=>c.r==r));
+ o.innerHTML=`<div class="lhh"><small>[ BOSS ] LEI HENG</small><b>Compose ton équipe</b><em>${need<NT?need+" combattants disponibles":NT+" combattants"} : ${NF} sur le terrain, ${NR} en réserve (un allié remplace chaque K.O.)</em></div>
+ <h4>⚔️ Sur le terrain</h4><div class="brow" data-z="f"></div>
+ <h4>🔄 En réserve</h4><div class="brow" data-z="r"></div>
+ <div class="hint" style="margin:0;font-size:11px">Touche une carte ci-dessous pour l’ajouter / la retirer · touche deux emplacements pour les échanger (terrain ⇄ réserve).</div>
+ <div class="lhb"><input type="search" placeholder="🔍 Rechercher une carte…" autocomplete="off"><select><option value="">Toutes raretés</option>${rs.map(r=>`<option>${r}</option>`).join("")}</select></div>
+ <div class="lhp"><div class="grid"></div></div>
+ <div class="lhf"><button class="lhauto">✨ Compléter</button><button class="cl">Vider</button>${canCancel?`<button class="ca2">Annuler</button>`:""}<button class="go"></button></div>`;
+ document.body.appendChild(o);
+ const F=o.querySelector('[data-z="f"]'),Rr=o.querySelector('[data-z="r"]'),G=o.querySelector(".grid"),go=o.querySelector(".go");
+ const chip=(t,i)=>{if(!t)return `<div class="u lhe" data-i="${i}">＋</div>`;const c=POOL.find(x=>x.n==t.n),a=acl(c.n,t.sh);
+  return `<div class="u lhs${hold==i?" lhh":""}" data-i="${i}">${a?`<i class="ca ${a}"></i>`:`<i>${t.sh?(ALT[c.n]||c.s):c.e}</i>`}<span>${c.n}</span></div>`};
+ function slots(){F.innerHTML=Array.from({length:NF},(_,i)=>chip(sel[i],i)).join("");Rr.innerHTML=Array.from({length:NR},(_,i)=>chip(sel[NF+i],NF+i)).join("");
+  go.textContent=`⚔️ Lancer le combat (${sel.length}/${need})`;go.disabled=sel.length<need;mark()}
+ function mark(){G.querySelectorAll(".lhc").forEach(e=>{const c=cur[e.dataset.k],i=sel.findIndex(x=>x.n==c.n),on=i>=0&&!!sel[i].sh==!!c.sh;
+  e.classList.toggle("on",on);e.classList.toggle("alt",i>=0&&!on);e.querySelector(".lhn").textContent=on?(i<NF?"T"+(i+1):"R"+(i-NF+1)):""})}
+ function pool(){cur=all.filter(c=>(!rar||c.r==rar)&&(!qq||nrm(c.n).includes(qq)));
+  G.innerHTML=cur.length?cur.map((c,k)=>`<div class="lhc" data-k="${k}">${kard(c,0,"")}<b class="lhn"></b></div>`).join(""):`<p class="hint">Aucune carte ne correspond.</p>`;mark()}
+ G.onclick=e=>{const el=e.target.closest(".lhc");if(!el)return;const c=cur[el.dataset.k];if(!c)return;sfx("click");
+  const i=sel.findIndex(x=>x.n==c.n);
+  if(i>=0){if(!!sel[i].sh==!!c.sh){sel.splice(i,1);hold=-1}else{const old=S.team.find(t=>t&&t.n==c.n);sel[i]={n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]}}}
+  else if(sel.length<NT){const old=S.team.find(t=>t&&t.n==c.n);sel.push({n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]})}
+  else sfx("no");
+  hold=-1;slots()};
+ const tap=e=>{const el=e.target.closest(".u");if(!el)return;const i=+el.dataset.i;sfx("click");
+  if(!sel[i]){hold=-1}else if(hold<0)hold=i;else if(hold==i)hold=-1;else{const t=sel[hold];sel[hold]=sel[i];sel[i]=t;hold=-1}
+  slots()};
+ F.onclick=tap;Rr.onclick=tap;
+ o.querySelector("input").oninput=e=>{qq=nrm(e.target.value.trim());pool()};
+ o.querySelector("select").onchange=e=>{rar=e.target.value;pool()};
+ o.querySelector(".lhauto").onclick=()=>{sfx("click");for(const c of all){if(sel.length>=NT)break;if(sel.every(x=>x.n!=c.n)){const old=S.team.find(t=>t&&t.n==c.n);sel.push({n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]})}}hold=-1;slots()};
+ o.querySelector(".cl").onclick=()=>{sfx("click");sel.length=0;hold=-1;slots()};
+ const ca=o.querySelector(".ca2");if(ca)ca.onclick=()=>{o.remove();res(false)};
+ go.onclick=()=>{if(sel.length<need)return;
+  b.P=sel.slice(0,NF).map(mkP);b.lhRes=sel.slice(NF).map(mkP);
+  b.E=[mkBoss(b.P)];
+  b.log.push(`👥 Équipe : ${b.P.length} sur le terrain, ${b.lhRes.length} en réserve`);
+  o.remove();res(true)};
+ pool();slots()})}
+
+/* Réserve : dès qu'un allié tombe, le suivant de la réserve prend sa place (même emplacement, il agit dès le tour suivant) */
+const _ko=ko;
+ko=function(u){const r=_ko.apply(this,arguments);
+ try{const b=B;
+  if(b&&b.lh6&&u&&u.dead&&u.side=="p"&&b.lhRes&&b.lhRes.length){
+   const i=b.P.indexOf(u);
+   if(i>=0){const n=b.lhRes.shift();
+    if(has(n,"kzm")||has(n,"kzs"))kzInit({P:[n,...b.P.filter(z=>z!==u&&z.hp>0).map(z=>({n:z.n,ps:[]}))],E:[],log:b.log});
+    n.o={atk:n.atk,spa:n.spa,def:n.def,sdf:n.sdf,spd:n.spd};
+    b.P[i]=n;n.fx="🔄";
+    b.log.push(`🔄 ${n.e} ${n.n} entre en jeu à la place de ${u.e} ${u.n} ! (réserve : ${b.lhRes.length})`)}}
+ }catch(e){console.error("[lei heng] réserve",e)}
+ return r};
+
 /* ---------- Apparition dans le combat libre ---------- */
 const _btStart=btStart;
 btStart=function(){
  const test=FORCE;FORCE=0;
  const prev=B,run=btRun;
+ /* le tirage du boss est fait AVANT la création du combat : LHPRE évite qu'une musique de combat au hasard démarre un instant (music.js) */
+ const pre=!!test||((S.fpend?0:Math.max(0,+S.fw||0))>=CFG.streak&&Math.random()<CFG.chance);
  btRun=function(){return Promise.resolve()};
- try{_btStart.apply(this,arguments)}finally{btRun=run}
+ window.LHPRE=pre;
+ try{_btStart.apply(this,arguments)}finally{btRun=run;window.LHPRE=0}
  const b=B;if(!b||b===prev||b.tw)return;
  const f=b.frs;
- if(test||(f&&f.s>=CFG.streak&&Math.random()<CFG.chance)){
+ if(pre&&(test||f)){
   const u=mkBoss(b.P);b.E=[u];
+  b.lh6=1;b.lhSel=1;b.lhRes=[];                    /* combat 6 contre 1 avec réserve ; lhSel : musique du menu pendant le choix */
   b.log=[`👑 BOSS : ${NAME} apparaît !`,"Le combat commence !"];
   if(test){delete b.frs;S.fpend=0;save()}          /* essai admin : la série n'est pas touchée */
   else{if(!f.boss)f.rw*=2;f.boss=true;f.n=1;b.log.push(`🔥 Série de ${f.s} victoires : 💎 ${f.rw} à gagner`)}
   render();
-  overlay("[ ALERTE · BOSS ]","LEI HENG","The Thumb's Officer, Capo IIII",3000).then(()=>{if(B===b)return btRun()}).catch(e=>console.error(e));
+  overlay("[ ALERTE · BOSS ]","LEI HENG","The Thumb's Officer, Capo IIII",3000)
+   .then(()=>{if(B===b)return pickTeam(b,!!test)})
+   .then(ok=>{
+    if(B!==b||ok===undefined)return;
+    if(!ok){B=null;render();return}                 /* annulé (test admin) */
+    b.lhSel=0;b.lhMusic=1;                          /* musique de combat : battle-leiheng.mp3 (voir music.js) */
+    preloadVoices();render();turnVoice();           /* tour 1 : première réplique */
+    return btRun()})
+   .catch(e=>console.error(e));
   return}
  btRun().catch(e=>console.error(e));render()};
 window.leiTest=function(){if(!ADM())return;FORCE=1;btStart()};
@@ -296,6 +417,11 @@ const _btHTML=btHTML;
 btHTML=function(){
  let h=_btHTML.apply(this,arguments);
  if(!B&&BT=="free"&&ADM()&&typeof h=="string"&&h.indexOf('onclick="btStart()"')>=0)h+=`<div class="row1"><button onclick="leiTest()">🧪 Test boss Lei Heng (admin)</button></div>`;
+ if(B&&B.lh6&&typeof h=="string"){
+  const R=B.lhRes||[],strip=`<div class="lhres">🔄 Réserve (${R.length}) : ${R.map(x=>`<span title="${x.n}">${x.e}</span>`).join("")||"vide"}</div>`,
+   m=h.search(/<div class="(actp|bres|binf)"/);
+  h=m>=0?h.slice(0,m)+strip+h.slice(m):h+strip;
+  h=`<div class="lh6">${h}</div>`}
  return h};
 
 /* ---------- Animations ---------- */

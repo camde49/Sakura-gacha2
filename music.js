@@ -6,13 +6,13 @@
                     « Raid » → raid.mp3 (menu du raid) ;
                     quand un combat se lance : une musique tirée au hasard dans BATTLE (jamais deux fois la
                     même d'affilée) pendant tout le combat ; plus de musique sur l'écran de victoire / défaite.
-                    Exception : un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
+                    Exception : le boss Lei Heng joue battle-leiheng.mp3 ; un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
-  "raid-spiegel":"assets/music/raid-spiegel.mp3"};
+  "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
  BATTLE.forEach(n=>{SRC[n]="assets/music/"+n+".mp3"});
@@ -31,6 +31,8 @@
    if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
     if(rk)return rk;                           // combat de raid : musique du raid
+    if(B.lhSel||window.LHPRE)return "free";                  // boss Lei Heng : écran de choix d'équipe → musique du menu
+    if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique (leiheng.js)
     if(B!==fB){fB=B;const l=BATTLE.filter(n=>n!==fK);fK=l[Math.floor(Math.random()*l.length)]}  // nouveau combat : nouveau tirage
     return fK}
    return tw?"tower":rd?"raid":dj?"dungeon":"free"}
