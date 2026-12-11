@@ -432,7 +432,7 @@ function bki(){try{const o=JSON.parse(decodeURIComponent(escape(atob(document.ge
  if(!o||typeof o.col!="object")throw 0;S=Object.assign(S,o);S.it=(S.it&&typeof S.it=="object")?S.it:{};if(!o.ci)S.ci=null;fixIt();save();cm2();render()}catch(e){bkm("Code invalide.")}}
 function box(){let m=document.getElementById("md");if(!m){m=document.createElement("div");m.id="md";m.onclick=e=>{if(e.target==m)cm2()};document.body.appendChild(m)}return m}
 function md(){const m=box(),c=SEL,own=S.col[c.n]||0,ns=S.sh[c.n]||0;window.CU=mkU(c,"p",c.sh?1:0);
- m.innerHTML=`<div class="mb"><div class="big">${kard({...c,nw:0},0,own?"":"lock")}</div><h2>${c.n}</h2><p>${c.r}</p><p>${own?"Possédée ×"+own+(ns?" · ✨ ×"+ns:""):"Non obtenue"}</p>${ns?`<div class="fl"><button class="${c.sh?"":"on"}" onclick="sv(0)">Normale</button><button class="${c.sh?"on":""}" onclick="sv(1)">✨ Shiny</button></div>`:""}${stH(window.CU)}${icoRow(window.CU,"c")}${ciHTML(c)}${skinHTML(c)}${sellHTML(c)}<button onclick="cm2()">Fermer</button></div>`}
+ m.innerHTML=`<div class="mb"><div class="big">${kard({...c,nw:0},0,own?"":"lock")}</div><h2>${c.n}</h2><p>${c.r}</p><p>${own?"Possédée ×"+own+(ns?" · ✨ ×"+ns:""):"Non obtenue"}</p>${typeof lvHTML=="function"?lvHTML(c):""}${ns?`<div class="fl"><button class="${c.sh?"":"on"}" onclick="sv(0)">Normale</button><button class="${c.sh?"on":""}" onclick="sv(1)">✨ Shiny</button></div>`:""}${stH(window.CU)}${icoRow(window.CU,"c")}${ciHTML(c)}${skinHTML(c)}${sellHTML(c)}<button onclick="cm2()">Fermer</button></div>`}
 function sv(s){sfx("click");SEL={...SEL,sh:s};CONF=0;SMSG="";md()}
 function cm2(){CONF=0;SMSG="";dc();const m=document.getElementById("md");if(m)m.remove();SEL=null;PICK=null}
 function pk2(i){sfx("click");PICK=i;pkQ="";pm()}

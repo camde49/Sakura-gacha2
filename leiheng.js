@@ -310,7 +310,7 @@ const css2=document.createElement("style");css2.textContent=`
 .lh-sel .lhb{display:flex;gap:6px}.lh-sel .lhb input{flex:1;min-width:0}
 .lh-sel .lhp{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:0;isolation:isolate}
 .lh-sel .lhc{position:relative;cursor:pointer}.lh-sel .lhc.on{outline:3px solid #ffe27a;border-radius:10px;box-shadow:0 0 14px #ffb347}.lh-sel .lhc.alt{opacity:.7;outline:2px dashed #ffb347;border-radius:10px}
-.lh-sel .lhn{position:absolute;top:2px;right:2px;font-size:11px;background:#ffe27a;color:#300;border-radius:8px;padding:0 5px;pointer-events:none}.lh-sel .lhn:empty{display:none}
+.lh-sel .lhn{position:absolute;top:14px;left:2px;font-size:11px;background:#ffe27a;color:#300;border-radius:8px;padding:0 5px;pointer-events:none}.lh-sel .lhn:empty{display:none}
 .lh-sel .lhf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none;position:relative;z-index:3}.lh-sel .lhf button{flex:1 1 auto;padding:8px 6px;font-size:13px}.lh-sel .lhf .go{flex:2 1 100%}
 .lh-sel .lhf .go{font-weight:800;background:#c4161c;color:#fff}.lh-sel .lhf button:disabled{opacity:.4}
 .lh6 .blog+.brow{grid-template-columns:repeat(3,1fr)}
