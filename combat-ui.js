@@ -1,6 +1,7 @@
 /* =====================================================================
    INTERFACE DE COMBAT — refonte (chargé après tous les autres scripts, avant accounts-ui.js)
    · cartes en grand : l'illustration occupe toute la carte, PV / ultime / nom en bandeau
+   · niveau de chaque unité affiché devant son nom (Niv.X) — niveau 100 par défaut si l'unité n'a pas de niveau précisé
    · ordre des tours en portraits, action en cours mise en avant, panneau d'actions avec portrait
    · historique des tours en couleurs (dégâts, soins, boucliers, buffs, malus, ultimes, K.O.…)
    Le moteur du jeu et les animations ne sont pas modifiés : on retouche seulement le HTML produit
@@ -8,6 +9,11 @@
    ===================================================================== */
 (function(){
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- badge de niveau (Niv.X) devant le nom ---------- */
+const lvStyle=document.createElement("style");
+lvStyle.textContent=`.un .ulv{display:inline-block;font-style:normal;font-weight:800;font-size:.78em;line-height:1.3;padding:0 5px;margin-right:4px;border-radius:6px;background:#000b;color:#fff;vertical-align:middle}.un .ulv.max{background:#ffd34aee;color:#3a2600}`;
+document.head.appendChild(lvStyle);
 
 /* ---------- historique coloré ---------- */
 const sideOf=name=>{const p=B.P.some(u=>u.n==name),e=B.E.some(u=>u.n==name);return p&&!e?"sp":e&&!p?"se":""};
@@ -64,7 +70,10 @@ function rebuild(h){
     const f=document.createElement("div");f.className="uf";
     const hw=document.createElement("div");hw.className="hpw";const hn=document.createElement("em");hn.className="hpn";hn.textContent=sm.textContent;hw.append(hb,hn);
     const cw=document.createElement("div");cw.className="chw";const ci=document.createElement("b");ci.className="chi";ci.textContent="⚡";cw.append(ci,ch);
-    nm.className="un";f.append(nm,hw,cw);sm.remove();el.append(f)}
+    nm.className="un";
+    const lv=Math.max(1,Math.round(+u.lv||100));   /* niveau de l'unité — 100 par défaut s'il n'est pas précisé */
+    nm.insertAdjacentHTML("afterbegin",`<em class="ulv${lv>=100?" max":""}">Niv.${lv}</em>`);
+    f.append(nm,hw,cw);sm.remove();el.append(f)}
   })};
  chips(rowE);chips(rowP);
  const side=(cls,lab,row)=>{row.className="cb-row";return`<div class="cb-side ${cls}"><div class="cb-lab">${lab}</div>${row.outerHTML}</div>`};
