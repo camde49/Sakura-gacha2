@@ -1,8 +1,8 @@
 /* 4e booster : « Permanent » — chargé juste après game.js (voir FILES dans accounts.js).
    Ajoute au jeu, sans toucher à game.js :
    - la bannière (BN) : image intégrée en data-URI (pas de fichier à ajouter dans assets/images)
-   - des cartes PLACEHOLDER (POOL) : 17 cartes, mêmes raretés que les autres boosters
-   Pour remplacer plus tard : modifier la liste CARDS ci-dessous (nom, emoji, attaque, PV, emoji shiny).
+   - les cartes du booster (POOL) : pour l'instant 10 cartes N (Dragon Ball), illustrations dans assets/images/perm*.webp (normal + shiny « s »)
+   Pour ajouter des cartes : ajouter une ligne dans CARDS (rareté, nom, code image, emoji, attaque, PV, emoji shiny) puis déposer permXX.webp / permXXs.webp.
    Les cartes sans fiche de combat (kit) utilisent les stats générées automatiquement d'après leur rareté. */
 (function(){
 "use strict";
@@ -18,17 +18,30 @@ document.head.appendChild(st);
 BN.push({n:"Permanent",e:"♾️",i:"bimg3",c:["#4aa8ff","#b44bff"]});   // affiché « Booster Permanent »
 const PB=BN.length-1;
 
-/* [rareté, nom, emoji, attaque, PV, emoji shiny] — PLACEHOLDERS à remplacer plus tard */
+/* [rareté, nom, code image, emoji, attaque, PV, emoji shiny]
+   image normale = assets/images/perm<code>.webp · image shiny = assets/images/perm<code>s.webp (format 3:4) */
 const CARDS=[
-["N","Mei Misaki","🩹",1,2,"🌑"],["N","Kousei Arima","🎹",1,3,"🎼"],["N","Kanade Tachibana","😇",2,1,"🪽"],["N","Shinichi Izumi","🖐️",2,2,"🧬"],
-["R","Kaori Miyazono","🎻",3,3,"🌸"],["R","Yuno Gasai","🔪",1,6,"💗"],["R","Portgas D. Ace","🔥",3,2,"🌋"],
-["SR","Kirito","⚔️",4,3,"🌌"],["SR","Mikasa Ackerman","🧣",4,5,"❤️"],["SR","Light Yagami","📓",5,4,"🍎"],
-["SSR","L","🍰",6,6,"🕶️"],["SSR","Archer","🏹",7,5,"🔱"],["SSR","Sasuke Uchiha","⚡",5,8,"🌩️"],
-["UR","Ken Kaneki","🎭",8,8,"🩸"],["UR","Aang","🌀",9,7,"🌬️"],
-["LR","Monkey D. Luffy","🏴‍☠️",10,10,"👒"],
-["SEC","Naruto Uzumaki","🍥",12,12,"🦊"]
+["N","Dende","De","🌱",1,3,"💚"],["N","Nail","Na","🧘",2,2,"✨"],["N","Cui","Cu","🕶️",2,1,"💜"],["N","Dodoria","Do","🐷",2,3,"🩷"],
+["N","Zarbon","Za","💎",2,2,"🌿"],["N","Bulma","Bu","📡",1,2,"🌀"],["N","Soldat de Freezer","So","🪖",1,2,"👾"],["N","Saibamen","Sa","🥬",2,1,"⚡"],
+["N","Chaozu","Ch","🪆",1,3,"🔮"],["N","Yajirobe","Ya","🍖",1,3,"🗡️"]
 ];
-CARDS.forEach(([r,n,e,a,h,s])=>{if(!POOL.some(c=>c.n==n))POOL.push({n,e,r,a,h,b:PB,s})});
+let css="";
+CARDS.forEach(([r,n,k,e,a,h,s])=>{
+ if(POOL.some(c=>c.n==n))return;
+ POOL.push({n,e,r,a,h,b:PB,s});
+ if(typeof ART!="undefined")ART[n]={n:"perm"+k,s:"perm"+k+"s"};
+ css+=".perm"+k+"{background-image:url(assets/images/perm"+k+".webp)}.perm"+k+"s{background-image:url(assets/images/perm"+k+"s.webp)}"});
+st.textContent+=css;
+
+/* Tant qu'une rareté n'a aucune carte dans ce booster, le tirage retombe sur la rareté inférieure disponible */
+if(typeof pickR=="function"){
+ const pk=pickR,ORD=["N","R","SR","SSR","UR","LR","SEC"];
+ pickR=function(){
+  const r=pk.apply(this,arguments);
+  if(BST!==PB)return r;
+  let i=ORD.indexOf(r);
+  while(i>0&&!POOL.some(c=>c.r==ORD[i]&&(c.b||0)==PB))i--;
+  return ORD[Math.max(i,0)]}}
 
 /* Combat : mkU0 ne connaît que 3 thèmes de noms d'attaques (Pétale / Flamme / Vague) → un 4e thème pour ce booster */
 if(typeof mkU0=="function"){
