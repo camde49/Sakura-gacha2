@@ -7,17 +7,25 @@
                     quand un combat se lance : une musique tirée au hasard dans BATTLE (jamais deux fois la
                     même d'affilée) pendant tout le combat ; plus de musique sur l'écran de victoire / défaite.
                     Exception : le boss Lei Heng joue battle-leiheng.mp3 ; un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
+                    Autre exception : si le BOSS du combat (l'ennemi marqué 👑 boss : tours, donjon…) est Frieren, Fern,
+                    Sung Jin Woo ou Megumin, sa musique de boss joue à la place du tirage au hasard (voir BOSSM).
+                    Les musiques « propres » (Lei Heng, raid) passent avant celles de BOSSM.
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
+                    Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
-  "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3"};
+  "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
+  "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
  BATTLE.forEach(n=>{SRC[n]="assets/music/"+n+".mp3"});
  /* musique du combat selon le raid (id du raid → clé de SRC). Un raid absent d'ici utilise la musique de combat aléatoire. */
  const RAIDM={spiegel:"raid-spiegel"};
+ /* musique de boss selon le nom de la carte qui est le BOSS du combat (nom de carte → clé de SRC).
+    Frieren et Fern : Zoltraak · Sung Jin Woo : Dark Aria · Megumin : Explosion */
+ const BOSSM={"Frieren":"boss-zoltraak","Fern":"boss-zoltraak","Sung Jin Woo":"boss-dark-aria","Megumin":"boss-explosion"};
  let fB=null,fK=null; // combat en cours (objet B) et musique tirée pour lui
  const FADE=600; // durée du fondu (ms)
  let MV=.5;try{const x=parseFloat(localStorage.getItem("sg-mu"));if(x>=0&&x<=1)MV=x}catch(e){} // curseur Musique (0 à 1), 50 % par défaut
@@ -33,7 +41,10 @@
     if(rk)return rk;                           // combat de raid : musique du raid
     if(B.lhSel||window.LHPRE)return "free";                  // boss Lei Heng : écran de choix d'équipe → musique du menu
     if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique (leiheng.js)
-    if(B!==fB){fB=B;const l=BATTLE.filter(n=>n!==fK);fK=l[Math.floor(Math.random()*l.length)]}  // nouveau combat : nouveau tirage
+    if(B!==fB){fB=B;let bk=null;                // nouveau combat : nouveau choix (fixé une fois pour tout le combat)
+     try{const bu=(B.E||[]).find(u=>u&&u.boss&&BOSSM[u.n]);if(bu)bk=BOSSM[bu.n]}catch(e){}  // le boss est Frieren / Fern / Sung Jin Woo / Megumin ?
+     if(bk)fK=bk;
+     else{const l=BATTLE.filter(n=>n!==fK);fK=l[Math.floor(Math.random()*l.length)]}}
     return fK}
    return tw?"tower":rd?"raid":dj?"dungeon":"free"}
   return t=="col"?"col":t=="shop"?"shop":"menu"}
