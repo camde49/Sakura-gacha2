@@ -266,7 +266,7 @@ const ITEMS=[
 {id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
 const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
 const itOf=id=>ITEMS.find(x=>x.id==id);
-const itD=it=>(it.only?`Toutes les stats +${it.s.mh} %`:Object.keys(it.s).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · "))+(it.only?` · Cartes ${it.only} uniquement`:"");
+const itD=it=>{const st=it.only?`Toutes les stats +${it.s.mh} %`:Object.keys(it.s||{}).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · ");return (it.d?(st?st+" · ":"")+it.d:st)+(it.only?` · Cartes ${it.only} uniquement`:"")};   /* it.d = description d'un effet spécial (objets à passif : items2.js, raid.js) */
 const itOk=(it,n)=>{if(!it||!it.only)return true;const c=POOL.find(x=>x.n==n);return !!c&&c.r==it.only};
 /* Rareté des objets : calculée d’après la puissance = somme des bonus (en %). Seuils du plus haut au plus bas : [puissance min, rareté]. Pour AJOUTER un palier, ajoute une ligne. */
 const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
