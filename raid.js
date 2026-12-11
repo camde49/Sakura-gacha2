@@ -309,9 +309,10 @@ const _av=av;av=function(u){const a=_av.apply(this,arguments);return stOn(u)?a.f
 const _kzInit=kzInit;
 kzInit=function(b){_kzInit.apply(this,arguments);for(const u of[...b.P,...b.E])if(u.stl)b.log.push(`${u.e} ${u.n} (Stille) : vitesse +100 % ce tour, attaque de base uniquement`)};
 
-/* skins : Frieren Spiegel (jamais vendu au shop normal : nb:1 + filtre ci-dessous) et skin de Sense (en vente au shop) */
+/* skins réservés à la boutique du raid : Frieren Spiegel et Souvenir de Sense
+   (nb:1 = jamais vendus dans la boutique de skins normale, uniquement achetables avec des tokens de raid) */
 [{id:"frieren-spiegel",name:"Frieren Spiegel",c:"Frieren",n:"carFSp",p:0,nb:1},
- {id:"sense-souvenir",name:"Souvenir de Sense",c:"Sense",n:"skSe2",p:2500}].forEach(k=>{if(!SKINS.some(x=>x.id==k.id))SKINS.push(k)});
+ {id:"sense-souvenir",name:"Souvenir de Sense",c:"Sense",n:"skSe2",p:2500,nb:1}].forEach(k=>{if(!SKINS.some(x=>x.id==k.id))SKINS.push(k)});
 /* les articles réservés au raid ne sortent pas du shop normal */
 const _shopGen=shopGen;
 shopGen=function(){const sh=_shopGen.apply(this,arguments);let ch=false;
