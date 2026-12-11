@@ -190,7 +190,7 @@ hit=function(a,d,mv){
   cr=hit.crit;dg=hit.dg;ab=hit.ab;
   if(!dg&&n>0){
    if(a.side=="p"){
-    if(cr&&bf.critd&&d.hp>0){const ex=Math.round(n*bf.critd);if(ex>0){d.hp-=ex;n+=ex;ko(d)}}
+    if(cr&&bf.critd&&d.hp>0){const ex=Math.round(n*bf.critd);if(ex>0){d.hp-=ex;n+=ex;dfx(d,ex,0,0);ko(d)}}
     if(bf.vamp&&a.hp>0)a.hp=Math.min(a.mh,a.hp+Math.round(n*bf.vamp))}
    if(d.side=="p"){
     if(bf.thorn&&a.side=="e"&&a.hp>0){const t=Math.round(n*bf.thorn);if(t>0){a.hp-=t;a.fx="🌵−"+t;ko(a)}}

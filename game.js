@@ -597,7 +597,12 @@ function mkU0(c,side,sh){const H=hs(c.k||c.n),ri=RK.indexOf(c.r),pw=1+ri*.08,ph=
  return{n:c.n,r:c.r,sh:sh?1:0,e:sh?(ALT[c.n]||c.s):c.e,side,mh,hp:mh,atk:ph?ma:sb,spa:ph?sb:ma,def:df+(ph?6:-4),sdf:df+(ph?-4:6),spd:35+(H*7)%45+ri*3,
   mv:[{k:0,t:T,nm:nm(T,0),pw:Math.round(40*pw)},{k:1,t:t2,nm:nm(t2,1),pw:Math.round(70*pw),cd:ri>=2?3:2},{k:2,t:T,nm:nm(T,2),pw:Math.round(120*pw)}],
   ps,cd:0,bcd:0,ch:0,need:Math.round(mh*.8),fx:""}}
-function ko(u){if(u.hp<=0&&!u.dead&&has(u,"kzr")&&!u.kzu&&(u.side=="p"?B.P:B.E).filter(z=>z!==u&&z.bk===0).length>=2){u.kzu=1;u.hp=Math.round(u.mh*.3);u.imm=0;u.frz=0;u.brn=0;u.fx="✨ "+u.hp;B.log.push(`✨ ${u.e} ${u.n} revient à la vie avec 30 % de ses PV (${u.hp}) !`);return}if(u.hp<=0&&!u.dead){u.hp=0;u.dead=1;B.log.push(`💀 ${u.n} est K.O.`);(u.side=="p"?B.P:B.E).forEach(v=>{if(v.hp>0&&has(v,"ven"))v.ch+=30;if(v.hp>0&&v!==u&&has(v,"wsa"))wolGrief(v,u)})}}
+function ko(u){if(u.hp<=0&&!u.dead&&has(u,"kzr")&&!u.kzu&&(u.side=="p"?B.P:B.E).filter(z=>z!==u&&z.bk===0).length>=2){u.kzu=1;u.hp=Math.round(u.mh*.3);u.imm=0;u.frz=0;u.brn=0;u.fx="✨ "+u.hp;B.log.push(`✨ ${u.e} ${u.n} revient à la vie avec 30 % de ses PV (${u.hp}) !`);return}if(u.hp<=0&&!u.dead){u.hp=0;u.dead=1;B.log.push(`💀 ${u.n} est K.O.`);(u.side=="p"?B.P:B.E).forEach(v=>{if(v.hp>0&&has(v,"ven")&&!(v.ut>0))v.ch+=30;if(v.hp>0&&v!==u&&has(v,"wsa"))wolGrief(v,u)})}}
+/* Affichage des dégâts au-dessus d’un personnage : cumule TOUS les coups reçus pendant la même action (attaques multi-coups, critique bonus…)
+   et indique aussi le bouclier absorbé (avant : seul le dernier coup, après absorption du bouclier, était affiché).
+   Le cumul repart de zéro dès que le texte affiché a été effacé ou remplacé (début de chaque action). */
+function dfx(d,n,ab,cr){const k=d.dfk,s=k&&d.fx===k.t?k:{n:0,ab:0,cr:0};s.n+=n;s.ab+=ab;if(cr)s.cr=1;
+ s.t=(s.cr?"💥":"")+(s.n>0?"−"+s.n+(s.ab>0?" 🛡️−"+s.ab:""):s.ab>0?"🛡️−"+s.ab:"🛡️");d.fx=s.t;d.dfk=s}
 function hit(a,d,mv){
  hit.ab=0;hit.crit=0;hit.dg=0;if(dgc(d)>0&&!(d.rev>0)&&Math.random()<dgc(d)){d.fx="💨";hit.dg=1;return 0}
  let x=mv.pw*(mv.t=="p"?eatk(a):a.spa*cm(a,"spa"))/((mv.t=="p"?edef(d):esdf(d))*(1-(mv.pen||0))+60);
@@ -614,8 +619,9 @@ function hit(a,d,mv){
  if(d.shd>0){ab=Math.min(Math.round(d.shd),n);d.shd=Math.max(0,d.shd-ab);n-=ab}
  hit.ab=ab;
  if(n>=d.hp&&has(d,"ten")&&!d.tu){d.tu=1;n=Math.max(0,d.hp-1);B.log.push(`${d.e} ${d.n} résiste (Ténacité) !`)}
- d.hp-=n;d.fx=(hit.crit?"💥":"")+(n>0?"−"+n:"🛡️");
- a.ch+=(n+ab)*(has(a,"cha")?1.5:1);d.ch+=(n+ab)*(has(d,"cha")?1.5:1);
+ d.hp-=n;dfx(d,n,ab,hit.crit);
+ /* Darkness : sa jauge d’ultime ne se charge pas pendant « Croisé indestructible » (u.ut>0) */
+ if(!(a.ut>0))a.ch+=(n+ab)*(has(a,"cha")?1.5:1);if(!(d.ut>0))d.ch+=(n+ab)*(has(d,"cha")?1.5:1);
  if(has(a,"lic")&&mv.t=="s")a.hp=Math.min(a.mh,a.hp+Math.round(n*.1));
  if(has(a,"vam"))a.hp=Math.min(a.mh,a.hp+Math.round(n*.2));
  if(mv.k==2&&has(d,"mas")){const r=Math.round(n*.15);a.hp-=r;a.fx="−"+r;B.log.push(`🎭 Masque de Vanir renvoie ${r} dégâts à ${a.e} ${a.n}`)}
@@ -633,7 +639,7 @@ function doAct(u,k,t){const mv=u.mv[k];B.la=null;if(has(u,"meg")&&k!=2&&u.ch>=u.
   if(mv.sb){t.sdb=2;p.push("🔰 +"+mv.sb+" %")}
   if(mv.heal){const h=Math.min(t.mh-t.hp,Math.round(t.mh*mv.heal/100));t.hp+=h;p.push("💚 +"+h+" PV")}
   if(mv.spb){t.spb=mv.spb;t.spt=2;p.push("⚡ +"+mv.spb+" %")}
-  if(mv.ug){const pc=(mv.ugs||[]).includes(t.n)?mv.ugb:mv.ug;t.ch=Math.min(t.need,t.ch+Math.round(t.need*pc/100));p.push("⚡ jauge d’ultime +"+pc+" %")}
+  if(mv.ug){const pc=(mv.ugs||[]).includes(t.n)?mv.ugb:mv.ug;if(t.ut>0)p.push("⚡ jauge bloquée (ultime en cours)");else{t.ch=Math.min(t.need,t.ch+Math.round(t.need*pc/100));p.push("⚡ jauge d’ultime +"+pc+" %")}}
    if(k==2)u.ch=0;t.fx=p[0];if(mv.vfx){u.vs=mv.vfx;t.va=mv.vfx;if(mv.pre)B.la={u,mv}}
   B.log.push(`${u.e} ${u.n} → ${mv.nm} sur ${mv.dgb?"toute l’équipe":t.e+" "+t.n} (${p.join(" · ")})`);if(!mv.pre)sfx(k==2?"ult":"click");return}
  if(mv.all){const F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>0);F.forEach(x=>{x.slw=Math.max(x.slt>0?x.slw||0:0,mv.sl);x.slt=2;x.fx="🐌"});if(mv.vfx){u.vs=mv.vfx;F.forEach(x=>{x.va=mv.vfx});if(mv.pre)B.la={u,mv}}B.log.push(`${u.e} ${u.n} → ${mv.nm} (🐌 vitesse −${mv.sl} % sur tous les ennemis)`);sfx("hit");return}

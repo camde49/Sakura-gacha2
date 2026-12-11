@@ -43,13 +43,15 @@ BAL.Darkness.nd=150;
 dkRed=function(d){return Math.max(DK.base,d.adv>0?DK.adv:0,d.ut>0?(d.ut>=2?DK.ult1:DK.ult2):0)};
 PS.dkp=["Endurance de croisée","Réduit de 20 % chaque attaque subie (non cumulable avec ses propres réductions de dégâts). Chaque attaque subie la soigne de 5 % de ses PV max. Au premier tour, attire toutes les attaques ennemies sur elle"];
 KITS.Darkness.mv[1].ds="Pendant 2 tours : réduit de 60 % les dégâts subis et gagne un bouclier de 10 % de ses PV max à la fin de chaque tour";
-KITS.Darkness.mv[2].ds="Pendant 2 tours, attire toutes les attaques ennemies sur elle. 1er tour : réduit de 60 % les dégâts subis. 2e tour : réduit de seulement 20 % les dégâts subis mais gagne un bouclier de 30 % de ses PV max. À la fin de l’ultime, le bouclier de l’ultime disparaît et, si elle est encore en vie, l’allié ayant la plus haute attaque gagne +10 % d’attaque pendant 2 tours pour chaque attaque reçue pendant l’ultime";
+KITS.Darkness.mv[2].ds="Pendant 2 tours, attire toutes les attaques ennemies sur elle. 1er tour : réduit de 60 % les dégâts subis. 2e tour : réduit de seulement 20 % les dégâts subis mais gagne un bouclier de 30 % de ses PV max. À la fin de l’ultime, le bouclier de l’ultime disparaît et, si elle est encore en vie, l’allié ayant la plus haute attaque gagne +10 % d’attaque pendant 2 tours pour chaque attaque reçue pendant l’ultime. Pendant l’ultime, sa jauge d’ultime ne se charge pas";
 /* fonctions de game.js reprises avec les nouvelles valeurs (textes du journal et bouclier de l’ultime) */
 function dkSelf(u,k,mv){
  if(mv.dkadv){u.adv=2;u.advf=1;u.fx="🟡 −60 %";B.log.push(`🟡 ${u.e} ${u.n} → ${mv.nm} (dégâts subis −60 % et +10 % de bouclier par tour pendant 2 tours)`)}
  else{u.ut=2;u.utf=1;u.uhc=0;u.fx="📣 Provocation";B.log.push(`📣 ${u.e} ${u.n} → ${mv.nm} : toutes les attaques ennemies sont attirées sur elle pendant 2 tours (1er tour : −60 % de dégâts subis)`);u.ch=0}
  u.vs=mv.vfx;u.va=mv.vfx;if(mv.pre)B.la={u,mv};if(!mv.pre)sfx(k==2?"ult":"click")}
 function dkTick(u){
+ /* filet de sécurité : pendant « Croisé indestructible » (u.ut>0), la jauge d’ultime reste vide quelle que soit la source de charge */
+ if(u.ut>0)u.ch=0;
  if(u.dkbt>0){if(u.dkbf)u.dkbf=0;else{u.dkbt--;if(u.dkbt==0){u.dkb=0;B.log.push(`⚔️ ${u.e} ${u.n} : fin du bonus d’attaque du Croisé indestructible`)}}}
  if(u.adv>0){if(u.advf)u.advf=0;else{const g=Math.round(u.mh*.1);u.shd=Math.min(u.mh,Math.round((u.shd||0)+g));u.fx="🛡️+"+g;u.adv--;B.log.push(`🟡 ${u.e} ${u.n} gagne ${g} de bouclier (Je dois encaisser les attaques !)`)}}
  if(u.ut>0){if(u.utf)u.utf=0;else{u.ut--;

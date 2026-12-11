@@ -238,7 +238,7 @@ function hitCore(a,d,mv){
  const cc=hit.crit,dg=hit.dg,ab=hit.ab;
  if(d.brnC){d.brnC=0;d.brn=0}
  if(!dg){
-  if(cc&&has(a,"scx")&&n>0){const ex=Math.round(n*(d.cmb?.3:.1));if(ex>0){d.hp-=ex;n+=ex;ko(d)}}
+  if(cc&&has(a,"scx")&&n>0){const ex=Math.round(n*(d.cmb?.3:.1));if(ex>0){d.hp-=ex;n+=ex;dfx(d,ex,0,0);ko(d)}}
   if(cc&&has(a,"scx")){const had=(a.fbf||[]).some(x=>x.k=="spd"&&x.m==1.5&&x.t>0);if(!had)addB(a,"spd",1.5,2)}
   if(cc&&has(a,"sig")&&(a.igN||0)<2&&a.hp>0){a.igN=(a.igN||0)+1;const F=live(FO(a));if(F.length)Q({u:a,k:0,t:rnd(F),txt:`${a.n} : coup critique, il enchaîne avec son attaque de base`})}
   if(has(a,"ske")&&d.hp>0){d.accv=Math.min(.6,(d.accv||0)+.1);d.acct=2}

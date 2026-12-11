@@ -134,7 +134,7 @@ const MV={
  "Darkness":[
   "N’inflige aucun dégât.<br>La prochaine attaque de la cible inflige 50 % de dégâts en moins.",
   "Pendant 2 tours :<br>dégâts subis −70 %<br>bouclier de 10 % de ses PV max à la fin de chaque tour",
-  "Pendant 2 tours, toutes les attaques ennemies la visent.<br>1er tour : dégâts subis −70 %.<br>2e tour : dégâts subis −25 %, mais bouclier de 40 % de ses PV max.<br>À la fin, ce bouclier disparaît.<br>Si elle est en vie, l’allié qui a le plus d’Attaque gagne +10 % d’Attaque pendant 2 tours pour chaque attaque qu’elle a encaissée."],
+  "Pendant 2 tours, toutes les attaques ennemies la visent.<br>1er tour : dégâts subis −70 %.<br>2e tour : dégâts subis −25 %, mais bouclier de 40 % de ses PV max.<br>À la fin, ce bouclier disparaît.<br>Si elle est en vie, l’allié qui a le plus d’Attaque gagne +10 % d’Attaque pendant 2 tours pour chaque attaque qu’elle a encaissée.<br>Pendant l’ultime, sa jauge d’ultime ne se charge pas."],
  "Wolbach":[
   "Inflige 110 % de son Attaque<br>Réduit la vitesse de la cible de 10 % pendant 2 tours<br>30 % de chances de la geler.",
   "Inflige 190 % de son Att. spé à tous les ennemis<br>Chaque ennemi tué la soigne de 20 % de ses PV actuels (pas de ses PV max).",

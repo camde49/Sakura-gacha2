@@ -17,7 +17,8 @@ doAct=function(u,k,t){
  const mv=u&&u.mv?u.mv[k]:null;
  const r=_doAct.apply(this,arguments);
  try{
-  if(mv&&(k==0||k==1)&&noDmg(mv)&&u.hp>0&&u.need>0&&u.need<1e8&&!u.dead){
+  /* Darkness : pendant « Croisé indestructible » (u.ut>0) sa jauge d’ultime ne se charge pas */
+  if(mv&&(k==0||k==1)&&noDmg(mv)&&u.hp>0&&u.need>0&&u.need<1e8&&!u.dead&&!(u.ut>0)){
    const pc=UCH[k]*(has(u,"cha")?1.5:1),g=Math.round(u.need*pc/100),b4=u.ch;
    u.ch=Math.min(u.need,u.ch+g);
    if(u.ch>b4)B.log.push(`⚡ ${u.e} ${u.n} : ultime +${Math.round(pc)} % (attaque de soutien)`)}

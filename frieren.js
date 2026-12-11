@@ -226,7 +226,7 @@ const FRM={
  digard(u,k,t,mv){addBuff(u,"atk",2,3);u.dgn=3;u.fx="🪽";doneFx(u,mv,[u]);lg(`${u.e} ${u.n} → Digardnacht (attaque +100 % et 25 % d’esquive pendant 3 tours)`)},
  sorg(u,k,t,mv){t.imm=Math.max(t.imm||0,2);u.imm=Math.max(u.imm||0,1);t.fx="⛓️";doneFx(u,mv,[t]);lg(`${u.e} ${u.n} → Sorganeil : ${t.e} ${t.n} immobilisé 2 tours, ${u.n} s’immobilise 1 tour`)},
  hypno(u,k,t,mv){t.cnf=1;t.fx="😵";doneFx(u,mv,[t]);lg(`${u.e} ${u.n} → Regard hypnotisant : ${t.e} ${t.n} est confus (1 tour)`)},
- cube(u,k,t,mv){const A=live(ALLY(u));A.forEach(x=>{x.ch=Math.min(x.need,x.ch+Math.round(x.need*.15));x.fx="⚡+15 %"});doneFx(u,mv,A);lg(`${u.e} ${u.n} → Cube de souvenir (ultime +15 % pour toute l’équipe)`)},
+ cube(u,k,t,mv){const A=live(ALLY(u));A.forEach(x=>{if(x.ut>0)return;x.ch=Math.min(x.need,x.ch+Math.round(x.need*.15));x.fx="⚡+15 %"});doneFx(u,mv,A);lg(`${u.e} ${u.n} → Cube de souvenir (ultime +15 % pour toute l’équipe)`)},
  magep(u,k,t,mv){const O=live(ALLY(u)).filter(x=>x!==u),c=O.sort(()=>Math.random()-.5).slice(0,2);if(!c.length)c.push(u);
   c.forEach(x=>{const q=best(x);addBuff(x,q,1.1,2);x.fx="⬆️"+SKL[q];if(x!==u)u.sn=Math.min(10,(u.sn||0)+1)});doneFx(u,mv,c);lg(`${u.e} ${u.n} → Mage passif (stat la plus haute +10 % sur ${c.map(x=>x.n).join(" et ")}) · attaque de ${u.n} +${5*(u.sn||0)} %`)},
  sleep(u,k,t,mv){const h=Math.min(t.mh-t.hp,Math.round(t.mh*.7));t.hp+=h;t.slp=2+(Math.random()<.5?1:0);t.fx="💤+"+h;doneFx(u,mv,[t]);lg(`${u.e} ${u.n} → Sleep magic : ${t.e} ${t.n} récupère ${h} PV mais dort ${t.slp} tours`)},
@@ -355,7 +355,8 @@ async function frChain(){const b=B;
   const e=b.fr.shift();
   if(e.fn){try{await e.fn()}catch(x){console.error(x)}continue}
   const u=e.u;if(!u||u.hp<=0||u.imm>0||u.slp>0)continue;
-  const E=FOE(u);let t=e.t&&e.t.hp>0?e.t:rnd(live(E));if(!t)break;
+  /* la cible prévue doit encore être vivante ET toujours un ennemi : un ennemi ressuscité en allié (ombre de Sung Jin Woo) change de camp entre-temps */
+  const E=FOE(u);let t=e.t&&e.t.hp>0&&e.t.side!=u.side?e.t:rnd(live(E));if(!t)break;
   await sl(650);if(B!==b||b.over)return;
   [...b.P,...b.E].forEach(x=>{x.va=x.vs="";x.fx=""});
   if(e.txt)lg(e.txt);
