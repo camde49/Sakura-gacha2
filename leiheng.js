@@ -13,8 +13,10 @@
 "use strict";
 const CFG={
  streak:10, chance:.05,
- hp:1.0,      /* PV du boss = total des PV max de ton équipe × 1 (monte-le pour un combat plus long) */
+ hp:1.0,      /* (inutilisé tant que hpFixed est > 0) PV du boss = total des PV max de ton équipe × hp */
  hpMin:300,
+ hpFixed:4500, /* PV du boss : valeur fixe (mets 0 pour revenir au calcul « PV de ton équipe × hp ») */
+ stat:2,      /* multiplicateur de ses stats : attaque (dégâts), attaque spé, défense et défense spé (1.5 = plus facile, 2 = plus dur) */
  hit:.015     /* puissance des coups : 100 % d'attaque ≈ 1,5 % des PV moyens avant bonus (les bonus du boss montent jusqu'à ×5) */
 };
 const IMG="assets/images/lei-heng.webp",ARM="assets/images/lei-heng-arme.webp",NAME="Lei Heng";
@@ -71,14 +73,14 @@ function overlay(small,title,sub,ms){return new Promise(res=>{try{
 function mkBoss(team){
  const n=team.length,sum=team.reduce((s,u)=>s+u.mh,0),def=team.reduce((s,u)=>s+(u.def+u.sdf)/2,0)/n;
  const u=mkU0({n:NAME,e:"🚬",s:"🚬",r:"LR",a:4,h:4,b:0},"e",0);
- u.mh=u.hp=Math.round(Math.max(CFG.hpMin,sum*CFG.hp));
- u.atk=u.spa=Math.max(20,Math.round(team.reduce((t,x)=>t+Math.max(x.atk,x.spa),0)/n));
- u.def=u.sdf=Math.round(def);u.spd=1;
+ u.mh=u.hp=CFG.hpFixed>0?CFG.hpFixed:Math.round(Math.max(CFG.hpMin,sum*CFG.hp));
+ u.atk=u.spa=Math.round(Math.max(20,Math.round(team.reduce((t,x)=>t+Math.max(x.atk,x.spa),0)/n))*CFG.stat);
+ u.def=u.sdf=Math.round(def*CFG.stat);u.spd=1;
  u.ps=["leiX","leiC","leiP","leiB","leiH","leiR","leiL","leiS"];
  u.mv=[{...A.ds},{...A.ts},{...A.tc}];
  u.boss=1;u.bk=9;u.need=100;u.ndr=100/u.mh;
  u.spgp=1;                       /* la carte Spiegel du joueur ne peut pas le copier */
- u.lei={phase:1,tm:0,ammo:0,sav:0,str:0,ex:0,ultAt:0,ult:0,hp0:u.mh,chn:0,skip:0,blocked:0,p2:0,cine:null,k:sum/n*CFG.hit*(def+60)/(60*u.atk)};
+ u.lei={phase:1,tm:0,ammo:0,sav:0,str:0,ex:0,ultAt:0,ult:0,hp0:u.mh,chn:0,skip:0,blocked:0,p2:0,cine:null,k:sum/n*CFG.hit*(def+60)/(60*u.atk)*CFG.stat};
  return u}
 
 /* ---------- Seuils de PV ---------- */
