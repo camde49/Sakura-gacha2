@@ -15,9 +15,9 @@
 const CFG={
  max:100,
  min:.5,        /* un niveau 1 a 50 % des stats du niveau 100 (monte jusqu'à 100 % au niveau 100, progression linéaire) */
- kill:40,       /* EXP de base par ennemi tué (× rareté de l'ennemi ; boss ×4 ; Lei Heng : 1500) */
+ kill:120,      /* EXP de base par ennemi tué (× rareté de l'ennemi ; boss ×4 ; Lei Heng : 4500) — ×3 par rapport à l'ancienne valeur (40 / 1500) */
  boss:4,
- lei:1500,
+ lei:4500,
  gift:{onigiri:10,dango:10,bento:8,festin:32},   /* cadeau unique de départ : ≈ 342 000 EXP = 2 cartes de 1 à 100 (il en faut 157 485 par carte) */
  giftOld:{onigiri:20,dango:10,bento:5,festin:1}    /* ancien cadeau (v1) : on ne donne que la différence aux joueurs qui l'ont déjà reçu */
 };
