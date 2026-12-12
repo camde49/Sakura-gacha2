@@ -19,6 +19,7 @@ const CFG={
  stat:2,      /* multiplicateur de ses stats : attaque (dégâts), attaque spé, défense et défense spé (1.5 = plus facile, 2 = plus dur) */
  hit:.015     /* puissance des coups : 100 % d'attaque ≈ 1,5 % des PV moyens avant bonus (les bonus du boss montent jusqu'à ×5) */
 };
+const BURN_FIX=100;   /* dégâts FIXES de la brûlure sur Lei Heng, par tour (mets 150 pour plus fort) */
 const IMG="assets/images/lei-heng.webp",ARM="assets/images/lei-heng-arme.webp",NAME="Lei Heng";
 let FORCE=0;
 const lg=s=>B.log.push(s);
@@ -154,9 +155,9 @@ const _kzTick=kzTick;
 kzTick=function(){
  const b=B,u=boss(b);
  if(!u)return _kzTick.apply(this,arguments);
- const brn=u.brn;u.brn=0;                          /* brûlure du jeu réduite de 30 % pour le boss */
+ const brn=u.brn;u.brn=0;                          /* brûlure du jeu remplacée par des dégâts fixes pour le boss */
  _kzTick.apply(this,arguments);
- if(brn>0&&u.hp>0){u.brn=brn-1;const n=Math.round(u.mh*.07);u.hp-=n;u.fx="🔥−"+n;lg(`🔥 ${NAME} subit la brûlure, réduite de 30 % (−${n})`);ko(u)}
+ if(brn>0&&u.hp>0){u.brn=brn-1;const n=BURN_FIX;u.hp-=n;u.fx="🔥−"+n;lg(`🔥 ${NAME} subit la brûlure : dégâts fixes (−${n})`);ko(u)}
  const L=u.lei;
  for(const p of b.P){
   if(p.lhW&&p.lhW.t>0)p.lhW.t--;if(p.lhD>0)p.lhD--;
