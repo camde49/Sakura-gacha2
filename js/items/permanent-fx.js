@@ -222,33 +222,24 @@ window.PFX={
   for(let i=0;i<5;i++){const b=E("bl",T.x+R(-60,60),T.y-110,3,200,`background:linear-gradient(180deg,#fff,${PUR},transparent);filter:drop-shadow(0 0 8px ${PUR})`);gone(b,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:420,delay:i*150})}
   if(e)e.animate([{transform:"none",filter:"none"},{transform:"scale(1.08) skewX(6deg)",filter:"hue-rotate(90deg) saturate(2)",offset:.4},{transform:"scale(.95) skewX(-6deg)",offset:.7},{transform:"none"}],{duration:1100});await wait(1000);
   flash(PUR,.6);shock(T,PUR,340,700);burst(T,PUR,16,130);ring(T,PUR,4);pop(T,"+35 %",40,1000);shakeScr(1.3);await wait(700);await d.off(240)},
- joint:async(S,Nr,Sa,x)=>{const d=dim("rgba(20,0,20,.3)",.5,240),W=innerWidth,H=innerHeight;
-  /* écran des trois portraits (comme dans la vidéo) */
-  const f=full(""),w=Math.min(W*.94,660),h=Math.min(H*.5,380),L=(W-w)/2,Tp=(H-h)/2,pw=w/3;
-  [[Nr,"#ffa63a"],[S,"#ff7ad9"],[Sa,"#5a8bff"]].forEach(([c,col],i)=>{const p=document.createElement("div");p.className="pm-pan";p.style.cssText=`left:${L+i*pw}px;top:${Tp}px;width:${pw-4}px;height:${h}px;--c:${col}`;p.innerHTML=`<i class="ca ${bacl(c)}"></i>`;f.appendChild(p);
-   p.animate([{transform:`translateY(${i%2?"":"-"}${H}px)`,opacity:0},{transform:"none",opacity:1}],{duration:380,delay:i*160,fill:"both",easing:"cubic-bezier(.2,.9,.3,1)"});
-   p.firstChild.animate([{transform:"scale(1)"},{transform:"scale(1.18)"}],{duration:1500,fill:"both",easing:"linear"})});
-  const tx=document.createElement("div");tx.className="pm-trx";tx.textContent="Attaque jointe !";f.appendChild(tx);tx.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:1}],{duration:1500,fill:"forwards"});
-  snd(500,.4,"triangle",.07,900);await wait(500);snd(700,.3,"triangle",.07,1200);await wait(1000);f.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"});await wait(250);f.remove();
-  /* les trois se ruent sur la cible : coup de pied groupé */
-  const T=pt(x);if(!T){await d.off(200);return}
-  for(const[c,col]of[[Sa,"#5a8bff"],[Nr,"#ffa63a"],[S,PNK]]){const e=el(c),A=pt(c);if(e&&A){dashTo(e,A,T,.68,420);swS();await wait(200);slash(T,R(-40,40),160,col,8,200);hitFx(T,col,5);bump(el(x),12,-4,160);await wait(150)}}
-  /* cercle de corde autour de la cible */
-  const r=E("rope",T.x-130,T.y-60,260,120,"");r.innerHTML=`<svg viewBox="0 0 260 120" width="100%" height="100%" style="filter:drop-shadow(0 0 6px #000)"><ellipse cx="130" cy="60" rx="120" ry="50" fill="none" stroke="#9a6a30" stroke-width="7" stroke-dasharray="14 5"/><ellipse cx="130" cy="60" rx="120" ry="50" fill="none" stroke="#d9a860" stroke-width="2" stroke-dasharray="14 5"/></svg>`;
-  gone(r,[{transform:"scale(1.8,2)",opacity:0},{transform:"scale(1.1)",opacity:1,offset:.4},{transform:"scale(.45,.5)",opacity:1,offset:.8},{transform:"scale(.4,.45)",opacity:0}],{duration:900});snd(250,.4,"sawtooth",.05,120);await wait(750);pop(T,"⛓️",50,1000);
-  /* poing de Sakura */
-  const fs=document.createElement("div");fs.style.cssText="position:fixed;left:50%;top:50%;width:min(66vw,460px);height:min(66vw,460px);z-index:74;pointer-events:none;transform:translate(-50%,-50%)";fs.innerHTML=FIST;document.body.appendChild(fs);
-  const lb=document.createElement("div");lb.className="pm-trx";lb.style.top="16%";lb.textContent="Chaaa !";document.body.appendChild(lb);lb.animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:0}],{duration:900,fill:"forwards"}).finished.then(()=>lb.remove(),()=>lb.remove());
-  fs.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(-20deg)"},{opacity:1,transform:"translate(-50%,-50%) scale(1) rotate(0)",offset:.45},{opacity:0,transform:"translate(-50%,-50%) scale(1.6)"}],{duration:700,fill:"forwards"}).finished.then(()=>fs.remove(),()=>fs.remove());
-  await wait(380);flash("#fff",.5);shakeScr(2.2);hitS();nz(.5,.2);
-  const xe=el(x);xe&&xe.animate([{transform:"none"},{transform:"translateY(-90px) rotate(14deg)"},{transform:"none"}],{duration:800});
-  /* explosion de feu */
-  for(let i=0;i<5;i++){const s=140+i*70,e=E("fr",T.x-s/2,T.y-s/2,s,s,`border-radius:50%;background:radial-gradient(circle,#fff6b0 0,#ffb030 35%,#e03a10 65%,transparent 75%);filter:blur(3px)`);gone(e,[{opacity:.9,transform:"scale(.2)"},{opacity:.9,transform:"scale(1)",offset:.5},{opacity:0,transform:"scale(1.3)"}],{duration:900,delay:i*70})}
-  burst(T,ORG,24,170);burst(T,YEL,16,130);ring(T,ORG,4.6);smoke(T,"rgba(60,30,20,.7)",8,90,1000);await wait(900);
-  /* Naruto pris dans le piège (la bûche) */
-  const Na=pt(Nr);if(Na){const lg2=E("lg",Na.x-26,Na.y-60,52,120,"background:repeating-linear-gradient(0deg,#7a4a1e 0 10px,#5a3412 10px 12px);border-radius:8px;border:3px solid #3a1e08");gone(lg2,[{opacity:0,transform:"translateY(-60px)"},{opacity:1,transform:"none",offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:900});
-   pop(Na,"💫",40,900);const ne=el(Nr);ne&&ne.animate([{transform:"none"},{transform:"translate(-8px,0)"},{transform:"translate(8px,0)"},{transform:"none"}],{duration:500,delay:200});shakeScr(.8)}
-  await wait(900);await d.off(260)},
+ /* Attaque jointe : la vidéo est jouée en plein écran, avec une transition avant et après (assets/video/attaque-jointe.mp4) */
+ joint:async()=>{
+  const W=document.createElement("div");W.style.cssText="position:fixed;inset:0;z-index:99998;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0";
+  const v=document.createElement("video");v.src="assets/video/attaque-jointe.mp4";v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain;background:#000";
+  W.appendChild(v);
+  /* transition : balayage rose + flash */
+  const tr=(inn)=>{const t=document.createElement("div");t.style.cssText="position:fixed;inset:0;z-index:99999;pointer-events:none;background:linear-gradient(115deg,#ff5fc8 0,#ffa63a 50%,#5a8bff 100%)";document.body.appendChild(t);
+   const k=inn?[{clipPath:"polygon(0 0,0 0,-30% 100%,-30% 100%)"},{clipPath:"polygon(0 0,130% 0,100% 100%,-30% 100%)",offset:.55},{clipPath:"polygon(130% 0,130% 0,130% 100%,130% 100%)"}]:[{clipPath:"polygon(0 0,0 0,-30% 100%,-30% 100%)"},{clipPath:"polygon(0 0,130% 0,100% 100%,-30% 100%)",offset:.5},{clipPath:"polygon(130% 0,130% 0,130% 100%,130% 100%)"}];
+   return t.animate(k,{duration:700,easing:"ease-in-out"}).finished.catch(()=>{}).then(()=>t.remove())};
+  let end;const done=new Promise(r=>end=r);
+  v.addEventListener("ended",()=>end());v.addEventListener("error",()=>end());
+  setTimeout(()=>end(),25000);   /* sécurité */
+  try{snd(500,.3,"triangle",.07,1200)}catch(e){}
+  const t1=tr(true);await wait(330);document.body.appendChild(W);W.style.opacity=1;
+  let ok=true;try{await v.play()}catch(e){try{v.muted=true;await v.play()}catch(e2){ok=false}}
+  if(!ok)end();
+  await t1;await done;
+  const t2=tr(false);await wait(330);try{v.pause()}catch(e){}W.remove();await t2;await wait(80)},
  wish:async(u,i,t)=>{const U=pt(u);const names={1:"Ressuscite mon camarade !",2:"Rends mon camarade plus puissant !",3:"Je veux survivre !",4:"Je veux progresser plus vite !",5:"Je veux la richesse !",6:"Redonne-lui tout son ki !"};
   banner(names[i],"#ffd34a");flash("#ffd34a",.4);snd(660,.6,"sine",.06,1320);
   if(i==1&&t){const T=pt(t);if(T){pillar(T,"#ffd34a",100,200,900);circle(T,"#ffd34a",190,900);plus(T,"#ffd34a",12,1)}}
