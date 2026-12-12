@@ -319,6 +319,7 @@ ko=function(u){
  if(u.hp<=0&&!u.dead&&has(u,"sbe")&&!u.sbeS){u.sbeS=1;u.hp=1;u.fx="1 PV";lg(`${u.n} survit à 1 PV (instinct du prédateur)`);return}
  const was=u.dead;_ko(u);if(!was&&u.dead)soDeath(u)};
 function soDeath(u){const b=B,k=b.lhA;
+ if(has(u,"sjw"))dismissShades(u);   /* Sung Jin Woo meurt : ses ombres disparaissent avec lui */
  if(has(u,"smb")&&!u.mbR){const j=live(AL(u)).find(z=>has(z,"sjw"));
   if(j){u.mbR=1;u.dead=0;u.hp=Math.round(u.mh*.5);["imm","frz","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","bld"].forEach(q=>u[q]=0);u.cur=null;u.shd=0;
    u.artO="carSoMbT";u.shade=1;u.isSh=1;u.owner=j;j.sc=(j.sc||0)+1;if(b.dom&&b.dom[j.side])boostSh(u);
@@ -331,6 +332,24 @@ function soDeath(u){const b=B,k=b.lhA;
  /* Sung Jin Woo : résurrection d’un ennemi en ombre */
  const j=live(FO(u)).find(z=>has(z,"sjw")&&z.ch>z.need*.5);
  if(j&&!u.boss&&!u.dbl&&!u.isSh&&!u.erased&&!u.noRez&&Math.random()<.3)jwRez(j,u)}
+/* Quand Sung Jin Woo meurt, toutes ses ombres meurent aussi (invoquées, ressuscitées, Min transformé, Beru…) */
+function dismissShades(j){const b=B;if(!b)return;
+ const autre=live(AL(j)).some(w=>w!==j&&has(w,"sjw"));
+ const L=live(AL(j)).filter(z=>z!==j&&z.isSh&&(z.owner===j||(!z.owner&&!autre)));
+ if(!L.length)return;
+ const lh=b.lhA;b.lhA=null;                       /* ces morts ne comptent pas comme des victoires de l’ennemi */
+ for(const x of L){x.sbeS=1;x.noRez=1;x.shd=0;x.hp=0;x.fx="Dissipée";ko(x)}
+ b.lhA=lh;
+ lg(`${j.n} tombe : ses ombres se dissipent avec lui`)}
+/* Les ombres invoquées prennent le niveau de Sung Jin Woo (mêmes coefficients de stats que les cartes, voir levels.js) */
+function lvShade(u,j){
+ try{const X=window.LEVELS,L=Math.max(1,Math.round(+j.lv||100)),m=X&&typeof X.mult=="function"?X.mult(L):1;u.lv=L;
+  if(m<1){u.mh=Math.max(1,Math.round(u.mh*m));u.hp=u.mh;
+   for(const q of["atk","spa","def","sdf"])u[q]=Math.max(1,Math.round(u[q]*m));
+   u.spd=Math.max(1,Math.round(u.spd*(1-(1-m)*.33)));
+   if(u.need>0&&u.need<1e8)u.need=Math.max(1,Math.round(u.need*m));
+   u.ndr=u.need/u.mh;u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}}
+ }catch(e){console.error("[solo] niveau des ombres",e)}}
 function boostSh(x){if(x.dmb)return;x.dmb=1;STK.forEach(q=>{x[q]=Math.round(x[q]*1.5)})}
 function checkDomain(j){const b=B;b.dom=b.dom||{p:0,e:0};if(b.dom[j.side]||(j.sc||0)<3)return;b.dom[j.side]=1;
  AL(j).forEach(x=>{if(x.isSh&&x.hp>0)boostSh(x)});lg(`${j.n} déploie le domaine du monarque : les stats de toutes les ombres augmentent de 50 %`);Q({fn:()=>NV.sDomain(j)})}
@@ -347,7 +366,7 @@ function onSummon(s){for(const c of live(FO(s)))if(has(c,"scj")&&!(c.imm>0)&&s.h
 const SCOST={"Igris":80,"Iron":60,"Tank":40,"Tusk":40,"Kaisel":70,"Fourmis de l’ombre":10};
 const SDESC={"Igris":"Chevalier : 2 cibles, critiques en chaîne","Iron":"Bouclier d’équipe, −25 % de dégâts","Tank":"Gel et immobilisation","Tusk":"Magie lente et puissante","Kaisel":"Souffle sur tous les ennemis","Fourmis de l’ombre":"Plus il y en a, plus elles frappent"};
 function canSummon(j,n){const A=AL(j);if(n=="Fourmis de l’ombre")return A.filter(x=>x.n==n&&x.hp>0).length<6;return !A.some(x=>x.n==n&&x.isSh&&x.hp>0)}
-function summon(j,n){const c=SHC[n],u=mkU(c,j.side,0);u.isSh=1;u.owner=j;u.e="";u.fbf=[];AL(j).push(u);
+function summon(j,n){const c=SHC[n],u=mkU(c,j.side,0);u.isSh=1;u.owner=j;u.e="";u.fbf=[];AL(j).push(u);lvShade(u,j);
  if(B.dom&&B.dom[j.side])boostSh(u);if(B.order)B.order.push(u);j.sc=(j.sc||0)+1;return u}
 async function shadowMenu(j){const b=B;if(!b||j.hp<=0)return;const need=j.need,made=[];
  const pctNow=()=>Math.round(j.ch/need*100);

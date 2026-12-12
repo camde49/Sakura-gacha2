@@ -43,6 +43,14 @@ const topLv=()=>{
 /* coefficient de stats d'un niveau (même formule que tes cartes) */
 const lvm=L=>{const X=window.LEVELS;return X&&typeof X.mult=="function"?X.mult(L):1};
 
+/* ---------- Spiegel : ennemi de raid uniquement ----------
+   Hors raid (combat libre, tours, donjons…), un Spiegel adverse est remplacé par une autre carte.
+   Les cristaux Spiegel du raid sont créés avec mkU0 (raid.js) : ils ne passent pas par ici. */
+const _mkUsp=mkU;
+mkU=function(c,side,sh){
+ if(c&&c.n=="Spiegel"&&side=="e"){const l=POOL.filter(x=>x.n!="Spiegel");c=l[Math.random()*l.length|0]}
+ return _mkUsp.call(this,c,side,sh)};
+
 /* ---------- Lancement d'un combat libre ---------- */
 const _btStart=btStart;
 btStart=function(){
@@ -57,7 +65,7 @@ btStart=function(){
  const lvl=topLv();
  const mp=pw(s)*Math.pow(P.length/n,EXP);   /* puissance liée à la série et au nombre d'adversaires */
  const m=mp*lvm(lvl);                       /* … × coefficient du niveau de ta meilleure carte */
- const E=[],pool=[...POOL],fin=u=>{delete u.twm;return u};
+ const E=[],pool=POOL.filter(c=>c.n!="Spiegel"),fin=u=>{delete u.twm;return u};
  if(boss){
   const off=Math.min(2,Math.floor(s/4)),r=BOSSR[off+(Math.random()*2|0)],l=POOL.filter(x=>x.r==r&&x.n!="Spiegel");
   const u=fin(scU(mkU(l.length?rnd(l):rnd(POOL),"e",0),m*BOSSM));u.boss=1;E.push(u)}
