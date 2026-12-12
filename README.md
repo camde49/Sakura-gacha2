@@ -38,3 +38,4 @@ L'**ordre de chargement compte** (certains fichiers redéfinissent des fonctions
 | Charge d'ultime des attaques de soutien | `js/core/ultcharge.js` |
 | Frieren et ses effets | `js/characters/frieren.js`, `frieren-fx.js` |
 | Sung Jin Woo, Cha Hae-In, ombres | `js/characters/solo.js`, `solo-fx.js` |
+| Booster Permanent (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Sakura PTS, Ino, Tenten…) | `js/items/permanent-kits.js` (kits, passifs, mécaniques), `permanent-fx.js` (animations) |

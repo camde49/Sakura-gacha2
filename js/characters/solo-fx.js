@@ -488,4 +488,6 @@ function apply(){const b=(typeof B!="undefined")?B:null;if(!b)return;
  else if(!on&&dm)dm.remove()}
 window.addEventListener("resize",()=>{try{apply()}catch(e){}});
 if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{apply()}catch(e){}return r}}
+/* Outils d’animation réutilisables par d’autres boosters (ex. permanent-fx.js) */
+window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,shakeScr,hitS,swS,snd,nz,flash,rot,dist,glow,bump,slash,orb,beam,burst,sparks,smoke,shock,ring,circle,pillar,plus,gather,glowDisc,dim,bars,closeUp,vanish,N,R,ctrs,STAR4};
 })();
