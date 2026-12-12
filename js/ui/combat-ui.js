@@ -97,7 +97,7 @@ function rebuild(h){
   const art=cur&&bacl(cur)?`<div class="ap-art"><i class="ca ${bacl(cur)}"></i></div>`:"";
   ap=`<div class="actp cb-act${art?" has-art":""}">${art}<div class="ap-main">${act.innerHTML}</div></div>`}
 
- return`<div class="cbt">${scr?scr.outerHTML:""}${head}${side("e","Adversaires",rowE)}${dk?dk.outerHTML:""}<div class="cb-tick">${tick}</div>${side("p","Ton équipe",rowP)}${ap}<div class="cb-hist"><div class="cb-ht">📜 Historique du combat</div><div class="cb-log" id="cblog">${hist}</div></div>${inf?inf.outerHTML:""}${abort?abort.outerHTML:""}</div>`}
+ return`<div class="cbt">${scr?scr.outerHTML:""}${head}<div class="cb-main">${side("e","Adversaires",rowE)}${dk?dk.outerHTML:""}<div class="cb-tick">${tick}</div>${side("p","Ton équipe",rowP)}</div><div class="cb-aside">${ap}<div class="cb-hist"><div class="cb-ht">📜 Historique du combat</div><div class="cb-log" id="cblog">${hist}</div></div>${inf?inf.outerHTML:""}${abort?abort.outerHTML:""}</div></div>`}
 
 /* ---------- rendu : largeur du combat + défilement de l'historique conservé ---------- */
 const _r=render;
@@ -105,7 +105,7 @@ render=function(){
  const old=document.getElementById("cblog"),st=old?{t:old.scrollTop,b:old.scrollHeight-old.scrollTop-old.clientHeight<28}:null;
  const r=_r.apply(this,arguments);
  try{
-  const w=document.getElementById("w"),on=!!(B&&TAB=="bt");if(w)w.classList.toggle("cbw",on);
+  const w=document.getElementById("w"),on=!!(B&&TAB=="bt");if(w)w.classList.toggle("cbw",on);if(w)w.dataset.tab=TAB;  /* permet à css/desktop.css de cibler chaque onglet */
   const n=document.getElementById("cblog");if(n)n.scrollTop=(!st||st.b)?n.scrollHeight:st.t;
  }catch(e){}
  return r};
