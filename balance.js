@@ -108,17 +108,19 @@ Object.defineProperty(PS,"ubl",{configurable:true,enumerable:true,get:()=>UBL,se
    · À la fin de chaque tour : +25 % de sa jauge d’ultime
    · Si elle devait mourir avec au moins 50 % d’ultime : elle survit à 1 PV, consomme 50 % de sa jauge,
      récupère 50 % de ses PV max et gagne définitivement +30 % de défense et de défense spéciale. */
-PS.meg[1]+=". À la fin de chaque tour : +25 % d’ultime. Si elle devait mourir avec au moins 50 % d’ultime : elle survit à 1 PV, consomme 50 % de sa jauge, récupère 50 % de ses PV max et gagne définitivement +30 % de défense et de défense spéciale";
+PS.meg[1]+=". À la fin de chaque tour : +25 % d’ultime. Chaque fois qu’elle devrait mourir avec au moins 50 % d’ultime : elle survit à 1 PV et récupère 50 % de ses PV max (sans consommer sa jauge). La 1re fois, elle gagne aussi définitivement +30 % de défense et de défense spéciale";
 const _kzTickM=kzTick;
 kzTick=function(){_kzTickM.apply(this,arguments);const b=B;if(!b||b.over)return;
  for(const u of[...b.P,...b.E])if(u.hp>0&&has(u,"meg")&&u.ch<u.need){u.ch=Math.min(u.need,u.ch+Math.round(u.need*.25));u.fx="💥+25 %"}};
 const _koM=ko;
 ko=function(u){
  if(u.hp<=0&&!u.dead&&has(u,"meg")&&u.ch>=u.need*.5){
-  u.ch=Math.max(0,u.ch-Math.round(u.need*.5));u.hp=1;
+  /* la jauge n'est PLUS consommée : le passif se redéclenche à chaque coup mortel tant qu'elle a ≥ 50 % d'ultime */
+  u.hp=1;
   const h=Math.round(u.mh*.5);u.hp=Math.min(u.mh,1+h);u.imm=0;u.frz=0;u.brn=0;
-  u.def=Math.round(u.def*1.3);u.sdf=Math.round(u.sdf*1.3);u.mgs=1;
-  u.fx="💥 Survie";B.log.push(`💥 ${u.e} ${u.n} refuse de tomber : elle survit à 1 PV, consomme 50 % de son ultime, récupère ${h} PV et gagne +30 % de défense et de défense spéciale (permanent) !`);
+  /* le bonus de défense (+30 %) ne s'applique qu'à la 1re survie, sinon il se cumulerait à l'infini */
+  const first=!u.mgs;if(first){u.def=Math.round(u.def*1.3);u.sdf=Math.round(u.sdf*1.3);u.mgs=1}
+  u.fx="💥 Survie";B.log.push(`💥 ${u.e} ${u.n} refuse de tomber : elle survit à 1 PV et récupère ${h} PV${first?", et gagne +30 % de défense et de défense spéciale (permanent)":""} !`);
   return}
  return _koM.apply(this,arguments)};
 })();
