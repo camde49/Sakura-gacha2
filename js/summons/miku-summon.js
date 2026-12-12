@@ -143,15 +143,11 @@ function apply(res,c){
   setTimeout(()=>{root.remove();ov.classList.remove("mk-on");if(sk)sk.remove()},290)};
  startFx(root,root.querySelector(".mks-cv"),root.querySelector(".mks-slot"),calm)}
 
-/* bouton de test, compte admin uniquement */
-window.tstMiku=function(){if(!ADM())return;sfx("click");FCARD=NAME;summon(1,0)};
-function testBtn(){if(TAB!="gacha")return;const t=document.querySelector(".tst");if(t&&!t.querySelector(".tstmk")){const b=document.createElement("button");b.className="tstmk";b.textContent="🧪 Miku";b.setAttribute("onclick","tstMiku()");t.appendChild(b)}}
 
 const prevRender=render;
 render=function(res,fake){
  const c=!SKIP&&TAB=="gacha"&&res&&res.find(x=>x.n==NAME);
  const r=prevRender.call(this,res,c?false:fake);
  if(c){try{apply(res,c)}catch(e){console.error(e)}}
- testBtn();return r};
-testBtn();
+ return r};
 })();

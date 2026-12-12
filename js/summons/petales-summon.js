@@ -122,7 +122,7 @@ function apply(res,c){
  <div class="jmp-slot"><div class="jmp-in"><div class="jmp-3d"><div class="jmp-halo"></div>${kard(c,0,"res")}</div></div></div>
  <canvas class="jmp-cv"></canvas><div class="jmp-flash"></div>
  <div class="jmp-name" aria-label="${c.n}">${name}</div>
- <div class="jmp-sub">${c.sh?"✨ SHINY · ":""}LR – LE JARDIN DES MILLE PÉTALES</div>
+ <div class="jmp-sub">${c.sh?"✨ SHINY · ":""}LR</div>
  <button class="jmp-go">${res.length>1?"Voir mes cartes":"Continuer"}</button>`;
  ov.classList.add("jp-on");ov.appendChild(root);
  root.querySelector(".jmp-go").onclick=()=>{
@@ -132,15 +132,11 @@ function apply(res,c){
   setTimeout(()=>{root.remove();ov.classList.remove("jp-on");if(sk)sk.remove()},290)};
  startFx(root,root.querySelector(".jmp-cv"),root.querySelector(".jmp-slot"),calm)}
 
-/* bouton de test, compte admin uniquement */
-window.tstPetales=function(){if(!ADM())return;sfx("click");const p=POOL.find(is);if(!p)return;FCARD=p.n;summon(1,0)};
-function testBtn(){if(TAB!="gacha")return;const t=document.querySelector(".tst");if(t&&!t.querySelector(".tstpt")){const b=document.createElement("button");b.className="tstpt";b.textContent="🧪 Pétales";b.setAttribute("onclick","tstPetales()");t.appendChild(b)}}
 
 const prevRender=render;
 render=function(res,fake){
  const c=!SKIP&&TAB=="gacha"&&res&&res.find(is);
  const r=prevRender.call(this,res,c?false:fake);
  if(c){try{apply(res,c)}catch(e){console.error(e)}}
- testBtn();return r};
-testBtn();
+ return r};
 })();
