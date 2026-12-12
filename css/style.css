@@ -128,50 +128,50 @@ h3{margin:14px 0 8px;font-size:15px}
 .dp{background:#2b1a58;border:2px solid var(--ac2);border-radius:16px;padding:16px;max-width:360px;width:100%;box-sizing:border-box;text-align:center;display:flex;flex-direction:column;gap:6px;max-height:100%;overflow:auto}
 .dp h3{margin:0;font-size:18px}.dp p{margin:0;font-size:13px}.dp .di{font-size:48px}
 #md .mb{max-height:100%;overflow:auto}
-.bimg0{background-image:url("assets/images/bimg0.webp")}
+.bimg0{background-image:url("../assets/images/bimg0.webp")}
 .cov{background-size:cover;background-position:90% center}
 .ban.cov{min-height:130px;box-shadow:inset 0 0 0 100vmax rgba(10,5,30,.25);text-shadow:0 2px 6px #000}
 .ban .bnm{display:block;font-size:22px;font-weight:800}
 .pb.cov{border:3px solid rgba(255,255,255,.85);box-sizing:border-box}
 .bi{display:inline-block;width:1.3em;height:1.3em;border-radius:50%;background-size:cover;background-position:90% center;vertical-align:-.3em;border:2px solid #fff;box-sizing:border-box}
-.bimgP{background-image:url("assets/images/bimgP.webp")}
-.bimg1{background-image:url("assets/images/bimg1.webp")}
-.bimg1P{background-image:url("assets/images/bimg1P.webp")}
+.bimgP{background-image:url("../assets/images/bimgP.webp")}
+.bimg1{background-image:url("../assets/images/bimg1.webp")}
+.bimg1P{background-image:url("../assets/images/bimg1P.webp")}
 .ban .bnm.lg{font-size:16px;line-height:1.25;padding:0 4px}
-.carFSr{background-image:url("assets/images/carFSr.webp")}
-.carFSrs{background-image:url("assets/images/carFSrs.webp")}
-.carFSc{background-image:url("assets/images/carFSc.webp")}
-.carFScs{background-image:url("assets/images/carFScs.webp")}
-.carFEh{background-image:url("assets/images/carFEh.webp")}
-.carFEhs{background-image:url("assets/images/carFEhs.webp")}
-.carFRi{background-image:url("assets/images/carFRi.webp")}
-.carFRis{background-image:url("assets/images/carFRis.webp")}
-.carFLa{background-image:url("assets/images/carFLa.webp")}
-.carFLas{background-image:url("assets/images/carFLas.webp")}
-.carFKa{background-image:url("assets/images/carFKa.webp")}
-.carFKas{background-image:url("assets/images/carFKas.webp")}
-.carFLw{background-image:url("assets/images/carFLw.webp")}
-.carFLws{background-image:url("assets/images/carFLws.webp")}
-.carFMe{background-image:url("assets/images/carFMe.webp")}
-.carFMes{background-image:url("assets/images/carFMes.webp")}
-.carFLa2{background-image:url("assets/images/carFLa2.webp")}
-.carFLa2s{background-image:url("assets/images/carFLa2s.webp")}
-.carFWi{background-image:url("assets/images/carFWi.webp")}
-.carFWis{background-image:url("assets/images/carFWis.webp")}
-.carFDe{background-image:url("assets/images/carFDe.webp")}
-.carFDes{background-image:url("assets/images/carFDes.webp")}
-.carFGe{background-image:url("assets/images/carFGe.webp")}
-.carFGes{background-image:url("assets/images/carFGes.webp")}
-.carFSe{background-image:url("assets/images/carFSe.webp")}
-.carFSes{background-image:url("assets/images/carFSes.webp")}
-.carFEd{background-image:url("assets/images/carFEd.webp")}
-.carFEds{background-image:url("assets/images/carFEds.webp")}
-.carFFe{background-image:url("assets/images/carFFe.webp")}
-.carFFes{background-image:url("assets/images/carFFes.webp")}
-.carFUb{background-image:url("assets/images/carFUb.webp")}
-.carFUbs{background-image:url("assets/images/carFUbs.webp")}
-.carFFr{background-image:url("assets/images/carFFr.webp")}
-.carFFrs{background-image:url("assets/images/carFFrs.webp")}
+.carFSr{background-image:url("../assets/images/carFSr.webp")}
+.carFSrs{background-image:url("../assets/images/carFSrs.webp")}
+.carFSc{background-image:url("../assets/images/carFSc.webp")}
+.carFScs{background-image:url("../assets/images/carFScs.webp")}
+.carFEh{background-image:url("../assets/images/carFEh.webp")}
+.carFEhs{background-image:url("../assets/images/carFEhs.webp")}
+.carFRi{background-image:url("../assets/images/carFRi.webp")}
+.carFRis{background-image:url("../assets/images/carFRis.webp")}
+.carFLa{background-image:url("../assets/images/carFLa.webp")}
+.carFLas{background-image:url("../assets/images/carFLas.webp")}
+.carFKa{background-image:url("../assets/images/carFKa.webp")}
+.carFKas{background-image:url("../assets/images/carFKas.webp")}
+.carFLw{background-image:url("../assets/images/carFLw.webp")}
+.carFLws{background-image:url("../assets/images/carFLws.webp")}
+.carFMe{background-image:url("../assets/images/carFMe.webp")}
+.carFMes{background-image:url("../assets/images/carFMes.webp")}
+.carFLa2{background-image:url("../assets/images/carFLa2.webp")}
+.carFLa2s{background-image:url("../assets/images/carFLa2s.webp")}
+.carFWi{background-image:url("../assets/images/carFWi.webp")}
+.carFWis{background-image:url("../assets/images/carFWis.webp")}
+.carFDe{background-image:url("../assets/images/carFDe.webp")}
+.carFDes{background-image:url("../assets/images/carFDes.webp")}
+.carFGe{background-image:url("../assets/images/carFGe.webp")}
+.carFGes{background-image:url("../assets/images/carFGes.webp")}
+.carFSe{background-image:url("../assets/images/carFSe.webp")}
+.carFSes{background-image:url("../assets/images/carFSes.webp")}
+.carFEd{background-image:url("../assets/images/carFEd.webp")}
+.carFEds{background-image:url("../assets/images/carFEds.webp")}
+.carFFe{background-image:url("../assets/images/carFFe.webp")}
+.carFFes{background-image:url("../assets/images/carFFes.webp")}
+.carFUb{background-image:url("../assets/images/carFUb.webp")}
+.carFUbs{background-image:url("../assets/images/carFUbs.webp")}
+.carFFr{background-image:url("../assets/images/carFFr.webp")}
+.carFFrs{background-image:url("../assets/images/carFFrs.webp")}
 .pk.tall{width:150px;height:233px;margin:-137px 0 0 -75px}
 .pb.pimg{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 0 14px var(--rc))}
 .fk .pb.pimg{animation:pulse2 .4s ease-in-out infinite alternate}
@@ -183,55 +183,55 @@ h3{margin:14px 0 8px;font-size:15px}
 .sg span{background:var(--pn);color:var(--tx);border-radius:10px;padding:5px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center}
 .sg b{font-size:15px}
 .u .inf{position:absolute;top:1px;right:3px;font-size:11px;opacity:.85;z-index:2;padding:2px}
-.carL{background-image:url("assets/images/carL.webp")}
-.carLs{background-image:url("assets/images/carLs.webp")}
-.carS{background-image:url("assets/images/carS.webp")}
-.carSs{background-image:url("assets/images/carSs.webp")}
-.carG{background-image:url("assets/images/carG.webp")}
-.carGs{background-image:url("assets/images/carGs.webp")}
-.carK{background-image:url("assets/images/carK.webp")}
-.carKs{background-image:url("assets/images/carKs.webp")}
-.carD{background-image:url("assets/images/carD.webp")}
-.carDs{background-image:url("assets/images/carDs.webp")}
-.carM{background-image:url("assets/images/carM.webp")}
-.carMs{background-image:url("assets/images/carMs.webp")}
-.carB{background-image:url("assets/images/carB.webp")}
-.carBs{background-image:url("assets/images/carBs.webp")}
-.carY{background-image:url("assets/images/carY.webp")}
-.carYs{background-image:url("assets/images/carYs.webp")}
-.carC{background-image:url("assets/images/carC.webp")}
-.carCs{background-image:url("assets/images/carCs.webp")}
-.carE{background-image:url("assets/images/carE.webp")}
-.carEs{background-image:url("assets/images/carEs.webp")}
-.carV{background-image:url("assets/images/carV.webp")}
-.carVs{background-image:url("assets/images/carVs.webp")}
-.carDk{background-image:url("assets/images/carDk.webp")}
-.carDks{background-image:url("assets/images/carDks.webp")}
-.carW{background-image:url("assets/images/carW.webp")}
-.carWs{background-image:url("assets/images/carWs.webp")}
-.carA{background-image:url("assets/images/carA.webp")}
-.carAs{background-image:url("assets/images/carAs.webp")}
-.carZ{background-image:url("assets/images/carZ.webp")}
-.carZs{background-image:url("assets/images/carZs.webp")}
-.carR{background-image:url("assets/images/carR.webp")}
-.carRs{background-image:url("assets/images/carRs.webp")}
-.carWo{background-image:url("assets/images/carWo.webp")}
-.carWos{background-image:url("assets/images/carWos.webp")}
-.skMeg{background-image:url("assets/images/skMeg.webp")}
-.skKaz{background-image:url("assets/images/skKaz.webp")}
-.skAqu{background-image:url("assets/images/skAqu.webp")}
-.skDar{background-image:url("assets/images/skDar.webp")}
-.skWiz{background-image:url("assets/images/skWiz.webp")}
+.carL{background-image:url("../assets/images/carL.webp")}
+.carLs{background-image:url("../assets/images/carLs.webp")}
+.carS{background-image:url("../assets/images/carS.webp")}
+.carSs{background-image:url("../assets/images/carSs.webp")}
+.carG{background-image:url("../assets/images/carG.webp")}
+.carGs{background-image:url("../assets/images/carGs.webp")}
+.carK{background-image:url("../assets/images/carK.webp")}
+.carKs{background-image:url("../assets/images/carKs.webp")}
+.carD{background-image:url("../assets/images/carD.webp")}
+.carDs{background-image:url("../assets/images/carDs.webp")}
+.carM{background-image:url("../assets/images/carM.webp")}
+.carMs{background-image:url("../assets/images/carMs.webp")}
+.carB{background-image:url("../assets/images/carB.webp")}
+.carBs{background-image:url("../assets/images/carBs.webp")}
+.carY{background-image:url("../assets/images/carY.webp")}
+.carYs{background-image:url("../assets/images/carYs.webp")}
+.carC{background-image:url("../assets/images/carC.webp")}
+.carCs{background-image:url("../assets/images/carCs.webp")}
+.carE{background-image:url("../assets/images/carE.webp")}
+.carEs{background-image:url("../assets/images/carEs.webp")}
+.carV{background-image:url("../assets/images/carV.webp")}
+.carVs{background-image:url("../assets/images/carVs.webp")}
+.carDk{background-image:url("../assets/images/carDk.webp")}
+.carDks{background-image:url("../assets/images/carDks.webp")}
+.carW{background-image:url("../assets/images/carW.webp")}
+.carWs{background-image:url("../assets/images/carWs.webp")}
+.carA{background-image:url("../assets/images/carA.webp")}
+.carAs{background-image:url("../assets/images/carAs.webp")}
+.carZ{background-image:url("../assets/images/carZ.webp")}
+.carZs{background-image:url("../assets/images/carZs.webp")}
+.carR{background-image:url("../assets/images/carR.webp")}
+.carRs{background-image:url("../assets/images/carRs.webp")}
+.carWo{background-image:url("../assets/images/carWo.webp")}
+.carWos{background-image:url("../assets/images/carWos.webp")}
+.skMeg{background-image:url("../assets/images/skMeg.webp")}
+.skKaz{background-image:url("../assets/images/skKaz.webp")}
+.skAqu{background-image:url("../assets/images/skAqu.webp")}
+.skDar{background-image:url("../assets/images/skDar.webp")}
+.skWiz{background-image:url("../assets/images/skWiz.webp")}
 .k var{font-style:normal;display:block;position:absolute;pointer-events:none}
 .skfx{inset:-3px;border-radius:12px;padding:3px;z-index:4;background:linear-gradient(120deg,#ff5ad1,#ffd84a,#5affb0,#5ab4ff,#ff5ad1) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:skb 2.5s linear infinite}
 @keyframes skb{to{background-position:-300% 0}}
 .skfs{inset:0;border-radius:9px;overflow:hidden;z-index:3;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%) 150% 0/250% 100% no-repeat;box-shadow:0 0 12px 2px rgba(255,110,230,.55);animation:sks 2.6s ease-in-out infinite}
 @keyframes sks{0%{background-position:150% 0;box-shadow:0 0 8px 1px rgba(255,110,230,.4)}60%,100%{background-position:-60% 0}50%{box-shadow:0 0 18px 4px rgba(110,220,255,.7)}}
 .skfb{left:3px;bottom:2px;z-index:5;font-size:12px;text-shadow:0 0 5px #ff5ad1,0 0 2px #000;animation:tw .9s ease-in-out infinite alternate}
-.skWi2{background-image:url("assets/images/skWi2.webp")}
-.skAq2{background-image:url("assets/images/skAq2.webp")}
-.skKa3{background-image:url("assets/images/skKa3.webp")}
-.skYun{background-image:url("assets/images/skYun.webp")}
+.skWi2{background-image:url("../assets/images/skWi2.webp")}
+.skAq2{background-image:url("../assets/images/skAq2.webp")}
+.skKa3{background-image:url("../assets/images/skKa3.webp")}
+.skYun{background-image:url("../assets/images/skYun.webp")}
 .k.wb{--g1:#ff2d6f;--g2:#b43bff;border-color:#ff5a9a}
 /* --- animation Wolbach --- */
 .wol{--ms:min(60vw,280px);position:absolute;inset:0;z-index:6;overflow:hidden;contain:strict;will-change:opacity;pointer-events:none;background:#07000f;opacity:0;animation:wIn 1s both,wOut 1.1s calc(var(--W) - 1.1s) forwards}
@@ -419,8 +419,8 @@ h3{margin:14px 0 8px;font-size:15px}
 .fxl{text-align:left;width:100%}.fxl h4{margin:6px 0 2px;font-size:12px;opacity:.8}.fxl p{font-size:12px}
 .ord .os{display:inline-block;padding:2px 6px;border-radius:8px;margin:0 1px}.ord .os.p{background:#2f7bff}.ord .os.e{background:#e0394a}
 
-.carYd{background-image:url("assets/images/carYd.webp")}
-.carRd{background-image:url("assets/images/carRd.webp")}
+.carYd{background-image:url("../assets/images/carYd.webp")}
+.carRd{background-image:url("../assets/images/carRd.webp")}
 .u.duo1{animation:duoC 1s ease-in-out both;z-index:3}
 .u.duo2{animation:duoF .9s ease-out both;z-index:3}
 @keyframes duoC{0%{box-shadow:0 0 0 #ff7a2f;transform:none;filter:none}35%{box-shadow:0 0 14px #ff7a2f,0 0 26px #8a4bff;transform:scale(1.05) rotate(-2deg)}55%{transform:scale(1.07) rotate(2deg)}100%{box-shadow:0 0 22px #ffd34a,0 0 40px #8a4bff;transform:scale(1.1);filter:brightness(1.6) saturate(1.4)}}
@@ -771,50 +771,50 @@ h3{margin:14px 0 8px;font-size:15px}
 .vr{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px;text-align:left;font-size:14px;margin:6px 0}
 .vr span{display:flex;justify-content:space-between}
 .vr input[type=range]{width:100%;accent-color:#ff7eb6}
-.bimg2{background-image:url("assets/images/bimg2.webp")}
-.bimg2P{background-image:url("assets/images/bimg2P.webp")}
+.bimg2{background-image:url("../assets/images/bimg2.webp")}
+.bimg2P{background-image:url("../assets/images/bimg2P.webp")}
 .ban.cov.bimg2{background-position:center}
 .bi.bimg2{background-position:22% center}
-.carSoMa{background-image:url("assets/images/carSoMa.webp")}
-.carSoMas{background-image:url("assets/images/carSoMas.webp")}
-.carSoMi{background-image:url("assets/images/carSoMi.webp")}
-.carSoMis{background-image:url("assets/images/carSoMis.webp")}
-.carSoAt{background-image:url("assets/images/carSoAt.webp")}
-.carSoAts{background-image:url("assets/images/carSoAts.webp")}
-.carSoHa{background-image:url("assets/images/carSoHa.webp")}
-.carSoHas{background-image:url("assets/images/carSoHas.webp")}
-.carSoIp{background-image:url("assets/images/carSoIp.webp")}
-.carSoIps{background-image:url("assets/images/carSoIps.webp")}
-.carSoKe{background-image:url("assets/images/carSoKe.webp")}
-.carSoKes{background-image:url("assets/images/carSoKes.webp")}
-.carSoAk{background-image:url("assets/images/carSoAk.webp")}
-.carSoAks{background-image:url("assets/images/carSoAks.webp")}
-.carSoKz{background-image:url("assets/images/carSoKz.webp")}
-.carSoKzs{background-image:url("assets/images/carSoKzs.webp")}
-.carSoTa{background-image:url("assets/images/carSoTa.webp")}
-.carSoTas{background-image:url("assets/images/carSoTas.webp")}
-.carSoMb{background-image:url("assets/images/carSoMb.webp")}
-.carSoMbs{background-image:url("assets/images/carSoMbs.webp")}
-.carSoMd{background-image:url("assets/images/carSoMd.webp")}
-.carSoMds{background-image:url("assets/images/carSoMds.webp")}
-.carSoCj{background-image:url("assets/images/carSoCj.webp")}
-.carSoCjs{background-image:url("assets/images/carSoCjs.webp")}
-.carSoBy{background-image:url("assets/images/carSoBy.webp")}
-.carSoBys{background-image:url("assets/images/carSoBys.webp")}
-.carSoCh{background-image:url("assets/images/carSoCh.webp")}
-.carSoChs{background-image:url("assets/images/carSoChs.webp")}
-.carSoGr{background-image:url("assets/images/carSoGr.webp")}
-.carSoGrs{background-image:url("assets/images/carSoGrs.webp")}
-.carSoSj{background-image:url("assets/images/carSoSj.webp")}
-.carSoSjs{background-image:url("assets/images/carSoSjs.webp")}
-.carSoBe{background-image:url("assets/images/carSoBe.webp")}
-.carSoBes{background-image:url("assets/images/carSoBes.webp")}
-.carSoMbT{background-image:url("assets/images/carSoMbT.webp")}
-.carSoByT{background-image:url("assets/images/carSoByT.webp")}
-.carSoBeT{background-image:url("assets/images/carSoBeT.webp")}
-.carSoIg{background-image:url("assets/images/carSoIg.webp")}
-.carSoIr{background-image:url("assets/images/carSoIr.webp")}
-.carSoTk{background-image:url("assets/images/carSoTk.webp")}
-.carSoTu{background-image:url("assets/images/carSoTu.webp")}
-.carSoKa{background-image:url("assets/images/carSoKa.webp")}
-.carSoFo{background-image:url("assets/images/carSoFo.webp")}
+.carSoMa{background-image:url("../assets/images/carSoMa.webp")}
+.carSoMas{background-image:url("../assets/images/carSoMas.webp")}
+.carSoMi{background-image:url("../assets/images/carSoMi.webp")}
+.carSoMis{background-image:url("../assets/images/carSoMis.webp")}
+.carSoAt{background-image:url("../assets/images/carSoAt.webp")}
+.carSoAts{background-image:url("../assets/images/carSoAts.webp")}
+.carSoHa{background-image:url("../assets/images/carSoHa.webp")}
+.carSoHas{background-image:url("../assets/images/carSoHas.webp")}
+.carSoIp{background-image:url("../assets/images/carSoIp.webp")}
+.carSoIps{background-image:url("../assets/images/carSoIps.webp")}
+.carSoKe{background-image:url("../assets/images/carSoKe.webp")}
+.carSoKes{background-image:url("../assets/images/carSoKes.webp")}
+.carSoAk{background-image:url("../assets/images/carSoAk.webp")}
+.carSoAks{background-image:url("../assets/images/carSoAks.webp")}
+.carSoKz{background-image:url("../assets/images/carSoKz.webp")}
+.carSoKzs{background-image:url("../assets/images/carSoKzs.webp")}
+.carSoTa{background-image:url("../assets/images/carSoTa.webp")}
+.carSoTas{background-image:url("../assets/images/carSoTas.webp")}
+.carSoMb{background-image:url("../assets/images/carSoMb.webp")}
+.carSoMbs{background-image:url("../assets/images/carSoMbs.webp")}
+.carSoMd{background-image:url("../assets/images/carSoMd.webp")}
+.carSoMds{background-image:url("../assets/images/carSoMds.webp")}
+.carSoCj{background-image:url("../assets/images/carSoCj.webp")}
+.carSoCjs{background-image:url("../assets/images/carSoCjs.webp")}
+.carSoBy{background-image:url("../assets/images/carSoBy.webp")}
+.carSoBys{background-image:url("../assets/images/carSoBys.webp")}
+.carSoCh{background-image:url("../assets/images/carSoCh.webp")}
+.carSoChs{background-image:url("../assets/images/carSoChs.webp")}
+.carSoGr{background-image:url("../assets/images/carSoGr.webp")}
+.carSoGrs{background-image:url("../assets/images/carSoGrs.webp")}
+.carSoSj{background-image:url("../assets/images/carSoSj.webp")}
+.carSoSjs{background-image:url("../assets/images/carSoSjs.webp")}
+.carSoBe{background-image:url("../assets/images/carSoBe.webp")}
+.carSoBes{background-image:url("../assets/images/carSoBes.webp")}
+.carSoMbT{background-image:url("../assets/images/carSoMbT.webp")}
+.carSoByT{background-image:url("../assets/images/carSoByT.webp")}
+.carSoBeT{background-image:url("../assets/images/carSoBeT.webp")}
+.carSoIg{background-image:url("../assets/images/carSoIg.webp")}
+.carSoIr{background-image:url("../assets/images/carSoIr.webp")}
+.carSoTk{background-image:url("../assets/images/carSoTk.webp")}
+.carSoTu{background-image:url("../assets/images/carSoTu.webp")}
+.carSoKa{background-image:url("../assets/images/carSoKa.webp")}
+.carSoFo{background-image:url("../assets/images/carSoFo.webp")}

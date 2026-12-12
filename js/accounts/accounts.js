@@ -9,7 +9,7 @@
 (function(){
 "use strict";
 const LEG="sakura-gacha",ACC="sg-accounts",AUTO="sg-auto",SES="sg-session",CLAIM="sg-legacy-claimed",PFX="sakura-gacha:save:";
-const FILES=["assets/audio/megumin-audio.js","assets/audio/frieren-audio.js","game.js","booster-permanent.js","tower100.js","balance.js","frieren.js","descriptions.js","frieren-fx.js","filters.js","presets.js","skins.js","frieren-summon.js","ultcharge.js","music.js","combat-ui.js","accounts-ui.js","serie-fx.js","aqua-fx.js","solo.js","solo-fx.js","raid.js","icons.js","daily.js","freecombat.js","dungeon-data.js","dungeon.js","dungeon-shop.js","items2.js","levels.js","stars.js","leiheng.js","cardmenu.js","combatmenu.js"];
+const FILES=["assets/audio/megumin-audio.js","assets/audio/frieren-audio.js","js/core/game.js","js/items/booster-permanent.js","js/modes/tower100.js","js/core/balance.js","js/characters/frieren.js","js/core/descriptions.js","js/characters/frieren-fx.js","js/ui/filters.js","js/ui/presets.js","js/ui/skins.js","js/summons/frieren-summon.js","js/core/ultcharge.js","js/ui/music.js","js/ui/combat-ui.js","js/accounts/accounts-ui.js","js/characters/serie-fx.js","js/characters/aqua-fx.js","js/characters/solo.js","js/characters/solo-fx.js","js/modes/raid.js","js/ui/icons.js","js/modes/daily.js","js/modes/freecombat.js","js/modes/dungeon-data.js","js/modes/dungeon.js","js/modes/dungeon-shop.js","js/items/items2.js","js/core/levels.js","js/core/stars.js","js/modes/leiheng.js","js/ui/cardmenu.js","js/ui/combatmenu.js"];
 const LS=window.localStorage,SS=window.sessionStorage;
 const sg=(s,k)=>{try{return s.getItem(k)}catch(e){return null}};
 const ss=(s,k,v)=>{try{s.setItem(k,v);return true}catch(e){return false}};

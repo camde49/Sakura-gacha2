@@ -14,7 +14,7 @@
 @keyframes frCi{from{opacity:0;transform:scale(.1) rotate(-120deg)}to{opacity:1;transform:none}}
 @keyframes frFire{0%{filter:brightness(1)}30%{transform:scale(1.22);filter:brightness(2.6)}100%{transform:none;filter:brightness(1)}}
 @keyframes frCiO{to{opacity:0;transform:scale(.7)}}
-.frcimg{position:absolute;inset:0;background:url("assets/images/zoltraak.webp") center/contain no-repeat;filter:drop-shadow(0 0 7px #4aa8ff) drop-shadow(0 0 16px #2f7bff);animation:frSp 9s linear infinite var(--dir)}
+.frcimg{position:absolute;inset:0;background:url("../assets/images/zoltraak.webp") center/contain no-repeat;filter:drop-shadow(0 0 7px #4aa8ff) drop-shadow(0 0 16px #2f7bff);animation:frSp 9s linear infinite var(--dir)}
 @keyframes frSp{to{transform:rotate(360deg)}}
 /* booster en morceaux */
 .frpk{--rc:#7fc8ff;position:absolute;left:calc(var(--pw) / -2);top:calc(var(--ph) / -2);width:var(--pw);height:var(--ph);opacity:0;animation:frPk var(--TF) linear both,frPkO .2s var(--TF) forwards}
