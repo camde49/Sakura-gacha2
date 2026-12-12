@@ -1,7 +1,7 @@
 /* 4e booster : « Permanent » — chargé juste après game.js (voir FILES dans accounts.js).
    Ajoute au jeu, sans toucher à game.js :
    - la bannière (BN) : image intégrée en data-URI (pas de fichier à ajouter dans assets/images)
-   - les cartes du booster (POOL) : pour l'instant 24 N + 1 UR + 2 LR + 2 SEC, illustrations dans assets/images/perm*.webp (normal + shiny « s »)
+   - les cartes du booster (POOL) : pour l'instant 24 N + 1 UR + 4 LR + 2 SEC, illustrations dans assets/images/perm*.webp (normal + shiny « s »)
    Pour ajouter des cartes : ajouter une ligne dans CARDS (rareté, nom, code image, emoji, attaque, PV, emoji shiny) puis déposer permXX.webp / permXXs.webp.
    Les cartes sans fiche de combat (kit) utilisent les stats générées automatiquement d'après leur rareté. */
 (function(){
@@ -31,6 +31,8 @@ const CARDS=[
 ["UR","Naruto Uzumaki","Nr","🍜",8,8,"🦊"],
 ["LR","Sasuke Uchiha","Ss","⚡",10,10,"👁️"],
 ["LR","Byakuya Kuchiki","By","🌸",10,10,"⚔️"],
+["LR","Rob Lucci","Lu","🕊️",10,10,"🐆"],
+["LR","Frieza","Fz","👾",10,10,"✨"],
 ["SEC","Hatsune Miku","Mk","🎤",12,12,"💙"],
 ["SEC","Kasane Teto","Tt","🥖",12,12,"🎶"]
 ];
