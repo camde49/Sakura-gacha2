@@ -114,4 +114,6 @@ btHTML=function(){
    else if(b.frs&&b.over)h=result(h,b)}
  }catch(e){console.error("[combat libre]",e)}
  return h};
+/* données du combat libre, lues par combatmenu.js (menu du combat libre) */
+window.FREEC={streak,pw,rw,bc,topLv,PW};
 })();
