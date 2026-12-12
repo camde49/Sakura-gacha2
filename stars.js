@@ -7,11 +7,11 @@
      (ceux de la version shiny seulement si tu n'as aucune version normale).
    · Les étoiles s'affichent en colonne sous le niveau, en haut à droite de la carte (partout où elle est affichée) :
      dorées de 1 à 4 étoiles, ARC-EN-CIEL animé à 5 étoiles. Pas de bordure spéciale.
-   · BONUS DE STATS : désactivé (cosmétique seulement). Mets CFG.bonus à 0.03 pour +3 % de stats par étoile (max +15 %).
+   · BONUS DE STATS : +5 % de PV, attaque, att. spé, défense et déf. spé par étoile (max +25 % à 5 étoiles). Change CFG.bonus pour ajuster (0 = cosmétique seulement).
    ===================================================================== */
 (function(){
 "use strict";
-const CFG={max:5,bonus:0};
+const CFG={max:5,bonus:.05};
 /* doublons demandés pour obtenir l'étoile 1, 2, 3, 4, 5 selon la rareté (plus c'est rare, moins il en faut) */
 const COST={
  N:[6,7,8,9,10],R:[5,6,7,8,9],SR:[4,5,6,7,8],SSR:[3,4,5,6,7],UR:[2,3,4,5,6],LR:[1,2,3,4,5],SEC:[1,1,2,2,3],Special:[1,1,1,2,2]};
@@ -77,6 +77,7 @@ window.starUp=function(k){
  const cost=costOf(c,s);if(dupOf(c.n)<cost){sfx("no");return}
  if(cnt(c.n,0)>0)S.col[c.n]-=cost;else{S.col[c.n]-=cost;S.sh[c.n]=(S.sh[c.n]||0)-cost}
  S.st[c.n]=s+1;
+ try{for(const q in PKC)delete PKC[q]}catch(e){}   /* cache des stats du sélecteur de cartes */
  SMS=`⭐ ${c.n} passe à ${s+1} étoile${s+1>1?"s":""} !`;
  save();try{sfx("win")}catch(e){}
  render();if(typeof SEL!="undefined"&&SEL)md()};
