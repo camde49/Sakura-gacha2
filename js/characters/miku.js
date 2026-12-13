@@ -7,7 +7,10 @@ const card=POOL.find(c=>c.n=="Hatsune Miku");if(!card)return;
 const {AL,FO,live,rnd,STK}=window.SOLO;
 const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
 /* Volumes (0 à 1) : sons « one/two/three/beam » et musiques de Miku / Teto */
-const VOL={one:.3,two:.3,three:.3,beam:.5},VT=.2;
+/* Volumes : alignés sur la musique du jeu (curseur Musique × 0,3, voir music.js) puis corrigés selon la puissance de chaque mp3
+   (mesurée : musiques du jeu ≈ −11,7 dB) et légèrement plus fort (×1,15). K > 1 = fichier plus faible à remonter. */
+const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22};
+const lvl=k=>{let m=.5;try{if(window.MUV)m=MUV()}catch(e){}return Math.min(1,m*.3*(K[k]||1))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
 const addB=(u,k,m,t)=>window.SOLO.addB(u,k,m,t);
@@ -39,10 +42,11 @@ HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/mu
 function music(){const b=B;let w=null;
  if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkTheme||null;
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
- if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=VT}}
+ if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
+ if(w)theme[w].volume=lvl(w)
  if(w){theme[w].muted=!!quiet;if(theme[w].paused)theme[w].play().catch(()=>{})}
  game.forEach(a=>{a.muted=!!(w||quiet)})}
-function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=VOL[n]||.3;a.muted=false;quiet=a;
+function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=lvl(n);a.muted=false;quiet=a;
  a.onended=a.onerror=()=>{if(quiet===a)quiet=null;music()};music();
  a.play().catch(()=>{quiet=null;music()});return a}
 /* iPhone / Safari : chaque son doit être « débloqué » par un premier toucher */

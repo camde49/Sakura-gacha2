@@ -47,7 +47,28 @@ const BANS=[
  {id:"pb-feu",n:"Au coin du feu",r:"UR",p:3000},
  {id:"pb-konosuba",n:"Konosuba !",r:"SSR",p:1500},
  {id:"pb-marche",n:"En route !",r:"SR",p:800},
- {id:"pb-ko",n:"Après la bataille",r:"R",p:400}];
+ {id:"pb-ko",n:"Après la bataille",r:"R",p:400},
+ /* One Piece, Naruto, Dragon Ball */
+ {id:"pb-op-poings",n:"Poings levés",r:"SSR",p:1500},
+ {id:"pb-op-merry",n:"Cap sur la Grand Line",r:"SR",p:800},
+ {id:"pb-op-soleil",n:"Coucher de soleil en mer",r:"R",p:400},
+ {id:"pb-op-equipage",n:"Les Chapeaux de Paille",r:"SSR",p:1500},
+ {id:"pb-op-calin",n:"Câlin de l’équipage",r:"SSR",p:1500},
+ {id:"pb-op-zoro",n:"Sieste de Zoro",r:"SR",p:800},
+ {id:"pb-na-balancoire",n:"Solitude de Naruto",r:"SR",p:800},
+ {id:"pb-na-equipe7",n:"Équipe 7 en balade",r:"SSR",p:1500},
+ {id:"pb-na-parchemin",n:"Parchemin de l’Équipe 7",r:"SSR",p:1500},
+ {id:"pb-na-petit",n:"Petit Naruto",r:"R",p:400},
+ {id:"pb-na-ichiraku",n:"Ramen d’Ichiraku",r:"SR",p:800},
+ {id:"pb-na-statues",n:"Statues au crépuscule",r:"SR",p:800},
+ {id:"pb-na-vallee",n:"Vallée de la Fin",r:"R",p:400},
+ {id:"pb-na-dessous",n:"Équipe 7 vue d’en bas",r:"SSR",p:1500},
+ {id:"pb-na-style",n:"Équipe 7 en action",r:"SSR",p:1500},
+ {id:"pb-na-cerisiers",n:"Ramen sous les cerisiers",r:"SSR",p:1500},
+ {id:"pb-db-saiyans",n:"Face-à-face de Saiyans",r:"SR",p:800},
+ {id:"pb-db-namek",n:"Planète Namek",r:"R",p:400},
+ {id:"pb-db-boules",n:"Dragon Balls sur la ville",r:"R",p:400},
+ {id:"pb-db-freezer",n:"Freezer face au Super Saiyan",r:"UR",p:3000}];
 /* Bannières à débloquer avec des succès (jamais vendues au shop) : voir quests.js (cu:"id"). */
 const REW=[
  {id:"pb-ac-bande",n:"Toute la bande",r:"LR"},
