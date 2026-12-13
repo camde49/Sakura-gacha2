@@ -1,5 +1,6 @@
 /* Nouveaux skins (boutique Skins) — chargé après game.js.
    Les images sont dans assets/images/ (skUbe, skFer, skSen, skFri = fixes ; skFe2, skWir, skLaw = animées).
+   Booster Permanent : skDen, skNai, skCui, skBu1-6, skCz, skSk, skBg1-4, skNa1-2 = fixes ; skBuA, skSkA = animées.
    Solo Leveling : skSjw, skCha, skChoi, skBer = fixes ; skSjwA, skChoiA, skChaA = animées. */
 SKINS.push(
 {id:"ubel-lumiere",name:"Anneaux de Lumière",c:"Ubel",n:"skUbe",p:2000},
@@ -17,6 +18,26 @@ SKINS.push(
 {id:"sjw-ombres",name:"Monarque des Ombres",c:"Sung Jin Woo",n:"skSjwA",p:10000,a:1},
 {id:"choi-dragon",name:"Dragon Ardent",c:"Choi Jong-in",n:"skChoiA",p:10000,a:1},
 {id:"cha-brise",name:"Brise de Printemps",c:"Cha Hae-In",n:"skChaA",p:10000,a:1},
+/* Dragon Ball / Naruto / One Piece (Booster Permanent) : fixes puis animés */
+{id:"dende-namek",name:"Jeune Gardien",c:"Dende",n:"skDen",p:2000},
+{id:"nail-fusion",name:"Garde du Namek",c:"Nail",n:"skNai",p:2000},
+{id:"cui-fureur",name:"Sbire Sadique",c:"Cui",n:"skCui",p:2000},
+{id:"bulma-paix",name:"Mécano Souriante",c:"Bulma",n:"skBu1",p:2000},
+{id:"bulma-moto",name:"Aventurière du Radar",c:"Bulma",n:"skBu2",p:2000},
+{id:"bulma-rocher",name:"Rêverie Violette",c:"Bulma",n:"skBu3",p:2000},
+{id:"bulma-lapin",name:"Bunny Girl",c:"Bulma",n:"skBu4",p:2000},
+{id:"bulma-colere",name:"Ingénieure en Colère",c:"Bulma",n:"skBu5",p:2000},
+{id:"bulma-foulard",name:"Foulard Rouge",c:"Bulma",n:"skBu6",p:2000},
+{id:"chaozu-energie",name:"Boule d’Énergie",c:"Chaozu",n:"skCz",p:2000},
+{id:"bulma-aventure",name:"Cap sur l’Aventure",c:"Bulma",n:"skBuA",p:10000,a:1},
+{id:"sakura-pts-foret",name:"Kunoichi de la Forêt",c:"Haruno Sakura (PTS)",n:"skSk",p:2000},
+{id:"sakura-pts-chat",name:"Oreilles de Chat",c:"Haruno Sakura (PTS)",n:"skSkA",p:10000,a:1},
+{id:"baggy-tonneau",name:"Tonneau de Bière",c:"Baggy le clown",n:"skBg1",p:2000},
+{id:"baggy-flammes",name:"Capitaine Pyrotechnique",c:"Baggy le clown",n:"skBg2",p:2000},
+{id:"baggy-prison",name:"Évadé d’Impel Down",c:"Baggy le clown",n:"skBg3",p:2000},
+{id:"baggy-tresor",name:"Roi du Trésor",c:"Baggy le clown",n:"skBg4",p:2000},
+{id:"nami-carte",name:"Navigatrice",c:"Nami (PTS)",n:"skNa1",p:2000},
+{id:"nami-escalier",name:"Petite Pause",c:"Nami (PTS)",n:"skNa2",p:2000},
 /* Skins de succès : nb:1 = jamais vendus au shop, uniquement gagnés en récompense */
 {id:"megumin-punk",name:"Explosion Punk",c:"Megumin",n:"skMe2",p:0,nb:1},
 {id:"frieren-rose",name:"Rose Noire",c:"Frieren",n:"skFr2",p:0,nb:1},
