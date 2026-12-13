@@ -64,7 +64,7 @@ function rebuild(h){
    const r=u.hp/u.mh;el.classList.add(r<=.25?"hp-lo":r<=.5?"hp-mid":"hp-ok");
    if(u.hp>0&&u.ch>=u.need)el.classList.add("rdy");
    if(!el.querySelector(":scope > i.ca")){const i=[...el.children].find(c=>c.tagName=="I"&&!c.classList.contains("ca")&&!c.classList.contains("sf")&&!c.classList.contains("lt"));if(i)i.classList.add("emo0")}
-   const fx=el.querySelector(":scope > .fx");if(fx){const t=fx.textContent;fx.classList.add(/^(💥)?−|^⌛|^🔥/.test(t)?"bad":/💚|✨|🌟|\+\d+ PV/.test(t)?"good":/⬆️|⚔️|⚡|🛡️|🔰|🎯/.test(t)?"buff":"oth")}
+   const fx=el.querySelector(":scope > .fx");if(fx){const t=fx.textContent;if(t.includes("\n"))fx.classList.add("mh");fx.classList.add(/^(💥)?−|^⌛|^🔥/.test(t)?"bad":/💚|✨|🌟|\+\d+ PV/.test(t)?"good":/⬆️|⚔️|⚡|🛡️|🔰|🎯/.test(t)?"buff":"oth")}
    const nm=el.querySelector(":scope > span"),hb=el.querySelector(":scope > .bar.hb"),ch=el.querySelector(":scope > .bar.ch"),sm=el.querySelector(":scope > small");
    if(nm&&hb&&ch&&sm){
     const f=document.createElement("div");f.className="uf";

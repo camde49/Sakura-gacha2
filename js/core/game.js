@@ -601,8 +601,13 @@ function ko(u){if(u.hp<=0&&!u.dead&&has(u,"kzr")&&!u.kzu&&(u.side=="p"?B.P:B.E).
 /* Affichage des dégâts au-dessus d’un personnage : cumule TOUS les coups reçus pendant la même action (attaques multi-coups, critique bonus…)
    et indique aussi le bouclier absorbé (avant : seul le dernier coup, après absorption du bouclier, était affiché).
    Le cumul repart de zéro dès que le texte affiché a été effacé ou remplacé (début de chaque action). */
-function dfx(d,n,ab,cr){const k=d.dfk,s=k&&d.fx===k.t?k:{n:0,ab:0,cr:0};s.n+=n;s.ab+=ab;if(cr)s.cr=1;
- s.t=(s.cr?"💥":"")+(s.n>0?"−"+s.n+(s.ab>0?" 🛡️−"+s.ab:""):s.ab>0?"🛡️−"+s.ab:"🛡️");d.fx=s.t;d.dfk=s}
+function dfx(d,n,ab,cr){const k=d.dfk,s=k&&d.fx===k.t?k:{n:0,ab:0,cr:0,h:[]};s.n+=n;s.ab+=ab;if(cr)s.cr=1;
+ /* chaque coup est listé séparément (attaques multi-coups : « −12 −13 −15 » puis le total), au lieu d’un seul chiffre */
+ (s.h=s.h||[]).push({n,ab,cr:cr?1:0});
+ const one=h=>(h.cr?"💥":"")+(h.n>0?"−"+h.n+(h.ab>0?" 🛡️−"+h.ab:""):h.ab>0?"🛡️−"+h.ab:"🛡️");
+ if(s.h.length<2)s.t=(s.cr?"💥":"")+(s.n>0?"−"+s.n+(s.ab>0?" 🛡️−"+s.ab:""):s.ab>0?"🛡️−"+s.ab:"🛡️");
+ else s.t=s.h.map(one).join(" ")+"\n= "+(s.n>0?"−"+s.n+(s.ab>0?" 🛡️−"+s.ab:""):s.ab>0?"🛡️−"+s.ab:"🛡️");
+ d.fx=s.t;d.dfk=s}
 function hit(a,d,mv){
  hit.ab=0;hit.crit=0;hit.dg=0;if(dgc(d)>0&&!(d.rev>0)&&Math.random()<dgc(d)){d.fx="💨";hit.dg=1;return 0}
  let x=mv.pw*(mv.t=="p"?eatk(a):a.spa*cm(a,"spa"))/((mv.t=="p"?edef(d):esdf(d))*(1-(mv.pen||0))+60);
@@ -701,7 +706,8 @@ function btDo(i){const b=B;if(!b||!b.res||b.mv==null)return;const t=(b.cur.mv[b.
  const go=()=>{if(B!==b)return;doAct(u,k,t);
   if(b.la)castAnim().then(async po=>{if(B===b){rb();po&&po()}await kzChain();r()});else{rb();kzChain().then(r)}};
  if(k==2)ultIntro(u,u.mv[2]).then(go);else go()}
-function btMove(k){const b=B;if(!b||!b.res||b.over||!av(b.cur).includes(k))return;sfx("click");b.mv=k;
+function btMove(k){const b=B;if(!b||!b.res||b.over)return;if(b.mv===k){sfx("click");b.mv=null;rb();return}/* re-cliquer sur l’attaque choisie = la désélectionner */
+ if(!av(b.cur).includes(k))return;sfx("click");b.mv=k;
  const mm=b.cur.mv[k];if(mm.self){btDo(b.P.indexOf(b.cur));return}if(!mm.sup&&!mm.all){const tk=tauntOf(b.cur);if(tk){btDo(b.E.indexOf(tk));return}}
  const al=(mm.sup?b.P:b.E).map((u,i)=>(mm.rez?u.hp<=0:u.hp>0)&&!(mm.ex&&u===b.cur)?i:-1).filter(i=>i>=0);if(al.length==1||b.cur.mv[k].all||b.cur.mv[k].wall)btDo(al[0]);else rb()}
 
@@ -1054,7 +1060,7 @@ function btHTML(){
  if(b.over){const w=b.tw,tw=w&&TOWERS.find(t=>t.id==w.id),nx=!!(w&&tw&&b.over=="p"&&w.f<tw.floors);
    ap=`<div class="bres">${b.over=="p"?"🏆 Victoire !":"💀 Défaite…"}${!w&&b.over=="p"&&b.gain?`<div class="hint">🎁 +${b.gain} 💎</div>`:""}${w&&b.over=="p"?`<div class="hint">${b.gain?"🎁 +"+b.gain+" 💎"+(b.first?" (première victoire)":" (victoire)"):""}</div>`:""}<div class="row1">${nx?`<button onclick="btNext()">▶ Étage ${w.f+1}</button>`:""}<button onclick="btReset()">${w?"🗼 Retour à la tour":"Rejouer"}</button></div></div>`}
  else if(cur&&cur.side=="p"&&b.res){const a=av(cur);
-  ap=`<div class="actp"><p class="hint">${cur.e} ${cur.n} : ${b.mv!=null?"choisis une cible":"choisis une action"}</p><div class="acts">${cur.mv.map((m,k)=>`<button ${a.includes(k)?"":"disabled"} class="${b.mv==k?"on":""}" onclick="btMove(${k})">${mi(m,k)} ${m.nm}<small>${k==0?(cur.bcd>0?"pause":"∞"):k==1?(cur.cd>0?"⏳"+cur.cd:"prête"):k>2?(m.sm||""):Math.floor(cur.ch)+"/"+cur.need}</small></button>`).join("")}</div>${duoOK(cur)?`<button class="duob" onclick="btDuo()">💞 Attaque jointe<small>${duoPair(cur).y.n} + ${duoPair(cur).m.n} · 800 % att. spé de Megumin sur tous les ennemis</small></button>`:""}<div class="fl"><button onclick="btPass()">Passer</button></div></div>`}
+  ap=`<div class="actp"><p class="hint">${cur.e} ${cur.n} : ${b.mv!=null?"choisis une cible (re-clique l’attaque pour annuler)":"choisis une action"}</p><div class="acts">${cur.mv.map((m,k)=>`<button ${a.includes(k)?"":"disabled"} class="${b.mv==k?"on":""}" onclick="btMove(${k})">${mi(m,k)} ${m.nm}<small>${k==0?(cur.bcd>0?"pause":"∞"):k==1?(cur.cd>0?"⏳"+cur.cd:"prête"):k>2?(m.sm||""):Math.floor(cur.ch)+"/"+cur.need}</small></button>`).join("")}</div>${duoOK(cur)?`<button class="duob" onclick="btDuo()">💞 Attaque jointe<small>${duoPair(cur).y.n} + ${duoPair(cur).m.n} · 800 % att. spé de Megumin sur tous les ennemis</small></button>`:""}<div class="fl"><button onclick="btPass()">Passer</button></div></div>`}
  const inf=f?`<div class="binf"><b>${f.e} ${f.n}</b> (${f.side=="p"?"toi":"bot"})<br>❤️ ${f.hp}/${f.mh} · 🗡️ ${f.atk} · ✨ ${f.spa} · 🛡️ ${f.def} · 🔰 ${f.sdf} · ⚡ ${f.spd}${f.shd>0?" · 🛡️ "+Math.round(f.shd):""}${f.sdb>0?" · 🔰+20 % ("+f.sdb+" t)":""}${f.imm>0?(f.frz?" · ❄️ gelé":" · ⛓️ immobilisé"):""}${f.rev>0?" · 👁️ révélé":""}${f.brn>0?" · 🔥 brûlé":""}${f.sdd>0?" · 🔰 −20 %":""}${f.slt>0?" · 🐌 −"+f.slw+" %":""}${f.dfd?" · 🛡️ −"+5*f.dfd+" déf":""}${f.ak?" · 🗡️ +"+5*f.ak+" %":""}${f.cur&&f.cur.t>0?" · ☠️ maudit":""}${f.dft>0?" · 🛡️ −10 %":""}${f.jd>0?" · 💞 déf −50 %":""}${icoRow(f,"b")}<p class="hint">Touche une icône pour voir le détail</p></div>`:"";
  return `${[...b.P,...b.E].some(x=>x.vs=="boom")?`<div class="scrfx"></div>`:""}${b.over?"":`<p class="hint">🔒 Onglets verrouillés pendant le combat</p>`}<div class="ord">Tour ${b.round} · ${b.order.map(u=>u.hp>0?`<span class="os ${u.side} ${u==cur?"co":""}">${u.e}</span>`:"").join(" ")}</div><div class="brow">${b.E.map(chip).join("")}</div>${[...b.P,...b.E].some(x=>x.hp>0&&x.ut>0)?`<div class="dkslot"></div>`:""}<div class="blog">${b.log.slice(-4).join("<br>")}</div><div class="brow">${b.P.map(chip).join("")}</div>${ap}${inf}${b.over?"":`<div class="fl"><button onclick="btAb()">🏳️ Abandonner</button></div>`}`}
 
@@ -1083,8 +1089,11 @@ function dkTick(u){
    else B.log.push(`${u.e} ${u.n} : fin du Croisé indestructible`)}}}}
 const DKS=96;
 function dkPos(){if(!B)return;const sl=document.querySelector(".dkslot");if(!sl)return;const r=sl.getBoundingClientRect();
- for(const u of[...B.P,...B.E]){if(u.hp<=0||!(u.ut>0))continue;const e=uEl(u);if(!e)continue;const R=ctr(e);
-  e.style.translate=`${Math.round((r.left+r.right)/2-R.x)}px ${Math.round((r.top+r.bottom)/2-R.y)}px`;e.style.zIndex=8}}
+ const L=dkList();L.forEach((u,i)=>{const e=uEl(u);if(!e)return;const R=ctr(e);
+  e.style.translate=`${Math.round((r.left+r.right)/2-R.x+dkOff(i,L.length,R.w))}px ${Math.round((r.top+r.bottom)/2-R.y)}px`;e.style.zIndex=8})}
+/* plusieurs « Croisé indestructible » actifs en même temps : les cartes se rangent côte à côte dans l’emplacement au lieu de se superposer */
+function dkList(){return B?[...B.P,...B.E].filter(u=>u.hp>0&&u.ut>0):[]}
+function dkOff(i,n,w){return(i-(n-1)/2)*((w||DKS)+8)}
 NV.dkblind=async function(u,v){const{a,A,ts}=nT(u,v);if(!a||!ts[0])return;const T=ctr(ts[0]);a.style.zIndex=10;
  for(let i=0;i<3;i++){const s=i%2?1:-1,ox=s*(T.w*.55+8*i),oy=(i-1)*14;
   sfxSwing();
@@ -1098,7 +1107,7 @@ NV.dkadv=async function(u,v){const{a}=nAll(u,v);if(!a)return;const A=ctr(a);tone
  nRing(A,"#ffd34a",2.6);nRing(A,"#fff3b0",3.4);nPop({x:A.x,y:A.y-A.h*.45},"🛡️",46,800,-20);nBurst(A,14,70);await sl(700)};
 NV.dkult=async function(u,v){const{a}=nAll(u,v);if(!a)return;const A=ctr(a);tone(110,0,.9,"sawtooth",.1,440);noise(0,.5,.2);nFlash("#ffd34a",.7);
  const rows=document.querySelectorAll(".brow");
- if(rows.length>1){const r0=rows[0].getBoundingClientRect(),r1=rows[1].getBoundingClientRect(),dx=(r0.left+r0.right)/2-A.x,dy=r0.bottom+DKS/2+3-A.y;a.style.zIndex=10;
+ if(rows.length>1){const r0=rows[0].getBoundingClientRect(),r1=rows[1].getBoundingClientRect(),dx=(r0.left+r0.right)/2-A.x+(()=>{const L=dkList(),i=L.indexOf(u);return i<0?0:dkOff(i,L.length,A.w)})(),dy=r0.bottom+DKS/2+3-A.y;a.style.zIndex=10;
   await a.animate([{translate:"0 0",transform:"none",filter:"none"},{translate:`${dx}px ${dy}px`,transform:"scale(1.3)",filter:"brightness(1.6) drop-shadow(0 0 16px #ffd34a)",offset:.6},{translate:`${dx}px ${dy}px`,transform:"none",filter:"none"}],{duration:900,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{});
   const C={x:A.x+dx,y:A.y+dy,w:A.w,h:A.h};nRing(C,"#ffd34a",3);nRing(C,"#fff",4.2);nPop(C,"🛡️",64,900,-20);nBurst(C,24,110);tone(660,0,.3,"triangle",.1,1100)}
  await sl(300);a.style.zIndex=""};
