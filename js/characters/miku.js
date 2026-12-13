@@ -27,13 +27,13 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
 
 /* ---------- Sons et musique ---------- */
 const snd=n=>{if(mute)return;const a=new Audio(DIR+n+".mp3");a.volume=.8;a.play().catch(()=>{});return a};
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio("assets/audio/teto/ochame.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="none"});
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null;
 HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!cur}return _play.apply(this,arguments)};
 function music(){const b=B;let w=null;
- if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkWorld?"world":null;
+ if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkTheme||null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=.4*(window.MUV?MUV()*2:1)}}
  if(w&&theme[w].paused)theme[w].play().catch(()=>{});
  game.forEach(a=>{a.muted=!!w})}
@@ -90,6 +90,7 @@ async function beam(u){const b=B,F=live(FO(u));if(!F.length)return;const x=rnd(F
  [...b.P,...b.E].forEach(z=>{z.fx="";z.va=z.vs=""});
  const n=hit(u,x,{k:3,t:"s",nm:"Miku Miku Beam",pw:P(300)});lg(`💠 ${u.n} → Miku Miku Beam sur ${x.n} (−${n})`);
  addB(u,"spa",1.1,4);chkOver();rb();
+ if(window.TETOFOLLOW){TETOFOLLOW(u,x);await kzChain();if(B!==b)return}
  await end;const e=uEl(u);if(e){e.getAnimations().forEach(a=>a.cancel());e.style.zIndex=""}}
 
 /* ---------- Actions ---------- */
@@ -97,14 +98,14 @@ const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u.mv[k];
  if(mv&&mv.mk=="world"){b.ht=new Set();u.ch=0;sfx("ult");const A=live(AL(u));
   A.forEach(x=>{const g=Math.round(x.mh*.25);x.shd=(x.shd||0)+g;x.mkS=g;x.mkST=2;addB(x,"spd",1.3,2);x.pdg=2;x.pdv=Math.max(x.pdv||0,.25);x.fx="🛡️ "+g});
-  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkWorld=1;music();
+  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkTheme="world";music();
   lg(`🎤 ${u.n} → World Is Mine : bouclier 25 %, vitesse +30 % et esquive 25 % (2 tours)`);return}
  const r=_da(u,k,t);
  if(isMiku(u)){addB(u,"spa",1.1,4);
   if(mv&&mv.mk=="concert")live(AL(u)).forEach(x=>{addB(x,"atk",1.25,2);addB(x,"spa",1.25,2);x.fx="ATK +25 %"})}
- if(u.n=="Kasane Teto"&&b.mkT>0&&mv&&!mv.sup&&!mv.self){
+ if(u.n=="Kasane Teto"&&b.mkT>0&&mv&&!mv.duo&&!mv.sup&&!mv.self){
   const m=live(AL(u)).find(isMiku),F=live(FO(u));
-  if(m&&F.length&&!(m.imm>0))(b.fr=b.fr||[]).push({u:m,k:3,t:t&&t.hp>0&&t.side!=u.side?t:rnd(F),txt:`${m.n} rejoint ${u.n} !`,mvx:{...m.mv[0],k:3}})}
+  if(m&&F.length&&!(m.imm>0))(b.fr=b.fr||[]).push({u:m,k:3,t:t&&t.hp>0&&t.side!=u.side?t:rnd(F),txt:`${m.n} rejoint ${u.n} !`,mvx:{...m.mv[0],k:3,duo:1}})}
  return r};
 
 /* ---------- Charges de mélodie : au début du tour de Miku ---------- */
@@ -117,7 +118,7 @@ duoCheck=async function(b){await _dc.apply(this,arguments);
 
 /* ---------- Terrain joint et durées ---------- */
 const _ki=kzInit;
-kzInit=function(b){_ki(b);b.mkT=0;b.mkWorld=0;
+kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;
  for(const A of[b.P,b.E]){const m=A.find(isMiku),t=A.find(z=>z.n=="Kasane Teto");if(!m||!t)continue;
   b.mkT=4;A.forEach(x=>STK.forEach(q=>addB(x,q,1.2,4)));m.artO="mkMz";t.artO="ttMz";
   lg("🌀 Terrain joint Mesmerizer : stats de l’équipe +20 % (4 tours)")}};
