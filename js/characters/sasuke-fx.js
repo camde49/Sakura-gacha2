@@ -10,7 +10,7 @@
    PASSIF « Prodige Uchiha » (constantes SHU_PCT, NAR_STATS, CM_HP, CM_STATS… plus bas)
      · un ennemi esquive son attaque → shuriken automatique (125 %, inesquivable, 1 fois par tour) : animation NV.shuriken (planche de manga puis shuriken)
      · Naruto dans l'équipe adverse → +50 % de toutes les stats et Sharingan disponible tout de suite
-     · sous 40 % de PV → toutes les stats +40 % et illustration sasuke-cm1.jpg ; s'il était en Sharingan il agit aussitôt (attaque automatique : ultime > avancée > base)
+     · sous 40 % de PV → toutes les stats +40 % et illustration sasuke-cm1.jpg ; s'il était en Sharingan il obtient un VRAI tour supplémentaire (menu d'attaques normal, tu choisis) dès la fin de l'action en cours
    BOUTON DE TRANSFORMATION (case 4, action libre sans perdre son tour)
      · Sharingan (à partir du 3e tour, SHG_ROUND) : stats +20 % (vitesse +30 %), 20 % de critique, 20 % d'esquive,
        base → « La danse du lion » (160 %, animation NV.lion), 20 % d'enchaîner avec la base après l'avancée ou l'ultime ;
@@ -115,14 +115,28 @@ function doShg(u){u.shg=1;u.fst=u.fst||{};
  u.fx="👁️ Sharingan";
  lg("👁️ "+u.n+" active le Sharingan : stats +"+pc(SHG_STATS-1)+" % (vitesse +"+pc(SHG_SPD-1)+" %), "+pc(SHG_CRIT)+" % de critique, "+pc(SHG_DODGE)+" % d’esquive · sa base devient « La danse du lion »")}
 
+/* ---- Tour supplémentaire : Sasuke joue tout de suite (comme dans la boucle de combat du jeu), puis le combat reprend là où il en était ---- */
+async function extraTurn(u){const b=B;if(!b||b.over||!u||u.hp<=0||u.imm>0)return;
+ const prev={cur:b.cur,info:b.info,mv:b.mv};
+ lg("⚡ "+u.n+" obtient un tour supplémentaire !");
+ [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});
+ b.cur=u;b.mv=null;b.info=u;rb();
+ try{
+  if(u.side=="e"){                                   /* Sasuke est contrôlé par l'adversaire : même déroulement qu'un tour d'ennemi */
+   await wait(800);if(B!==b||b.over)return;
+   btAI(u);if(b.pend){const f=b.pend;b.pend=null;await ultIntro(u,u.mv[2]);if(B!==b)return;f()}
+   const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}
+  else if(av(u).length){await new Promise(r=>{b.res=r;rb()})}   /* à toi de jouer : menu d'attaques normal, le combat attend ton action */
+  else lg(u.n+" ne peut pas agir.");
+ }catch(e){console.error("[sasuke-fx] tour supplémentaire",e)}
+ finally{if(B===b){b.cur=prev.cur;b.info=prev.info;b.mv=null;rb()}}}
+
 /* ---- Marque maudite (passif sous 40 % de PV) ---- */
 function checkCm(d){if(!isS(d)||d.cmk||d.hp<=0||d.hp>=d.mh*CM_HP)return;
  d.cmk=1;d.cmS=!!d.shg;permAll(d,CM_STATS);d.artO=ART1;d.fx="+"+pc(CM_STATS-1)+" %";
  lg("🔥 "+d.n+" passe sous "+pc(CM_HP)+" % de PV : la marque maudite s’active, toutes ses stats +"+pc(CM_STATS-1)+" %");
  Q({fn:()=>cmFx(d)});
- if(d.cmS&&!(d.imm>0)){const F=live(FOe(d));            /* en Sharingan : il agit aussitôt, quelle que soit sa vitesse */
-  if(F.length){const a=av(d).filter(k=>k!=4),kk=[2,1,0].find(k=>a.includes(k)),k2=kk==null?0:kk;
-   Q({u:d,k:k2,t:rnd(F),txt:d.n+" (marque maudite + Sharingan) agit aussitôt"})}}}
+ if(d.cmS)Q({fn:()=>extraTurn(d)})}                              /* en Sharingan : tour supplémentaire immédiat, quelle que soit sa vitesse */
 /* ---- Marque maudite niveau 2 (transformation) ---- */
 function doCm2(u){u.cm2=1;permAll(u,CM2_STATS);u.artO=ART2;u.fx="+"+pc(CM2_STATS-1)+" %";
  lg("😈 "+u.n+" atteint le niveau 2 de la marque maudite : toutes ses stats +"+pc(CM2_STATS-1)+" %")}
