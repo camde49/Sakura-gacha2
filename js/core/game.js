@@ -1285,11 +1285,11 @@ function ultSfx(lv,T){
  if(lv>=5){tone(48,.4,T*.7,"sawtooth",.14,28);nzf(1.0,.25,.35,"highpass",1800)}
  if(lv>=6)for(let i=0;i<6;i++)tone(2000+i*330,.9+i*.08,.3,"sine",.05);
  tone(300,T-.55,.55,"sawtooth",.07,1900);nzf(T-.3,.35,.32,"highpass",1500)}    /* montée vers la transition */
-async function ultIntro(u,mv,u2){
+async function ultIntro(u,mv,u2,u3){
  const b=B;if(!u||!mv)return;
  const tof=x=>UTH[x.n]||[R[x.r]?(R[x.r].p||R[x.r].c):"#ff6fa8","#1a1030","#ffffff"];
  let lv=Math.max(0,RK.indexOf(u.r));if(u2)lv=Math.max(lv,RK.indexOf(u2.r),5);
- const T=u2?3:UDUR[Math.min(lv,6)],t1=tof(u),t2=u2?tof(u2):t1,th=u2?[t2[0],t2[1],t1[0]]:t1;
+ if(u3)lv=Math.max(lv,RK.indexOf(u3.r));const T=u2?3:UDUR[Math.min(lv,6)],t1=tof(u),t2=u2?tof(u2):t1,th=u2?[t2[0],t2[1],t1[0]]:t1;
  const artOf=x=>x.side=="p"?acl(x.n,x.sh):(ART[x.n]?(x.sh&&ART[x.n].s?ART[x.n].s:ART[x.n].n):"");
  const ic=(x,t,c)=>{const a=artOf(x);return `<div class="uf-ic ${c}" style="--ic:${t[0]}">${a?`<i class="ca ${a}"></i>`:`<i class="em">${x.e||"✨"}</i>`}</div>`};
  const sp=Array.from({length:8+lv*4},(_,i)=>`<i class="ufs" style="--y:${(i*37)%100}%;--d:${((i*.137)%1.1).toFixed(2)}s;--h:${2+(i*3)%4}px;--w:${40+(i*13)%70}px"></i>`).join("");
@@ -1297,15 +1297,15 @@ async function ultIntro(u,mv,u2){
  const rg=lv>=2?Array.from({length:lv>=4?3:2},(_,i)=>`<i class="ufr" style="--d:${(.25+i*.22).toFixed(2)}s"></i>`).join(""):"";
  const bolt=lv>=3?`<svg class="ufb" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="0,50 22,28 40,64 66,22 92,58 118,34"/><polyline points="300,50 278,72 260,36 234,78 208,42 182,66"/></svg>`:"";
  const cr=lv>=5?CR.replace('class="cr"','class="ufc"'):"";
- const d=document.createElement("div");d.id="uif";d.className="uif lv"+lv+(u2?" ud":"");
+ const d=document.createElement("div");d.id="uif";d.className="uif lv"+lv+(u2?" ud":"")+(u3?" ut":"");
  d.setAttribute("style",`--c1:${th[0]};--c2:${th[1]};--c3:${th[2]};--T:${T}s;--sh:${[0,0,2,3,5,7,9][lv]}px`);
  d.innerHTML=`<div class="uf-dim"></div>${lv>=4?'<div class="uf-rays"></div>':""}${lv>=6?'<div class="uf-rb"></div>':""}
  <div class="uf-wrap">${cr}${rg}<div class="uf-rot">
   ${lv>=3?'<div class="uf-thin t1"></div><div class="uf-thin t2"></div>':""}
   <div class="uf-band"><div class="uf-cloud"></div><div class="uf-str"></div><div class="uf-br t"></div><div class="uf-br b"></div><div class="uf-bm t"></div><div class="uf-bm b"></div></div>
   <div class="uf-sp">${sp}</div>${bolt}
-  <div class="uf-nm"><b>${u.n}${u2?" × "+u2.n:""}</b><small>${u2&&RK.indexOf(u2.r)>RK.indexOf(u.r)?u2.r:u.r}</small></div>
-  ${ic(u,t1,u2?"ia":"")}${u2?ic(u2,t2,"ib"):""}
+  <div class="uf-nm"><b>${u3?[u,u2,u3].map(x=>({"Haruno Sakura (PTS)":"Sakura"}[x.n]||x.n.replace(/\s*\(.*\)/,"").split(" ")[0])).join(" × "):u.n+(u2?" × "+u2.n:"")}</b><small>${u2&&RK.indexOf(u2.r)>RK.indexOf(u.r)?u2.r:u.r}</small></div>
+  ${ic(u,t1,u2?"ia":"")}${u2?ic(u2,t2,"ib"):""}${u3?ic(u3,tof(u3),"ic3"):""}
   <div class="uf-sk"><span>${mv.nm}</span></div>
  </div>${em}</div><div class="uf-flash"></div>`;
  document.body.appendChild(d);ultSfx(lv,T);

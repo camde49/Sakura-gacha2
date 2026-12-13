@@ -320,7 +320,11 @@ window.PFX={
   if(e)e.animate([{transform:"none",filter:"none"},{transform:"scale(1.08) skewX(6deg)",filter:"hue-rotate(90deg) saturate(2)",offset:.4},{transform:"scale(.95) skewX(-6deg)",offset:.7},{transform:"none"}],{duration:1100});await wait(1000);
   flash(PUR,.6);shock(T,PUR,340,700);burst(T,PUR,16,130);ring(T,PUR,4);pop(T,"+35 %",40,1000);shakeScr(1.3);await wait(700);await d.off(240)},
  /* Attaque jointe : la vidéo est jouée en plein écran, avec une transition avant et après (assets/video/attaque-jointe.mp4) */
- joint:async()=>{
+ joint:async(S,Nr,Sa,X)=>{
+  /* intro façon Duo explosif : les 3 cartes s’illuminent, bandeau avec les 3 persos, transition, puis la vidéo */
+  try{const b0=B,us=[S,Nr,Sa].filter(Boolean);us.forEach(x=>{x.duoAn=1});rb();sfx("ult");await wait(900);if(B!==b0)return;us.forEach(x=>{x.duoAn=2});rb();await wait(500);us.forEach(x=>{x.duoAn=0});rb();
+   if(typeof ultIntro=="function"&&S&&Nr&&Sa){await ultIntro(S,{nm:"Attaque jointe"},Nr,Sa);if(B!==b0)return}
+   if(typeof duoTrans=="function"){duoTrans();await wait(480)}}catch(e){console.error(e)}
   const W=document.createElement("div");W.style.cssText="position:fixed;inset:0;z-index:99998;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0";
   const v=document.createElement("video");v.src="assets/video/attaque-jointe.mp4";v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain;background:#000";
   W.appendChild(v);
@@ -350,7 +354,7 @@ window.PFX={
    await new Promise(r=>{b.onclick=async()=>{b.remove();ok=await tryPlay();r()};setTimeout(r,8000)});if(v.paused&&!v.ended){ok=false}else ok=true}}
   if(!ok)end();
   await t1;await done;
-  const t2=tr(false);await wait(330);try{v.pause()}catch(e){}W.remove();removeEventListener("resize",fit);removeEventListener("orientationchange",fit);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{if(wasFs&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}await t2;await wait(80)},
+  const t2=tr(false);await wait(330);try{v.pause()}catch(e){}W.remove();removeEventListener("resize",fit);removeEventListener("orientationchange",fit);try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{if(wasFs&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}await t2;try{if(typeof duoImpact=="function")await duoImpact()}catch(e){}await wait(80)},
  wish:async(u,i,t)=>{const U=pt(u);const names={1:"Ressuscite mon camarade !",2:"Rends mon camarade plus puissant !",3:"Je veux survivre !",4:"Je veux progresser plus vite !",5:"Je veux la richesse !",6:"Redonne-lui tout son ki !"};
   banner(names[i],"#ffd34a");flash("#ffd34a",.4);snd(660,.6,"sine",.06,1320);
   if(i==1&&t){const T=pt(t);if(T){pillar(T,"#ffd34a",100,200,900);circle(T,"#ffd34a",190,900);plus(T,"#ffd34a",12,1)}}
@@ -381,5 +385,13 @@ function apply(){const b=(typeof B!="undefined")?B:null;if(!b)return;
   if(has(u,"pin")&&u.pinU)parts.push("🌼");if(u.isCl)parts.push("clone");
   let x=e.querySelector(":scope > .pm-st");if(parts.length){if(!x){x=document.createElement("var");x.className="pm-st";e.appendChild(x)}const t=parts.join(" ");if(x.textContent!==t)x.textContent=t}else if(x)x.remove()}}
 window.addEventListener("resize",()=>{try{apply()}catch(e){}});
-if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{apply()}catch(e){}return r}}
+/* bouton « Attaque jointe » de Sakura : même style que celui de Yunyun + Megumin (grand bouton sous les actions), au lieu d’une petite icône dans la rangée */
+function jntBtn(){const b=B;if(!b||!b.cur||!b.cur.mv)return;const m=b.cur.mv[4];if(!m||m.fa!="jnt")return;
+ const row=document.querySelector(".actp .acts");if(!row)return;
+ const old=[...row.querySelectorAll("button")].find(x=>/btMove\(4\)/.test(x.getAttribute("onclick")||""));if(old)old.remove();
+ if(!b.res||b.over||!av(b.cur).includes(4)||row.parentNode.querySelector(".duob.jnt"))return;
+ const bt=document.createElement("button");bt.className="duob jnt";bt.setAttribute("onclick","btMove(4)");
+ bt.innerHTML="💞 Attaque jointe<small>Sakura + Naruto + Sasuke · Sasuke 130 %, Naruto 120 %, Sakura 50 % · immobilise la cible 2 tours</small>";
+ row.insertAdjacentElement("afterend",bt)}
+if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{apply()}catch(e){}try{jntBtn()}catch(e){}return r}}
 })();
