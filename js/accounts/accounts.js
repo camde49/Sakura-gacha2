@@ -9,7 +9,7 @@
 (function(){
 "use strict";
 const LEG="sakura-gacha",ACC="sg-accounts",AUTO="sg-auto",SES="sg-session",CLAIM="sg-legacy-claimed",PFX="sakura-gacha:save:";
-const FILES=["assets/audio/megumin-audio.js","assets/audio/frieren-audio.js","js/core/game.js","js/items/booster-permanent.js","js/items/permanent-ur.js","js/modes/tower100.js","js/core/balance.js","js/characters/frieren.js","js/core/descriptions.js","js/characters/frieren-fx.js","js/ui/filters.js","js/ui/presets.js","js/ui/skins.js","js/summons/frieren-summon.js","js/core/ultcharge.js","js/ui/music.js","js/ui/combat-ui.js","js/accounts/accounts-ui.js","js/characters/serie-fx.js","js/characters/aqua-fx.js","js/characters/rasengan-fx.js","js/characters/chidori-fx.js","js/characters/solo.js","js/characters/solo-fx.js","js/items/permanent-kits.js","js/characters/sasuke-fx.js","js/characters/sasuke-punch-fx.js","js/items/permanent-fx.js","js/modes/raid.js","js/ui/icons.js","js/modes/daily.js","js/modes/freecombat.js","js/modes/dungeon-data.js","js/modes/dungeon.js","js/modes/dungeon-shop.js","js/items/items2.js","js/core/levels.js","js/core/stars.js","js/modes/leiheng.js","js/ui/cardmenu.js","js/ui/combatmenu.js","js/ui/sfx-combat.js","js/ui/transform-view.js"];
+const FILES=["assets/audio/megumin-audio.js","assets/audio/frieren-audio.js","js/core/game.js","js/items/booster-permanent.js","js/modes/tower100.js","js/core/balance.js","js/characters/frieren.js","js/core/descriptions.js","js/characters/frieren-fx.js","js/ui/filters.js","js/ui/presets.js","js/ui/skins.js","js/summons/frieren-summon.js","js/core/ultcharge.js","js/ui/music.js","js/ui/combat-ui.js","js/accounts/accounts-ui.js","js/characters/serie-fx.js","js/characters/aqua-fx.js","js/characters/chidori-fx.js","js/characters/kuro.js","js/characters/solo.js","js/characters/solo-fx.js","js/modes/raid.js","js/ui/icons.js","js/modes/daily.js","js/modes/freecombat.js","js/modes/dungeon-data.js","js/modes/dungeon.js","js/modes/dungeon-shop.js","js/items/items2.js","js/core/levels.js","js/core/stars.js","js/modes/leiheng.js","js/ui/cardmenu.js","js/ui/combatmenu.js"];
 const LS=window.localStorage,SS=window.sessionStorage;
 const sg=(s,k)=>{try{return s.getItem(k)}catch(e){return null}};
 const ss=(s,k,v)=>{try{s.setItem(k,v);return true}catch(e){return false}};
@@ -41,15 +41,12 @@ function installShim(saveKey){
 
 /* ---------- Démarrage du jeu ---------- */
 function start(id,remember){
- const a=accs()[id];if(!a){showLogin();if(window.SGLoad)SGLoad.done(300);return}
+ const a=accs()[id];if(!a)return showLogin();
  if(remember){ss(LS,AUTO,id);sr(SS,SES)}else{sr(LS,AUTO);ss(SS,SES,id)}
  window.SG_ACCOUNT={id,name:a.name};
  installShim(keyOf(id));
  const L=document.getElementById("sgl");if(L)L.remove();
- const LD=window.SGLoad;if(LD){LD.show();LD.set(.04,"Connexion…")}
- (function load(i){if(i>=FILES.length){if(LD)LD.done(700);return}
-  if(LD)LD.set(.08+.9*(i/FILES.length),i<FILES.length*.3?"Chargement des cartes…":i<FILES.length*.7?"Chargement des combats…":"Presque prêt…");
-  const s=document.createElement("script");s.src=FILES[i];
+ (function load(i){if(i>=FILES.length)return;const s=document.createElement("script");s.src=FILES[i];
   s.onload=()=>load(i+1);s.onerror=()=>{console.error("[comptes] échec de chargement :",FILES[i]);load(i+1)};document.body.appendChild(s)})(0)}
 
 function logout(){sr(LS,AUTO);sr(SS,SES);location.reload()}
@@ -119,5 +116,5 @@ window.SGL={
 
 /* ---------- Démarrage ---------- */
 const last=sg(SS,SES)||sg(LS,AUTO);
-if(last&&accs()[last]){const rem=sg(LS,AUTO)==last;start(last,rem)}else{showLogin();if(window.SGLoad)SGLoad.done(900)}
+if(last&&accs()[last]){const rem=sg(LS,AUTO)==last;start(last,rem)}else showLogin();
 })();
