@@ -1,5 +1,5 @@
 /* Kasane Teto (SEC, booster Permanent) — kit, pain, terrain joint avec Miku et animations.
-   À charger APRÈS miku.js (le terrain Mesmerizer : stats +20 % et illustrations est géré dans miku.js). */
+   À charger APRÈS miku.js (le terrain Mesmerizer : stats +10 % et illustrations est géré dans miku.js). */
 (function(){
 "use strict";
 if(typeof KITS=="undefined"||typeof POOL=="undefined"||!window.SOLO)return;
@@ -10,13 +10,13 @@ const lg=s=>{if(B)B.log.push(s)};
 const isT=u=>u.n=="Kasane Teto";
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
-const ST={mh:115,atk:105,spa:100,def:65,sdf:60,spd:70,nd:200};
-PS.ttpain=["Pain de Teto","Ramasse 1 pain à chacun de ses tours. À 3 pains : un allié (Miku en priorité) gagne 50 % de perforation (2 tours)"];
-PS.ttjoint=["Terrain joint : Mesmerizer","Avec Hatsune Miku au début du combat : stats de l’équipe +20 % (4 tours) ; à chaque attaque de Miku, Teto enchaîne avec Drill Strike"];
+const ST={mh:100,atk:90,spa:85,def:55,sdf:50,spd:65,nd:240};
+PS.ttpain=["Pain de Teto","Ramasse 1 pain à chacun de ses tours. À 3 pains : un allié (Miku en priorité) gagne 30 % de perforation (2 tours)"];
+PS.ttjoint=["Terrain joint : Mesmerizer","Avec Hatsune Miku au début du combat : stats de l’équipe +10 % (4 tours) ; à chaque attaque de Miku, Teto enchaîne avec Drill Strike"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["ttpain","ttjoint"],mv:[
- {k:0,t:"p",nm:"Drill Strike",pw:P(120),imm:.1,so:1,pre:1,vfx:"ttDrill",ds:"Inflige 120 % de l’attaque, 10 % de chances d’immobiliser 1 tour"},
- {k:1,t:"s",nm:"Ochame Kinou",pw:P(65),hits:3,cd:2,so:1,pre:1,vfx:"ttChaos",ds:"3 × 65 % de l’attaque spéciale sur 1 ennemi. Critique de l’équipe +30 % (3 tours)"},
- {k:2,t:"s",nm:"Teto Territory",pw:P(170),aoe:6,so:1,pre:1,vfx:"ttTerr",ds:"170 % de l’attaque spéciale sur tous les ennemis. Équipe : critique +50 % et dégâts critiques +20 % (3 tours)"}]};
+ {k:0,t:"p",nm:"Drill Strike",pw:P(100),imm:.1,so:1,pre:1,vfx:"ttDrill",ds:"Inflige 100 % de l’attaque, 10 % de chances d’immobiliser 1 tour"},
+ {k:1,t:"s",nm:"Ochame Kinou",pw:P(55),hits:3,cd:2,so:1,pre:1,vfx:"ttChaos",ds:"3 × 55 % de l’attaque spéciale sur 1 ennemi. Critique de l’équipe +20 % (3 tours)"},
+ {k:2,t:"s",nm:"Teto Territory",pw:P(140),aoe:6,so:1,pre:1,vfx:"ttTerr",ds:"140 % de l’attaque spéciale sur tous les ennemis. Équipe : critique +30 % et dégâts critiques +15 % (3 tours)"}]};
 card.kit=1;
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh);
@@ -26,9 +26,9 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
 /* ---------- Perforation et dégâts critiques ---------- */
 const _hit=hit;
 hit=function(a,d,mv){
- let n=_hit(a,d,a.tpn>0?{...mv,pen:Math.min(1,(mv.pen||0)+.5)}:mv);
+ let n=_hit(a,d,a.tpn>0?{...mv,pen:Math.min(1,(mv.pen||0)+.3)}:mv);
  const cr=hit.crit,dg=hit.dg,ab=hit.ab;
- if(cr&&a.tcd>0&&d.hp>0){const x=Math.round(n*.2);if(x>0){d.hp-=x;n+=x;dfx(d,x,0,0);ko(d)}}
+ if(cr&&a.tcd>0&&d.hp>0){const x=Math.round(n*.15);if(x>0){d.hp-=x;n+=x;dfx(d,x,0,0);ko(d)}}
  hit.crit=cr;hit.dg=dg;hit.ab=ab;return n};
 
 /* ---------- Actions et enchaînement du terrain joint ---------- */
@@ -40,7 +40,7 @@ const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u.mv[k];
  const r=_da(u,k,t);
  if(isT(u)&&mv&&(k==1||k==2)){
-  live(AL(u)).forEach(x=>{(x.kcs=x.kcs||[]).push({c:k==2?.5:.3,t:3});if(k==2)x.tcd=3;x.fx=k==2?"Critique +50 %":"Critique +30 %"});
+  live(AL(u)).forEach(x=>{(x.kcs=x.kcs||[]).push({c:k==2?.3:.2,t:3});if(k==2)x.tcd=3;x.fx=k==2?"Critique +30 %":"Critique +20 %"});
   if(k==2&&!(b.mkT>0))b.mkTheme="teto"}
  if(u.n=="Hatsune Miku"&&mv&&!mv.duo&&!mv.sup)follow(u,t);
  return r};
@@ -52,7 +52,7 @@ duoCheck=async function(b){await _dc.apply(this,arguments);
  u.painR=b.round;u.pain++;const p=uEl(u);if(p)float(ctr(p),"🍞",30,[{transform:at(0,-80,.5),opacity:0},{transform:at(0,0,1.4),opacity:1},{transform:at(0,0,.3),opacity:0}],800);
  if(u.pain<3){u.fx="🍞 "+u.pain+"/3";lg(`🍞 ${u.n} ramasse un pain (${u.pain}/3)`)}
  else{u.pain=0;const A=live(AL(u)),x=A.find(z=>z.n=="Hatsune Miku")||A.reduce((m,z)=>Math.max(z.atk,z.spa)>Math.max(m.atk,m.spa)?z:m);
-  x.tpn=2;x.fx="Perforation +50 %";lg(`🍞 ${u.n} : ${x.n} gagne 50 % de perforation (2 tours)`)}
+  x.tpn=2;x.fx="Perforation +30 %";lg(`🍞 ${u.n} : ${x.n} gagne 30 % de perforation (2 tours)`)}
  rb()};
 const _kt=kzTick;
 kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b)return;

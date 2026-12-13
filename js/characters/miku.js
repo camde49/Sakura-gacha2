@@ -6,19 +6,21 @@ if(typeof KITS=="undefined"||typeof POOL=="undefined"||!window.SOLO)return;
 const card=POOL.find(c=>c.n=="Hatsune Miku");if(!card)return;
 const {AL,FO,live,rnd,STK}=window.SOLO;
 const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
+/* Volumes (0 à 1) : sons « one/two/three/beam » et musiques de Miku / Teto */
+const VOL={one:.3,two:.3,three:.3,beam:.5},VT=.2;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
 const addB=(u,k,m,t)=>window.SOLO.addB(u,k,m,t);
 const isMiku=u=>u.n=="Hatsune Miku";
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
-const ST={mh:110,atk:40,spa:110,def:60,sdf:70,spd:80,nd:200};
-PS.mkdiva=["Virtual Diva","Gagne 1 charge de mélodie à chacun de ses tours (max 3). Au tour suivant la 3e charge : Miku Miku Beam automatique (300 % att. spé sur 1 ennemi). Chaque attaque : att. spé +10 % (4 tours)"];
-PS.mkjoint=["Terrain joint : Mesmerizer","Avec Kasane Teto au début du combat : stats de l’équipe +20 % pendant 4 tours ; à chaque attaque de Teto, Miku enchaîne avec Sonic Note"];
+const ST={mh:95,atk:40,spa:90,def:50,sdf:60,spd:70,nd:240};
+PS.mkdiva=["Virtual Diva","Gagne 1 charge de mélodie à chacun de ses tours (max 3). Au tour suivant la 3e charge : Miku Miku Beam automatique (220 % att. spé sur 1 ennemi). Chaque attaque : att. spé +10 % (4 tours)"];
+PS.mkjoint=["Terrain joint : Mesmerizer","Avec Kasane Teto au début du combat : stats de l’équipe +10 % pendant 4 tours ; à chaque attaque de Teto, Miku enchaîne avec Sonic Note"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["mkdiva","mkjoint"],mv:[
- {k:0,t:"s",nm:"Sonic Note",pw:P(100),so:1,pre:1,vfx:"mkNote",ds:"Inflige 100 % de l’attaque spéciale"},
- {k:1,t:"s",nm:"Digital Concert",pw:P(50),hits:3,aoe:6,cd:2,so:1,pre:1,vfx:"mkConcert",mk:"concert",ds:"3 × 50 % de l’attaque spéciale sur tous les ennemis. Attaque des alliés +25 % (2 tours)"},
- {k:2,t:"s",nm:"World Is Mine",pw:0,so:1,pre:1,sup:1,self:1,vfx:"mkWorld",mk:"world",ds:"Alliés : bouclier de 25 % des PV max, vitesse +30 % et 25 % d’esquive (2 tours)"}]};
+ {k:0,t:"s",nm:"Sonic Note",pw:P(80),so:1,pre:1,vfx:"mkNote",ds:"Inflige 80 % de l’attaque spéciale"},
+ {k:1,t:"s",nm:"Digital Concert",pw:P(40),hits:3,aoe:6,cd:2,so:1,pre:1,vfx:"mkConcert",mk:"concert",ds:"3 × 40 % de l’attaque spéciale sur tous les ennemis. Attaque des alliés +15 % (2 tours)"},
+ {k:2,t:"s",nm:"World Is Mine",pw:0,so:1,pre:1,sup:1,self:1,vfx:"mkWorld",mk:"world",ds:"Alliés : bouclier de 15 % des PV max, vitesse +20 % et 15 % d’esquive (2 tours)"}]};
 card.kit=1;
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh);
@@ -37,10 +39,10 @@ HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/mu
 function music(){const b=B;let w=null;
  if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkTheme||null;
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
- if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=.5}}
+ if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=VT}}
  if(w){theme[w].muted=!!quiet;if(theme[w].paused)theme[w].play().catch(()=>{})}
  game.forEach(a=>{a.muted=!!(w||quiet)})}
-function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=1;a.muted=false;quiet=a;
+function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=VOL[n]||.3;a.muted=false;quiet=a;
  a.onended=a.onerror=()=>{if(quiet===a)quiet=null;music()};music();
  a.play().catch(()=>{quiet=null;music()});return a}
 /* iPhone / Safari : chaque son doit être « débloqué » par un premier toucher */
@@ -67,11 +69,38 @@ function burst(p,n,chars,dist,dur){for(let i=0;i<n;i++){const a=Math.random()*6.
   [{transform:at(0,0,.3),opacity:1},{transform:at(Math.cos(a)*d,Math.sin(a)*d,1.2,a*40),opacity:0}],{duration:dur*(.6+Math.random()*.6)})}}
 function note(A,T,delay){fx(A.x,A.y,`font-size:34px;color:${TQ};text-shadow:0 0 12px ${TQ}`,rnd(["♪","♫","♬"]),
  [{transform:at(0,0,.5),opacity:1},{transform:at((T.x-A.x)/2,(T.y-A.y)/2-50,1.4,20),opacity:1,offset:.5},{transform:at(T.x-A.x,T.y-A.y,1),opacity:.9}],{duration:520,delay})}
+const SC=()=>Math.max(.7,Math.min(1.3,Math.min(innerWidth,innerHeight)/620)),PK="#ff7ac8",RD="#ff2d55";
+const tn=(...a)=>{try{tone(...a)}catch(e){}},nz=(...a)=>{try{noise(...a)}catch(e){}};
+function ring(p,col,size,dur,delay,w,end){fx(p.x,p.y,`width:${size}px;height:${size}px;border-radius:50%;border:${w||4}px solid ${col};box-shadow:0 0 24px ${col},inset 0 0 24px ${col}`,"",
+ [{transform:at(0,0,.1),opacity:0},{transform:at(0,0,.3),opacity:1,offset:.12},{transform:at(0,0,end||1),opacity:0}],{duration:dur,delay:delay||0})}
+function glow(p,sz,col,dur,delay){fx(p.x,p.y,`width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fff,${col} 45%,transparent 70%)`,"",
+ [{transform:at(0,0,.2),opacity:0},{transform:at(0,0,.6),opacity:1,offset:.2},{transform:at(0,0,1.6),opacity:0}],{duration:dur,delay:delay||0})}
+function shk(u,amp,ms){const e=u&&uEl(u);if(!e)return;const k=[{transform:"none"}];for(let i=0;i<8;i++)k.push({transform:`translate(${(i%2?-1:1)*amp*(1-i/9)}px,${(i%3-1)*amp*.4}px)`});k.push({transform:"none"});e.animate(k,{duration:ms||360})}
+function noteW(A,T,delay,col,size){const px=-(T.y-A.y),py=T.x-A.x,n=Math.hypot(px,py)||1,o=(Math.random()*2-1)*80;
+ fx(A.x,A.y,`font-size:${size||30}px;color:${col};text-shadow:0 0 12px ${col}`,rnd(["♪","♫","♬","♩"]),
+  [{transform:at(0,0,.4,0),opacity:0},{transform:at(0,-20,1,-15),opacity:1,offset:.15},{transform:at((T.x-A.x)/2+px/n*o,(T.y-A.y)/2+py/n*o-40,1.5,25),opacity:1,offset:.55},{transform:at(T.x-A.x,T.y-A.y,1,-10),opacity:.9}],{duration:560,delay})}
 NV.mkNote=async u=>{const A=pos(u),t=FO(u).find(z=>z.va=="mkNote"),T=t&&pos(t);if(!A||!T)return;sfx("click");note(A,T,0);await wait(520);burst(T,8,["♪","✦"],50,500);await wait(250)};
-NV.mkConcert=async u=>{const A=pos(u);if(!A)return;const T=FO(u).map(pos).filter(Boolean);
- fx(A.x,A.y,`width:150px;height:150px;border-radius:50%;border:3px solid ${TQ};box-shadow:0 0 30px ${TQ},inset 0 0 30px ${TQ}`,"",[{transform:at(0,0,.2),opacity:1},{transform:at(0,0,2),opacity:0}],{duration:900,iterations:2});
- for(let w=0;w<3;w++)T.forEach((p,i)=>note(A,p,w*380+i*50));
- await wait(1300);T.forEach(p=>burst(p,10,["♪","♫","✦"],60,600));await wait(500)};
+NV.mkConcert=async u=>{const A=pos(u);if(!A)return;const el=uEl(u),U=FO(u).filter(z=>pos(z)),T=U.map(pos),s=SC(),COL=[TQ,PK,"#fff"];
+ /* scène holographique : fond sombre, disque, colonne de lumière, égaliseur */
+ fx(0,0,`width:100vw;height:100vh;background:linear-gradient(#04122acc,#0a3a55aa 70%,#39e6d433)`,"",[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0}],{duration:3800});
+ fx(A.x,A.y+72*s,`width:${280*s}px;height:${76*s}px;border-radius:50%;border:3px solid ${TQ};background:radial-gradient(${TQ}66,transparent 70%);box-shadow:0 0 30px ${TQ}`,"",
+  [{transform:at(0,0,.2),opacity:0},{transform:at(0,0,1),opacity:1,offset:.15},{transform:at(0,0,1.08),opacity:.8,offset:.85},{transform:at(0,0,1),opacity:0}],{duration:3600});
+ fx(A.x,A.y,`width:${130*s}px;height:${300*s}px;background:linear-gradient(transparent,${TQ}99 60%,#fff9);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);mix-blend-mode:screen`,"",
+  [{transform:"translate(-50%,-78%) scaleY(0)",opacity:0},{transform:"translate(-50%,-78%) scaleY(1)",opacity:.9,offset:.15},{transform:"translate(-50%,-78%) scaleY(1)",opacity:.7,offset:.85},{transform:"translate(-50%,-78%) scaleY(1)",opacity:0}],{duration:3600});
+ for(let i=0;i<11;i++){const h=[];for(let j=0;j<10;j++)h.push({transform:`translate(-50%,-100%) scaleY(${.2+Math.random()*.9})`,opacity:.9});
+  fx(A.x+(i-5)*22*s,A.y+84*s,`width:9px;height:${70*s}px;border-radius:5px;background:linear-gradient(${PK},${TQ});box-shadow:0 0 10px ${TQ}`,"",h,{duration:3400,easing:"ease-in-out",delay:200})}
+ if(el){el.style.zIndex=10;el.animate([{transform:"none",filter:"none"},{transform:"scale(1.12) translateY(-10px)",filter:`drop-shadow(0 0 16px ${TQ})`,offset:.12},{transform:"scale(1.1) translateY(-10px)",filter:`drop-shadow(0 0 22px ${PK})`,offset:.85},{transform:"none",filter:"none"}],{duration:3600,easing:"ease-in-out"})}
+ nz(0,.4,.08);
+ /* 3 vagues de notes */
+ for(let w=0;w<3;w++){const d=500+w*900,c=COL[w];
+  setTimeout(()=>{if(!B)return;ring(A,c,260*s,1000,0,6,5);ring(A,c,260*s,1000,150,3,4);tn(520+w*160,0,.35,"sine",.07,900)},d);
+  T.forEach((p,i)=>{for(let k=0;k<3;k++)noteW(A,p,d+i*40+k*70,k?COL[(w+k)%3]:c,34);
+   setTimeout(()=>{glow(p,150*s,c,500);burst(p,7,["♪","♫","✦"],70,600);shk(U[i],10,320)},d+560+i*40)})}
+ await wait(3000);
+ /* final */
+ fx(A.x,A.y,`font-size:${120*s}px;color:#fff;text-shadow:0 0 24px ${TQ},0 0 48px ${PK}`,"♫",[{transform:at(0,0,.3),opacity:1},{transform:at(0,-40,1.4,10),opacity:1,offset:.5},{transform:at(0,-80,2.2),opacity:0}],{duration:900});
+ T.forEach((p,i)=>{ring(p,"#fff",180*s,800,i*30,5,2.2);burst(p,12,["♪","♫","✦","★"],110,900);shk(U[i],16,400)});
+ await wait(900);if(el)el.style.zIndex=""};
 NV.mkWorld=async u=>{
  fx(0,0,`width:100vw;height:100vh;background:linear-gradient(#06142acc,#0a4a55aa 70%,#39e6d455)`,"",[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:3200});
  for(let i=0;i<5;i++)fx(innerWidth*(i+.5)/5,0,`width:70px;height:110vh;margin-left:-35px;transform-origin:50% 0;background:linear-gradient(${i%2?"#ff7ac8":TQ},transparent);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen`,"",
@@ -81,25 +110,43 @@ NV.mkWorld=async u=>{
   [{transform:"translateX(-60vw)"},{transform:"translateX(110vw)"}],{duration:1400});
  await wait(800);live(AL(u)).map(pos).filter(Boolean).forEach(p=>burst(p,10,["♪","★","✦"],55,900));await wait(1200)};
 
-async function beam(u){const b=B,F=live(FO(u));if(!F.length)return;const x=rnd(F),el=uEl(u),A=pos(u),T=pos(x);
+async function beam(u){const b=B,F=live(FO(u));if(!F.length)return;const x=rnd(F),el=uEl(u),A=pos(u),T=pos(x),s=SC();
  let done;const end=wait(10400);
  if(el&&A&&T){
-  const dx=T.x-A.x,dy=T.y-A.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI,O={x:A.x+dx/d*55,y:A.y+dy/d*55};
-  el.style.zIndex=10;el.animate([{transform:"none"},{transform:`translate(${dx*.1}px,${dy*.1}px) scale(1.15)`}],{duration:500,fill:"forwards"});
-  uEl(x)&&uEl(x).animate([{filter:"none"},{filter:`drop-shadow(0 0 14px ${TQ})`},{filter:"none"}],{duration:1400});
-  fx(O.x,O.y,`width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,${TQ} 55%,transparent);box-shadow:0 0 30px ${TQ}`,"",[{transform:at(0,0,0)},{transform:at(0,0,1.5)}],{duration:1400});
-  await wait(1200);done=snd("beam");await wait(200);
-  const len=Math.hypot(T.x-O.x,T.y-O.y);
-  fx(O.x,O.y-35,`width:${len}px;height:70px;border-radius:35px;transform-origin:0 50%;background:linear-gradient(transparent,${TQ} 22%,#fff 50%,${TQ} 78%,transparent);box-shadow:0 0 45px ${TQ}`,"",
-   [{transform:`rotate(${ang}deg) scale(0,.3)`},{transform:`rotate(${ang}deg) scale(1,1.3)`,offset:.06},{transform:`rotate(${ang}deg) scale(1,.9)`,offset:.5},{transform:`rotate(${ang}deg) scale(1,1.25)`,offset:.9},{transform:`rotate(${ang}deg) scale(1,0)`}],{duration:6000});
-  for(let i=0;i<24;i++){await wait(230);if(B!==b){if(done){done.pause();quiet=null;music()}return}const r=Math.random();
-   burst({x:O.x+(T.x-O.x)*r,y:O.y+(T.y-O.y)*r},3,["★","♥","♪"],60,700);burst(T,4,["★","♥","♫"],80,700)}
-  fx(T.x,T.y,`width:240px;height:240px;border-radius:50%;background:radial-gradient(#fff,${TQ} 40%,#ff7ac888 60%,transparent 72%)`,"",[{transform:at(0,0,0),opacity:1},{transform:at(0,0,2.4),opacity:0}],{duration:1800});
-  burst(T,45,["★","♥","♪","✦"],200,1800);
+  const dx=T.x-A.x,dy=T.y-A.y,d=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx)*180/Math.PI,O={x:A.x+dx/d*60,y:A.y+dy/d*60};
+  el.style.zIndex=10;el.animate([{transform:"none",filter:"none"},{transform:`translate(${dx*.08}px,${dy*.08}px) scale(1.18)`,filter:`drop-shadow(0 0 20px ${TQ})`}],{duration:1500,fill:"forwards"});
+  /* écran assombri autour de Miku, cible verrouillée */
+  fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${A.x}px ${A.y}px,#00061a55,#00061ad9 75%)`,"",[{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.93},{opacity:0}],{duration:7600});
+  fx(T.x,T.y,`width:${150*s}px;height:${150*s}px;border-radius:50%;border:3px dashed ${RD};box-shadow:0 0 20px ${RD}`,"",[{transform:at(0,0,2,0),opacity:0},{transform:at(0,0,1,90),opacity:1,offset:.5},{transform:at(0,0,.9,180),opacity:.8}],{duration:1500});
+  /* charge : orbe qui grossit, particules aspirées, anneaux qui se contractent */
+  fx(O.x,O.y,`width:56px;height:56px;border-radius:50%;background:radial-gradient(#fff,${TQ} 50%,transparent);box-shadow:0 0 40px ${TQ}`,"",[{transform:at(0,0,.2),opacity:1},{transform:at(0,0,1.4),offset:.6},{transform:at(0,0,3.4)}],{duration:1500});
+  for(let i=0;i<30;i++){const a=Math.random()*6.28,r=(160+Math.random()*140)*s;
+   fx(O.x,O.y,`width:10px;height:10px;border-radius:50%;background:${i%2?"#fff":i%3?TQ:PK};box-shadow:0 0 10px ${TQ}`,"",[{transform:at(Math.cos(a)*r,Math.sin(a)*r,1),opacity:0},{opacity:1,offset:.3},{transform:at(0,0,.3),opacity:0}],{duration:700+Math.random()*500,delay:i*40})}
+  for(let i=0;i<3;i++)fx(O.x,O.y,`width:${240*s}px;height:${240*s}px;border-radius:50%;border:4px solid ${i?PK:TQ};box-shadow:0 0 24px ${TQ}`,"",[{transform:at(0,0,1.8),opacity:0},{opacity:.9,offset:.3},{transform:at(0,0,.1),opacity:0}],{duration:700,delay:i*380});
+  tn(180,0,1.5,"sawtooth",.05,2000);
+  await wait(1500);done=snd("beam");
+  /* tir : flash blanc, éclat à la bouche du rayon, trois couches de faisceau */
+  fx(0,0,`width:100vw;height:100vh;background:#fff`,"",[{opacity:0},{opacity:.85,offset:.12},{opacity:0}],{duration:500});
+  glow(O,300*s,TQ,700);ring(O,"#fff",200*s,700,0,6,4);
+  await wait(120);
+  const len=Math.hypot(T.x-O.x,T.y-O.y),L=(H,bg,sh,ph)=>{const k=[{transform:`rotate(${ang}deg) scale(0,.2)`}];
+   for(let i=0;i<14;i++)k.push({transform:`rotate(${ang}deg) scale(1,${(i%2?1.25:.85)*(ph||1)})`,offset:.04+i*.065});k.push({transform:`rotate(${ang}deg) scale(1,0)`});
+   fx(O.x,O.y-H/2,`width:${len}px;height:${H}px;border-radius:${H/2}px;transform-origin:0 50%;background:${bg};box-shadow:${sh}`,"",k,{duration:5400})};
+  L(150*s,`linear-gradient(transparent,${TQ}88 25%,${TQ}cc 50%,${TQ}88 75%,transparent)`,`0 0 60px ${TQ}`,1);
+  L(90*s,`linear-gradient(transparent,${PK} 25%,#fff 50%,${PK} 75%,transparent)`,`0 0 40px ${PK}`,1.05);
+  L(34*s,"#fff","0 0 30px #fff",.9);
+  for(let i=0;i<36;i++){await wait(150);if(B!==b){if(done){done.pause();quiet=null;music()}return}const r=Math.random();
+   burst({x:O.x+(T.x-O.x)*r,y:O.y+(T.y-O.y)*r},3,["★","♥","♪"],70,700);
+   if(i%3==0){ring(T,i%2?PK:TQ,260*s,800,0,5,3);glow(T,220*s,i%2?PK:TQ,500);burst(T,6,["★","♥","♫"],110,800)}
+   if(i%4==0){shk(x,14,360);glow(O,120*s,TQ,300)}}
+  /* explosion finale */
+  fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${T.x}px ${T.y}px,#fff,${TQ}88 50%,transparent 85%)`,"",[{opacity:0},{opacity:1,offset:.1},{opacity:0}],{duration:900});
+  glow(T,520*s,"#fff",1500);[300,520,760].forEach((z,i)=>ring(T,i%2?PK:TQ,z*s,1200,i*130,6,3));
+  burst(T,60,["★","♥","♪","✦","♫"],300,2000);shk(x,30,700);
  }else done=snd("beam");
  if(B!==b)return;
  [...b.P,...b.E].forEach(z=>{z.fx="";z.va=z.vs=""});
- const n=hit(u,x,{k:3,t:"s",nm:"Miku Miku Beam",pw:P(300)});lg(`💠 ${u.n} → Miku Miku Beam sur ${x.n} (−${n})`);
+ const n=hit(u,x,{k:3,t:"s",nm:"Miku Miku Beam",pw:P(220)});lg(`💠 ${u.n} → Miku Miku Beam sur ${x.n} (−${n})`);
  addB(u,"spa",1.1,4);chkOver();rb();
  if(window.TETOFOLLOW){TETOFOLLOW(u,x);await kzChain();if(B!==b)return}
  await end;const e=uEl(u);if(e){e.getAnimations().forEach(a=>a.cancel());e.style.zIndex=""}}
@@ -108,12 +155,12 @@ async function beam(u){const b=B,F=live(FO(u));if(!F.length)return;const x=rnd(F
 const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u.mv[k];
  if(mv&&mv.mk=="world"){b.ht=new Set();u.ch=0;sfx("ult");const A=live(AL(u));
-  A.forEach(x=>{const g=Math.round(x.mh*.25);x.shd=(x.shd||0)+g;x.mkS=g;x.mkST=2;addB(x,"spd",1.3,2);x.pdg=2;x.pdv=Math.max(x.pdv||0,.25);x.fx="🛡️ "+g});
+  A.forEach(x=>{const g=Math.round(x.mh*.15);x.shd=(x.shd||0)+g;x.mkS=g;x.mkST=2;addB(x,"spd",1.2,2);x.pdg=2;x.pdv=Math.max(x.pdv||0,.15);x.fx="🛡️ "+g});
   addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkTheme="world";music();
-  lg(`🎤 ${u.n} → World Is Mine : bouclier 25 %, vitesse +30 % et esquive 25 % (2 tours)`);return}
+  lg(`🎤 ${u.n} → World Is Mine : bouclier 15 %, vitesse +20 % et esquive 15 % (2 tours)`);return}
  const r=_da(u,k,t);
  if(isMiku(u)){addB(u,"spa",1.1,4);
-  if(mv&&mv.mk=="concert")live(AL(u)).forEach(x=>{addB(x,"atk",1.25,2);addB(x,"spa",1.25,2);x.fx="ATK +25 %"})}
+  if(mv&&mv.mk=="concert")live(AL(u)).forEach(x=>{addB(x,"atk",1.15,2);addB(x,"spa",1.15,2);x.fx="ATK +15 %"})}
  if(u.n=="Kasane Teto"&&b.mkT>0&&mv&&!mv.duo&&!mv.sup&&!mv.self){
   const m=live(AL(u)).find(isMiku),F=live(FO(u));
   if(m&&F.length&&!(m.imm>0))(b.fr=b.fr||[]).push({u:m,k:3,t:t&&t.hp>0&&t.side!=u.side?t:rnd(F),txt:`${m.n} rejoint ${u.n} !`,mvx:{...m.mv[0],k:3,duo:1}})}
@@ -127,12 +174,27 @@ duoCheck=async function(b){await _dc.apply(this,arguments);
  if(u.mkc>=3){u.mkc=0;await beam(u)}
  else{u.mkc++;u.fx="🎵 "+u.mkc+"/3";snd(["one","two","three"][u.mkc-1]);lg(`🎵 ${u.n} : charge de mélodie ${u.mkc}/3`);rb()}};
 
+/* ---------- Intro du terrain Mesmerizer (début de combat) ---------- */
+function mzIntro(m,t){const pm=pos(m),pt=pos(t);if(!pm||!pt)return false;const mid={x:(pm.x+pt.x)/2,y:(pm.y+pt.y)/2},s=SC();
+ fx(0,0,`width:100vw;height:100vh;background:linear-gradient(105deg,#0a4a55cc,#0a0a24dd 50%,#7a0a2acc)`,"",[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:3200});
+ [[pm,TQ,0],[pt,RD,1]].forEach(([p,c,i])=>{
+  fx(p.x,0,`width:90px;height:110vh;margin-left:-45px;background:linear-gradient(${c},transparent);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);mix-blend-mode:screen`,"",[{opacity:0},{opacity:.9,offset:.3},{opacity:0}],{duration:2400});
+  ring(p,c,160*s,1200,300,5,4);ring(p,c,160*s,1200,700,5,4);
+  for(let k=0;k<10;k++){const a=k/10*6.28;
+   fx(p.x,p.y,`font-size:26px;color:${c};text-shadow:0 0 10px ${c}`,i?"▼":rnd(["♪","♫"]),[{transform:at(0,0,.4,0),opacity:0},{transform:at(Math.cos(a)*70,Math.sin(a)*70-20,1,a*30),opacity:1,offset:.3},{transform:at(mid.x-p.x,mid.y-p.y,.6,360),opacity:0}],{duration:1300,delay:500+k*60})}});
+ [m,t].forEach((z,i)=>{const e=uEl(z);if(e)e.animate([{filter:"none"},{filter:`drop-shadow(0 0 18px ${i?RD:TQ}) brightness(1.3)`,offset:.4},{filter:"none"}],{duration:2400})});
+ setTimeout(()=>{glow(mid,300*s,"#fff",900);ring(mid,"#fff",200*s,1000,0,6,6);ring(mid,TQ,200*s,1100,120,4,7);ring(mid,RD,200*s,1100,240,4,8);burst(mid,26,["♪","★","✦","♫"],240,1400)},1700);
+ fx(innerWidth/2,innerHeight*.28,`font-size:min(11vw,${64*s}px);font-weight:900;letter-spacing:.14em;color:#fff;white-space:nowrap;text-shadow:0 0 12px ${TQ},0 0 28px ${RD}`,"MESMERIZER",
+  [{transform:at(0,0,.5,0),opacity:0},{transform:at(0,0,1.05,0),opacity:1,offset:.25},{transform:at(0,0,1,0),opacity:1,offset:.8},{transform:at(0,10,1,0),opacity:0}],{duration:2200,delay:1400});
+ tn(300,0,1.2,"sine",.05,1200);return true}
+
 /* ---------- Terrain joint et durées ---------- */
 const _ki=kzInit;
 kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;
  for(const A of[b.P,b.E]){const m=A.find(isMiku),t=A.find(z=>z.n=="Kasane Teto");if(!m||!t)continue;
-  b.mkT=4;A.forEach(x=>STK.forEach(q=>addB(x,q,1.2,4)));m.artO="mkMz";t.artO="ttMz";
-  lg("🌀 Terrain joint Mesmerizer : stats de l’équipe +20 % (4 tours)")}};
+  b.mkT=4;A.forEach(x=>STK.forEach(q=>addB(x,q,1.1,4)));m.artO="mkMz";t.artO="ttMz";
+  lg("🌀 Terrain joint Mesmerizer : stats de l’équipe +10 % (4 tours)");
+  const go=n=>{if(B!==b||b.over)return;if(!mzIntro(m,t)&&n<12)setTimeout(()=>go(n+1),250)};setTimeout(()=>go(0),600)}};
 const _kt=kzTick;
 kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b)return;
  for(const x of[...b.P,...b.E])if(x.mkST>0&&!--x.mkST){x.shd=Math.max(0,(x.shd||0)-x.mkS);x.mkS=0}
