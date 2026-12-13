@@ -1,4 +1,4 @@
-/* Booster Permanent — cartes UR supplémentaires (Namek Saga, Enies Lobby, Soul Society, Kenpachi).
+/* Booster Permanent — cartes supplémentaires : UR (Namek Saga, Enies Lobby, Soul Society, Kenpachi) et SSR (Ginyu, Goku & Piccolo, Vegeta Saiyan Saga, Renji, Tosen, Komamura, Mayuri, Yoruichi, Kakashi, Gaara PTS).
    Chargé juste après booster-permanent.js (voir FILES dans js/accounts/accounts.js).
    [rareté, nom, code image, emoji, attaque, PV, emoji shiny]
    image normale = assets/images/perm<code>.webp · image shiny = assets/images/perm<code>s.webp (format 3:4)
@@ -14,7 +14,18 @@ const CARDS=[
 ["UR","Zoro (Enies Lobby)","Zo","⚔️",8,8,"🌀"],
 ["UR","Sanji (Enies Lobby)","Sn","🚬",8,8,"🔥"],
 ["UR","Ichigo (Soul Society)","Ic","🗡️",8,8,"🌙"],
-["UR","Zaraki Kenpachi","Kz","💀",8,8,"🩸"]
+["UR","Zaraki Kenpachi","Kz","💀",8,8,"🩸"],
+/* SSR */
+["SSR","Ginyu","Gi","🦎",6,6,"💜"],
+["SSR","Goku et Piccolo","Gp","🤝",6,6,"💚"],
+["SSR","Vegeta (Saiyan Saga)","Vs","🧬",6,6,"🌟"],
+["SSR","Renji Abarai","Rn","🐍",6,6,"🦴"],
+["SSR","Tosen Kaname","To","🌙",6,6,"⚖️"],
+["SSR","Komamura","Km","🐺",6,6,"🩸"],
+["SSR","Mayuri","My","🧪",6,6,"☠️"],
+["SSR","Yoruichi","Yo","🐈‍⬛",6,6,"⚡"],
+["SSR","Kakashi","Ka","⚡",6,6,"👁️"],
+["SSR","Gaara (PTS)","Ga","🏜️",6,6,"🌪️"]
 ];
 let css="";
 CARDS.forEach(([r,n,k,e,a,h,s])=>{
