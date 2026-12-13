@@ -15,7 +15,37 @@
 <link rel="stylesheet" href="css/dungeon.css">
 <link rel="stylesheet" href="css/desktop.css">
 <link rel="stylesheet" href="css/background.css">
-</head><body><div id="w"></div>
+<style>
+#sgload{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 30%,#3a1d5c,#150d36 70%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .55s ease,visibility .55s;padding:20px;box-sizing:border-box;text-align:center}
+#sgload.off{opacity:0;visibility:hidden;pointer-events:none}
+#sgload .ll{font-size:clamp(30px,8vw,44px);font-weight:900;letter-spacing:.04em;text-shadow:0 0 22px #ff6fa8,0 3px 0 #0006}
+#sgload .ll small{display:block;font-size:13px;font-weight:600;letter-spacing:.3em;opacity:.7;margin-top:4px;text-transform:uppercase}
+#sgload .lf{position:relative;width:86px;height:86px;animation:sgls 6s linear infinite}
+#sgload .lf i{position:absolute;left:50%;top:50%;width:26px;height:34px;margin:-30px 0 0 -13px;border-radius:100% 0 100% 0;background:linear-gradient(135deg,#ffc2dc,#ff6fa8);transform-origin:50% 30px;box-shadow:0 0 10px #ff6fa8aa;animation:sglp 1.6s ease-in-out infinite}
+#sgload .lf i:nth-child(1){transform:rotate(0deg)}#sgload .lf i:nth-child(2){transform:rotate(72deg);animation-delay:.1s}#sgload .lf i:nth-child(3){transform:rotate(144deg);animation-delay:.2s}#sgload .lf i:nth-child(4){transform:rotate(216deg);animation-delay:.3s}#sgload .lf i:nth-child(5){transform:rotate(288deg);animation-delay:.4s}
+#sgload .lf b{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ffe27a;box-shadow:0 0 14px #ffd34a}
+@keyframes sgls{to{transform:rotate(360deg)}}
+@keyframes sglp{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35);box-shadow:0 0 18px #ff9cc6}}
+#sgload .lb{width:min(300px,72vw);height:8px;border-radius:6px;background:#ffffff22;overflow:hidden}
+#sgload .lb i{display:block;height:100%;width:6%;border-radius:6px;background:linear-gradient(90deg,#ff6fa8,#ffd34a,#6fd3ff);background-size:200% 100%;transition:width .35s ease;animation:sglb 1.4s linear infinite}
+@keyframes sglb{to{background-position:-200% 0}}
+#sgload .lt{font-size:13px;opacity:.75;min-height:18px;max-width:320px}
+@media(prefers-reduced-motion:reduce){#sgload .lf,#sgload .lf i,#sgload .lb i{animation:none}}
+</style>
+</head><body><div id="sgload"><div class="ll">🌸 Sakura Gacha<small>Chargement</small></div><div class="lf"><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="lb"><i id="sglb"></i></div><div class="lt" id="sglt">Préparation du jeu…</div></div>
+<script>
+/* Écran de chargement : visible dès le 1er affichage ; accounts.js appelle SGLoad.set(progression, texte) pendant le chargement des fichiers du jeu puis SGLoad.done().
+   Il s'efface tout seul (au plus tard 25 s) pour ne jamais bloquer le jeu. */
+(function(){var e=document.getElementById("sgload"),b=document.getElementById("sglb"),t=document.getElementById("sglt"),t0=Date.now(),tips=["Astuce : re-clique sur une attaque pour la désélectionner.","Astuce : touche une carte en combat pour voir ses passifs.","Astuce : les boosters ont des garanties SSR+ et UR.","Astuce : sauvegarde ta progression avec le bouton 💾."],n=0,off=0,to=0;
+ function tip(){if(t&&!off&&!window.__sgl_txt)t.textContent=tips[n++%tips.length]}
+ var iv=setInterval(tip,2600);
+ function hide(){if(off)return;off=1;clearInterval(iv);clearTimeout(to);if(e){e.classList.add("off")}}
+ window.SGLoad={show:function(){if(!e)return;off=0;t0=Date.now();window.__sgl_txt=0;iv=setInterval(tip,2600);e.classList.remove("off");if(b)b.style.width="6%"},
+  set:function(p,x){if(off)return;if(b)b.style.width=Math.max(6,Math.min(100,p*100))+"%";if(x&&t){t.textContent=x;window.__sgl_txt=1}},
+  done:function(minMs){var w=Math.max(0,(minMs==null?900:minMs)-(Date.now()-t0));if(b)b.style.width="100%";setTimeout(hide,w)}};
+ to=setTimeout(function(){hide()},25000)})();
+</script>
+<div id="w"></div>
 <!-- js/accounts/accounts.js affiche l'écran de connexion, puis charge le jeu dans l'ordre de la liste FILES (dans ce même fichier).
      js/accounts/accounts-ui.js charge ensuite profile, rules et les invocations ; js/ui/skins.js charge les icônes d'objets, boosters, quêtes et récompenses shiny.
      Organisation des dossiers : voir README.md. -->

@@ -16,7 +16,7 @@ js/
   summons/            Écrans d'invocation spéciaux (Frieren, Beru, Megumin, Sung Jin Woo)
   modes/              Modes de jeu : dungeon*, raid, tower100, freecombat, leiheng (boss), daily, quests
   items/              Objets et boosters : booster-permanent, boosterbase, items2, itemicons, shiny-rewards
-  ui/                 Interface : combat-ui, combatmenu, cardmenu, filters, presets, skins, icons, music, sfx-combat (sons de combat synthétisés), transform-view (bouton Transformation : passifs de la forme transformée), background (fond animé : lueurs, étoiles, pétales ; css/background.css)
+  ui/                 Interface : combat-ui, combatmenu, cardmenu, filters, presets, skins, icons, music, sfx-combat (sons de combat synthétisés), transform-view (bouton Transformation : passifs de la forme transformée), background (fond animé : lueurs, étoiles, pétales ; css/background.css); écran de chargement dans index.html (SGLoad)
 ```
 
 ## Ajouter ou déplacer un fichier JavaScript
