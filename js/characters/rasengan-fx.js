@@ -190,6 +190,8 @@ NV.rasengan=async function(u,v){
    requestAnimationFrame(frame)}
   requestAnimationFrame(frame)});
 
+ /* son d’ultime (fichier fourni) : pendant la charge uniquement, coupé en fondu à la fin de la charge */
+ try{window.SFXC&&SFXC.clip("assets/audio/rasengan.mp3",T.D0+.1,.3,.9)}catch(e){}
  /* ---------- sons : chakra qui tourbillonne, course, impact, vortex ---------- */
  for(let i=0;i<N(40);i++){const t1=T.D0*Math.pow(Math.random(),.6),f1=R(300,900)+(t1/T.D0)*1400;tone(f1,t1,R(.05,.12),"sine",.012+.03*(t1/T.D0),f1*R(1.1,1.6))}
  tone(120,0,T.D0,"sawtooth",.03,900);for(let i=0;i<10;i++)noise(R(.1,T.D0),R(.06,.14),.04+.05*Math.random());

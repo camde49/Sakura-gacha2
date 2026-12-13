@@ -173,5 +173,15 @@ sfx=function(k,fk,sh){
  }catch(e){}
  return _sfx.apply(this,arguments)};
 
-window.SFXC={S,cat,pf,play:(u,mv)=>{const c=cat(u,mv||{});cast(c,pf(u),1,false);setTimeout(()=>impact(c,pf(u),1,false),350)}};
+/* extrait audio (fichier mp3) joué pendant la charge d’un ultime puis coupé en fondu : clip(src, durée en s avant la coupure, fondu en s, volume) */
+const CL={};
+function clip(src,dur,fade,vol){try{if(mute)return;
+ if(!CL[src]){const x=new Audio(src);x.preload="auto";CL[src]=x}
+ const a=CL[src].cloneNode(true),v0=Math.min(1,(vol==null?.9:vol)*FXV);a.volume=v0;a.currentTime=0;
+ const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
+ const f=Math.max(.05,fade||.25);let on=1;
+ const stop=()=>{if(!on)return;on=0;try{a.pause();a.src=""}catch(e){}};
+ setTimeout(()=>{const t0=performance.now(),st=()=>{if(!on)return;const p=(performance.now()-t0)/(f*1000);if(p>=1)return stop();a.volume=Math.max(0,v0*(1-p));requestAnimationFrame(st)};st()},Math.max(0,(dur-f))*1000);
+ setTimeout(stop,dur*1000+200);return stop}catch(e){}}
+window.SFXC={clip,S,cat,pf,play:(u,mv)=>{const c=cat(u,mv||{});cast(c,pf(u),1,false);setTimeout(()=>impact(c,pf(u),1,false),350)}};
 })();

@@ -167,6 +167,8 @@ NV.chidori=async function(u,v){
    requestAnimationFrame(frame)}
   requestAnimationFrame(frame)});
 
+ /* son d’ultime (fichier fourni) : pendant la charge uniquement, coupé en fondu à la fin de la charge */
+ try{window.SFXC&&SFXC.clip("assets/audio/chidori.mp3",T.D0+.1,.3,.9)}catch(e){}
  /* ---------- sons : cris d'oiseaux de plus en plus nombreux, course, impact, crépitements ---------- */
  for(let i=0;i<N(70);i++){const t1=T.D0*Math.pow(Math.random(),.55),f1=R(2400,5200);tone(f1,t1,R(.04,.09),"sine",.012+.03*(t1/T.D0),f1*R(1.4,2.2))}
  for(let i=0;i<14;i++)noise(R(.1,T.D0),R(.05,.12),.04+.05*Math.random());
