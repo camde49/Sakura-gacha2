@@ -68,7 +68,17 @@ const BANS=[
  {id:"pb-db-saiyans",n:"Face-à-face de Saiyans",r:"SR",p:800},
  {id:"pb-db-namek",n:"Planète Namek",r:"R",p:400},
  {id:"pb-db-boules",n:"Dragon Balls sur la ville",r:"R",p:400},
- {id:"pb-db-freezer",n:"Freezer face au Super Saiyan",r:"UR",p:3000}];
+ {id:"pb-db-freezer",n:"Freezer face au Super Saiyan",r:"UR",p:3000},
+ /* Dragon Ball (suite) et Bleach */
+ {id:"pb-db-bande",n:"La bande de Goku",r:"SSR",p:1500},
+ {id:"pb-db-goku",n:"Goku sur fond orange",r:"SR",p:800},
+ {id:"pb-bl-capitaines",n:"Réunion des capitaines",r:"SSR",p:1500},
+ {id:"pb-bl-ichigo-assis",n:"Ichigo dans la poussière",r:"SR",p:800},
+ {id:"pb-bl-ichigo-cape",n:"Cape déchirée",r:"SSR",p:1500},
+ {id:"pb-bl-gotei",n:"Les treize divisions",r:"SSR",p:1500},
+ {id:"pb-bl-equipe",n:"Les compagnons d’Ichigo",r:"SR",p:800},
+ {id:"pb-bl-jaune",n:"Bleach pop",r:"R",p:400},
+ {id:"pb-bl-rukia",n:"Rukia sous la lune",r:"SR",p:800}];
 /* Bannières à débloquer avec des succès (jamais vendues au shop) : voir quests.js (cu:"id"). */
 const REW=[
  {id:"pb-ac-bande",n:"Toute la bande",r:"LR"},
