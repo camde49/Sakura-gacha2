@@ -16,7 +16,7 @@ js/
   summons/            Écrans d'invocation spéciaux (Frieren, Beru, Megumin, Sung Jin Woo)
   modes/              Modes de jeu : dungeon*, raid, tower100, freecombat, leiheng (boss), daily, quests
   items/              Objets et boosters : booster-permanent, boosterbase, items2, itemicons, shiny-rewards
-  ui/                 Interface : combat-ui, combatmenu, cardmenu, filters, presets, skins, icons, music
+  ui/                 Interface : combat-ui, combatmenu, cardmenu, filters, presets, skins, icons, music, sfx-combat (sons de combat synthétisés)
 ```
 
 ## Ajouter ou déplacer un fichier JavaScript
