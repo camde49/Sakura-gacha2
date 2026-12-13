@@ -26,19 +26,28 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
  return u};
 
 /* ---------- Sons et musique ---------- */
-const snd=n=>{if(mute)return;const a=new Audio(DIR+n+".mp3");a.volume=.8;a.play().catch(()=>{});return a};
+const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
 const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio("assets/audio/teto/ochame.mp3")};
-Object.values(theme).forEach(a=>{a.loop=true;a.preload="none"});
+Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
-let cur=null;
-HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!cur}return _play.apply(this,arguments)};
+let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
+HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!(cur||quiet)}return _play.apply(this,arguments)};
 function music(){const b=B;let w=null;
  if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkTheme||null;
- if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=.4*(window.MUV?MUV()*2:1)}}
- if(w&&theme[w].paused)theme[w].play().catch(()=>{});
- game.forEach(a=>{a.muted=!!w})}
+ if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
+ if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0;theme[w].volume=.5}}
+ if(w){theme[w].muted=!!quiet;if(theme[w].paused)theme[w].play().catch(()=>{})}
+ game.forEach(a=>{a.muted=!!(w||quiet)})}
+function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=1;a.muted=false;quiet=a;
+ a.onended=a.onerror=()=>{if(quiet===a)quiet=null;music()};music();
+ a.play().catch(()=>{quiet=null;music()});return a}
+/* iPhone / Safari : chaque son doit être « débloqué » par un premier toucher */
+const unlock=()=>{removeEventListener("pointerdown",unlock,true);
+ [...Object.values(sounds),...Object.values(theme)].forEach(a=>{if(!a.paused)return;a.muted=true;const p=a.play();
+  if(p)p.then(()=>{if(a!==quiet&&a!==theme[cur]){a.pause();a.currentTime=0}a.muted=false}).catch(()=>{a.muted=false})})};
+addEventListener("pointerdown",unlock,true);
 const _r=render;render=function(){const r=_r.apply(this,arguments);try{music()}catch(e){console.error(e)}return r};
-setInterval(()=>{if(cur)music()},500);
+setInterval(()=>{if(cur||quiet)music()},300);
 
 /* ---------- Animations ---------- */
 const css=document.createElement("style");
@@ -81,7 +90,7 @@ async function beam(u){const b=B,F=live(FO(u));if(!F.length)return;const x=rnd(F
   const len=Math.hypot(T.x-O.x,T.y-O.y);
   fx(O.x,O.y-35,`width:${len}px;height:70px;border-radius:35px;transform-origin:0 50%;background:linear-gradient(transparent,${TQ} 22%,#fff 50%,${TQ} 78%,transparent);box-shadow:0 0 45px ${TQ}`,"",
    [{transform:`rotate(${ang}deg) scale(0,.3)`},{transform:`rotate(${ang}deg) scale(1,1.3)`,offset:.06},{transform:`rotate(${ang}deg) scale(1,.9)`,offset:.5},{transform:`rotate(${ang}deg) scale(1,1.25)`,offset:.9},{transform:`rotate(${ang}deg) scale(1,0)`}],{duration:6000});
-  for(let i=0;i<24;i++){await wait(230);if(B!==b)return done&&done.pause();const r=Math.random();
+  for(let i=0;i<24;i++){await wait(230);if(B!==b){if(done){done.pause();quiet=null;music()}return}const r=Math.random();
    burst({x:O.x+(T.x-O.x)*r,y:O.y+(T.y-O.y)*r},3,["★","♥","♪"],60,700);burst(T,4,["★","♥","♫"],80,700)}
   fx(T.x,T.y,`width:240px;height:240px;border-radius:50%;background:radial-gradient(#fff,${TQ} 40%,#ff7ac888 60%,transparent 72%)`,"",[{transform:at(0,0,0),opacity:1},{transform:at(0,0,2.4),opacity:0}],{duration:1800});
   burst(T,45,["★","♥","♪","✦"],200,1800);
