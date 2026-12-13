@@ -9,6 +9,8 @@
                     Exception : le boss Lei Heng joue battle-leiheng.mp3 ; un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
                     Autre exception : si le BOSS du combat (l'ennemi marqué 👑 boss : tours, donjon…) est Frieren, Fern,
                     Sung Jin Woo ou Megumin, sa musique de boss joue à la place du tirage au hasard (voir BOSSM).
+                    Sasuke : « Avenger » (boss-avenger.mp3) quand il est le boss ennemi, et dès qu'un Sasuke (allié ou ennemi)
+                    passe en CM2, jusqu'à la fin du combat (passe alors avant toutes les autres musiques de combat).
                     Les musiques « propres » (Lei Heng, raid) passent avant celles de BOSSM.
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
                     Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
@@ -17,15 +19,16 @@
  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
-  "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3"};
+  "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3",
+  "boss-avenger":"assets/music/boss-avenger.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
  BATTLE.forEach(n=>{SRC[n]="assets/music/"+n+".mp3"});
  /* musique du combat selon le raid (id du raid → clé de SRC). Un raid absent d'ici utilise la musique de combat aléatoire. */
  const RAIDM={spiegel:"raid-spiegel"};
  /* musique de boss selon le nom de la carte qui est le BOSS du combat (nom de carte → clé de SRC).
-    Frieren et Fern : Zoltraak · Sung Jin Woo : Dark Aria · Megumin : Explosion */
- const BOSSM={"Frieren":"boss-zoltraak","Fern":"boss-zoltraak","Sung Jin Woo":"boss-dark-aria","Megumin":"boss-explosion"};
+    Frieren et Fern : Zoltraak · Sung Jin Woo : Dark Aria · Megumin : Explosion · Sasuke : Avenger (joue aussi dès qu'un Sasuke passe en marque maudite niv. 2) */
+ const BOSSM={"Frieren":"boss-zoltraak","Fern":"boss-zoltraak","Sung Jin Woo":"boss-dark-aria","Megumin":"boss-explosion","Sasuke Uchiha":"boss-avenger"};
  let fB=null,fK=null; // combat en cours (objet B) et musique tirée pour lui
  const FADE=600; // durée du fondu (ms)
  let MV=.5;try{const x=parseFloat(localStorage.getItem("sg-mu"));if(x>=0&&x<=1)MV=x}catch(e){} // curseur Musique (0 à 1), 50 % par défaut
@@ -38,6 +41,8 @@
    let fight=false,tw=false,rd=false,dj=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid";dj=BT=="dungeon"}catch(e){}
    if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
+    let av=false;try{if([].concat(B.P||[],B.E||[]).some(u=>u&&u.n=="Sasuke Uchiha"&&u.cm2))B.avg=1;av=!!B.avg}catch(e){}
+    if(av)return "boss-avenger";               // Sasuke en CM2 : « Avenger » jusqu'à la fin du combat
     if(rk)return rk;                           // combat de raid : musique du raid
     if(B.lhSel||window.LHPRE)return "free";                  // boss Lei Heng : écran de choix d'équipe → musique du menu
     if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique (leiheng.js)
