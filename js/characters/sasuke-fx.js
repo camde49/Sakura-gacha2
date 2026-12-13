@@ -82,7 +82,8 @@ if(typeof doAct=="function"){
 const SHG_STATS=1.2,SHG_SPD=1.3,SHG_CRIT=.2,SHG_DODGE=.2,SHG_CHAIN=.2,SHG_ROUND=3,         /* Sharingan */
  CM_HP=.4,CM_STATS=1.4,CM2_STATS=1.35,NAR_STATS=1.5,SHU_PCT=125,LION_PCT=160,               /* Marque maudite, Naruto, shuriken, danse du lion */
  V_SHG="assets/video/sharingan.mp4",V_CM2="assets/video/cursed-mark.mp4",IMG_SHU="assets/images/sasuke-shuriken.jpg",
- ART1="sasukeCm1",ART2="sasukeCm2",                                                         /* classes d'illustration (voir CSS ci-dessous) */
+ ART1="sasukeCm1",ART2="sasukeCm2",ART1S="sasukeCm1S",ART2S="sasukeCm2S",   /* S = version shiny */
+                                                          /* classes d'illustration (voir CSS ci-dessous) */
  DRILL_PCT=180,DRILL_PEN=.2,DRILL_NAME="Perceuse maudite",
  ARM_PCT=.15,ARM_BOSS=200,ARM_ATK=.7,ARM_NAME="Bras brisé",BK_PCT=220,BK_NAME="Chidori noir",LAMENT_NAME="Chidori Lament",       /* réactions à une esquive : marque maudite niv. 1 et niv. 2 */                                  /* base en marque maudite niveau 2 */
  CM_HUE=38,                                                                                 /* teinte violette du Chidori en marque maudite (0 = bleu d'origine) */
@@ -97,10 +98,12 @@ const isS=u=>!!(u&&u.n==NAME&&!u.isCl&&u.mv&&u.mv[4]&&u.mv[4].fa=="shg");
 const narutoFoe=u=>typeof B!="undefined"&&!!B&&FOe(u).some(x=>x&&x.n=="Naruto Uzumaki");
 const pc=x=>Math.round(x*100);
 
-/* illustrations : sasuke-cm1.jpg (sous 40 % de PV) et sasuke-cm2.jpg (transformation) dans assets/images/ */
+/* illustrations : sasuke-cm1.jpg (sous 40 % de PV) et sasuke-cm2.jpg (transformation) dans assets/images/ ; versions shiny animées : sasuke-cm1-shiny.webp et sasuke-cm2-shiny.webp */
 const cssA=document.createElement("style");
 cssA.textContent=`.${ART1}{background-image:url(assets/images/sasuke-cm1.jpg);background-size:cover;background-position:center}
-.${ART2}{background-image:url(assets/images/sasuke-cm2.jpg);background-size:cover;background-position:center}`;
+.${ART2}{background-image:url(assets/images/sasuke-cm2.jpg);background-size:cover;background-position:center}
+.${ART1S}{background-image:url(assets/images/sasuke-cm1-shiny.webp);background-size:cover;background-position:70% center}
+.${ART2S}{background-image:url(assets/images/sasuke-cm2-shiny.webp);background-size:cover;background-position:35% center}`;
 document.head.appendChild(cssA);
 const shuImg=new Image();shuImg.src=IMG_SHU;
 
@@ -146,12 +149,12 @@ async function extraTurn(u){const b=B;if(!b||b.over||!u||u.hp<=0||u.imm>0)return
 
 /* ---- Marque maudite (passif sous 40 % de PV) ---- */
 function checkCm(d){if(!isS(d)||d.cmk||d.hp<=0||d.hp>=d.mh*CM_HP)return;
- d.cmk=1;d.cmS=!!d.shg;permAll(d,CM_STATS);d.artO=ART1;d.fx="+"+pc(CM_STATS-1)+" %";
+ d.cmk=1;d.cmS=!!d.shg;permAll(d,CM_STATS);d.artO=d.sh?ART1S:ART1;d.fx="+"+pc(CM_STATS-1)+" %";
  lg("🔥 "+d.n+" passe sous "+pc(CM_HP)+" % de PV : la marque maudite s’active, toutes ses stats +"+pc(CM_STATS-1)+" %");
  Q({fn:()=>cmFx(d)});
  if(d.cmS)Q({fn:()=>extraTurn(d)})}                              /* en Sharingan : tour supplémentaire immédiat, quelle que soit sa vitesse */
 /* ---- Marque maudite niveau 2 (transformation) ---- */
-function doCm2(u){u.cm2=1;permAll(u,CM2_STATS);u.artO=ART2;u.fx="+"+pc(CM2_STATS-1)+" %";
+function doCm2(u){u.cm2=1;permAll(u,CM2_STATS);u.artO=u.sh?ART2S:ART2;u.fx="+"+pc(CM2_STATS-1)+" %";
  u.mv[0]={...u.mv[0],nm:DRILL_NAME,t:"p",pw:Math.round(DRILL_PCT*.6),pen:DRILL_PEN,aoe:0,vfx:"drill",pre:1,ds:"Inflige "+DRILL_PCT+" % de son Attaque à 1 ennemi et ignore "+pc(DRILL_PEN)+" % de sa défense (il s’élève dans les airs, fonce à toute vitesse puis tourne sur lui comme une perceuse)"};
  delete u.mv[0].hits;delete u.mv[0].two;
  if(u.mv[2])u.mv[2]={...u.mv[2],nm:LAMENT_NAME,vfx:"lament"};              /* ultime : Chidori Lament (même effet que le Chidori) */
