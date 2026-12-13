@@ -32,10 +32,15 @@ const CARDS=[
 ["LR","Sasuke Uchiha","Ss","⚡",10,10,"👁️"],
 ["LR","Byakuya Kuchiki","By","🌸",10,10,"⚔️"],
 ["LR","Rob Lucci","Lu","🕊️",10,10,"🐆"],
-["LR","Frieza","Fz","👾",10,10,"✨"],
+["LR","Freezer","Fz","👾",10,10,"✨"],
 ["SEC","Hatsune Miku","Mk","🎤",12,12,"💙"],
 ["SEC","Kasane Teto","Tt","🥖",12,12,"🎶"]
 ];
+/* Migration : la carte « Frieza » est devenue « Freezer » (les passifs du booster cherchent ce nom) */
+try{if(typeof S!="undefined"&&S){
+ if(S.col&&S.col.Frieza!=null){S.col.Freezer=(S.col.Freezer||0)+S.col.Frieza;delete S.col.Frieza}
+ if(S.lv&&S.lv.Frieza&&!S.lv.Freezer){S.lv.Freezer=S.lv.Frieza;delete S.lv.Frieza}
+ for(const k of["team","cards"])if(Array.isArray(S[k]))S[k].forEach(c=>{if(c&&c.n=="Frieza")c.n="Freezer"})}}catch(e){}
 let css="";
 CARDS.forEach(([r,n,k,e,a,h,s])=>{
  if(POOL.some(c=>c.n==n))return;

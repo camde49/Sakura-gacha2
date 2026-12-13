@@ -236,10 +236,16 @@ window.PFX={
   setTimeout(()=>end(),25000);   /* sécurité */
   try{snd(500,.3,"triangle",.07,1200)}catch(e){}
   const t1=tr(true);await wait(330);document.body.appendChild(W);W.style.opacity=1;
+  /* mobile : plein écran + passage en paysage (si le navigateur refuse, la vidéo est tournée de 90°) */
+  const fsEl=document.documentElement;let rotated=false,wasFs=false;
+  try{if(!document.fullscreenElement&&fsEl.requestFullscreen){await fsEl.requestFullscreen();wasFs=true}}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape")}catch(e){}
+  await wait(120);
+  if(innerHeight>innerWidth){rotated=true;W.style.cssText+=";inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)"}
   let ok=true;try{await v.play()}catch(e){try{v.muted=true;await v.play()}catch(e2){ok=false}}
   if(!ok)end();
   await t1;await done;
-  const t2=tr(false);await wait(330);try{v.pause()}catch(e){}W.remove();await t2;await wait(80)},
+  const t2=tr(false);await wait(330);try{v.pause()}catch(e){}W.remove();try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{if(wasFs&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}await t2;await wait(80)},
  wish:async(u,i,t)=>{const U=pt(u);const names={1:"Ressuscite mon camarade !",2:"Rends mon camarade plus puissant !",3:"Je veux survivre !",4:"Je veux progresser plus vite !",5:"Je veux la richesse !",6:"Redonne-lui tout son ki !"};
   banner(names[i],"#ffd34a");flash("#ffd34a",.4);snd(660,.6,"sine",.06,1320);
   if(i==1&&t){const T=pt(t);if(T){pillar(T,"#ffd34a",100,200,900);circle(T,"#ffd34a",190,900);plus(T,"#ffd34a",12,1)}}

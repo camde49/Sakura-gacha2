@@ -75,7 +75,7 @@ const SD={
  "Haruno Sakura (PTS)":{mh:80,atk:60,spa:60,def:45,sdf:45,spd:65,nd:110},
  "Ino Yamanaka":{mh:70,atk:35,spa:55,def:40,sdf:50,spd:55,nd:100},
  "Tenten":{mh:70,atk:55,spa:20,def:40,sdf:40,spd:65,nd:110},
- "Dodoria et Zarbon":{mh:150,atk:100,spa:90,def:70,sdf:65,spd:55,nd:150}};
+ "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
 const TAG=(fa,n,sm,ds)=>({k:4,t:"s",nm:n,so:1,sup:1,self:1,fa,sm,ds});
