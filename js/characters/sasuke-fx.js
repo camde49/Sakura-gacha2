@@ -193,7 +193,7 @@ if(typeof btAI=="function"){const _ai=btAI;
 
 /* ---------- 2c) Annonce animée puis vidéo plein écran paysage ---------- */
 const cssS=document.createElement("style");
-cssS.textContent=`.shg{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+cssS.textContent=`.shg-root{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
 .shg-bg{position:absolute;inset:0;opacity:0}
 .shg-eye{position:absolute;left:50%;top:50%;width:min(62vmin,360px);height:min(62vmin,360px);margin:calc(min(62vmin,360px)/-2) 0 0 calc(min(62vmin,360px)/-2);opacity:0}
 .shg-eye svg{width:100%;height:100%}
@@ -209,7 +209,7 @@ const eyeSVG=(id,c0,c1,c2,ink,star)=>`<svg viewBox="-100 -100 200 200"><defs><ra
 ${star?`<path d="M0 -62 L9 -9 L62 0 L9 9 L0 62 L-9 9 L-62 0 L-9 -9 Z" fill="${ink}"/>`:`<circle r="22" fill="${ink}"/>`}</svg>`;
 
 function openStage(ph){
- const root=document.createElement("div");root.className="shg";
+ const root=document.createElement("div");root.className="shg-root";
  const cm=ph=="cm2",st=cm?"Toutes les stats +"+pc(CM2_STATS-1)+" % · Nouvelle apparence":"Stats +"+pc(SHG_STATS-1)+" % · Vitesse +"+pc(SHG_SPD-1)+" % · Critique +"+pc(SHG_CRIT)+" % · Esquive +"+pc(SHG_DODGE)+" %";
  root.innerHTML=`<div class="shg-bg" style="background:radial-gradient(circle at 50% 50%,${cm?"#3a0a5c 0,#12001f 55%":"#5a0008 0,#1a0004 55%"},#000 100%)"></div>
 <div class="shg-eye" style="filter:drop-shadow(0 0 22px ${cm?"#9a3cff":"#f00"}) drop-shadow(0 0 50px ${cm?"#5a1aa0":"#a00"})">${cm?`<img class="shg-logo" src="assets/images/cursed-mark-logo.png" alt="" style="width:100%;height:100%;object-fit:contain;transform:scale(1.8)">`:eyeSVG("shgR","#ff5a44","#d00f14","#6a0008","#0b0002",0)}</div>
