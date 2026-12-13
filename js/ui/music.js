@@ -22,7 +22,8 @@
   "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3",
   "boss-avenger":"assets/music/boss-avenger.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
-  "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu"];
+  "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu",
+  "battle-naruto-take-a-stand","battle-naruto-mob-battles","battle-naruto-rin","battle-dbz-fast-furious-flight","battle-onepiece-first-fellow"];
  BATTLE.forEach(n=>{SRC[n]="assets/music/"+n+".mp3"});
  /* musique du combat selon le raid (id du raid → clé de SRC). Un raid absent d'ici utilise la musique de combat aléatoire. */
  const RAIDM={spiegel:"raid-spiegel"};
