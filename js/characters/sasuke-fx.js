@@ -20,7 +20,8 @@
      · Marque maudite niveau 2 : seulement s'il était en Sharingan quand la marque s'est activée ET après avoir tué un ennemi
        (tout de suite si Naruto est en face) : toutes les stats +35 %, illustration sasuke-cm2.jpg, transition puis vidéo assets/video/cursed-mark.mp4
    MARQUE MAUDITE NIVEAU 2 : la base devient « Perceuse maudite » (180 %, perfore 20 %, animation NV.drill : lévitation, charge, rotation comme une perceuse) ;
-     le logo de la transition est cursed-mark-logo.png. Dès la marque maudite (niveau 1 et 2), le Chidori est bleu avec une teinte violette (CM_HUE).
+     le logo de la transition est cursed-mark-logo.png.
+     Son ultime devient « Chidori Lament » (NV.lament : Chidori noir aux éclairs blancs, ailes électriques, charge fulgurante, vague d'énergie). Dès la marque maudite (niveau 1 et 2), le Chidori est bleu avec une teinte violette (CM_HUE).
    STATS : SAS_MULT ajuste les stats générées de la carte à son kit (physique et rapide, défenses réduites, Att. spé réduite).
    FICHIERS À AJOUTER AU JEU
      assets/images/sasuke-cm1.jpg · assets/images/sasuke-cm2.jpg · assets/images/sasuke-shuriken.jpg · assets/images/cursed-mark-logo.png
@@ -83,7 +84,7 @@ const SHG_STATS=1.2,SHG_SPD=1.3,SHG_CRIT=.2,SHG_DODGE=.2,SHG_CHAIN=.2,SHG_ROUND=
  V_SHG="assets/video/sharingan.mp4",V_CM2="assets/video/cursed-mark.mp4",IMG_SHU="assets/images/sasuke-shuriken.jpg",
  ART1="sasukeCm1",ART2="sasukeCm2",                                                         /* classes d'illustration (voir CSS ci-dessous) */
  DRILL_PCT=180,DRILL_PEN=.2,DRILL_NAME="Perceuse maudite",
- ARM_PCT=.15,ARM_BOSS=200,ARM_ATK=.7,ARM_NAME="Bras brisé",BK_PCT=220,BK_NAME="Chidori noir",       /* réactions à une esquive : marque maudite niv. 1 et niv. 2 */                                  /* base en marque maudite niveau 2 */
+ ARM_PCT=.15,ARM_BOSS=200,ARM_ATK=.7,ARM_NAME="Bras brisé",BK_PCT=220,BK_NAME="Chidori noir",LAMENT_NAME="Chidori Lament",       /* réactions à une esquive : marque maudite niv. 1 et niv. 2 */                                  /* base en marque maudite niveau 2 */
  CM_HUE=38,                                                                                 /* teinte violette du Chidori en marque maudite (0 = bleu d'origine) */
  SAS_MULT={mh:1,atk:1.05,spa:.8,def:.85,sdf:.85,spd:1.1};                                   /* stats adaptées aux passifs (multiplicateurs des stats générées) */
 const SO=window.SOLO||{},STKs=SO.STK||["atk","spa","def","sdf","spd"];
@@ -104,7 +105,7 @@ document.head.appendChild(cssA);
 const shuImg=new Image();shuImg.src=IMG_SHU;
 
 const SHG_DS="Transformation (sans perdre son tour, 1 seule fois par combat, à partir du 3e tour ou tout de suite si Naruto est dans l’équipe adverse)<br>Stats +"+pc(SHG_STATS-1)+" % (vitesse +"+pc(SHG_SPD-1)+" %)<br>+"+pc(SHG_CRIT)+" % de coups critiques, +"+pc(SHG_DODGE)+" % d’esquive<br>Sa base devient « La danse du lion »<br>Après son attaque avancée ou son ultime : "+pc(SHG_CHAIN)+" % de chances d’enchaîner avec son attaque de base.";
-const CM2_DS="Marque maudite niveau 2 (sans perdre son tour, 1 seule fois)<br>Toutes ses stats +"+pc(CM2_STATS-1)+" % et nouvelle apparence<br>Sa base devient « "+DRILL_NAME+" » ("+DRILL_PCT+" %, perfore "+pc(DRILL_PEN)+" % de la défense)<br>Disponible après avoir tué un ennemi (tout de suite si Naruto est dans l’équipe adverse).";
+const CM2_DS="Marque maudite niveau 2 (sans perdre son tour, 1 seule fois)<br>Toutes ses stats +"+pc(CM2_STATS-1)+" % et nouvelle apparence<br>Sa base devient « "+DRILL_NAME+" » ("+DRILL_PCT+" %, perfore "+pc(DRILL_PEN)+" % de la défense)<br>Son ultime devient « "+LAMENT_NAME+" » (noir profond, éclairs blancs)<br>Disponible après avoir tué un ennemi (tout de suite si Naruto est dans l’équipe adverse).";
 
 /* ---- Phase du bouton « transformation » (case 4) : Sharingan, puis Marque maudite niv. 2 ---- */
 function phase(u){if(!isS(u)||u.hp<=0||u.imm>0||typeof B=="undefined"||!B||B.over)return null;
@@ -153,6 +154,7 @@ function checkCm(d){if(!isS(d)||d.cmk||d.hp<=0||d.hp>=d.mh*CM_HP)return;
 function doCm2(u){u.cm2=1;permAll(u,CM2_STATS);u.artO=ART2;u.fx="+"+pc(CM2_STATS-1)+" %";
  u.mv[0]={...u.mv[0],nm:DRILL_NAME,t:"p",pw:Math.round(DRILL_PCT*.6),pen:DRILL_PEN,aoe:0,vfx:"drill",pre:1,ds:"Inflige "+DRILL_PCT+" % de son Attaque à 1 ennemi et ignore "+pc(DRILL_PEN)+" % de sa défense (il s’élève dans les airs, fonce à toute vitesse puis tourne sur lui comme une perceuse)"};
  delete u.mv[0].hits;delete u.mv[0].two;
+ if(u.mv[2])u.mv[2]={...u.mv[2],nm:LAMENT_NAME,vfx:"lament"};              /* ultime : Chidori Lament (même effet que le Chidori) */
  lg("😈 "+u.n+" atteint le niveau 2 de la marque maudite : toutes ses stats +"+pc(CM2_STATS-1)+" % · sa base devient « "+DRILL_NAME+" »")}
 
 /* le bouton de transformation apparaît selon la phase */
@@ -455,7 +457,7 @@ NV.katon=async function(u,v){
    ===================================================================== */
 let SPR=null;
 function sprites(){if(SPR)return SPR;const sp=(c0,c1)=>{const s=document.createElement("canvas");s.width=s.height=64;const x=s.getContext("2d"),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,c0);gr.addColorStop(.3,c1);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,64,64);return s};
- SPR={W:sp("#ffffff","rgba(220,235,255,.7)"),R:sp("#ffd8c8","rgba(255,70,50,.7)"),B:sp("#e8f6ff","rgba(60,140,255,.7)"),V:sp("#f3e6ff","rgba(150,70,255,.7)"),Y:sp("#fff6cc","rgba(255,210,90,.7)")};return SPR}
+ SPR={W:sp("#ffffff","rgba(220,235,255,.7)"),R:sp("#ffd8c8","rgba(255,70,50,.7)"),B:sp("#e8f6ff","rgba(60,140,255,.7)"),V:sp("#f3e6ff","rgba(150,70,255,.7)"),G:sp("#ffffff","rgba(205,205,210,.7)"),Y:sp("#fff6cc","rgba(255,210,90,.7)")};return SPR}
 function layer(cls){const W=innerWidth,H=innerHeight,dpr=Math.min(window.devicePixelRatio||1,W<600?1.5:2),root=document.createElement("div");root.className=cls;
  root.style.cssText="position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden";
  const cv=document.createElement("canvas");cv.width=W*dpr;cv.height=H*dpr;cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";root.appendChild(cv);document.body.appendChild(root);
@@ -812,5 +814,97 @@ NV.bchidori=async function(u,v){
  if(!lo)setTimeout(()=>{try{nShake(a)}catch(e){}},Gt*1000);
  try{await done}catch(e){console.error("[sasuke-fx] bchidori",e)}
  finally{try{mvA.cancel();fkA.cancel();mvT.forEach(m=>m.cancel())}catch(e){}root.remove();a.style.zIndex=prevZ}};
+
+
+/* ---------- Chidori Lament (ultime en marque maudite niv. 2) : noir profond, éclairs blancs, ailes électriques, charge fulgurante, explosion et vague d'énergie ---------- */
+NV.lament=async function(u,v){
+ const{a,A,ts}=nT(u,v);if(!a||!ts[0])return;
+ const el=ts[0],{root,g,W,H,SC,dot,S}=layer("sas-lam"),lo=lowMotion(),T0=ctr(el),Tg={x:T0.x,y:T0.y};
+ const dx0=Tg.x-A.x,dy0=Tg.y-A.y,dist=Math.hypot(dx0,dy0)||1,ux=dx0/dist,uy=dy0/dist,sgn=Math.sign(dx0)||1;
+ const rN=((Math.atan2(dy0,dx0)+Math.PI/2)*180/Math.PI+540)%360-180;
+ const TL={A:1.1,C:1.5,TH:1.75,H:3.2,R:4.0,END:4.8},lerp=(a0,b0,q)=>a0+(b0-a0)*q;
+ const C={x:Tg.x-ux*T0.h*.45-A.x,y:Tg.y-uy*T0.h*.45-A.y},GYt=Tg.y+T0.h*.5;
+ function pose(t){let x=0,y=0,r=0;
+  if(t<TL.A){const q=sm(t/TL.A);x=-ux*10*q+Math.sin(t*60)*1.2*q;y=-uy*10*q}
+  else if(t<TL.C){const q=sm((t-TL.A)/(TL.C-TL.A));x=-ux*(10+8*q);y=-uy*(10+8*q);r=rN*q}
+  else if(t<TL.TH){const q=(t-TL.C)/(TL.TH-TL.C),e=q*q;x=lerp(-ux*18,C.x,e);y=lerp(-uy*18,C.y,e);r=rN}
+  else if(t<TL.H){const k=t-TL.TH,d=Math.max(0,1-k/.4);x=C.x+ux*(10*d+4*Math.sin(t*8));y=C.y+uy*(10*d+4*Math.sin(t*8));r=rN}
+  else{const q=sm((t-TL.H)/(TL.R-TL.H));x=C.x*(1-q);y=C.y*(1-q);r=rN*(1-q)}
+  return{x,y,r}}
+ const tf=p=>`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.r.toFixed(1)}deg)`;
+ const kfA=[];for(let t=0;t<=TL.R+.001;t+=.02)kfA.push({offset:Math.min(1,t/TL.R),transform:tf(pose(t))});kfA[kfA.length-1].offset=1;
+ const tpose=t=>{let x=0,y=0,r=0;
+  if(t>=TL.TH&&t<TL.H){const k=t-TL.TH;
+   if(k<.35){const e=ease(k/.35);x=ux*70*e;y=uy*70*e-34*Math.sin(Math.PI*e);r=sgn*80*e}
+   else{const b=Math.max(0,1-(k-.35)/.2);x=ux*70;y=uy*70+T0.h*.12-8*Math.sin((k-.35)*16)*b;r=sgn*80}}
+  else if(t>=TL.H){const q=sm((t-TL.H)/(TL.R-TL.H));x=ux*70*(1-q);y=(uy*70+T0.h*.12)*(1-q);r=sgn*80*(1-q)}
+  return`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`};
+ const kfT=[];for(let t=0;t<=TL.R+.001;t+=.02)kfT.push({offset:Math.min(1,t/TL.R),transform:tpose(t)});kfT[kfT.length-1].offset=1;
+ const prevZ=a.style.zIndex;a.style.zIndex=10;
+ const mvA=a.animate(kfA,{duration:TL.R*1000,easing:"linear",fill:"forwards"}),mvT=el.animate(kfT,{duration:TL.R*1000,easing:"linear",fill:"forwards"});
+ const fkA=a.animate([{filter:"none",offset:0},{filter:"brightness(1.15) drop-shadow(0 0 12px #000) drop-shadow(0 0 6px #fff)",offset:.25},{filter:"brightness(1.3) drop-shadow(0 0 20px #000) drop-shadow(0 0 10px #fff)",offset:TL.TH/TL.R},{filter:"none",offset:1}],{duration:TL.R*1000,easing:"linear"});
+ const ptc=Array.from({length:lo?24:56},()=>({a:R(-Math.PI,Math.PI),v:R(.6,2.2),s:R(2,6),ph:Math.random()})),cracks=Array.from({length:10},(_,i)=>({a:i/10*TAU+R(-.15,.15),l:R(.6,1.4)})),hist=[];
+ const hand=(c,lead,dv)=>lead?{x:c.x+ux*A.h*.5,y:c.y+uy*A.h*.5}:{x:c.x+sgn*A.w*.36,y:c.y-A.h*.04};
+ /* sphère de Chidori noir : cœur noir profond, éclairs blancs très lumineux */
+ function orb(x,y,r,al){if(al<=.01||r<3)return;
+  dot(S.G,x,y,r*2.8,.5*al);
+  const bg=g.createRadialGradient(x,y,r*.1,x,y,r*1.2);bg.addColorStop(0,`rgba(0,0,0,${.95*al})`);bg.addColorStop(.75,`rgba(6,6,10,${.85*al})`);bg.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=1;g.fillStyle=bg;g.beginPath();g.arc(x,y,r*1.2,0,TAU);g.fill();
+  for(let i=0;i<(lo?7:14);i++){const an=R(0,TAU),rr=r*R(.5,1.6);bolt(g,x,y,x+Math.cos(an)*rr,y+Math.sin(an)*rr,r*.2,Math.max(1.5,r*.08),al,0)}
+  g.globalCompositeOperation="lighter";const cg=g.createRadialGradient(x,y,0,x,y,r*.35);cg.addColorStop(0,"rgba(255,255,255,1)");cg.addColorStop(1,"rgba(255,255,255,0)");g.globalAlpha=al;g.fillStyle=cg;g.beginPath();g.arc(x,y,r*.35,0,TAU);g.fill();g.globalCompositeOperation="source-over"}
+ /* ailes électriques qui battent autour de Sasuke */
+ function wings(cx,cy,t,al){if(al<=.02)return;const n=lo?5:8,flap=Math.sin(t*9)*.3;
+  for(const side of[-1,1]){const sx=cx+side*A.w*.14,sy=cy-A.h*.06;
+   for(let i=0;i<n;i++){const f=i/(n-1),th=-(.1+f*1.35)+flap*(.4+f*.8)+Math.sin(t*9-i*.5)*.06,ang=side>0?th:Math.PI-th,L=A.w*(1.2+.9*Math.sin(f*Math.PI*.9)+.25*f);
+    bolt(g,sx,sy,sx+Math.cos(ang)*L,sy+Math.sin(ang)*L,A.w*.09,Math.max(1.5,(4-f*2)*SC),al*(.55+.35*(1-f)),0)}}}
+ const t0=performance.now();
+ const done=new Promise(res=>{function frame(now){const t=(now-t0)/1000;
+  if(t>TL.END||!root.isConnected){res();return}
+  g.clearRect(0,0,W,H);g.globalCompositeOperation="source-over";g.globalAlpha=1;
+  const p=pose(Math.min(t,TL.R)),c={x:A.x+p.x,y:A.y+p.y},dimA=sm((t-.05)/.4)*(1-sm((t-3.3)/.6))*.6;
+  if(dimA>.01){g.globalAlpha=dimA;g.fillStyle="#07070a";g.fillRect(0,0,W,H)}
+  const lead=t>=TL.C&&t<TL.H,hp=hand(c,lead),chg=sm((t-.2)/.9),k=t-TL.TH;
+  /* brume argentée derrière Sasuke pour que le noir ressorte */
+  g.globalCompositeOperation="lighter";
+  if(t<TL.H){const hz=sm(t/.5)*(1-sm((t-TL.TH)/.4));dot(S.G,c.x,c.y,A.w*(1.7+.15*Math.sin(t*14)),.2*hz);dot(S.G,hp.x,hp.y,A.w*1.1,.25*hz*chg)}
+  g.globalCompositeOperation="source-over";
+  /* particules noires qui s'échappent de l'énergie */
+  if(t<TL.TH+.3)for(const q of ptc){const f=(t*.7+q.ph)%1;const px=hp.x+Math.cos(q.a)*q.v*A.w*.5*f,py=hp.y+Math.sin(q.a)*q.v*A.w*.5*f-A.h*.4*f;
+   g.globalAlpha=(1-f)*.9*chg;g.fillStyle="#050507";g.beginPath();g.arc(px,py,q.s*SC*(1-f*.4),0,TAU);g.fill();g.globalAlpha*=.6;g.lineWidth=1;g.strokeStyle="#d8d8dc";g.stroke()}
+  /* ailes + dizaines de décharges autour du bras + sphère */
+  if(t<TL.TH+.25){const wa=sm((t-.15)/.5)*(1-sm((t-TL.TH)/.25));wings(c.x,c.y,t,wa);
+   if(!lo||Math.random()<.5)for(let i=0;i<(lo?8:22)*chg;i++){const f=Math.random(),bx=lerp(c.x,hp.x,f),by=lerp(c.y,hp.y,f),an=R(0,TAU),L=A.w*R(.3,.9);bolt(g,bx,by,bx+Math.cos(an)*L,by+Math.sin(an)*L,A.w*.06,Math.max(1,2.2*SC),.8*chg,0)}
+   orb(hp.x,hp.y,Math.max(22,A.w*.42)*(.12+.88*chg)*(1+.06*Math.sin(t*50)),1)}
+  /* charge : longue traînée de foudre noire et blanche qui se ramifie */
+  if(t>=TL.C&&t<TL.TH+.05)hist.push({x:c.x,y:c.y,t});
+  while(hist.length&&t-hist[0].t>.5)hist.shift();
+  for(let i=1;i<hist.length;i++){const p0=hist[i-1],p1=hist[i],ag=Math.max(0,1-(t-p1.t)/.5),fr=i/hist.length;
+   g.globalAlpha=ag*.9;g.lineCap="round";g.lineWidth=(10+fr*A.h*.4)*SC;g.strokeStyle="#000";g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.stroke();
+   g.globalAlpha=ag;g.lineWidth=(3+fr*A.h*.1)*SC;g.strokeStyle="#fff";g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.stroke();
+   if(!lo&&i%2==0){const an=R(0,TAU),L=A.h*R(.5,1.2);bolt(g,p1.x,p1.y,p1.x+Math.cos(an)*L,p1.y+Math.sin(an)*L,12*SC,2*SC,ag*.85,1)}}
+  /* IMPACT */
+  if(k>=0){const f=Math.max(0,1-k/1.2),fl=Math.max(0,1-k/.3);
+   g.globalCompositeOperation="lighter";if(fl>0){g.globalAlpha=fl*.95;g.fillStyle="#fff";g.fillRect(0,0,W,H)}dot(S.G,Tg.x,Tg.y,Math.max(W,H)*.4*ease(k/.35),f*.9);
+   g.globalCompositeOperation="source-over";
+   const bk=Math.max(0,1-k/.8),br=Math.max(10,T0.w*(1+3.5*ease(k/.5))),bgm=g.createRadialGradient(Tg.x,Tg.y,0,Tg.x,Tg.y,br);bgm.addColorStop(0,`rgba(0,0,0,${.92*bk})`);bgm.addColorStop(.7,`rgba(8,8,12,${.6*bk})`);bgm.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=1;g.fillStyle=bgm;g.beginPath();g.arc(Tg.x,Tg.y,br,0,TAU);g.fill();
+   /* vague d'énergie circulaire qui traverse le terrain */
+   for(let i=0;i<3;i++){const q=(k-i*.12)/1.1;if(q<=0||q>=1)continue;const rr=Math.hypot(W,H)*.75*ease(q);
+    g.globalAlpha=(1-q)*.95;g.lineWidth=(30-i*8)*(1-q)*SC+3;g.strokeStyle="#000";g.beginPath();g.arc(Tg.x,Tg.y,rr,0,TAU);g.stroke();
+    g.lineWidth=(12-i*3)*(1-q)*SC+1.5;g.strokeStyle=i%2?"#c9c9ce":"#fff";g.beginPath();g.arc(Tg.x,Tg.y,rr,0,TAU);g.stroke()}
+   /* éclairs noirs et blancs : au sol et dans toutes les directions */
+   if(k<.9){const n=lo?4:9;for(let i=0;i<n;i++){const an=R(0,TAU),L=Math.max(W,H)*R(.25,.6)*ease(k/.25);bolt(g,Tg.x,Tg.y,Tg.x+Math.cos(an)*L,Tg.y+Math.sin(an)*L,22*SC,(7-3*k)*SC+1,f,2)}
+    for(let s=-1;s<=1;s+=2)for(let j=0;j<(lo?2:4);j++){const L=W*.6*ease(k/.3);bolt(g,Tg.x,GYt-j*4,Tg.x+s*L*R(.6,1),GYt+R(-14,14)*SC,16*SC,(6-j)*SC*(1-k/1.1)+1,f,2)}}
+   for(const cr of cracks){const L=W*.2*cr.l*ease(k/.25);line(g,Tg.x,GYt,Tg.x+Math.cos(cr.a)*L,GYt+Math.sin(cr.a)*L*.3,9*SC*f+1,"#000",f);line(g,Tg.x,GYt,Tg.x+Math.cos(cr.a)*L,GYt+Math.sin(cr.a)*L*.3,3*SC*f+.5,"#fff",f)}
+   /* décharges résiduelles autour de l'adversaire à terre */
+   if(k>.5&&k<2.1&&Math.random()<.5){const lx=Tg.x+ux*70,ly=Tg.y+uy*70+T0.h*.12,an=R(0,TAU),L=T0.w*R(.4,1);bolt(g,lx+R(-.3,.3)*T0.w,ly+R(-.2,.2)*T0.h,lx+Math.cos(an)*L,ly+Math.sin(an)*L*.6,8*SC,2*SC,Math.min(1,(2.1-k)),1)}}
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";requestAnimationFrame(frame)}requestAnimationFrame(frame)});
+ try{tone(55,0,TL.C,"sawtooth",.05,130);noise(0,TL.C,.05);
+  for(let i=0;i<26;i++){noise(.2+i*.05,.05,.1+.004*i);tone(500+i*60,.2+i*.05,.05,"sawtooth",.035,200)}
+  for(let i=0;i<4;i++){noise(.3+i*.35,.25,.13)}
+  noise(TL.C,.3,.4);tone(2000,TL.C,.26,"sawtooth",.12,180);tone(160,TL.C,.26,"square",.12,500);
+  noise(TL.TH,1.5,.85);tone(48,TL.TH,1.7,"sine",.42,18);tone(1900,TL.TH,.4,"sawtooth",.26,90);tone(120,TL.TH,.6,"square",.28,32);
+  for(let i=0;i<14;i++){noise(TL.TH+.3+i*.12,.05,.1);tone(1200+i*40,TL.TH+.3+i*.12,.05,"sawtooth",.04,200)}}catch(e){}
+ setTimeout(()=>{try{el.animate([{filter:"brightness(3.2) saturate(0) drop-shadow(0 0 18px #fff)"},{filter:"brightness(.6) grayscale(1)",offset:.3},{filter:"none"}],{duration:1000});if(!lo){nShake(el);nShake(a)}}catch(e){}},TL.TH*1000);
+ try{await done}catch(e){console.error("[sasuke-fx] lament",e)}
+ finally{try{mvA.cancel();mvT.cancel();fkA.cancel()}catch(e){}root.remove();a.style.zIndex=prevZ}};
 
 })();
