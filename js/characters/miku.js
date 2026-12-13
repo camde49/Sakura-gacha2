@@ -5,7 +5,7 @@
 if(typeof KITS=="undefined"||typeof POOL=="undefined"||!window.SOLO)return;
 const card=POOL.find(c=>c.n=="Hatsune Miku");if(!card)return;
 const {AL,FO,live,rnd,STK}=window.SOLO;
-const P=p=>Math.round(p*.6), DIR="assets/audio/miku/", TQ="#39e6d4";
+const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
 const addB=(u,k,m,t)=>window.SOLO.addB(u,k,m,t);
@@ -26,9 +26,11 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
  return u};
 
 /* ---------- Sons et musique ---------- */
+/* Les mp3 sont dans assets/audio/ : one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto) */
 const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio("assets/audio/teto/ochame.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
+[...Object.values(sounds),...Object.values(theme)].forEach(a=>a.addEventListener("error",()=>console.warn("[miku] fichier audio introuvable :",a.src)));
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
 HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!(cur||quiet)}return _play.apply(this,arguments)};
