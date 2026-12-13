@@ -1,0 +1,30 @@
+/* ===== Fond du jeu : dégradé nuit/aube + lueurs qui dérivent + étoiles + pétales de sakura qui tombent =====
+   Les calques (div.bg-*) sont créés par js/ui/background.js. Tout est derrière le contenu (z-index:-1), sans interaction.
+   Pour changer l'ambiance : modifier les variables --bgA / --bgB / --bgC / --glowA / --glowB ci-dessous. */
+:root{--bgA:#150d36;--bgB:#2e1856;--bgC:#4a1f5e;--glowA:rgba(255,111,168,.30);--glowB:rgba(111,211,255,.22);--glowC:rgba(160,120,255,.25);--petal:#ffb7d5;--petal2:#ff8ac0;--star:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bgA:#ffe9f4;--bgB:#e8dcff;--bgC:#d3e4ff;--glowA:rgba(255,140,190,.45);--glowB:rgba(140,200,255,.40);--glowC:rgba(190,160,255,.38);--petal:#ff9cc6;--petal2:#ff6fa8;--star:#fff}}
+:root[data-theme="dark"]{--bgA:#150d36;--bgB:#2e1856;--bgC:#4a1f5e;--glowA:rgba(255,111,168,.30);--glowB:rgba(111,211,255,.22);--glowC:rgba(160,120,255,.25);--petal:#ffb7d5;--petal2:#ff8ac0;--star:#fff}
+body{background:linear-gradient(165deg,var(--bgA),var(--bgB) 55%,var(--bgC)) fixed}
+.bg-l{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg-glow{position:absolute;inset:-20%;background:
+ radial-gradient(40% 35% at 18% 22%,var(--glowA),transparent 70%),
+ radial-gradient(45% 40% at 85% 30%,var(--glowB),transparent 70%),
+ radial-gradient(50% 45% at 55% 92%,var(--glowC),transparent 72%);
+ animation:bgdrift 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes bgdrift{0%{transform:translate3d(-2%,-1%,0) scale(1)}50%{transform:translate3d(2%,2%,0) scale(1.06)}100%{transform:translate3d(-1%,3%,0) scale(1.02)}}
+.bg-stars{position:absolute;inset:0;background-image:
+ radial-gradient(1.2px 1.2px at 12% 18%,var(--star),transparent),radial-gradient(1px 1px at 28% 62%,var(--star),transparent),
+ radial-gradient(1.4px 1.4px at 44% 12%,var(--star),transparent),radial-gradient(1px 1px at 63% 48%,var(--star),transparent),
+ radial-gradient(1.3px 1.3px at 78% 20%,var(--star),transparent),radial-gradient(1px 1px at 90% 70%,var(--star),transparent),
+ radial-gradient(1.2px 1.2px at 8% 84%,var(--star),transparent),radial-gradient(1px 1px at 52% 82%,var(--star),transparent);
+ background-size:320px 320px;opacity:.55;animation:bgtw 6s ease-in-out infinite alternate}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .bg-stars{opacity:.9}}
+:root[data-theme="dark"] .bg-stars{opacity:.55}
+@keyframes bgtw{from{opacity:.25}to{opacity:.7}}
+.bg-p{position:absolute;top:-30px;width:var(--s);height:calc(var(--s)*.8);border-radius:150% 0 150% 0;background:linear-gradient(135deg,var(--petal),var(--petal2));opacity:.0;
+ animation:bgfall var(--d) linear var(--dl) infinite;will-change:transform,opacity}
+@keyframes bgfall{0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:0}8%{opacity:.75}
+ 50%{transform:translate3d(var(--x1),52vh,0) rotate(200deg)}92%{opacity:.6}100%{transform:translate3d(var(--x2),108vh,0) rotate(420deg);opacity:0}}
+/* pas de pétales pendant un combat (lisibilité + performances) */
+body:has(#w[data-tab="bt"]) .bg-p{display:none}
+@media(prefers-reduced-motion:reduce){.bg-glow,.bg-stars,.bg-p{animation:none}.bg-p{display:none}}
