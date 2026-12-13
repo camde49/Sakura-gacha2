@@ -8,7 +8,9 @@
      Avancée   « Katon – Gōkakyū no Jutsu » : 195 % d'Att. spé sur 2 ennemis, 70 % de brûlure 2 à 3 tours (KATON_*)
      Ultime    « Chidori » : 300 % de l'Attaque sur 1 ennemi, perfore 50 % de la défense ; à chaque utilisation sa Déf. et sa Déf. spé baissent de 20 %
    PASSIF « Prodige Uchiha » (constantes SHU_PCT, NAR_STATS, CM_HP, CM_STATS… plus bas)
-     · un ennemi esquive son attaque → shuriken automatique (125 %, inesquivable, 1 fois par tour) : animation NV.shuriken (planche de manga puis shuriken)
+     · un ennemi esquive une attaque de son équipe (Sasuke OU un allié) → réaction automatique inesquivable, 1 fois par tour :
+         base : shuriken 125 % (NV.shuriken) · marque maudite niv. 1 : « Bras brisé » 15 % des PV max (boss : 200 % atk), atk −30 % (NV.armbreak)
+         · niv. 2 : « Chidori noir » 220 % atk sur 2 ennemis (NV.bchidori)
      · Naruto dans l'équipe adverse → +50 % de toutes les stats et Sharingan disponible tout de suite
      · sous 40 % de PV → toutes les stats +40 % et illustration sasuke-cm1.jpg ; s'il était en Sharingan il obtient un VRAI tour supplémentaire (menu d'attaques normal, tu choisis) dès la fin de l'action en cours
    BOUTON DE TRANSFORMATION (case 4, action libre sans perdre son tour)
@@ -48,7 +50,7 @@ mkU0=function(c,side,sh){
   if(u.mv[2]){const m=u.mv[2];m.t="p";m.pw=Math.round(300*.6);m.pen=.5;m.aoe=0;m.chd=1;delete m.hits;delete m.two;
    m.ds="Inflige 300 % de son Attaque à 1 ennemi et ignore 50 % de sa défense<br>À chaque utilisation : sa défense et sa défense spéciale baissent de 20 %"}
   /* passif unique */
-  if(typeof PS!="undefined"){PS.psas=["Prodige Uchiha","Si un ennemi esquive son attaque : il lui lance aussitôt un shuriken (125 % de l’attaque, inesquivable, 1 fois par tour). Avec Naruto dans l’équipe adverse : +50 % de toutes ses stats et Sharingan disponible tout de suite. Sous 40 % de PV : toutes ses stats +40 % et nouvelle apparence ; s’il était en Sharingan, il agit aussitôt. Ensuite, s’il était en Sharingan : après avoir tué un ennemi (ou tout de suite avec Naruto en face), il peut passer au niveau 2 de la marque maudite (+35 % de stats, base « Perceuse maudite »). Son Chidori devient bleu-violet avec la marque maudite"];u.ps=["psas"]}
+  if(typeof PS!="undefined"){PS.psas=["Prodige Uchiha","Quand un ennemi esquive une attaque de son équipe (même d’un allié) : il réagit aussitôt, 1 fois par tour, sans pouvoir être esquivé : shuriken (125 % de l’attaque) ; avec la marque maudite niv. 1 : il lui brise le bras (15 % des PV max, 200 % de l’attaque sur un boss, attaque −30 %) ; niv. 2 : Chidori noir (220 % de l’attaque sur 2 ennemis). Avec Naruto dans l’équipe adverse : +50 % de toutes ses stats et Sharingan disponible tout de suite. Sous 40 % de PV : toutes ses stats +40 % et nouvelle apparence ; s’il était en Sharingan, il agit aussitôt. Ensuite, s’il était en Sharingan : après avoir tué un ennemi (ou tout de suite avec Naruto en face), il peut passer au niveau 2 de la marque maudite (+35 % de stats, base « Perceuse maudite »). Son Chidori devient bleu-violet avec la marque maudite"];u.ps=["psas"]}
   /* case 4 : bouton de transformation (Sharingan, puis marque maudite niveau 2) */
   u.mv[4]={k:4,t:"s",nm:"Sharingan",so:1,sup:1,self:1,fa:"shg",sm:"1×",ds:SHG_DS}}
  return u};
@@ -80,7 +82,8 @@ const SHG_STATS=1.2,SHG_SPD=1.3,SHG_CRIT=.2,SHG_DODGE=.2,SHG_CHAIN=.2,SHG_ROUND=
  CM_HP=.4,CM_STATS=1.4,CM2_STATS=1.35,NAR_STATS=1.5,SHU_PCT=125,LION_PCT=160,               /* Marque maudite, Naruto, shuriken, danse du lion */
  V_SHG="assets/video/sharingan.mp4",V_CM2="assets/video/cursed-mark.mp4",IMG_SHU="assets/images/sasuke-shuriken.jpg",
  ART1="sasukeCm1",ART2="sasukeCm2",                                                         /* classes d'illustration (voir CSS ci-dessous) */
- DRILL_PCT=180,DRILL_PEN=.2,DRILL_NAME="Perceuse maudite",                                  /* base en marque maudite niveau 2 */
+ DRILL_PCT=180,DRILL_PEN=.2,DRILL_NAME="Perceuse maudite",
+ ARM_PCT=.15,ARM_BOSS=200,ARM_ATK=.7,ARM_NAME="Bras brisé",BK_PCT=220,BK_NAME="Chidori noir",       /* réactions à une esquive : marque maudite niv. 1 et niv. 2 */                                  /* base en marque maudite niveau 2 */
  CM_HUE=38,                                                                                 /* teinte violette du Chidori en marque maudite (0 = bleu d'origine) */
  SAS_MULT={mh:1,atk:1.05,spa:.8,def:.85,sdf:.85,spd:1.1};                                   /* stats adaptées aux passifs (multiplicateurs des stats générées) */
 const SO=window.SOLO||{},STKs=SO.STK||["atk","spa","def","sdf","spd"];
@@ -156,16 +159,36 @@ function doCm2(u){u.cm2=1;permAll(u,CM2_STATS);u.artO=ART2;u.fx="+"+pc(CM2_STATS
 if(typeof av=="function"){const _av=av;
  av=function(u){ensure(u);const a=_av.apply(this,arguments);if(isS(u)){const ph=phase(u);if(ph){setBtn(u,ph);if(!a.includes(4))a.push(4)}}return a}}
 /* coups : 20 % de critique (Sharingan), shuriken quand un ennemi esquive, marque maudite sous 40 % de PV */
+/* dégâts fixes (bras brisé) : mêmes règles que hit() du jeu pour le bouclier, la Ténacité, la jauge d'ultime et le K.O. */
+function fixedHit(a,d,n){hit.ab=0;hit.crit=0;hit.dg=0;let ab=0;
+ if(d.shd>0){ab=Math.min(Math.round(d.shd),n);d.shd=Math.max(0,d.shd-ab);n-=ab}
+ hit.ab=ab;
+ if(n>=d.hp&&has(d,"ten")&&!d.tu){d.tu=1;n=Math.max(0,d.hp-1);B.log.push(`${d.e} ${d.n} résiste (Ténacité) !`)}
+ d.hp-=n;dfx(d,n,ab,0);
+ if(!(a.ut>0))a.ch+=(n+ab)*(has(a,"cha")?1.5:1);if(!(d.ut>0))d.ch+=(n+ab)*(has(d,"cha")?1.5:1);
+ ko(d);ko(a);return n}
+/* réaction quand un ennemi esquive : shuriken, puis bras brisé (marque maudite niv. 1), puis Chidori noir (niv. 2) */
+function reactMv(s){const base={k:3,t:"p",aoe:0,nodg:1,shu:1,pre:1,so:1,noTwo:1,chn:1,noCl:1};
+ if(s.cm2)return{n:BK_NAME,mvx:{...base,nm:BK_NAME,pw:Math.round(BK_PCT*.6),aoe:2,vfx:"bchidori"}};
+ if(s.cmk)return{n:ARM_NAME,mvx:{...base,nm:ARM_NAME,pw:Math.round(ARM_BOSS*.6),armb:1,vfx:"armbreak"}};
+ return{n:"Shuriken",mvx:{...base,nm:"Shuriken",pw:Math.round(SHU_PCT*.6),vfx:"shuriken"}}}
 if(typeof hit=="function"){const _hit=hit;
  hit=function(a,d,mv){
   if(isS(a))ensure(a);if(isS(d))ensure(d);
   if(a&&a.shg&&a.n==NAME&&mv)mv={...mv,crit:Math.min(1,(mv.crit||0)+SHG_CRIT)};
   if(a&&a.n==NAME&&mv&&mv.nodg&&d)d._nd=1;                      /* inesquivable (lu par dgc) */
-  let r;try{r=_hit.call(this,a,d,mv)}finally{if(d)delete d._nd}
+  let r;
+  try{if(mv&&mv.armb&&d&&!d.boss)r=fixedHit(a,d,Math.max(1,Math.round(d.mh*ARM_PCT)));   /* bras brisé : 15 % des PV max (boss : 200 % de l'attaque, calcul normal) */
+   else r=_hit.call(this,a,d,mv)}
+  finally{if(d)delete d._nd}
   const dg=hit.dg;
   try{
-   if(dg&&isS(a)&&a.hp>0&&d&&d.hp>0&&mv&&!mv.nodg&&!mv.shu&&a.shT!==B.round){a.shT=B.round;               /* 1 fois par tour */
-    Q({u:a,k:3,t:d,txt:a.n+" : "+d.n+" a esquivé, il lui lance un shuriken",mvx:{k:3,t:"p",nm:"Shuriken",pw:Math.round(SHU_PCT*.6),aoe:0,nodg:1,shu:1,vfx:"shuriken",pre:1,so:1,noTwo:1,chn:1,noCl:1}})}
+   if(mv&&mv.armb&&d&&d.hp>0&&!d.armB){d.armB=1;perm(d,"atk",ARM_ATK);d.fx="💪 −"+pc(1-ARM_ATK)+" % atk";lg("💪 "+d.n+" a le bras brisé : son attaque baisse de "+pc(1-ARM_ATK)+" %")}
+   /* un ennemi de Sasuke esquive une attaque de son équipe (Sasuke ou un allié) : il réagit, 1 fois par tour */
+   if(dg&&a&&d&&d.hp>0&&a.side!=d.side&&mv&&!mv.nodg&&!mv.shu){
+    const s=(a.side=="p"?B.P:B.E).find(z=>isS(z)&&z.hp>0&&!z.isCl&&z.shT!==B.round);
+    if(s){s.shT=B.round;const m=reactMv(s);
+     Q({u:s,k:3,t:d,txt:s.n+" : "+d.n+" a esquivé, "+m.n,mvx:m.mvx})}}
    if(isS(d))checkCm(d)}catch(e){console.error("[sasuke-fx] hit",e)}
   return r}}
 /* esquive : +20 % (Sharingan) ; les shurikens ne peuvent pas être esquivés */
@@ -193,7 +216,7 @@ if(typeof btAI=="function"){const _ai=btAI;
 
 /* ---------- 2c) Annonce animée puis vidéo plein écran paysage ---------- */
 const cssS=document.createElement("style");
-cssS.textContent=`.shg-root{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+cssS.textContent=`.shg{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
 .shg-bg{position:absolute;inset:0;opacity:0}
 .shg-eye{position:absolute;left:50%;top:50%;width:min(62vmin,360px);height:min(62vmin,360px);margin:calc(min(62vmin,360px)/-2) 0 0 calc(min(62vmin,360px)/-2);opacity:0}
 .shg-eye svg{width:100%;height:100%}
@@ -209,7 +232,7 @@ const eyeSVG=(id,c0,c1,c2,ink,star)=>`<svg viewBox="-100 -100 200 200"><defs><ra
 ${star?`<path d="M0 -62 L9 -9 L62 0 L9 9 L0 62 L-9 9 L-62 0 L-9 -9 Z" fill="${ink}"/>`:`<circle r="22" fill="${ink}"/>`}</svg>`;
 
 function openStage(ph){
- const root=document.createElement("div");root.className="shg-root";
+ const root=document.createElement("div");root.className="shg";
  const cm=ph=="cm2",st=cm?"Toutes les stats +"+pc(CM2_STATS-1)+" % · Nouvelle apparence":"Stats +"+pc(SHG_STATS-1)+" % · Vitesse +"+pc(SHG_SPD-1)+" % · Critique +"+pc(SHG_CRIT)+" % · Esquive +"+pc(SHG_DODGE)+" %";
  root.innerHTML=`<div class="shg-bg" style="background:radial-gradient(circle at 50% 50%,${cm?"#3a0a5c 0,#12001f 55%":"#5a0008 0,#1a0004 55%"},#000 100%)"></div>
 <div class="shg-eye" style="filter:drop-shadow(0 0 22px ${cm?"#9a3cff":"#f00"}) drop-shadow(0 0 50px ${cm?"#5a1aa0":"#a00"})">${cm?`<img class="shg-logo" src="assets/images/cursed-mark-logo.png" alt="" style="width:100%;height:100%;object-fit:contain;transform:scale(1.8)">`:eyeSVG("shgR","#ff5a44","#d00f14","#6a0008","#0b0002",0)}</div>
@@ -629,5 +652,165 @@ if(NV.chidori){const _ch=NV.chidori;
  NV.chidori=async function(u){const tint=u&&u.n==NAME&&u.cmk;let st=null;
   if(tint){st=document.createElement("style");st.textContent=".chs canvas{filter:hue-rotate("+CM_HUE+"deg) saturate(1.12) drop-shadow(0 0 6px #9a5cff)}";document.head.appendChild(st)}
   try{return await _ch.apply(this,arguments)}finally{if(st)st.remove()}}}
+
+
+/* ---------- Bras brisé (marque maudite niv. 1) : Sasuke passe derrière l'ennemi, tire sur son bras petit à petit… puis CRAC ---------- */
+NV.armbreak=async function(u,v){
+ const{a,A,ts}=nT(u,v);if(!a||!ts[0])return;
+ const el=ts[0],{root,g,W,H,SC,dot,S}=layer("sas-arm"),lo=lowMotion(),T0=ctr(el),Tg={x:T0.x,y:T0.y};
+ const dx0=Tg.x-A.x,dy0=Tg.y-A.y,dist=Math.hypot(dx0,dy0)||1,ux=dx0/dist,uy=dy0/dist,sgn=Math.sign(dx0)||1,pnx=-uy*sgn,pny=ux*sgn;
+ const TL={D0:.2,D1:.6,CR:2.55,R0:3.0,R1:3.6,END:4.0},NT=6,TUG=Array.from({length:NT},(_,i)=>.8+i*.27),PULL=26;
+ const bxa=Math.min(W-A.w/2-6,Math.max(A.w/2+6,Tg.x+ux*(T0.w*.75+A.w*.35))),bya=Math.min(H-A.h/2-6,Math.max(A.h/2+6,Tg.y+uy*(T0.w*.75+A.w*.35)));
+ const BK={x:bxa-A.x,y:bya-A.y};                                           /* derrière l'ennemi */
+ const pull=t=>{let p=0;for(let i=0;i<NT;i++)p+=sm((t-TUG[i])/.12)/NT;return p};       /* traction par à-coups */
+ const lerp=(a0,b0,q)=>a0+(b0-a0)*q;
+ function pose(t){let x=0,y=0,r=0;
+  if(t<TL.D0){const q=sm(t/TL.D0);x=-ux*10*q;y=-uy*10*q;r=-sgn*6*q}
+  else if(t<TL.D1){const q=sm((t-TL.D0)/(TL.D1-TL.D0));x=lerp(-ux*10,BK.x,q);y=lerp(-uy*10,BK.y,q);r=sgn*10*Math.sin(q*Math.PI)}
+  else if(t<TL.R0){const p=pull(Math.min(t,TL.CR)),j=Math.sin(t*45)*(1.2+p*3),k2=t>=TL.CR?Math.max(0,1-(t-TL.CR)/.25):0;
+   x=BK.x+ux*(PULL*.6*p+12*k2)+j*-uy;y=BK.y+uy*(PULL*.6*p+12*k2)+j*ux;r=sgn*(8+p*10+k2*14)}
+  else{const q=sm((t-TL.R0)/(TL.R1-TL.R0));x=BK.x*(1-q)+ux*PULL*.6*(1-q);y=BK.y*(1-q)+uy*PULL*.6*(1-q);r=sgn*18*(1-q)}
+  return`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`}
+ const xy=t=>{const m=/translate\(([-\d.]+)px,([-\d.]+)px\)/.exec(pose(t));return{x:A.x+parseFloat(m[1]),y:A.y+parseFloat(m[2])}};
+ const kfA=[];for(let t=0;t<=TL.R1+.001;t+=.02)kfA.push({offset:Math.min(1,t/TL.R1),transform:pose(t)});kfA[kfA.length-1].offset=1;
+ const tpose=t=>{let x=0,y=0,r=0;
+  if(t<TL.CR){const p=pull(t),j=Math.sin(t*50)*p*2.2;x=ux*PULL*p+j*-uy;y=uy*PULL*p+j*ux;r=sgn*p*14}
+  else if(t<TL.R0){const q=t-TL.CR,spike=Math.max(0,1-q/.2),set=sm(q/.5);x=ux*(PULL+10*spike);y=uy*(PULL+10*spike);r=sgn*(14+16*spike-6*set)}
+  else{const q=sm((t-TL.R0)/(TL.R1-TL.R0));x=ux*PULL*(1-q);y=uy*PULL*(1-q);r=sgn*8*(1-q)}
+  return`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`};
+ const kfT=[];for(let t=0;t<=TL.R1+.001;t+=.02)kfT.push({offset:Math.min(1,t/TL.R1),transform:tpose(t)});kfT[kfT.length-1].offset=1;
+ const prevZ=a.style.zIndex;a.style.zIndex=10;
+ const mvA=a.animate(kfA,{duration:TL.R1*1000,easing:"linear",fill:"forwards"}),mvT=el.animate(kfT,{duration:TL.R1*1000,easing:"linear",fill:"forwards"});
+ const Ap={x:Tg.x+ux*T0.w*.25+pnx*T0.w*.38,y:Tg.y+uy*T0.w*.25+pny*T0.w*.38};      /* l'articulation du bras */
+ const cracks=Array.from({length:10},(_,i)=>({a:i/10*TAU+R(-.2,.2),l:R(.5,1.2)})),hist=[];
+ const t0=performance.now();
+ const done=new Promise(res=>{function frame(now){const t=(now-t0)/1000;
+  if(t>TL.END||!root.isConnected){res();return}
+  g.clearRect(0,0,W,H);g.globalCompositeOperation="source-over";g.globalAlpha=1;
+  const hush=sm((t-2.2)/.1)*(1-sm((t-TL.CR)/.05));                         /* le silence juste avant le CRAC */
+  const dimA=sm((t-.1)/.3)*(1-sm((t-3.0)/.5))*(.45+.2*hush);if(dimA>.01){g.globalAlpha=dimA;g.fillStyle="#030208";g.fillRect(0,0,W,H)}
+  const sp=xy(Math.min(t,TL.R1)),pr=pull(Math.min(t,TL.CR))*(t<TL.CR?1:0)+(t>=TL.CR?1:0);
+  g.globalCompositeOperation="lighter";
+  /* course : traînée et lignes de vitesse */
+  if(t>=TL.D0&&t<TL.D1+.1){hist.push({x:sp.x,y:sp.y,t})}
+  while(hist.length&&t-hist[0].t>.25)hist.shift();
+  for(let i=1;i<hist.length;i++){const p0=hist[i-1],p1=hist[i],ag=Math.max(0,1-(t-p1.t)/.25);line(g,p0.x,p0.y,p1.x,p1.y,(6+i/hist.length*A.w*.4)*SC,"rgba(120,150,255,1)",ag*.5);line(g,p0.x,p0.y,p1.x,p1.y,2.5*SC,"#fff",ag*.9)}
+  /* tension : le bras est tiré à chaque à-coup, l'articulation rougeoie et se fissure */
+  if(t>=TL.D1&&t<TL.CR){const p=pull(t),gp={x:sp.x-ux*A.w*.2,y:sp.y-uy*A.w*.2},vib=Math.sin(t*90)*(1-p)*5+Math.sin(t*140)*p*3;
+   g.globalAlpha=.8;g.lineWidth=3*SC;g.strokeStyle="#fff";g.beginPath();g.moveTo(gp.x,gp.y);g.quadraticCurveTo((gp.x+Ap.x)/2+pnx*vib,(gp.y+Ap.y)/2+pny*vib,Ap.x+ux*pull(t)*PULL,Ap.y+uy*pull(t)*PULL);g.stroke();
+   const Ax=Ap.x+ux*p*PULL,Ay=Ap.y+uy*p*PULL;dot(S.R,Ax,Ay,T0.w*(.3+.5*p)*(1+.15*Math.sin(t*(12+30*p))),.35+.5*p);
+   for(let i=0;i<NT;i++){const q=(t-TUG[i])/.35;if(q>0&&q<1){g.globalAlpha=(1-q)*.8;g.lineWidth=3*SC;g.strokeStyle="#ffd0c8";g.beginPath();g.arc(Ax,Ay,T0.w*(.15+.5*q),0,TAU);g.stroke()}}
+   const nc=Math.ceil(p*cracks.length);for(let i=0;i<nc;i++){const c=cracks[i],L=T0.w*.3*c.l*(.4+p*.6);line(g,Ax,Ay,Ax+Math.cos(c.a)*L,Ay+Math.sin(c.a)*L,2*SC,"#fff",.55*p)}}
+  if(hush>0){g.globalAlpha=hush*.8;g.lineWidth=2*SC;g.strokeStyle="#fff";g.beginPath();g.arc(Ap.x+ux*PULL,Ap.y+uy*PULL,T0.w*(.6-.5*sm((t-2.2)/.3)),0,TAU);g.stroke()}
+  /* CRAC : flash, fracture, onde, texte */
+  const kb=t-TL.CR;
+  if(kb>=0){const f=Math.max(0,1-kb/.6),Ax=Ap.x+ux*PULL,Ay=Ap.y+uy*PULL;
+   if(kb<.12){g.globalAlpha=.9*(1-kb/.12);g.fillStyle="#fff";g.fillRect(0,0,W,H)}
+   dot(S.W,Ax,Ay,T0.w*(.8+kb*2),Math.max(0,1-kb/.3));dot(S.R,Ax,Ay,T0.w*(1.1+kb*2.5),f*.7);
+   for(const c of cracks){const L=T0.w*(.6+.8*c.l)*ease(kb/.12);line(g,Ax,Ay,Ax+Math.cos(c.a)*L,Ay+Math.sin(c.a)*L,(6-3*c.l/1.2)*SC*f,"#fff",f)}
+   const rq=kb/.5;if(rq<1){g.globalAlpha=1-rq;g.lineWidth=12*(1-rq)*SC+2;g.strokeStyle="#ffb8a8";g.beginPath();g.arc(Ax,Ay,T0.w*2*ease(rq),0,TAU);g.stroke()}
+   g.globalCompositeOperation="source-over";g.globalAlpha=Math.max(0,1-kb/.9);g.font="900 "+Math.round(48*SC)+"px system-ui,sans-serif";g.textAlign="center";g.lineWidth=7*SC;g.strokeStyle="#000";g.fillStyle="#ff3b2e";
+   const tx=Ax+pnx*T0.w*.5,ty=Ay+pny*T0.w*.5-10*SC-kb*30;g.save();g.translate(tx,ty);g.rotate(-.12);g.scale(1+Math.max(0,.4-kb*2),1+Math.max(0,.4-kb*2));g.strokeText("CRAC !",0,0);g.fillText("CRAC !",0,0);g.restore()}
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";requestAnimationFrame(frame)}requestAnimationFrame(frame)});
+ try{noise(.12,.3,.2);tone(700,.2,.35,"sawtooth",.07,150);noise(.2,.4,.3);
+  TUG.forEach((tt,i)=>{tone(170+i*45,tt,.22,"sawtooth",.06,110+i*18);noise(tt,.12,.12+i*.02);tone(60+i*10,tt,.1,"square",.06,40)});
+  noise(TL.CR,.1,.8);tone(2400,TL.CR,.06,"square",.28,260);tone(95,TL.CR,.45,"square",.32,32);noise(TL.CR+.05,.5,.35);tone(55,TL.CR+.1,.9,"sine",.25,25)}catch(e){}
+ setTimeout(()=>{try{
+  el.animate([{filter:"brightness(3) saturate(.4) drop-shadow(0 0 16px #ff8070)"},{filter:"brightness(1.5) drop-shadow(0 0 8px #ff4030)",offset:.4},{filter:"none"}],{duration:900});
+  if(!lo){nShake(el);nShake(a)}}catch(e){}},TL.CR*1000);
+ try{await done}catch(e){console.error("[sasuke-fx] armbreak",e)}
+ finally{try{mvA.cancel();mvT.cancel()}catch(e){}root.remove();a.style.zIndex=prevZ}};
+
+/* ---------- Chidori noir (marque maudite niv. 2) : il s'envole, charge un Chidori blanc et noir, bondit sur les 2 cibles puis frappe le sol d'un impact de foudre ---------- */
+function bolt(g,x1,y1,x2,y2,jit,w,al,depth){
+ const n=Math.max(4,Math.round(Math.hypot(x2-x1,y2-y1)/22)),pts=[[x1,y1]],nx=-(y2-y1),ny=x2-x1,nl=Math.hypot(nx,ny)||1;
+ for(let i=1;i<n;i++){const f=i/n,o=(Math.random()-.5)*2*jit;pts.push([x1+(x2-x1)*f+nx/nl*o,y1+(y2-y1)*f+ny/nl*o])}
+ pts.push([x2,y2]);
+ const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};
+ g.lineJoin="round";g.lineCap="round";g.globalAlpha=al;g.strokeStyle="#000";g.lineWidth=w+5;path();g.stroke();g.strokeStyle="#fff";g.lineWidth=w;path();g.stroke();
+ if(depth>0)for(let i=2;i<pts.length-1;i+=3)if(Math.random()<.6){const p=pts[i],an=Math.atan2(y2-y1,x2-x1)+(Math.random()<.5?-1:1)*R(.5,1.1),L=Math.hypot(x2-x1,y2-y1)*R(.12,.3);
+  bolt(g,p[0],p[1],p[0]+Math.cos(an)*L,p[1]+Math.sin(an)*L,jit*.6,Math.max(1,w*.55),al,depth-1)}}
+NV.bchidori=async function(u,v){
+ const{a,A,ts}=nT(u,v);if(!a||!ts[0])return;
+ const tgs=ts.slice(0,2).map(e=>{const q=ctr(e);return{el:e,w:q.w,h:q.h,x:q.x,y:q.y}});
+ const{root,g,W,H,SC,dot,S}=layer("sas-bch"),lo=lowMotion(),sgn=Math.sign(tgs[0].x-A.x)||1;
+ const GY=Math.max(...tgs.map(q=>q.y+q.h*.5)),M={x:tgs.reduce((s,q)=>s+q.x,0)/tgs.length,y:GY};
+ const upH=Math.max(60,Math.min(H*.3,A.y-A.h*.6-10)),Jt=tgs.map((_,i)=>1.95+i*.25),Gt=Jt[Jt.length-1]+.3,R1=3.7,END=4.6;
+ /* trajet : décollage → vol stationnaire (charge) → bond sur chaque cible → impact au sol → retour */
+ const WP=[{t:0,x:0,y:0},{t:.9,x:0,y:-upH},{t:1.7,x:0,y:-upH}];
+ tgs.forEach((q,i)=>WP.push({t:Jt[i],x:q.x-A.x,y:q.y-A.y-q.h*.12}));
+ WP.push({t:Gt,x:M.x-A.x,y:GY-A.y-A.h*.45},{t:Gt+.4,x:M.x-A.x,y:GY-A.y-A.h*.45},{t:R1,x:0,y:0});
+ const dive0=1.7,seg=t=>{let i=0;while(i<WP.length-2&&t>=WP[i+1].t)i++;return i};
+ function pose(t){const i=seg(t),p0=WP[i],p1=WP[i+1],q=clamp((t-p0.t)/(p1.t-p0.t));
+  const e=(t>=dive0&&t<=Gt)?q*q:sm(q);let x=p0.x+(p1.x-p0.x)*e,y=p0.y+(p1.y-p0.y)*e,r=0;
+  if(t<dive0)y+=Math.sin(t*5)*5*sm(t/.9);
+  if(t>=dive0-.05&&t<=Gt){const dxv=p1.x-p0.x,dyv=p1.y-p0.y;if(Math.hypot(dxv,dyv)>1)r=((Math.atan2(dyv,dxv)+Math.PI/2)*180/Math.PI+540)%360-180;r*=sm((t-dive0+.05)/.1)}
+  else if(t>Gt)r=0;else r=sgn*3*Math.sin(t*3);
+  return{x,y,r}}
+ const tf=p=>`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.r.toFixed(1)}deg)`;
+ const kfA=[];for(let t=0;t<=R1+.001;t+=.02)kfA.push({offset:Math.min(1,t/R1),transform:tf(pose(t))});kfA[kfA.length-1].offset=1;
+ const tp=(q,i,t)=>{let x=0,y=0,r=0;const hs=t-Jt[i];
+  if(hs>=0&&hs<.2){x=Math.sin(hs*90)*7*(1-hs/.2);y=3}
+  if(t>=Gt&&t<Gt+.75){const k=t-Gt,e=k<.3?ease(k/.3):1-sm((k-.3)/.45)*1;x=(q.x-M.x)*.15*e;y=-110*e;r=((q.x>=M.x)?1:-1)*24*e}
+  return`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`};
+ const prevZ=a.style.zIndex;a.style.zIndex=10;
+ const mvA=a.animate(kfA,{duration:R1*1000,easing:"linear",fill:"forwards"});
+ const mvT=tgs.map((q,i)=>{const kf=[];for(let t=0;t<=R1+.001;t+=.02)kf.push({offset:Math.min(1,t/R1),transform:tp(q,i,t)});kf[kf.length-1].offset=1;return q.el.animate(kf,{duration:R1*1000,easing:"linear",fill:"forwards"})});
+ const fkA=a.animate([{filter:"none",offset:0},{filter:"brightness(1.3) drop-shadow(0 0 14px #fff)",offset:.3},{filter:"brightness(1.6) drop-shadow(0 0 26px #fff) contrast(1.2)",offset:Gt/R1},{filter:"none",offset:1}],{duration:R1*1000,easing:"linear"});
+ const debris=Array.from({length:lo?20:46},()=>({d:Math.random()<.5?-1:1,v:R(80,420),u:R(80,360),s:R(2,6)})),cracks=Array.from({length:9},(_,i)=>({a:Math.PI+(i/8)*Math.PI+R(-.1,.1),l:R(.6,1.4)}));
+ const orb=(x,y,r,al)=>{if(al<=.01||r<3)return;
+  dot(S.W,x,y,r*2.8,.55*al);
+  g.globalCompositeOperation="source-over";const bg=g.createRadialGradient(x,y,r*.2,x,y,r*1.15);bg.addColorStop(0,`rgba(0,0,0,${.9*al})`);bg.addColorStop(.8,`rgba(10,10,18,${.6*al})`);bg.addColorStop(1,"rgba(0,0,0,0)");g.globalAlpha=1;g.fillStyle=bg;g.beginPath();g.arc(x,y,r*1.15,0,TAU);g.fill();
+  for(let i=0;i<(lo?5:9);i++){const an=R(0,TAU),rr=r*R(.7,1.5);bolt(g,x,y,x+Math.cos(an)*rr,y+Math.sin(an)*rr,r*.18,Math.max(1.5,r*.07),al,0)}
+  g.globalCompositeOperation="lighter";const cg=g.createRadialGradient(x,y,0,x,y,r*.7);cg.addColorStop(0,"rgba(255,255,255,1)");cg.addColorStop(.5,`rgba(235,235,255,${.7*al})`);cg.addColorStop(1,"rgba(255,255,255,0)");g.globalAlpha=al;g.fillStyle=cg;g.beginPath();g.arc(x,y,r*.7,0,TAU);g.fill();g.globalCompositeOperation="source-over"};
+ const t0=performance.now();
+ const done=new Promise(res=>{function frame(now){const t=(now-t0)/1000;
+  if(t>END||!root.isConnected){res();return}
+  g.clearRect(0,0,W,H);g.globalCompositeOperation="source-over";g.globalAlpha=1;
+  const p=pose(Math.min(t,R1)),cx=A.x+p.x,cy=A.y+p.y,dimA=sm((t-.05)/.4)*(1-sm((t-3.2)/.5))*.55;
+  if(dimA>.01){g.globalAlpha=dimA;g.fillStyle="#04040a";g.fillRect(0,0,W,H)}
+  /* décollage : ombre au sol qui rétrécit, anneaux d'énergie, particules blanches et noires qui montent */
+  if(t<2.0){const up=sm(t/.9)*(1-sm((t-1.7)/.2));g.globalAlpha=.35*(1-.3*up);g.fillStyle="#000";g.beginPath();g.ellipse(A.x,A.y+A.h*.5,A.w*.55*(1-.3*up),A.h*.1*(1-.3*up),0,0,TAU);g.fill()}
+  g.globalCompositeOperation="lighter";
+  if(t<1.75){const up=sm(t/.9);for(let i=0;i<3;i++){const q=((t*1.5+i/3)%1);g.globalAlpha=(1-q)*.5*up;g.lineWidth=4*SC*(1-q)+1;g.strokeStyle="#fff";g.beginPath();g.ellipse(A.x,A.y+A.h*.5,A.w*(.5+1.4*q),A.h*(.08+.18*q),0,0,TAU);g.stroke()}
+   dot(S.W,cx,cy,A.w*(.8+.2*Math.sin(t*22)),.3*up)}
+  /* charge du Chidori blanc et noir dans la main droite : la sphère grossit, des arcs de foudre l'entourent */
+  const chg=sm((t-.6)/1.0),lead=t>=dive0&&t<=Gt;
+  if(t>=.6&&t<=Gt+.05){const si=seg(Math.min(t,R1)),dv={x:WP[si+1].x-WP[si].x,y:WP[si+1].y-WP[si].y},dl=Math.hypot(dv.x,dv.y)||1;
+   const hx=lead?cx+dv.x/dl*A.h*.5:cx+sgn*A.w*.36,hy=lead?cy+dv.y/dl*A.h*.5:cy-A.h*.04,rr=Math.max(20,A.w*.42)*(.15+.85*chg)*(1+.06*Math.sin(t*50));
+   const ob=()=>orb(hx,hy,rr,1);
+   g.globalCompositeOperation="source-over";ob();g.globalCompositeOperation="source-over"}
+  g.globalCompositeOperation="source-over";
+  /* éclairs qui crépitent pendant la charge */
+  if(t>=1.0&&t<1.7&&!lo){const n=Math.round(1+chg*3);for(let i=0;i<n;i++){const an=R(0,TAU),L=A.w*R(.8,1.8);bolt(g,cx,cy,cx+Math.cos(an)*L,cy+Math.sin(an)*L,10*SC,2*SC,.8,1)}
+   if(Math.random()<.12){g.globalCompositeOperation="lighter";g.globalAlpha=.1;g.fillStyle="#fff";g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over"}}
+  /* bonds sur les cibles */
+  tgs.forEach((q,i)=>{const k=t-Jt[i];if(k<0||k>.4)return;const f=1-k/.4;
+   g.globalCompositeOperation="lighter";dot(S.W,q.x,q.y,q.w*(.7+k*3),f);g.globalCompositeOperation="source-over";
+   for(let j=0;j<(lo?3:6);j++){const an=R(0,TAU),L=q.w*R(.6,1.6)*ease(k/.15);bolt(g,q.x,q.y,q.x+Math.cos(an)*L,q.y+Math.sin(an)*L,10*SC,3.5*SC*f+1,f,1)}});
+  /* IMPACT DE FOUDRE AU SOL */
+  const k=t-Gt;
+  if(k>=0){const f=Math.max(0,1-k/1.0),fl=Math.max(0,1-k/.45);
+   g.globalCompositeOperation="lighter";
+   if(fl>0){g.globalAlpha=fl*.95;g.fillStyle="#fff";g.fillRect(0,0,W,H)}
+   dot(S.W,M.x,GY,W*.35*ease(k/.3),f);dot(S.V,M.x,GY,W*.2*ease(k/.4),f*.3);
+   g.globalCompositeOperation="source-over";
+   /* colonne de foudre du ciel et foudres le long du sol */
+   if(k<.6&&Math.random()<.9){bolt(g,M.x+R(-12,12),-20,M.x,GY,34*SC,13*SC*(1-k/.7),1,3);tgs.forEach(q=>bolt(g,q.x+R(-8,8),-20,q.x,q.y-q.h*.1,26*SC,7*SC*(1-k/.7),.9,2))}
+   for(let s=-1;s<=1;s+=2){const L=W*.55*ease(k/.28);for(let j=0;j<(lo?2:4);j++){if(k<.75)bolt(g,M.x,GY-j*3,M.x+s*L*R(.6,1),GY+R(-14,14)*SC,16*SC,(6-j)*SC*(1-k/.9)+1,f,2)}}
+   /* fissures du sol, ondes de choc noires et blanches, débris */
+   for(const c of cracks){const L=W*.2*c.l*ease(k/.25);line(g,M.x,GY,M.x+Math.cos(c.a)*L,GY+Math.sin(c.a)*L*.3,9*SC*f+1,"#000",f);line(g,M.x,GY,M.x+Math.cos(c.a)*L,GY+Math.sin(c.a)*L*.3,3.5*SC*f+.5,"#fff",f)}
+   for(let i=0;i<3;i++){const q=(k-i*.1)/.8;if(q<=0||q>=1)continue;g.globalAlpha=(1-q)*.95;g.lineWidth=(22-i*6)*(1-q)*SC+2;g.strokeStyle=i%2?"#000":"#fff";g.beginPath();g.ellipse(M.x,GY,W*.55*ease(q),H*.1*ease(q),0,0,TAU);g.stroke()}
+   for(const d of debris){const x=M.x+d.d*d.v*k,y=GY-d.u*k+300*k*k;g.globalAlpha=Math.max(0,1-k/1.1);g.fillStyle=d.s>4?"#fff":"#222";g.beginPath();g.arc(x,y,d.s*SC,0,TAU);g.fill()}}
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";requestAnimationFrame(frame)}requestAnimationFrame(frame)});
+ try{tone(70,0,.9,"sine",.08,170);noise(.05,.9,.06);
+  for(let i=0;i<18;i++){noise(.9+i*.045,.04,.1+.01*i);tone(900+i*80,.9+i*.045,.05,"sawtooth",.04,300)}
+  noise(1.65,.35,.3);tone(300,1.65,.35,"sawtooth",.1,1800);
+  Jt.forEach(tt=>{noise(tt,.2,.45);tone(1500,tt,.15,"sawtooth",.15,200);tone(110,tt,.3,"square",.2,45)});
+  noise(Gt,1.2,.75);tone(60,Gt,1.3,"sine",.38,20);tone(2000,Gt,.25,"sawtooth",.22,100);tone(130,Gt,.5,"square",.25,35);noise(Gt+.25,1.5,.3)}catch(e){}
+ tgs.forEach((q,i)=>setTimeout(()=>{try{q.el.animate([{filter:"brightness(3) saturate(0) drop-shadow(0 0 16px #fff)"},{filter:"brightness(1.4)",offset:.5},{filter:"none"}],{duration:900});if(!lo)nShake(q.el)}catch(e){}},Gt*1000));
+ if(!lo)setTimeout(()=>{try{nShake(a)}catch(e){}},Gt*1000);
+ try{await done}catch(e){console.error("[sasuke-fx] bchidori",e)}
+ finally{try{mvA.cancel();fkA.cancel();mvT.forEach(m=>m.cancel())}catch(e){}root.remove();a.style.zIndex=prevZ}};
 
 })();
