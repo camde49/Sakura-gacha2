@@ -1,6 +1,6 @@
 /* =====================================================================
    BOSS LEI HENG — combat libre (chargé EN DERNIER, après dungeon.js : voir FILES dans accounts.js)
-   · à partir de 10 victoires consécutives : 5 % de chance par combat libre
+   · à partir de 10 victoires consécutives : 5 % de chance par combat libre, puis +5 % à chaque victoire supplémentaire (CFG.step / CFG.max)
    · le moteur n'est pas modifié : tout passe par des « enveloppes » actives seulement si Lei Heng est là
    · images : assets/images/lei-heng.webp et assets/images/lei-heng-arme.webp
    · avant le combat : écran de sélection de 12 persos (6 sur le terrain + 6 en réserve : un allié remplace chaque K.O.)
@@ -12,7 +12,7 @@
 (function(){
 "use strict";
 const CFG={
- streak:10, chance:.05,
+ streak:10, chance:.05, step:.05, max:1,   /* 5 % à la 10e victoire d'affilée, puis +5 % à chaque victoire supplémentaire (max = plafond, 1 = 100 %) */
  hp:1.0,      /* (inutilisé tant que hpFixed est > 0) PV du boss = total des PV max de ton équipe × hp */
  hpMin:300,
  hpFixed:7500, /* PV du boss : valeur fixe (mets 0 pour revenir au calcul « PV de ton équipe × hp ») */
@@ -387,11 +387,12 @@ ko=function(u){const r=_ko.apply(this,arguments);
 
 /* ---------- Apparition dans le combat libre ---------- */
 const _btStart=btStart;
+const lhChance=()=>Math.min(CFG.max,CFG.chance+CFG.step*Math.max(0,(+S.fw||0)-CFG.streak));
 btStart=function(){
  const test=FORCE;FORCE=0;
  const prev=B,run=btRun;
  /* le tirage du boss est fait AVANT la création du combat : LHPRE évite qu'une musique de combat au hasard démarre un instant (music.js) */
- const pre=!!test||((S.fpend?0:Math.max(0,+S.fw||0))>=CFG.streak&&Math.random()<CFG.chance);
+ const pre=!!test||((S.fpend?0:Math.max(0,+S.fw||0))>=CFG.streak&&Math.random()<lhChance());
  btRun=function(){return Promise.resolve()};
  window.LHPRE=pre;
  try{_btStart.apply(this,arguments)}finally{btRun=run;window.LHPRE=0}
