@@ -213,8 +213,21 @@ NV.pSo2b=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;bump(a,-18,0,500
 /* ========================= SAIBAMEN (vert acide) ========================= */
 NV.pSa0=shot(GRN,18);
 NV.pSa1=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;bump(a,0,-10,400);await wait(220);orb(A,T,"#8cff3a",22,380);await wait(370);hitFx(T,"#8cff3a",8);smoke(T,"rgba(120,255,60,.7)",8,50,900,0,26);glow(e0,"#8cff3a",800);await wait(300)};
-NV.pSa2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,{x:T.x,y:T.y+30},.8,700);swS();await wait(350);circle(T,GRN,150,700,{flat:1});glow(a,GRN,700);gather(A,GRN,12,60,600);await wait(650);flash(GRN,.7);
- shock(T,GRN,360,800);burst(T,GRN,22,160);ring(T,GRN,4.6);smoke(T,"rgba(100,255,100,.7)",12,100,900);nz(.7,.2);shakeScr(1.8);hitS();a.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"});await wait(700)};
+NV.pSa2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;
+ /* il fonce sur la carte, s’y accroche, brille de plus en plus fort, puis explose (explosion de couleur normale : orange / jaune / blanc) */
+ const h=e0?ctr(e0).h:110,to={x:T.x,y:T.y+h*.3},dx=to.x-A.x,dy=to.y-A.y;a.style.zIndex=10;swS();snd(260,.4,"sawtooth",.05,800);
+ await a.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(.82)`}],{duration:520,easing:"cubic-bezier(.5,0,.9,.5)",fill:"forwards"}).finished.catch(()=>{});
+ hitFx(T,YEL,4);bump(e0,0,10,200);pop({x:T.x,y:T.y-h*.3},"😈",40,700,-14);snd(150,.2,"square",.07,90);
+ const P={x:to.x,y:to.y},MS=1700;let k=0;
+ tween(MS,p=>{const q=p*p,pu=Math.sin(p*p*70)*.5+.5,sc=.82+.1*q+.07*pu*q;
+  a.style.scale=String(sc/.82);a.style.rotate=(Math.sin(p*90)*5*q)+"deg";
+  a.style.filter=`brightness(${1+q*2.8}) saturate(${1-q*.6}) drop-shadow(0 0 ${6+q*34}px #fff) drop-shadow(0 0 ${q*50}px ${YEL})`;
+  if(k++%6==0&&p>.3){sparks(P,"#fff",2+(q*4|0),20+q*50)}});
+ snd(300,MS/1000,"sine",.05,2400);
+ glowDisc(P,"#fff",90,90,MS-100);gather(P,YEL,14,90,MS-200,0,7);
+ await wait(MS-250);glowDisc(P,YEL,140,150,260);await wait(250);
+ flash("#fff",.9);a.style.opacity="0";
+ shock(T,ORG,380,800);shock(T,YEL,260,600);burst(T,ORG,26,170);burst(T,YEL,14,120);ring(T,"#fff",4.8);ring(T,ORG,4);circle(T,YEL,190,700,{flat:1});smoke(T,"rgba(70,60,60,.75)",12,110,1000);nz(.8,.28);snd(70,.9,"sine",.3,28);shakeScr(2.2);hitS();if(e0)glow(e0,ORG,600);await wait(800)};
 /* ========================= CHAOZU (jaune / violet) ========================= */
 NV.pCh0=shot(YEL,22);
 NV.pCh1=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;bump(a,0,-10,500);glow(a,PUR,700);await wait(260);circle(T,PUR,150,1000,{flat:1});
@@ -239,14 +252,36 @@ NV.pFi2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,T,.62,
 /* ========================= HARUNO SAKURA (rose) ========================= */
 NV.pSk0=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;bump(a,16,0,300);await wait(150);kunai(A,T,300);await wait(300);flash("#fff",.2);hitFx(T,"#cfe",4);slash(T,-30,100,"#fff",5,180);bump(e0,8,0,150);await wait(220)};
 NV.pSk1=async(u,v)=>{const{a,A}=who(u,v);if(!a)return;smoke({x:A.x-70,y:A.y},"rgba(240,240,240,.9)",10,40,800,0,44);smoke({x:A.x+70,y:A.y},"rgba(240,240,240,.9)",10,40,800,0,44);snd(300,.4,"triangle",.05,100);nz(.4,.1);await wait(850)};
-NV.pSk2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;const mx={x:(A.x+T.x)/2,y:(A.y+T.y)/2};
- dashTo(a,A,mx,.7,500);glow(a,PNK,500);gather(A,PNK,10,60,400);await wait(420);
- const sp=full("");sp.innerHTML='<div style="inset:-30%;background:repeating-linear-gradient(98deg,transparent 0 22px,rgba(255,255,255,.8) 22px 24px,transparent 24px 70px);opacity:.7"></div>';sp.firstChild.animate([{backgroundPosition:"0 0"},{backgroundPosition:"-600px 0"}],{duration:420});
- document.body.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:500});dashTo(a,A,T,.75,520);swS();await wait(380);sp.remove();
- const f=document.createElement("div");f.style.cssText="position:fixed;left:50%;top:50%;width:min(60vw,420px);height:min(60vw,420px);z-index:74;pointer-events:none;transform:translate(-50%,-50%)";f.innerHTML=FIST;document.body.appendChild(f);
- f.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.3)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.4},{opacity:0,transform:"translate(-50%,-50%) scale(1.5)"}],{duration:520,fill:"forwards"}).finished.then(()=>f.remove(),()=>f.remove());
- flash("#fff",.35);shakeScr(2);hitS();if(e0)e0.animate([{transform:"none"},{transform:"translateY(-60px) rotate(8deg)"},{transform:"none"}],{duration:700});shock(T,"#e8a0ff",380,800);await wait(480);
- flash(PUR,.6);burst(T,PUR,22,160);ring(T,PUR,4.4);shock(T,PUR,300,700,80);smoke(T,"rgba(150,90,230,.7)",8,80,900);nz(.6,.18);for(let i=0;i<10;i++)gather(T,"#d9a0ff",1,90,600,i*40,6);await wait(800)};
+NV.pSk2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;
+ /* une carte Sakura holographique grise, géante, apparaît, met un énorme coup de poing à la cible, puis se dissout en effets violets */
+ const g=ghost(u);if(!g){return}
+ const W=innerWidth,H=innerHeight,sc0=Math.min(3,Math.max(1.8,H*.42/g.h)),hs=g.h*sc0;
+ g.c.style.filter="grayscale(1) contrast(1.15) brightness(1.3) drop-shadow(0 0 18px #dfe6ff) drop-shadow(0 0 40px #9fb0ff)";g.c.style.opacity="0";g.c.style.zIndex="9500";
+ const sl=document.createElement("div");sl.style.cssText="position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(190,205,255,.28) 0 2px,transparent 2px 5px),linear-gradient(180deg,rgba(210,220,255,.35),rgba(150,165,255,.1));mix-blend-mode:screen";g.c.appendChild(sl);
+ const side=T.x>W/2?-1:1,S0={x:Math.max(g.w*sc0*.55,Math.min(W-g.w*sc0*.55,T.x+side*g.w*sc0*.85)),y:Math.max(hs*.55,Math.min(H-hs*.5,T.y-hs*.15))};
+ glow(a,PNK,500);gather(A,PUR,10,60,500);snd(500,.6,"sine",.05,1500);nz(.4,.08);
+ /* apparition (scintillement d’hologramme) */
+ await tween(520,p=>{const fl=Math.random()<.35?.2:1;g.c.style.opacity=String(Math.min(.8,p*1.1)*fl);put(g,S0.x+(Math.random()-.5)*10*(1-p),S0.y,0,sc0*(.8+.2*ease(p)))});
+ pop({x:S0.x,y:S0.y-hs*.5},"👊",46,700,-14);
+ /* recul puis énorme coup de poing */
+ const back={x:S0.x-side*40,y:S0.y+10};
+ await tween(240,p=>{put(g,lerp(S0.x,back.x,p),lerp(S0.y,back.y,p),-side*6*p,sc0*(1-.04*p));g.c.style.opacity=String(.8+.05*p)});
+ const fst=document.createElement("div");fst.style.cssText="position:fixed;left:0;top:0;width:min(46vw,300px);height:min(46vw,300px);z-index:9600;pointer-events:none;opacity:0;filter:grayscale(1) brightness(1.3) drop-shadow(0 0 20px #bfc9ff)";fst.innerHTML=FIST;document.body.appendChild(fst);
+ const fs=parseFloat(getComputedStyle(fst).width)||200,dest={x:T.x,y:T.y};
+ swS();snd(120,.3,"sawtooth",.08,40);
+ await tween(210,p=>{const q=p*p,x=lerp(back.x,T.x-side*g.w*sc0*.1,q),y=lerp(back.y,T.y,q);put(g,x,y,side*10*p,sc0*(.96+.14*q));g.c.style.opacity=".85";
+  fst.style.opacity=String(Math.min(1,p*3));fst.style.transform=`translate(${lerp(back.x,T.x,q)-fs/2}px,${lerp(back.y,T.y,q)-fs/2}px) scale(${.5+.9*q}) rotate(${side*-20}deg)`;
+  if(p>.2)trail(lerp(back.x,T.x,q),lerp(back.y,T.y,q),70,"#cfd8ff")});
+ flash("#fff",.55);shock(T,"#e8a0ff",420,850);ring(T,"#fff",4.6);ring(T,PUR,4);burst(T,"#fff",14,150);shakeScr(2.4);hitS();nz(.6,.25);snd(55,.7,"sine",.35,30);
+ if(e0)e0.animate([{transform:"none"},{transform:`translate(${side*-40}px,-50px) rotate(${side*-10}deg) scale(.96)`,offset:.3},{transform:"none"}],{duration:800,easing:"ease-out"});
+ fst.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:420,fill:"forwards"}).finished.then(()=>fst.remove(),()=>fst.remove());
+ await wait(260);
+ /* disparition en effets violets */
+ const C={x:g.cx+(parseFloat((g.c.style.transform.match(/translate\(([-\d.]+)px/)||[])[1])||0),y:T.y};
+ flash(PUR,.5);burst(T,PUR,24,170);burst(C,PUR,22,150);ring(T,PUR,4.4);shock(T,PUR,300,700,80);smoke(T,"rgba(150,90,230,.7)",8,80,900);smoke(C,"rgba(150,90,230,.55)",8,90,900);pillar(C,PUR,120,hs,700);nz(.6,.18);
+ for(let i=0;i<12;i++)gather(C,"#d9a0ff",1,110,700,i*30,6);
+ g.c.animate([{opacity:.72,filter:g.c.style.filter},{opacity:.5,filter:"grayscale(0) hue-rotate(250deg) brightness(1.8) blur(2px) drop-shadow(0 0 30px #b45cff)",offset:.4},{opacity:0,filter:"grayscale(0) hue-rotate(250deg) brightness(2.4) blur(14px) drop-shadow(0 0 50px #b45cff)"}],{duration:720,fill:"forwards",easing:"ease-in"}).finished.catch(()=>{});
+ await wait(780);g.c.remove()};
 /* ========================= INO (violet / rose) ========================= */
 NV.pIn0=dashHit(PNK,1,0);
 NV.pIn1=async(u,v)=>{const{a,A}=who(u,v);if(!a)return;bump(a,0,-12,500);await wait(250);const T={x:innerWidth/2,y:innerHeight/2};circle(T,PUR,90,800,{flat:1});pop(T,"🪤",40,900);await wait(500)};
