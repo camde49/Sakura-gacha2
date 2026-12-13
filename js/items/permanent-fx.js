@@ -111,15 +111,77 @@ NV.pSz0=dashHit(PUR,1,1);
 NV.pSz1=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,T,.7,1500);swS();await wait(280);
  for(let i=0;i<3;i++){hitFx(T,PUR,4);flash("#fff",.15);bump(e0,12,-3,150);await wait(240)}
  await wait(120);flash(PUR,.5);shock(T,PUR,320,650);burst(T,PUR,18,140);ring(T,PUR,4);shakeScr(1.6);glow(e0,PUR,600);await wait(520)};
-NV.pSz2=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,T,.7,1100);swS();await wait(260);hitFx(T,PUR,5);await wait(200);hitFx(T,PUR,6);await wait(160);
- circle(T,PUR,170,900,{flat:1});glow(e0,PUR,900);glow(a,PUR,900);
- const up=[{transform:"none"},{transform:"translateY(-110px) scale(1.08)"}];a.style.zIndex=10;a.animate(up,{duration:520,fill:"forwards",easing:"ease-out"});e0&&e0.animate(up,{duration:520,fill:"forwards",easing:"ease-out"});
- await wait(560);gather(T,PUR,14,120,500);await wait(480);
- const F=foesOf(u),C=mid(F),dx=C.x-A.x,dy=C.y-A.y;
- a.animate([{transform:"translateY(-110px) scale(1.08)"},{transform:`translate(${dx*.9}px,${dy*.9}px) scale(1.2)`}],{duration:380,fill:"forwards",easing:"ease-in"});
- e0&&e0.animate([{transform:"translateY(-110px) scale(1.08)"},{transform:`translate(${dx*.9}px,${dy*.9}px) scale(1.2)`}],{duration:380,fill:"forwards",easing:"ease-in"});
- await wait(400);a.getAnimations().forEach(x=>x.cancel());e0&&e0.getAnimations().forEach(x=>x.cancel());a.style.zIndex="";await wait(60)};
-NV.pSz2b=async(u,v)=>{const{Ts}=who(u,v);if(!Ts.length)return;flash(PUR,.7);Ts.forEach(T=>{shock(T,PUR,360,800);burst(T,PUR,18,150);ring(T,PUR,4.4);circle(T,PUR,230,700,{flat:1})});nz(.6,.2);shakeScr(2);hitS();await wait(850)};
+/* ---- Super Zarbon — « Tu vas mourir » ----
+   1re partie (pSz2) : il fonce sur la carte, la rouste (5 coups), s’y accroche et s’envole avec elle en faisant le tour de l’écran
+   (traînée violette), puis s’arrête en haut et fait apparaître son aura violette.
+   2e partie (pSz2b = « l’explosion », les dégâts de zone) : il lance la carte au sol ; c’est la projection qui frappe (onde de choc sur tous les ennemis)
+   pendant que lui vole encore, puis il redescend.
+   « Caméra » : les deux cartes sont copiées (fantômes) et animées librement sur tout l’écran pendant que les vraies cartes sont masquées. */
+let ZS=null;
+function zsClean(){if(!ZS)return;const z=ZS;ZS=null;clearTimeout(z.to);try{z.d&&z.d.off&&z.d.off(250)}catch(x){}z.els.forEach(e=>{try{e.remove()}catch(x){}});z.us.forEach(x=>{const e=el(x);if(e)e.style.visibility=""})}
+function zsHide(){if(!ZS)return;if(!B||B!==ZS.b){zsClean();return}ZS.us.forEach(x=>{const e=el(x);if(e)e.style.visibility="hidden"});
+ const t=ZS.tu;if(t&&t.fx&&t.fx!==ZS.lfx&&ZS.ce&&ZS.ce.isConnected){ZS.lfx=t.fx;const r=ZS.ce.getBoundingClientRect();pop({x:r.left+r.width/2,y:r.top+r.height*.3},t.fx.split("\n")[0],34,1100,-30)}}
+if(typeof render=="function"){const _r3=render;render=function(){const r=_r3.apply(this,arguments);try{zsHide()}catch(e){}return r}}
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();const st=n=>{const p=Math.min(1,(n-t0)/ms);fn(p);p<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
+const lerp=(a,b,p)=>a+(b-a)*p;
+function crm(P,p){const n=P.length-1,s=p*n,i=Math.min(n-1,Math.floor(s)),f=s-i,a=P[Math.max(i-1,0)],b=P[i],c=P[i+1],d=P[Math.min(i+2,n)];
+ const f2=f*f,f3=f2*f,q=(k)=>.5*((2*b[k])+(-a[k]+c[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f2+(-a[k]+3*b[k]-3*c[k]+d[k])*f3);return{x:q("x"),y:q("y")}}
+function ghost(u){const e=el(u);if(!e)return null;const r=e.getBoundingClientRect(),c=e.cloneNode(true);
+ c.querySelectorAll(".fx").forEach(x=>x.remove());c.className=c.className.split(" ").filter(x=>!/^va-|^atk|^dkaura|^hit$/.test(x)).join(" ");
+ c.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;translate:none;transform:none;z-index:9500;pointer-events:none;visibility:visible;opacity:1;will-change:transform`;
+ (e.closest(".cbt")||document.body).appendChild(c);return{c,cx:r.left+r.width/2,cy:r.top+r.height/2,w:r.width,h:r.height}}
+const put=(g,x,y,rot,sc)=>{g.c.style.transform=`translate(${x-g.cx}px,${y-g.cy}px) rotate(${rot||0}deg) scale(${sc||1})`};
+const trail=(x,y,sz,col)=>{const e=E("pm-tr",x-sz/2,y-sz/2,sz,sz,`border-radius:50%;background:radial-gradient(circle,#fff 0,${col||PUR} 35%,rgba(120,40,200,0) 72%);mix-blend-mode:screen;z-index:9400`);gone(e,[{opacity:.95,transform:"scale(1)"},{opacity:0,transform:"scale(.3)"}],{duration:650,easing:"ease-out"})};
+NV.pSz2=async(u,v)=>{const{a,A,T,e0,us}=who(u,v);if(!a||!T||!e0||!us[0])return;zsClean();
+ const tu=us[0],gz=ghost(u),ge=ghost(tu);if(!gz||!ge){return}
+ const z={b:B,u,tu,us:[u,tu],els:[gz.c,ge.c],gz,ge,A:{x:A.x,y:A.y},T:{x:T.x,y:T.y},lfx:null};z.to=setTimeout(zsClean,9000);ZS=z;
+ a.style.visibility="hidden";e0.style.visibility="hidden";
+ gz.c.style.filter=`drop-shadow(0 0 10px ${PUR})`;
+ z.d=dim("rgba(20,0,40,.45)",.6,200);
+ /* 1) il fonce sur la carte */
+ const dxv=A.x-T.x,dyv=A.y-T.y,ln=Math.hypot(dxv,dyv)||1,nr={x:T.x+dxv/ln*ge.h*.5,y:T.y+dyv/ln*ge.h*.5};
+ snd(220,.4,"sawtooth",.05,900);swS();
+ await tween(340,p=>{const q=p*p;put(gz,lerp(A.x,nr.x,q),lerp(A.y,nr.y,q),-8*p,1+.1*p);if(p>.2)trail(gz.cx+(lerp(A.x,nr.x,q)-gz.cx),lerp(A.y,nr.y,q),26)});
+ /* 2) plusieurs coups */
+ for(let i=0;i<5;i++){const s=i%2?1:-1;slash(T,R(-50,50),140,PUR,7,200);hitFx(T,PUR,4);swS();
+  await tween(95,p=>{const k=Math.sin(p*Math.PI);put(gz,lerp(nr.x,T.x,.35*k)+s*8*k,lerp(nr.y,T.y,.35*k),-8+s*6*k,1.1+.05*k);put(ge,T.x-s*10*k,T.y,s*-4*k,1)});
+  if(i==4){flash("#fff",.3);shock(T,PUR,240,500)}}
+ /* 3) il s’accroche */
+ pop({x:T.x,y:T.y-ge.h*.5},"💢",44,700,-16);snd(140,.25,"square",.06,90);
+ const hold=(x,y,p)=>{put(ge,x,y,0,1);put(gz,x,y-ge.h*.2,0,1.05)};
+ await tween(180,p=>{put(gz,lerp(nr.x,T.x,p*.7),lerp(nr.y,T.y-ge.h*.2,p),0,1.1);put(ge,T.x,T.y,0,1)});
+ /* 4) envol : tour de l’écran, traînée violette */
+ const W=innerWidth,H=innerHeight,mx=ge.w*.62+6,my=ge.h*.78+8,cl=q=>({x:Math.max(mx,Math.min(W-mx,q.x)),y:Math.max(my,Math.min(H-ge.h*.6,q.y))}),pts=[{x:T.x,y:T.y},cl({x:W*.1,y:H*.7}),cl({x:W*.05,y:H*.4}),cl({x:W*.2,y:H*.14}),cl({x:W*.5,y:H*.12})];z.top={x:pts[4].x,y:pts[4].y};
+ nz(1.6,.16);snd(180,1.6,"sawtooth",.05,1100);
+ let k=0;await tween(1700,pp=>{const p=ease(pp),P=crm(pts,p),tg=crm(pts,Math.min(1,p+.02)),ang=Math.atan2(tg.y-P.y,tg.x-P.x)/D2R,tilt=Math.sin(pp*Math.PI*2)*18;
+  put(ge,P.x,P.y,tilt+ang*.1,1-.12*Math.sin(pp*Math.PI));put(gz,P.x+Math.cos(ang*D2R)*4,P.y-ge.h*.2,tilt*.5,1.05);
+  if(k++%2==0){trail(P.x,P.y,ge.w*.7);trail(P.x-Math.cos(ang*D2R)*ge.w*.35,P.y-Math.sin(ang*D2R)*ge.w*.35,ge.w*.5)}});
+ /* 5) il s’arrête en haut, l’aura violette apparaît */
+ const P=z.top;put(ge,P.x,P.y+ge.h*.3,0,1);put(gz,P.x,P.y-ge.h*.15,0,1.05);z.ge.y=P.y+ge.h*.3;z.gz.y=P.y-ge.h*.15;
+ await wait(380);
+ const ZP={x:P.x,y:P.y-ge.h*.15};glow(gz.c,PUR,900);gz.c.style.filter=`drop-shadow(0 0 22px ${PUR}) drop-shadow(0 0 44px ${PUR}) brightness(1.25)`;
+ gather(ZP,PUR,18,150,800);glowDisc(ZP,PUR,170,170,900);pillar(ZP,PUR,110,220,900);ring(ZP,PUR,3);ring(ZP,"#fff",4.2);flash(PUR,.35);
+ snd(90,.9,"sawtooth",.1,300);tween(700,p=>put(gz,ZP.x,ZP.y,0,1.05+.14*Math.sin(p*Math.PI)));
+ await wait(850)};
+NV.pSz2b=async(u,v)=>{const{Ts,us}=who(u,v);
+ const z=ZS&&ZS.u===u&&ZS.b===B?ZS:null;
+ if(!z){if(!Ts.length)return;flash(PUR,.7);Ts.forEach(T=>{shock(T,PUR,360,800);burst(T,PUR,18,150);ring(T,PUR,4.4);circle(T,PUR,230,700,{flat:1})});nz(.6,.2);shakeScr(2);hitS();await wait(850);return}
+ const {ge,gz,T:T0}=z,P={x:z.top.x,y:z.top.y+ge.h*.3},ZP={x:z.top.x,y:z.top.y-ge.h*.15};
+ /* 1) il lance la carte au sol : la projection est l’attaque */
+ snd(300,.5,"sawtooth",.06,60);
+ await tween(160,p=>put(gz,ZP.x,ZP.y-14*p,-10*p,1.19));
+ nz(.5,.14);let k=0;
+ await tween(360,p=>{const q=p*p,x=lerp(P.x,T0.x,q),y=lerp(P.y,T0.y,q);put(ge,x,y,540*q,1+.12*p);put(gz,ZP.x,ZP.y,-10*(1-p),1.19);if(k++%1==0)trail(x,y,ge.w*.6)});
+ /* 2) impact au sol : onde de choc sur tous les ennemis, lui vole toujours */
+ ge.c.remove();const eT=el(z.tu);if(eT)eT.style.visibility="";z.us=[u];
+ flash(PUR,.75);shock(T0,PUR,380,850);circle(T0,PUR,250,800,{flat:1});ring(T0,PUR,4.6);ring(T0,"#fff",3.4);burst(T0,PUR,24,170);sparks(T0,"#fff",8,60);shakeScr(2.4);hitS();nz(.7,.26);snd(60,.8,"sine",.3,30);
+ if(eT)glow(eT,PUR,700);
+ Ts.forEach((T,i)=>{if(dist(T,T0)<30)return;orb(T0,T,PUR,22,300,i*40);setTimeout(()=>{shock(T,PUR,300,650);burst(T,PUR,16,120);ring(T,PUR,3.6);circle(T,PUR,200,600,{flat:1});hitS()},300+i*40)});
+ await wait(900);
+ /* 3) il redescend */
+ const A0=z.A;await tween(420,p=>{const q=ease(p);put(gz,lerp(ZP.x,A0.x,q),lerp(ZP.y,A0.y,q),0,lerp(1.19,1,q))});
+ zsClean();await wait(60)};
 /* ========================= DODORIA ET ZARBON ========================= */
 NV.pDz0=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,T,.6,640);swS();await wait(220);hitFx(T,PNK,5);flash(PNK,.2);bump(e0,14,0,180);await wait(180);hitFx(T,GRN,5);flash(GRN,.2);bump(e0,-10,-6,180);await wait(260)};
 NV.pDz1=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;dashTo(a,A,T,.68,1500);swS();await wait(260);for(let i=0;i<4;i++){hitFx(T,PNK,i==3?10:4);bump(e0,10,-4,150);if(i==3){flash(PNK,.5);shock(T,PNK,300,600)}await wait(i==3?60:240)}pop(T,"⛓️",44,900);await wait(420)};
