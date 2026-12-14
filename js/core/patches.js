@@ -28,4 +28,12 @@ if(typeof kzTick=="function"){
  const _kzTick=kzTick;
  kzTick=function(){const r=_kzTick.apply(this,arguments);try{if(B)[...B.P,...B.E].forEach(u=>{if(baekDone(u))u.ch=0})}catch(e){}return r};
 }
+
+/* ---------- 3. Invocation x10 : un clic en dehors des cartes ferme l'affichage ---------- */
+/* Actif seulement une fois les 10 cartes affichées (classe « rv ») : l'animation et la « meilleure carte » ne sont pas coupées. */
+document.addEventListener("click",e=>{
+ const t=e.target;
+ if(!t.closest||!t.closest("#ov.ov10.rv")||t.closest(".k,.spot,button"))return;
+ sfx("click");render();
+});
 })();
