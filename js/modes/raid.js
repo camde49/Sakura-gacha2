@@ -138,6 +138,7 @@ function backdrop(){const e=document.createElement("div");e.className="spgbg";do
  return()=>{e.animate([{opacity:1},{opacity:0}],{duration:450,fill:"forwards"}).finished.catch(()=>{}).then(()=>e.remove())}}
 function copyInto(u,src,side){
  const c=JSON.parse(JSON.stringify(src));
+ if(src.mv)c.mv=src.mv.map(m=>m&&JSON.parse(JSON.stringify(m)));   /* garde les cases vides (mv[3] de Naruto) : JSON les changerait en null et bloquerait le combat */
  if(c.spgb){const f=CFG.diff[c.spgb];                         /* copier Frieren Spiegel : sans ses bonus de boss */
   if(f){c.mh=Math.round(c.mh/f.hp);c.atk=Math.round(c.atk/f.atk);c.spa=Math.round(c.spa/f.atk);c.def=Math.round(c.def/f.def);c.sdf=Math.round(c.sdf/f.def)}
   c.ps=(c.ps||[]).filter(p=>p!="spg1"&&p!="spg2");delete c.spgb;delete c.enr}
