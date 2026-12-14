@@ -44,7 +44,19 @@ document.head.appendChild(css);
 
 const T={D0:1.3,D1:1.9,R0:3.2,R1:3.8,END:4.8};
 
-NV.rasengan=async function(u,v){
+/* palettes : bleu (Rasengan) et vermillon (« Rasengan Vermillon », 2e forme de Naruto) */
+const BLUE={v:0,s1:["#f2ffff","rgba(60,215,255,.75)"],s2:["#e8f6ff","rgba(30,130,255,.7)"],s3:["#fff","rgba(215,245,255,.6)"],
+ core:["rgba(255,255,255,1)","rgba(190,240,255,.95)","rgba(70,190,255,.9)","rgba(20,110,240,.85)"],arm:"rgba(120,225,255,.95)",ring:"rgba(100,215,255,.95)",edge:"rgba(235,252,255,.95)",
+ fil:"rgba(130,225,255,1)",glow:"#3aa0ff",glow2:"#8fe3ff",dim:["rgba(2,10,45,.15)","rgba(2,10,45,.55)","rgba(1,4,20,.9)"],trail:"rgba(40,150,255,1)",trail2:"#fff",
+ boom:[[255,255,255],[205,245,255],[70,195,255],[30,110,255],[20,80,230]],shock:"#7fe9ff",spiral:"rgba(100,215,255,.95)",hit:["#7fe9ff","#3d8bff"]};
+const VERM={v:1,s1:["#fff3c4","rgba(255,110,30,.8)"],s2:["#ffc9a0","rgba(225,20,15,.75)"],s3:["#fff","rgba(255,205,90,.65)"],
+ core:["rgba(255,255,255,1)","rgba(255,214,120,.97)","rgba(255,80,20,.95)","rgba(165,8,8,.95)"],arm:"rgba(255,170,40,.95)",ring:"rgba(255,75,20,.95)",edge:"rgba(255,215,130,.95)",
+ fil:"rgba(255,95,25,1)",glow:"#ff3a12",glow2:"#ffb02e",dim:["rgba(45,6,2,.15)","rgba(45,6,2,.55)","rgba(20,1,1,.92)"],trail:"rgba(235,35,12,1)",trail2:"#ffc040",
+ boom:[[255,255,255],[255,225,150],[255,95,30],[215,20,10],[120,0,0]],shock:"#ff5a1e",spiral:"rgba(255,70,15,.95)",hit:["#ffb02e","#ff3a12"]};
+
+NV.rasengan=(u,v)=>rsg(u,v,BLUE);
+NV.rasenganV=(u,v)=>rsg(u,v,VERM);
+async function rsg(u,v,PL){
  const{a,A,ts}=nT(u,v);if(!a||!ts[0])return;
  const W=innerWidth,H=innerHeight,TAU=Math.PI*2,R=(x,y)=>x+Math.random()*(y-x);
  const lo=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),N=n=>Math.max(1,Math.round(n*(lo?.5:W<600?.7:1)));
@@ -67,7 +79,7 @@ NV.rasengan=async function(u,v){
  root.appendChild(cv);document.body.appendChild(root);
  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
  const sprite=(c0,c1)=>{const s=document.createElement("canvas");s.width=s.height=64;const x=s.getContext("2d"),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,c0);gr.addColorStop(.3,c1);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,64,64);return s};
- const CY=sprite("#f2ffff","rgba(60,215,255,.75)"),BL=sprite("#e8f6ff","rgba(30,130,255,.7)"),WH=sprite("#fff","rgba(215,245,255,.6)");
+ const CY=sprite(...PL.s1),BL=sprite(...PL.s2),WH=sprite(...PL.s3);
  const dot=(s,x,y,r,al)=>{if(al<=.003||r<=0)return;g.globalAlpha=Math.min(1,al);g.drawImage(s,x-r,y-r,r*2,r*2)};
  const starP=(x,y,s,al,rot,col)=>{if(al<=.01)return;dot(col||WH,x,y,s*1.6,al*.5);g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=Math.min(1,al);g.fillStyle="#fff";g.beginPath();
   g.moveTo(0,-s);g.lineTo(s*.16,-s*.16);g.lineTo(s,0);g.lineTo(s*.16,s*.16);g.lineTo(0,s);g.lineTo(-s*.16,s*.16);g.lineTo(-s,0);g.lineTo(-s*.16,-s*.16);g.closePath();g.fill();g.restore()};
@@ -78,22 +90,40 @@ NV.rasengan=async function(u,v){
   dot(BL,x,y,r*3.6,.45*al);dot(CY,x,y,r*2.3,.7*al);dot(WH,x,y,r*1.4,.9*al);
   g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();
   const gr=g.createRadialGradient(x,y,0,x,y,r);
-  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.35,"rgba(190,240,255,.95)");gr.addColorStop(.75,"rgba(70,190,255,.9)");gr.addColorStop(1,"rgba(20,110,240,.85)");
+  [0,.35,.75,1].forEach((o,i)=>gr.addColorStop(o,PL.core[i]));
   g.globalAlpha=al;g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);
   g.globalCompositeOperation="lighter";g.lineCap="round";
   for(let L=0;L<6;L++){
    const sp=(L%2?-1:1)*(2.2+L*1.7),ph=tt*sp+L*1.1,arms=3+(L%3),rr=r*(.38+L*.13);
-   g.lineWidth=Math.max(.7,r*(.055-L*.004));g.strokeStyle=L%2?"rgba(255,255,255,.95)":"rgba(120,225,255,.95)";g.globalAlpha=al*(.5+.06*L);
+   g.lineWidth=Math.max(.7,r*(.055-L*.004));g.strokeStyle=L%2?(PL.v?"rgba(255,232,150,.95)":"rgba(255,255,255,.95)"):PL.arm;g.globalAlpha=al*(.5+.06*L);
    for(let j=0;j<arms;j++){g.beginPath();
     for(let s=0;s<=24;s++){const q=s/24,rad=rr*(.1+.9*q),ang=ph+j*TAU/arms+q*(2.6+L*.25),px=x+Math.cos(ang)*rad,py=y+Math.sin(ang)*rad;if(s)g.lineTo(px,py);else g.moveTo(px,py)}
     g.stroke()}}
   for(let i=0;i<4;i++){const rot=tt*(1.5+i*.9)*(i%2?-1:1)+i;
-   g.globalAlpha=al*.7;g.lineWidth=Math.max(.8,r*.035);g.strokeStyle=i%2?"rgba(255,255,255,.95)":"rgba(100,215,255,.95)";
+   g.globalAlpha=al*.7;g.lineWidth=Math.max(.8,r*.035);g.strokeStyle=i%2?"rgba(255,255,255,.95)":PL.ring;
    g.beginPath();g.ellipse(x,y,r*.96,r*(.22+.14*i),rot,0,TAU);g.stroke()}
   const cg=g.createRadialGradient(x,y,0,x,y,r*.5);cg.addColorStop(0,"rgba(255,255,255,1)");cg.addColorStop(1,"rgba(255,255,255,0)");
   g.globalAlpha=al;g.fillStyle=cg;g.fillRect(x-r,y-r,r*2,r*2);
   g.restore();
-  g.globalAlpha=al*.9;g.lineWidth=Math.max(1,r*.05);g.strokeStyle="rgba(235,252,255,.95)";g.beginPath();g.arc(x,y,r,0,TAU);g.stroke()}
+  g.globalAlpha=al*.9;g.lineWidth=Math.max(1,r*.05);g.strokeStyle=PL.edge;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
+  if(PL.v){flames(x,y,r,tt,al);halos(x,y,r,tt,al)}}
+
+ /* vermillon : flammes qui s'échappent de la surface */
+ function flames(x,y,r,tt,al){
+  const n=N(22);
+  for(let i=0;i<n;i++){const an=i*TAU/n+tt*(i%2?1.3:-.9),len=r*(.45+.55*Math.abs(Math.sin(tt*9+i*2.1))),w=TAU/n*.75,an2=an+.55;
+   g.globalAlpha=al*.6;g.fillStyle=["#e0140a","#ff6a12","#ffc23a"][i%3];g.beginPath();
+   g.moveTo(x+Math.cos(an-w)*r*.92,y+Math.sin(an-w)*r*.92);
+   g.quadraticCurveTo(x+Math.cos(an)*(r+len*.8),y+Math.sin(an)*(r+len*.8),x+Math.cos(an2)*(r+len),y+Math.sin(an2)*(r+len));
+   g.quadraticCurveTo(x+Math.cos(an+w)*(r+len*.3),y+Math.sin(an+w)*(r+len*.3),x+Math.cos(an+w)*r*.92,y+Math.sin(an+w)*r*.92);
+   g.fill()}}
+ /* vermillon : anneaux de chakra qui tournent en sens opposés autour de la sphère */
+ function halos(x,y,r,tt,al){
+  for(let i=0;i<3;i++){const d=i%2?-1:1,rot=i*1.05+tt*d*(1.6+i*.5),rx=r*(1.55+i*.28),ry=rx*(.26+.06*i);
+   g.globalAlpha=al*.85;g.lineWidth=Math.max(1.2,r*.06);g.strokeStyle=["#ff3a12","#ffb02e","#ff6a12"][i];
+   g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.stroke();
+   const a0=tt*d*7+i,c=Math.cos(rot),s=Math.sin(rot),ex=Math.cos(a0)*rx,ey=Math.sin(a0)*ry;
+   dot(WH,x+ex*c-ey*s,y+ex*s+ey*c,r*.28,al)}}
 
  /* filaments lumineux qui s'échappent en spirale de la sphère */
  function filaments(x,y,r,tt,al){
@@ -103,7 +133,7 @@ NV.rasengan=async function(u,v){
     x0=x+Math.cos(an)*r*.9,y0=y+Math.sin(an)*r*.9,a1=an+.9*ph*d,
     x1=x+Math.cos(a1)*(r*.9+len),y1=y+Math.sin(a1)*(r*.9+len),
     xc=x+Math.cos(an+.5*d)*(r*.9+len*.55),yc=y+Math.sin(an+.5*d)*(r*.9+len*.55);
-   g.globalAlpha=al*(1-ph)*.8;g.lineWidth=Math.max(.6,r*.04*(1-ph));g.strokeStyle=i%3?"rgba(130,225,255,1)":"#fff";
+   g.globalAlpha=al*(1-ph)*.8;g.lineWidth=Math.max(.6,r*.04*(1-ph));g.strokeStyle=i%3?PL.fil:(PL.v?"#ffd45a":"#fff");
    g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(xc,yc,x1,y1);g.stroke()}}
 
  /* ---------- mouvements de la carte (l'élément de combat lui-même) ---------- */
@@ -115,8 +145,8 @@ NV.rasengan=async function(u,v){
   else if(t<T.R1){const q=sm((t-T.R0)/(T.R1-T.R0));x=dx*(1-q);y=dy*(1-q);rot=sgn*6*(1-q);sc=1.02-.02*q}
   return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) skewX(${sk.toFixed(2)}deg) scale(${sc.toFixed(3)})`}
  const kf=[];for(let t=0;t<=T.R1+.001;t+=.04)kf.push({transform:pose(t),offset:Math.min(1,t/T.R1)});kf[kf.length-1].offset=1;
- const fk=[{filter:"none",offset:0},{filter:"brightness(1.15) drop-shadow(0 0 8px #3aa0ff)",offset:T.D0*.5/T.R1},{filter:"brightness(1.4) drop-shadow(0 0 18px #8fe3ff)",offset:T.D0/T.R1},
-  {filter:"brightness(1.25) drop-shadow(0 0 12px #3aa0ff)",offset:T.R0/T.R1},{filter:"none",offset:1}];
+ const fk=[{filter:"none",offset:0},{filter:"brightness(1.15) drop-shadow(0 0 8px "+PL.glow+")",offset:T.D0*.5/T.R1},{filter:"brightness(1.4) drop-shadow(0 0 18px "+PL.glow2+")",offset:T.D0/T.R1},
+  {filter:"brightness(1.25) drop-shadow(0 0 12px "+PL.glow+")",offset:T.R0/T.R1},{filter:"none",offset:1}];
  const prevZ=a.style.zIndex;a.style.zIndex=10;
  const mvA=a.animate(kf,{duration:T.R1*1000,easing:"linear",fill:"forwards"});
  const fxA=a.animate(fk,{duration:T.R1*1000,easing:"linear"});
@@ -143,7 +173,7 @@ NV.rasengan=async function(u,v){
    /* fond sombre (la carte de Naruto reste lumineuse, on la « découpe » de l'assombrissement) */
    const dimA=sm(t/.45)*(1-sm((t-TH)/.35))*.72;
    if(dimA>.01){g.save();g.beginPath();g.rect(0,0,W,H);g.rect(c.x-c.w/2-2,c.y-c.h/2-2,c.w+4,c.h+4);g.clip("evenodd");
-    const rg=g.createRadialGradient(c.x,c.y,c.w*.6,c.x,c.y,Math.max(W,H)*.8);rg.addColorStop(0,"rgba(2,10,45,.15)");rg.addColorStop(.4,"rgba(2,10,45,.55)");rg.addColorStop(1,"rgba(1,4,20,.9)");
+    const rg=g.createRadialGradient(c.x,c.y,c.w*.6,c.x,c.y,Math.max(W,H)*.8);[0,.4,1].forEach((o,i)=>rg.addColorStop(o,PL.dim[i]));
     g.globalAlpha=dimA;g.fillStyle=rg;g.fillRect(0,0,W,H);g.restore()}
    g.globalCompositeOperation="lighter";
 
@@ -160,8 +190,9 @@ NV.rasengan=async function(u,v){
    /* traînée de chakra pendant la charge */
    if(hist.length>1){
     for(let i=1;i<hist.length;i++){const p=hist[i-1],q=hist[i],ag=Math.max(0,1-(t-q.t)/.38),fr=i/hist.length;g.lineCap="round";
-     g.globalAlpha=ag*.5;g.lineWidth=(10+fr*c.h*.24)*SC;g.strokeStyle="rgba(40,150,255,1)";g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();
-     g.globalAlpha=ag*.9;g.lineWidth=(3+fr*c.h*.07)*SC;g.strokeStyle="#fff";g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();
+     g.globalAlpha=ag*.5;g.lineWidth=(10+fr*c.h*.24)*SC;g.strokeStyle=PL.trail;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();
+     g.globalAlpha=ag*.9;g.lineWidth=(3+fr*c.h*.07)*SC;g.strokeStyle=PL.trail2;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();
+     if(PL.v)for(let e=0;e<3;e++)dot(e?CY:WH,q.x+R(-.45,.45)*c.w,q.y+R(-.4,.4)*c.h,R(2,7)*SC,ag);   /* particules incandescentes */
      dot(CY,q.hx+Math.sin(q.t*40+i)*c.h*.12,q.hy+Math.cos(q.t*37+i)*c.h*.12,(6+fr*16)*SC,ag*.7);
      if(i%3==0)dot(WH,q.hx,q.hy,Rs*.5*fr,ag*.6)}}
 
@@ -169,16 +200,18 @@ NV.rasengan=async function(u,v){
    if(k>=0){
     const A0=k<.15?1:1-sm((k-.15)/1.0);
     if(A0>0){const gw=ease(k/.4),rad=Math.max(8,Rm*.6*gw),rg=g.createRadialGradient(Tg.x,Tg.y,0,Tg.x,Tg.y,rad);
-     rg.addColorStop(0,`rgba(255,255,255,${A0})`);rg.addColorStop(.3,`rgba(205,245,255,${A0*.9})`);rg.addColorStop(.62,`rgba(70,195,255,${A0*.6})`);rg.addColorStop(.88,`rgba(30,110,255,${A0*.3})`);rg.addColorStop(1,"rgba(20,80,230,0)");
+     [0,.3,.62,.88,1].forEach((o,i)=>rg.addColorStop(o,`rgba(${PL.boom[i].join(",")},${A0*[1,.9,.6,.3,0][i]})`));
      g.globalAlpha=1;g.fillStyle=rg;g.fillRect(0,0,W,H)}
-    const fa=k<.05?k/.05:1-sm((k-.05)/.45);if(fa>0){g.globalAlpha=fa*.9;g.fillStyle="#fff";g.fillRect(0,0,W,H)}
+    const fa=k<.05?k/.05:1-sm((k-.05)/.45);if(fa>0){g.globalAlpha=fa*.9;g.fillStyle=PL.v?"#ffe2bd":"#fff";g.fillRect(0,0,W,H)}
     /* anneaux d'énergie concentriques */
-    for(let i=0;i<7;i++){const q=(k-i*.07)/1.1;if(q<=0||q>=1)continue;g.globalAlpha=(1-q)*.95;g.lineWidth=(26-i*2.4)*(1-q)*SC+2;g.strokeStyle=i%2?"#7fe9ff":"#fff";g.beginPath();g.arc(Tg.x,Tg.y,Rm*.7*ease(q),0,TAU);g.stroke()}
+    for(let i=0;i<7;i++){const q=(k-i*.07)/1.1;if(q<=0||q>=1)continue;g.globalAlpha=(1-q)*.95;g.lineWidth=(26-i*2.4)*(1-q)*SC+2;g.strokeStyle=i%2?PL.shock:(PL.v?"#ffb02e":"#fff");g.beginPath();g.arc(Tg.x,Tg.y,Rm*.7*ease(q),0,TAU);g.stroke()}
     /* spirales de chakra dans toutes les directions */
     const sg=ease(k/.9),sa=Math.max(0,1-k/1.5);
     if(sa>0){g.lineCap="round";for(let j=0;j<6;j++){g.beginPath();
      for(let s=0;s<=36;s++){const q=s/36,rad=Rm*.62*sg*q,ang=j*TAU/6+q*5.5-k*5,px=Tg.x+Math.cos(ang)*rad,py=Tg.y+Math.sin(ang)*rad;if(s)g.lineTo(px,py);else g.moveTo(px,py)}
-     g.globalAlpha=sa*.85;g.lineWidth=(5+3*(j%2))*SC;g.strokeStyle=j%2?"rgba(255,255,255,.95)":"rgba(100,215,255,.95)";g.stroke()}}
+     g.globalAlpha=sa*.85;g.lineWidth=(5+3*(j%2))*SC;g.strokeStyle=j%2?(PL.v?"rgba(255,190,50,.95)":"rgba(255,255,255,.95)"):PL.spiral;g.stroke()}}
+    if(PL.v&&k<1.4){const q=ease(k/.6),al=1-sm(k/1.4);
+     flames(Tg.x,Tg.y,Math.max(T0.w,T0.h)*(.5+2.1*q),t*1.3,al)}
     /* gigantesque vortex qui engloutit l'ennemi puis se dissipe */
     const vg=sm((k-.05)/.3)*(1-sm((k-1.45)/.9)),Rv=Math.max(T0.w,T0.h)*(.7+.35*sm(k/1.2));
     if(vg>.01){filaments(Tg.x,Tg.y,Rv,t*1.4,vg*.8);ball(Tg.x,Tg.y,Rv,t*1.6+3,vg*.75)}
@@ -203,7 +236,7 @@ NV.rasengan=async function(u,v){
  /* ---------- cible et fin ---------- */
  setTimeout(()=>{try{
   if(!lo){nShake(ts[0]);nShake(a);setTimeout(()=>{try{nShake(ts[0])}catch(e){}},140)}
-  ts[0].animate([{filter:"brightness(3.5) saturate(.3) drop-shadow(0 0 22px #7fe9ff)"},{filter:"brightness(1.6) drop-shadow(0 0 10px #3d8bff)",offset:.35},{filter:"none"}],{duration:900});
+  ts[0].animate([{filter:"brightness(3.5) saturate(.3) drop-shadow(0 0 22px "+PL.hit[0]+")"},{filter:"brightness(1.6) drop-shadow(0 0 10px "+PL.hit[1]+")",offset:.35},{filter:"none"}],{duration:900});
   ts[0].animate([{transform:"none"},{transform:`translate(${(ux*16).toFixed(1)}px,${(uy*16).toFixed(1)}px)`,offset:.2},{transform:"none"}],{duration:500})}catch(e){}},TH*1000);
  try{await done}catch(e){console.error("[rasengan-fx]",e)}
  finally{try{mvA.cancel();fxA.cancel()}catch(e){}root.remove();a.style.zIndex=prevZ}

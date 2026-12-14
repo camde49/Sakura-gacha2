@@ -52,7 +52,8 @@ const NAME="Naruto Uzumaki",SASUKE="Sasuke Uchiha",PID="pnr",
  FORM_HP=.4,FORM_STATS=1.3,FORM_HEAL=.2,        /* sous 40 % de PV : stats ×1,3 et soin de 20 % des PV */
  FIST_PCT=155,FIST_BUFF=1.05,FIST_NAME="Coup de poing destructeur",   /* nouvelle base : 155 % de l'Attaque, +5 % de dégâts (permanent) à chaque coup */
  SUMMON_HP=.7,                                  /* invocation de Gamabunta possible à 70 % de PV ou moins */
- KY_STATS=1,                                    /* transformation (vidéo) : multiplicateur de stats, 1 = aucun (rien n'était demandé) */
+ KY_STATS=1.2,KY_HEAL=.2,KY_REGEN=.1,           /* 2e forme (transformation) : stats ×1,2 · soin de 20 % à la transformation · +10 % de PV à chaque fin de tour (plus de clones) */
+ KY_FIST_PCT=170,KY_TAIL_PCT=180,               /* 2e forme : base « Poing de chakra » (2 ennemis) · avancée « Queue déchaînée » (tous les ennemis) */
  GAMA="Gamabunta",GAMA_MULT={mh:1.6,atk:1.1,spa:1.1,def:1.1,sdf:1.1,spd:.7},   /* stats de Gamabunta = stats de base de Naruto × ces valeurs (à équilibrer) */
  GAMA_SUITON=120,GAMA_DEF=.85,GAMA_DEF_T=3,     /* Suiton : 120 % att. spé, défense ×0,85 pendant 3 tours */
  GAMA_KATON=160,GAMA_BURN=.15,GAMA_BURN_T=2,    /* Katon : 160 % att. spé, 15 % de brûlure pendant 2 tours */
@@ -60,6 +61,7 @@ const NAME="Naruto Uzumaki",SASUKE="Sasuke Uchiha",PID="pnr",
  GAMA_AOE=.4,                                   /* base et avancée : 40 % de chances de toucher tous les ennemis */
  ART1="nrForm1",ART2="nrForm2",ART_G="nrGama",  /* classes d'illustration (voir CSS plus bas) */
  IMG_SEAL="assets/images/four-symbols-seal.svg",V_KY="assets/video/naruto-awakening.mp4",
+ VFXK0="nrkFist",VFXK1="nrkTail",
  VFXF="nrFist",VFXG0="gbSuiton",VFXG1="gbKaton",VFXG2="gbSlash";
 
 /* ---------- Aides moteur ---------- */
@@ -80,7 +82,8 @@ const DS0="Inflige "+COMBO_HITS+" coups de "+COMBO_PCT+" % de son Attaque à 1 e
 const DS1="Inflige "+THROW_HITS+" coups de "+THROW_PCT+" % de son Attaque à 1 ennemi ("+THROW_HITS*THROW_PCT+" % en tout)<br>Il crée "+THROW_HITS+" clones et les jette un par un sur la cible.<br>Avec "+CLONES_MAX+" clones sur le terrain, cette attaque devient « 2k Barrage ».";
 const DS2="Inflige "+BARRAGE_PCT+" % de son Attaque à 1 ennemi<br>Naruto et ses "+CLONES_MAX+" clones frappent en même temps et envoient la cible en l’air, des dizaines de clones se ruent sur elle, puis Naruto et un clone la frappent d’un énorme uppercut.";
 const PTXT_OLD="Avec Sasuke dans l’équipe : toutes ses stats +"+pc(SASUKE_MULT-1)+" %. À la fin de chaque tour, crée 1 clone (1 PV, attaque de base uniquement, "+CLONES_MAX+" au maximum) ; chaque clone a "+pc(CLONE_DECOY)+" % de chances d’attirer une attaque visant Naruto. Avec "+CLONES_MAX+" clones sur le terrain, « Clone throw » devient « 2k Barrage »";
-const PTXT=PTXT_OLD+". Sous "+pc(FORM_HP)+" % de PV : toutes ses stats +"+pc(FORM_STATS-1)+" %, il se soigne de "+pc(FORM_HEAL)+" % de ses PV, sa base devient « "+FIST_NAME+" » ("+FIST_PCT+" %, +"+pc(FIST_BUFF-1)+" % de dégâts permanents à chaque coup) et il change d’apparence. Bouton d’action libre : sous "+pc(SUMMON_HP)+" % de PV, s’il reste plus d’1 ennemi, il invoque Gamabunta ; en forme rouge, s’il ne l’a pas invoqué, il peut se transformer (après 1 tour, ou tout de suite face à Sasuke)";
+const PTXT0=PTXT_OLD+". Sous "+pc(FORM_HP)+" % de PV : toutes ses stats +"+pc(FORM_STATS-1)+" %, il se soigne de "+pc(FORM_HEAL)+" % de ses PV, sa base devient « "+FIST_NAME+" » ("+FIST_PCT+" %, +"+pc(FIST_BUFF-1)+" % de dégâts permanents à chaque coup) et il change d’apparence. Bouton d’action libre : sous "+pc(SUMMON_HP)+" % de PV, s’il reste plus d’1 ennemi, il invoque Gamabunta ; en forme rouge, s’il ne l’a pas invoqué, il peut se transformer (après 1 tour, ou tout de suite face à Sasuke)";
+const PTXT=PTXT0+". Dès la forme rouge, il ne peut plus invoquer Gamabunta. Après la transformation : toutes ses stats +"+pc(KY_STATS-1)+" %, il se soigne de "+pc(KY_HEAL)+" % de ses PV, ses trois attaques changent, il ne crée plus de clone et se soigne de "+pc(KY_REGEN)+" % de ses PV à la fin de chaque tour";
 
 const ANIM=!!(window.SXH&&typeof nT=="function"&&typeof ctr=="function"&&typeof uEl=="function");
 
@@ -108,7 +111,7 @@ mkU0=function(c,side,sh){
  return u};
 
 /* « Clone throw » ↔ « 2k Barrage » selon le nombre de clones vivants */
-function sync(u){if(!isN(u)||!inB()||!u.nrCT||!u.nrBR||!u.side)return;
+function sync(u){if(!isN(u)||u.nrKy||!inB()||!u.nrCT||!u.nrBR||!u.side)return;
  const want=clones(u).length>=CLONES_MAX?u.nrBR:u.nrCT;
  if(u.mv[1]!==want)u.mv[1]=want}
 if(typeof av=="function"){const _av=av;
@@ -148,7 +151,7 @@ function mkClone(s){
  c.clo=s;c.owner=s;c.isCl=1;c.fbf=[];c.fst=s.fst?{...s.fst}:null;
  AL(s).push(c);if(B.order)B.order.push(c);return c}
 
-async function spawn(o){const b=B;if(!inB()||b.over||!o||o.hp<=0)return;
+async function spawn(o){const b=B;if(!inB()||b.over||!o||o.hp<=0||o.nrKy)return;
  if(clones(o).length>=CLONES_MAX||live(AL(o)).length>=MAX_UNITS)return;
  const c=mkClone(o),n=clones(o).length;
  lg("💨 "+o.n+" crée un clone ("+n+"/"+CLONES_MAX+")"+(n>=CLONES_MAX?" · « Clone throw » devient « 2k Barrage »":""));
@@ -169,6 +172,8 @@ if(typeof kzTick=="function"){const _kt=kzTick;
  kzTick=function(){const b=B,r=_kt.apply(this,arguments);
   try{if(b&&B===b&&!b.over)for(const u of live([...b.P,...b.E])){if(!isN(u))continue;
    checkForm(u);
+   if(u.nrKy){const hl=u.bld>0?0:Math.max(0,Math.min(u.mh-u.hp,Math.round(u.mh*KY_REGEN)));   /* saignement : pas de soin */
+    if(hl){u.hp+=hl;u.fx="💚 +"+hl;lg("💚 "+u.n+" se régénère (+"+hl+" PV)")}continue}
    if(clones(u).length<CLONES_MAX&&live(AL(u)).length<MAX_UNITS){const o=u;Q({fn:()=>spawn(o)})}}}
   catch(e){console.error("[naruto-fx] clone",e)}
   return r}}
@@ -200,10 +205,12 @@ if(typeof stx=="function"){const _stx=stx;
 /* ---------- 2b) Forme sous 40 % de PV, Gamabunta, bouton d'action libre, éveil ---------- */
 const DSF="Inflige "+FIST_PCT+" % de son Attaque à 1 ennemi et augmente ses dégâts de "+pc(FIST_BUFF-1)+" % (permanent, cumulable)<br>Une grande aura rouge jaillit, il fonce sur l’adversaire, saute et lui met un énorme coup de poing.";
 const SUM_DS="Invoque Gamabunta (sans perdre son tour, 1 seule fois par combat)<br>Disponible sous "+pc(SUMMON_HP)+" % de PV, s’il reste plus d’1 ennemi (et qu’il y en avait plusieurs au début du combat).";
-const KY_DS="Transformation (sans perdre son tour, 1 seule fois)<br>Disponible en forme rouge (sous "+pc(FORM_HP)+" % de PV) si Gamabunta n’a pas été invoqué : après 1 tour, ou tout de suite face à Sasuke.<br>Nouvelle apparence.";
+const KY_DS="Transformation (sans perdre son tour, 1 seule fois)<br>Disponible en forme rouge (sous "+pc(FORM_HP)+" % de PV) si Gamabunta n’a pas été invoqué : après 1 tour, ou tout de suite face à Sasuke.<br>Toutes ses stats +"+pc(KY_STATS-1)+" % et soin de "+pc(KY_HEAL)+" % des PV. Nouvelles attaques.";
+const KY0_DS="Inflige "+KY_FIST_PCT+" % de son Attaque à 2 ennemis<br>Son aura forme un immense poing rouge transparent qui s’écrase sur eux.";
+const KY1_DS="Inflige "+KY_TAIL_PCT+" % de son Attaque à tous les ennemis<br>Il pousse un cri, puis fonce sur les ennemis un par un et les frappe avec sa queue de chakra.";
 const isG=u=>!!(u&&u.nrG&&!u.isCl);
 const sasukeFoe=u=>inB()&&FO(u).some(x=>x&&x.n==SASUKE&&!x.isCl);
-const canSummon=u=>!u.nrGd&&u.hp<=u.mh*SUMMON_HP&&live(FO(u)).length>1&&!!B.nrE0&&B.nrE0[u.side]>1&&live(AL(u)).length<MAX_UNITS;
+const canSummon=u=>!u.nrGd&&!u.nrF1&&u.hp<=u.mh*SUMMON_HP&&live(FO(u)).length>1&&!!B.nrE0&&B.nrE0[u.side]>1&&live(AL(u)).length<MAX_UNITS;
 const canKy=u=>!!u.nrF1&&!u.nrGd&&!u.nrKy&&((B.round||1)>(u.nrF1R||0)||sasukeFoe(u));
 /* phase du bouton : « ky » (transformation) passe avant « gama » (invocation) ; elle devient disponible 1 tour après la forme rouge, ou tout de suite face à Sasuke */
 function phase(u){if(!isN(u)||u.hp<=0||u.imm>0||!inB()||B.over)return null;
@@ -246,7 +253,16 @@ function execAll(u){const out=[];
 async function summon(u){const b=B;u.nrGd=1;
  const g=mkGama(u);lg("🐸 "+u.n+" invoque "+GAMA+" !");
  rb();await summonFx(g);if(B===b)rb()}
-function doKy(u){u.nrKy=1;if(KY_STATS!==1)permAll(u,KY_STATS);u.fx="🌀 Transformation";lg("🌀 "+u.n+" se transforme")}
+function doKy(u){u.nrKy=1;permAll(u,KY_STATS);
+ const hl=u.bld>0?0:Math.max(0,Math.min(u.mh-u.hp,Math.round(u.mh*KY_HEAL)));u.hp+=hl;u.fx="🌀 +"+pc(KY_STATS-1)+" % · 💚 +"+hl;
+ const V=n=>ANIM?{vfx:n,pre:1}:{};
+ /* nouveau kit : on remplace les trois attaques */
+ const m0={...u.mv[0],nm:"Poing de chakra",t:"p",pw:P(KY_FIST_PCT),aoe:2,fist:0,ds:KY0_DS,...V(VFXK0)};
+ const m1={...(u.nrCT||u.mv[1]),nm:"Queue déchaînée",t:"p",pw:P(KY_TAIL_PCT),aoe:9,ds:KY1_DS,...V(VFXK1)};
+ for(const m of[m0,m1]){delete m.hits;delete m.two}
+ u.mv[0]=m0;u.mv[1]=m1;
+ if(u.mv[2])u.mv[2]={...u.mv[2],nm:"Rasengan Vermillon",...(ANIM?{vfx:"rasenganV",pre:1}:{})};
+ lg("🌀 "+u.n+" se transforme : toutes ses stats +"+pc(KY_STATS-1)+" %, il se soigne de "+hl+" PV et change d’attaques")}
 
 /* bouton d'action libre (joueur) : openStage doit être appelé tout de suite (geste du joueur → plein écran autorisé) */
 async function act(u,ph){const b=B;b.busy=1;const st=ph=="ky"?openStage():null;
@@ -262,7 +278,7 @@ if(typeof btAI=="function"){const _ai=btAI;
  btAI=function(u){
   try{if(isN(u)){const ph=phase(u);
    if(ph=="gama"){u.nrGd=1;const o=u;Q({fn:()=>summon(o)})}
-   else if(ph=="ky"){doKy(u);const o=u;Q({fn:async()=>{await banner("TRANSFORMATION","Nouvelle apparence","#ffb04a","#c04000");o.artO=ART2;rb()}})}}}
+   else if(ph=="ky"){doKy(u);const o=u;Q({fn:async()=>{await banner("TRANSFORMATION","Toutes les stats +"+pc(KY_STATS-1)+" % · soin de "+pc(KY_HEAL)+" % des PV","#ffb04a","#c04000");o.artO=ART2;rb()}})}}}
   catch(e){console.error("[naruto-fx] ia",e)}
   return _ai.apply(this,arguments)}}
 
