@@ -9,6 +9,11 @@ PS[PID]=["Roi des menteurs","À chacun de ses tours, 40 % de chances qu’un men
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){u.ps=[PID];
+  /* stats adaptées aux passifs (en coefficients : le bonus shiny, les niveaux et les étoiles restent appliqués) :
+     plus de PV pour tenir jusqu’à la posture, peu de DEF pour absorber davantage avec le dial,
+     plus de DEF SPÉ (la magie n’est pas annulée), plus de vitesse pour mentir tôt, ATQ SPÉ inutile (tout est physique). */
+  for(const [k,c] of Object.entries({mh:190/160,def:16/26,sdf:24/16,spd:65/43,spa:8/14}))u[k]=Math.round(u[k]*c);
+  u.hp=u.mh;
   u.mv[0]={k:0,t:"p",nm:"Bille",pw:P(80),vfx:"usBille",pre:1,ds:"Inflige 80 % de l’attaque"};
   u.mv[1]={k:1,t:"p",nm:"Billes explosives",pw:P(140),brn:.3,cd:u.mv[1].cd,vfx:"usBoom",pre:1,ds:"Inflige 140 % de l’attaque, 30 % de chances de brûler"};
   u.mv[2]={k:2,t:"p",nm:"Marteau de 5 tonnes",pw:P(300),vfx:"usHammer",pre:1,ds:"Inflige 300 % de l’attaque à un ennemi"}}
