@@ -9,7 +9,7 @@ const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
 /* Volumes (0 à 1) : sons « one/two/three/beam » et musiques de Miku / Teto */
 /* Volumes : alignés sur la musique du jeu (curseur Musique × 0,3, voir music.js) puis corrigés selon la puissance de chaque mp3
    (mesurée : musiques du jeu ≈ −11,7 dB) et légèrement plus fort (×1,15). K > 1 = fichier plus faible à remonter. */
-const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22};
+const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22,tak:.85};
 const lvl=k=>{let m=.5;try{if(window.MUV)m=MUV()}catch(e){}return Math.min(1,m*.3*(K[k]||1))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
@@ -31,16 +31,16 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
  return u};
 
 /* ---------- Sons et musique ---------- */
-/* Les mp3 sont dans assets/audio/ : one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto) */
+/* Les mp3 sont dans assets/audio/ : one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto), tak-pppp (duo shiny Miku + Teto) */
 const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
 [...Object.values(sounds),...Object.values(theme)].forEach(a=>a.addEventListener("error",()=>console.warn("[miku] fichier audio introuvable :",a.src)));
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
 HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!(cur||quiet)}return _play.apply(this,arguments)};
 function music(){const b=B;let w=null;
- if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?"mesm":b.mkTheme||null;
+ if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?(b.mkTak?"tak":"mesm"):b.mkTheme||null;
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
  if(w)theme[w].volume=lvl(w)
@@ -61,8 +61,12 @@ setInterval(()=>{if(cur||quiet)music()},300);
 const css=document.createElement("style");
 css.textContent=`.mkfx{position:fixed;pointer-events:none;z-index:9000;left:0;top:0}
 .mkMz{background-image:url(assets/images/miku-mesmerizer.gif)!important}
-.ttMz{background-image:url(assets/images/teto-mesmerizer.gif),url(assets/images/permTt.webp)!important}`;
+.ttMz{background-image:url(assets/images/teto-mesmerizer.gif),url(assets/images/permTt.webp)!important}
+.mkMzT{background-image:url(assets/images/miku-tak.gif)!important}
+.ttMzT{background-image:url(assets/images/teto-tak.gif),url(assets/images/permTt.webp)!important}`;
 document.head.appendChild(css);
+/* l’illustration choisie pour le combat (x.artO) prime sur celle de la carte */
+if(typeof bacl=="function"){const _bacl=bacl;bacl=function(x){return(x&&x.artO)||_bacl.apply(this,arguments)}}
 function fx(x,y,style,text,frames,opt){const e=document.createElement("div");e.className="mkfx";e.textContent=text||"";
  e.style.cssText=`left:${x}px;top:${y}px;${style}`;document.body.appendChild(e);
  e.animate(frames,{fill:"both",easing:"ease-out",...opt}).onfinish=()=>e.remove();return e}
@@ -179,28 +183,33 @@ duoCheck=async function(b){await _dc.apply(this,arguments);
  else{u.mkc++;u.fx="🎵 "+u.mkc+"/3";snd(["one","two","three"][u.mkc-1]);lg(`🎵 ${u.n} : charge de mélodie ${u.mkc}/3`);rb()}};
 
 /* ---------- Intro du terrain Mesmerizer (début de combat) ---------- */
-function mzIntro(m,t){const pm=pos(m),pt=pos(t);if(!pm||!pt)return false;const mid={x:(pm.x+pt.x)/2,y:(pm.y+pt.y)/2},s=SC();
- fx(0,0,`width:100vw;height:100vh;background:linear-gradient(105deg,#0a4a55cc,#0a0a24dd 50%,#7a0a2acc)`,"",[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:3200});
- [[pm,TQ,0],[pt,RD,1]].forEach(([p,c,i])=>{
-  fx(p.x,0,`width:90px;height:110vh;margin-left:-45px;background:linear-gradient(${c},transparent);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);mix-blend-mode:screen`,"",[{opacity:0},{opacity:.9,offset:.3},{opacity:0}],{duration:2400});
+/* tak : Miku ET Teto sont shiny → version « Tak » : fond pastel, illustrations qui entrent des deux côtés, fleurs, titre PPPP */
+function mzIntro(m,t,tak){const pm=pos(m),pt=pos(t);if(!pm||!pt)return false;const mid={x:(pm.x+pt.x)/2,y:(pm.y+pt.y)/2},s=SC(),C1=tak?"#7fd8ee":TQ,C2=tak?"#ff9a5a":RD,D=tak?3800:3200;
+ fx(0,0,`width:100vw;height:100vh;background:${tak?"linear-gradient(105deg,#7fd8eecc,#fff1e0dd 50%,#ff9a5acc)":"linear-gradient(105deg,#0a4a55cc,#0a0a24dd 50%,#7a0a2acc)"}`,"",[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:D});
+ [[pm,C1,0],[pt,C2,1]].forEach(([p,c,i])=>{
+  fx(p.x,0,`width:90px;height:110vh;margin-left:-45px;background:linear-gradient(${c},transparent);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);mix-blend-mode:${tak?"normal":"screen"}`,"",[{opacity:0},{opacity:tak?.7:.9,offset:.3},{opacity:0}],{duration:2400});
   ring(p,c,160*s,1200,300,5,4);ring(p,c,160*s,1200,700,5,4);
   for(let k=0;k<10;k++){const a=k/10*6.28;
-   fx(p.x,p.y,`font-size:26px;color:${c};text-shadow:0 0 10px ${c}`,i?"▼":rnd(["♪","♫"]),[{transform:at(0,0,.4,0),opacity:0},{transform:at(Math.cos(a)*70,Math.sin(a)*70-20,1,a*30),opacity:1,offset:.3},{transform:at(mid.x-p.x,mid.y-p.y,.6,360),opacity:0}],{duration:1300,delay:500+k*60})}});
- [m,t].forEach((z,i)=>{const e=uEl(z);if(e)e.animate([{filter:"none"},{filter:`drop-shadow(0 0 18px ${i?RD:TQ}) brightness(1.3)`,offset:.4},{filter:"none"}],{duration:2400})});
- setTimeout(()=>{glow(mid,300*s,"#fff",900);ring(mid,"#fff",200*s,1000,0,6,6);ring(mid,TQ,200*s,1100,120,4,7);ring(mid,RD,200*s,1100,240,4,8);burst(mid,26,["♪","★","✦","♫"],240,1400)},1700);
- fx(innerWidth/2,innerHeight*.28,`font-size:min(11vw,${64*s}px);font-weight:900;letter-spacing:.14em;color:#fff;white-space:nowrap;text-shadow:0 0 12px ${TQ},0 0 28px ${RD}`,"MESMERIZER",
+   fx(p.x,p.y,`font-size:26px;color:${c};text-shadow:0 0 10px ${c}`,tak?(i?rnd(["✿","❀"]):rnd(["♪","★"])):(i?"▼":rnd(["♪","♫"])),[{transform:at(0,0,.4,0),opacity:0},{transform:at(Math.cos(a)*70,Math.sin(a)*70-20,1,a*30),opacity:1,offset:.3},{transform:at(mid.x-p.x,mid.y-p.y,.6,360),opacity:0}],{duration:1300,delay:500+k*60})}});
+ if(tak)[["assets/images/miku-tak.gif",.24,-1,C1],["assets/images/teto-tak.gif",.76,1,C2]].forEach(([img,fx0,sg,c])=>
+  fx(innerWidth*fx0,innerHeight*.55,`width:${190*s}px;height:${190*s}px;border-radius:50%;background:url(${img}) center 15%/cover;border:4px solid #fff;box-shadow:0 0 28px ${c}`,"",
+   [{transform:at(sg*innerWidth*.5,0,.6,sg*14),opacity:0},{transform:at(0,0,1,0),opacity:1,offset:.3},{transform:at(0,0,1,0),opacity:1,offset:.78},{transform:at(0,-24,.9,0),opacity:0}],{duration:2300,delay:300}));
+ [m,t].forEach((z,i)=>{const e=uEl(z);if(e)e.animate([{filter:"none"},{filter:`drop-shadow(0 0 18px ${i?C2:C1}) brightness(1.3)`,offset:.4},{filter:"none"}],{duration:2400})});
+ setTimeout(()=>{glow(mid,300*s,"#fff",900);ring(mid,"#fff",200*s,1000,0,6,6);ring(mid,C1,200*s,1100,120,4,7);ring(mid,C2,200*s,1100,240,4,8);burst(mid,tak?34:26,tak?["✿","❀","★","♪","♫"]:["♪","★","✦","♫"],240,1400)},1700);
+ fx(innerWidth/2,innerHeight*.28,`font-size:min(11vw,${64*s}px);font-weight:900;letter-spacing:.14em;color:#fff;white-space:nowrap;${tak?"-webkit-text-stroke:2px #7a4a2a;":""}text-shadow:0 0 12px ${C1},0 0 28px ${C2}`,tak?"✿ PPPP ✿":"MESMERIZER",
   [{transform:at(0,0,.5,0),opacity:0},{transform:at(0,0,1.05,0),opacity:1,offset:.25},{transform:at(0,0,1,0),opacity:1,offset:.8},{transform:at(0,10,1,0),opacity:0}],{duration:2200,delay:1400});
  tn(300,0,1.2,"sine",.05,1200);return true}
 
 /* ---------- Terrain joint et durées ---------- */
 const _ki=kzInit;
-kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;
+kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;b.mkTak=0;
  for(const A of[b.P,b.E]){const m=A.find(isMiku),t=A.find(z=>z.n=="Kasane Teto");if(!m||!t)continue;
-  b.mkT=4;A.forEach(x=>STK.forEach(q=>addB(x,q,1.1,4)));m.artO="mkMz";t.artO="ttMz";
-  lg("🌀 Terrain joint Mesmerizer : stats de l’équipe +10 % (4 tours)");
-  const go=n=>{if(B!==b||b.over)return;if(!mzIntro(m,t)&&n<12)setTimeout(()=>go(n+1),250)};setTimeout(()=>go(0),600)}};
+  const tak=!!(m.sh&&t.sh);   /* Miku ET Teto shiny : duo « Tak » (illustrations, intro et musique PPPP) */
+  b.mkT=4;if(tak)b.mkTak=1;A.forEach(x=>STK.forEach(q=>addB(x,q,1.1,4)));m.artO=tak?"mkMzT":"mkMz";t.artO=tak?"ttMzT":"ttMz";
+  lg("🌀 Terrain joint Mesmerizer"+(tak?" ✨ version Tak":"")+" : stats de l’équipe +10 % (4 tours)");
+  const go=n=>{if(B!==b||b.over)return;if(!mzIntro(m,t,tak)&&n<12)setTimeout(()=>go(n+1),250)};setTimeout(()=>go(0),600)}};
 const _kt=kzTick;
 kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b)return;
  for(const x of[...b.P,...b.E])if(x.mkST>0&&!--x.mkST){x.shd=Math.max(0,(x.shd||0)-x.mkS);x.mkS=0}
- if(b.mkT>0&&!--b.mkT){[...b.P,...b.E].forEach(x=>{if(x.artO=="mkMz"||x.artO=="ttMz")x.artO=null});lg("🌀 Le terrain Mesmerizer se dissipe")}};
+ if(b.mkT>0&&!--b.mkT){[...b.P,...b.E].forEach(x=>{if(/^(mkMz|ttMz)T?$/.test(x.artO||""))x.artO=null});lg("🌀 Le terrain Mesmerizer se dissipe")}};
 })();
