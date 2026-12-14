@@ -10,7 +10,7 @@
    · Immobilisé : la cible passe ses tours.            · Gelé : immobilisé 1 à 2 tours, puis vitesse −25 % pendant 1 tour.
    · Confus : 50 % de chances de ne pas attaquer.      · Paralysé : 50 % de chances de rater son prochain tour, vitesse −25 %.
    · Perforation (« ignore X % de la défense ») : ignore aussi X % des réductions de dégâts de la cible.
-   · Coup critique : dégâts ×2,5.
+   · Coup critique : dégâts ×2.
    ===================================================================== */
 (function(){
 
@@ -77,7 +77,7 @@ const MV={
   "Donne à 1 allié un bouclier égal à 25 % de ses PV max<br>+20 % de Déf. spé pendant 2 tours."],
  "Mitsurugi":[
   "Inflige 110 % de son Attaque à 1 ennemi.",
-  "Inflige 170 % de son Attaque<br>20 % de chances de coup critique (dégâts ×2,5).",
+  "Inflige 170 % de son Attaque<br>20 % de chances de coup critique (dégâts ×2).",
   "Inflige 260 % de son Attaque<br>Ignore 20 % de la défense et des réductions de dégâts de la cible."],
  "Dust":[
   "Inflige 110 % de son Attaque à 1 ennemi.",

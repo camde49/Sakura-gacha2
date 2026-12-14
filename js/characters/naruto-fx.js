@@ -48,7 +48,7 @@ const NAME="Naruto Uzumaki",SASUKE="Sasuke Uchiha",PID="pnr",
  MAX_UNITS=8,                               /* nombre maximum de cartes (vivantes) d'un camp ; l'interface passe à la ligne après 4 cartes */
  BARRAGE_CONSUMES_CLONES=false,             /* true : les 3 clones disparaissent après le 2k Barrage */
  SASUKE_MULT=1.5,                           /* Sasuke dans l'équipe : toutes les stats ×1,5 */
- STAT_MULT={mh:1,atk:1,spa:1,def:1,sdf:1,spd:1},   /* multiplicateurs des stats générées de la carte (1 = inchangé) */
+ STAT_MULT={mh:.85,atk:.85,spa:1,def:.85,sdf:.85,spd:1},   /* multiplicateurs des stats générées de la carte (1 = inchangé) */
  FORM_HP=.4,FORM_STATS=1.3,FORM_HEAL=.2,        /* sous 40 % de PV : stats ×1,3 et soin de 20 % des PV */
  FIST_PCT=155,FIST_BUFF=1.05,FIST_NAME="Coup de poing destructeur",   /* nouvelle base : 155 % de l'Attaque, +5 % de dégâts (permanent) à chaque coup */
  SUMMON_HP=.7,                                  /* invocation de Gamabunta possible à 70 % de PV ou moins */
