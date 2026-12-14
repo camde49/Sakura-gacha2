@@ -75,7 +75,7 @@ const SD={
  "Ippei Izawa":{mh:75,atk:75,spa:25,def:45,sdf:40,spd:75,nd:100},
  "Kei":{mh:70,atk:70,spa:25,def:40,sdf:40,spd:85,nd:110},
  "Akari Shimizu":{mh:75,atk:20,spa:75,def:45,sdf:60,spd:60,nd:100},
- "Kenzo Tanaka":{mh:80,atk:45,spa:45,def:50,sdf:50,spd:60,nd:120},
+ "Kenzo Tanaka":{mh:90,atk:45,spa:45,def:50,sdf:50,spd:60,nd:120},
  "Tatsumi Fushijima":{mh:80,atk:75,spa:25,def:50,sdf:45,spd:75,nd:130},
  "Min Byung-Gyu":{mh:90,atk:20,spa:70,def:55,sdf:75,spd:55,nd:130},
  "Ma Dongwook":{mh:110,atk:85,spa:20,def:80,sdf:55,spd:40,nd:150},
@@ -122,8 +122,8 @@ K("Akari Shimizu",["sak"],[
  M(1,"s","Sceau affaiblissant",110,{db:["def",.75,2],cd:2,vfx:"sAk1",ds:"Inflige 110 % de l’attaque spéciale et réduit de 25 % la défense de la cible pendant 2 tours"}),
  U(2,"Rayon purificateur",{sf:"akray",vfx:"sAk2",ds:"Donne 30 % de chances de coup critique et 15 % de perforation à toute l’équipe pendant 2 tours"})]);
 K("Kenzo Tanaka",["skz"],[
- M(0,"p","Lame du chasseur",50,{vfx:"sKz0",ds:"Inflige 50 % de l’attaque"}),
- M(1,"p","Frappe ascendante",100,{cd:3,vfx:"sKz1",ds:"Inflige 100 % de l’attaque"}),
+ M(0,"p","Lame du chasseur",70,{vfx:"sKz0",ds:"Inflige 70 % de l’attaque"}),
+ M(1,"p","Frappe ascendante",100,{cd:2,vfx:"sKz1",ds:"Inflige 100 % de l’attaque"}),
  M(2,"s","Croissant destructeur",150,{aoe:2,vfx:"sKz2",ds:"Inflige 150 % de l’attaque spéciale à 2 ennemis"})]);
 K("Tatsumi Fushijima",["stf"],[
  M(0,"p","Tranchant énergétique",80,{vfx:"sTa0",ds:"Inflige 80 % de l’attaque"}),
