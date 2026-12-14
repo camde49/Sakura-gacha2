@@ -7,7 +7,7 @@
      Même formule que pour tes cartes (levels.js) : niveau 1 = 50 % des stats, niveau 100 = 100 %. Se cumule avec la série.
    · Nombre d'adversaires aléatoire (de 1 à « taille de ton équipe + 1 », 4 max) :
      moins il y en a, plus ils sont puissants.
-   · Boss : une chance de tomber sur un boss (de plus en plus fréquente avec la série), récompense ×2.
+   · Boss : une chance de tomber sur un boss (de plus en plus fréquente avec la série), récompense ×1,5.
    · Sauvegarde : S.fw = série en cours · S.fb = record · S.fpend = combat en cours (anti-triche par rechargement)
    Pour équilibrer : change les valeurs de la section « Réglages » ci-dessous.
    ===================================================================== */
@@ -16,14 +16,21 @@
 if(typeof btStart!="function"||typeof btHTML!="function"||typeof frWin!="function"||typeof btRun!="function"||typeof scU!="function"||typeof mkU!="function"){
  console.error("[combat libre] fonctions du jeu introuvables : module non activé");return}
 
-/* ---------- Réglages ---------- */
-const PW=.08;                 /* +8 % de puissance des adversaires par victoire d'affilée */
-const RW=40;                  /* +40 💎 par victoire d'affilée (en plus des 100 💎 de base) */
-const EXP=.5;                 /* puissance × (taille de ton équipe ÷ nombre d'adversaires) ^ EXP  → 1 seul adversaire contre 4 cartes : ×2 */
-const BOSS0=.08,BOSSP=.02,BOSSMAX=.35;   /* chance de boss : 8 % + 2 % par victoire d'affilée, 35 % max */
-const BOSSM=1.25;             /* le boss est encore 25 % plus fort que les autres adversaires */
-const BOSSRW=2;               /* récompense ×2 quand le combat contient un boss */
-const BOSSR=["SR","SSR","UR","LR"];      /* raretés possibles du boss : on monte d'un cran toutes les 4 victoires (2 raretés tirées au sort) */
+/* ---------- Réglages ----------
+   NERF (avant → après) : 10 victoires d'affilée doivent être plutôt simples.
+   · puissance par victoire d'affilée : +8 % → +3 %   (10e combat : ×1,24 au lieu de ×1,72)
+   · bonus selon le nombre d'adversaires : exposant 0,5 → 0,3   (1 seul adversaire contre 4 cartes : ×1,5 au lieu de ×2)
+   · chance de boss : 8 % + 2 %/victoire (35 % max) → 5 % + 1 %/victoire (20 % max)
+   · boss : +25 % → +10 % de puissance ; rareté du boss : on monte d'un cran toutes les 8 victoires (au lieu de 4)
+   · récompenses (adaptées à la difficulté réduite) : +40 💎/victoire → +25 💎/victoire ; boss ×2 → ×1,5 */
+const PW=.03;                 /* +3 % de puissance des adversaires par victoire d'affilée */
+const RW=25;                  /* +25 💎 par victoire d'affilée (en plus des 100 💎 de base) */
+const EXP=.3;                 /* puissance × (taille de ton équipe ÷ nombre d'adversaires) ^ EXP  → 1 seul adversaire contre 4 cartes : ×1,5 */
+const BOSS0=.05,BOSSP=.01,BOSSMAX=.2;   /* chance de boss : 5 % + 1 % par victoire d'affilée, 20 % max */
+const BOSSM=1.1;              /* le boss est 10 % plus fort que les autres adversaires */
+const BOSSRW=1.5;             /* récompense ×1,5 quand le combat contient un boss */
+const BOSSR=["SR","SSR","UR","LR"];      /* raretés possibles du boss : on monte d'un cran toutes les 8 victoires (2 raretés tirées au sort) */
+const BOSSSTEP=8;             /* nombre de victoires d'affilée pour monter d'un cran de rareté de boss */
 
 /* ---------- Calculs ---------- */
 const ARCV=()=>typeof ARC=="number"?ARC:100;
@@ -67,7 +74,7 @@ btStart=function(){
  const m=mp*lvm(lvl);                       /* … × coefficient du niveau de ta meilleure carte */
  const E=[],pool=POOL.filter(c=>c.n!="Spiegel"),fin=u=>{delete u.twm;return u};
  if(boss){
-  const off=Math.min(2,Math.floor(s/4)),r=BOSSR[off+(Math.random()*2|0)],l=POOL.filter(x=>x.r==r&&x.n!="Spiegel");
+  const off=Math.min(2,Math.floor(s/BOSSSTEP)),r=BOSSR[off+(Math.random()*2|0)],l=POOL.filter(x=>x.r==r&&x.n!="Spiegel");
   const u=fin(scU(mkU(l.length?rnd(l):rnd(POOL),"e",0),m*BOSSM));u.boss=1;E.push(u)}
  while(E.length<n){const card=pool.splice(Math.random()*pool.length|0,1)[0];E.push(fin(scU(mkU(card,"e",Math.random()<.001),m)))}
  E.forEach(u=>{u.lv=lvl});
