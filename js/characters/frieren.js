@@ -62,7 +62,7 @@ KITS.Methode={mh:75,atk:25,spa:70,def:45,sdf:80,spd:55,ps:["mtd"],mv:[
  {k:0,t:"s",nm:"Confusion",pw:P(50),fp:"cnf",vfx:"frconf",pre:1,ds:"Inflige 50 % de l’attaque spéciale et rend l’adversaire confus 1 tour (50 % de chances de ne pas attaquer)"},
  {k:1,t:"s",nm:"Soin",sup:1,heal:20,cd:2,vfx:"frheal",pre:1,ds:"Soigne un allié de 20 % de ses PV max"},
  {k:2,t:"s",nm:"Orb attack",pw:P(200),aoe:3,vfx:"frorbs",pre:1,ds:"Fait grandir 8 orbes rouges autour d’elle puis inflige 200 % de l’attaque spéciale à 3 ennemis"}]};
-KITS.Land={mh:80,atk:65,spa:60,def:50,sdf:55,spd:65,ps:["lnd"],mv:[
+KITS.Land={mh:90,atk:72,spa:66,def:50,sdf:55,spd:65,ps:["lnd"],mv:[
  {k:0,t:"s",nm:"Projectile magique",pw:P(70),vfx:"frmproj",pre:1,ds:"Inflige 70 % de l’attaque spéciale"},
  {k:1,t:"p",nm:"Frappe du double",pw:P(160),cd:3,vfx:"frdouble",pre:1,ds:"Un double apparaît derrière l’ennemi et le frappe : 160 % de l’attaque"},
  {k:2,t:"p",nm:"Multiplication",sup:1,self:1,fid:"mult",vfx:"frmult",pre:1,ds:"Se dédouble (1 seule fois par combat) : le double a 60 % des PV de Land et 75 % de ses stats, sans ultime"}]};
@@ -78,7 +78,7 @@ KITS.Genau={mh:90,atk:85,spa:30,def:60,sdf:50,spd:70,ps:["gen"],mv:[
  {k:0,t:"p",nm:"Coup de poing",pw:P(80),vfx:"frfist",pre:1,ds:"Inflige 80 % de l’attaque"},
  {k:1,t:"p",nm:"Digardnacht",sup:1,self:1,fid:"digard",cd:3,vfx:"frwings",pre:1,ds:"Des ailes noires apparaissent : attaque +100 % et 25 % d’esquive pendant 3 tours"},
  {k:2,t:"p",nm:"Lame de corbeau",pw:P(300),req:"dgn",fp:"exec7",vfx:"frwingslash",pre:1,ds:"Utilisable seulement si Digardnacht est actif. Inflige 300 % de l’attaque à 1 ennemi et l’exécute s’il est sous 7 % de PV"}]};
-KITS.Sense={mh:85,atk:70,spa:55,def:55,sdf:70,spd:55,ps:["sen"],mv:[
+KITS.Sense={mh:95,atk:85,spa:55,def:62,sdf:70,spd:55,ps:["sen"],mv:[
  {k:0,t:"s",nm:"Mage passif",sup:1,wall:1,fid:"magep",vfx:"frbuff",pre:1,ds:"Augmente de 10 % la statistique la plus haute de 2 alliés aléatoires pendant 2 tours"},
  {k:1,t:"s",nm:"Sleep magic",sup:1,fid:"sleep",cd:3,vfx:"frsleep",pre:1,ds:"Soigne un allié de 70 % de ses PV max mais l’endort 2 à 3 tours"},
  {k:2,t:"p",nm:"Hair drill",pw:P(250),pen:.3,vfx:"frdrill",pre:1,ds:"Inflige 250 % de l’attaque à 1 ennemi en ignorant 30 % de sa défense"}]};
@@ -101,7 +101,7 @@ KITS.Frieren={mh:95,atk:40,spa:115,def:50,sdf:90,spd:70,ps:["frp","mgb"],zv:ZV,m
  {k:0,t:"s",nm:"Zoltraak",pw:P(130),pen:.2,vfx:"frfzol",pre:1,ds:"Lance 3 Zoltraak en volant autour de l’adversaire : 130 % de l’attaque spéciale en ignorant 20 % de la défense"},
  {k:1,t:"s",nm:"Mage polyvalente",fid:"poly",cd:3,vfx:"frpoly",pre:1,ds:"Utilise au hasard : Judrajim (170 % att. spé sur 3 ennemis, 50 % de paralysie) ou Vollzanbel (230 % att. spé, 50 % de brûlure 3 tours)"},
  {k:2,t:"s",nm:"Black hole",pw:P(350),aoe:9,wall:1,imm:.35,vfx:"frblackhole",pre:1,ds:"Un trou noir aspire tous les ennemis : 350 % de l’attaque spéciale à tous, 35 % de chances d’immobiliser 1 tour"}]};
-KITS.Serie={mh:105,atk:55,spa:105,def:65,sdf:100,spd:80,ps:["ser"],mv:[
+KITS.Serie={mh:125,atk:55,spa:105,def:80,sdf:110,spd:80,ps:["ser"],mv:[
  {k:0,t:"s",nm:"Magie de soutien",sup:1,fid:"sbase",vfx:"frbuff",pre:1,ds:"Augmente de 45 % la statistique la plus haute d’un allié pendant 1 tour"},
  {k:1,t:"s",nm:"Purification",sup:1,fid:"sclean",cd:3,vfx:"frclean",pre:1,ds:"Retire les malus et statuts d’un allié"},
  {k:2,t:"s",nm:"Choix du grimoire",sup:1,ex:1,fid:"sgrim",vfx:"frgrim",pre:1,ds:"Choisit un allié et lui donne un passif aléatoire : 1) survit à une attaque mortelle puis se soigne de 20 % · 2) gagne 25 % dans une stat aléatoire à chaque tour · 3) après son ultime, enchaîne avec son attaque de base"}]};

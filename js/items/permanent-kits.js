@@ -66,7 +66,7 @@ const SD={
  "Cui":{mh:70,atk:25,spa:60,def:40,sdf:40,spd:70,nd:90},
  "Dodoria":{mh:95,atk:65,spa:55,def:55,sdf:45,spd:40,nd:110},
  "Zarbon":{mh:85,atk:65,spa:55,def:50,sdf:45,spd:70,nd:110},
- "Bulma":{mh:70,atk:25,spa:40,def:40,sdf:45,spd:50,nd:100},
+ "Bulma":{mh:85,atk:25,spa:40,def:50,sdf:55,spd:50,nd:100},
  "Soldat de Freezer":{mh:75,atk:55,spa:55,def:45,sdf:40,spd:55,nd:100},
  "Saibamen":{mh:60,atk:30,spa:55,def:30,sdf:30,spd:65,nd:100},
  "Chaozu":{mh:65,atk:20,spa:60,def:35,sdf:50,spd:60,nd:100},
