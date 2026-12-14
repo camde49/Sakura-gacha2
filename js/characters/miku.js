@@ -9,12 +9,19 @@ const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
 /* Volumes (0 à 1) : sons « one/two/three/beam » et musiques de Miku / Teto */
 /* Volumes : alignés sur la musique du jeu (curseur Musique × 0,3, voir music.js) puis corrigés selon la puissance de chaque mp3
    (mesurée : musiques du jeu ≈ −11,7 dB) et légèrement plus fort (×1,15). K > 1 = fichier plus faible à remonter. */
-const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22,tak:.85};
+const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22,tak:.85,rinne:.78,bird:1.29};
 const lvl=k=>{let m=.5;try{if(window.MUV)m=MUV()}catch(e){}return Math.min(1,m*.3*(K[k]||1))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
 const addB=(u,k,m,t)=>window.SOLO.addB(u,k,m,t);
 const isMiku=u=>u.n=="Hatsune Miku";
+
+/* ---------- Skins animés (boutique Skins) : les plus chers du jeu (15 000 💚) ---------- */
+[{id:"miku-retry-now",name:"Retry Now",c:"Hatsune Miku",n:"skMkR",p:15000,a:1},
+ {id:"teto-birdbrain",name:"BirdBrain",c:"Kasane Teto",n:"skTtB",p:15000,a:1}].forEach(k=>{if(!SKINS.some(x=>x.id==k.id))SKINS.push(k)});
+/* vrai si l’unité est dans ton équipe et porte (équipé) le skin d’id donné */
+const skinOn=(u,id)=>{try{if(!u||u.side!="p")return false;const k=skOf(u.n,u.sh);return!!k&&k.id==id}catch(e){return false}};
+window.MKSKIN=skinOn;
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:40,spa:90,def:50,sdf:60,spd:70,nd:240};
@@ -31,10 +38,11 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
  return u};
 
 /* ---------- Sons et musique ---------- */
-/* Les mp3 sont dans assets/audio/ : one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto), tak-pppp (duo shiny Miku + Teto) */
+/* Les mp3 sont dans assets/audio/ : retry-now (skin Retry Now de Miku), birdbrain (skin BirdBrain de Teto), one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto), tak-pppp (duo shiny Miku + Teto) */
 const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3"),rinne:new Audio(DIR+"retry-now.mp3"),bird:new Audio(DIR+"birdbrain.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
+["tak","rinne","bird"].forEach(k=>{theme[k].preload="none"});   /* musiques optionnelles : chargées seulement quand elles servent */
 [...Object.values(sounds),...Object.values(theme)].forEach(a=>a.addEventListener("error",()=>console.warn("[miku] fichier audio introuvable :",a.src)));
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
@@ -62,6 +70,8 @@ const css=document.createElement("style");
 css.textContent=`.mkfx{position:fixed;pointer-events:none;z-index:9000;left:0;top:0}
 .mkMz{background-image:url(assets/images/miku-mesmerizer.gif)!important}
 .ttMz{background-image:url(assets/images/teto-mesmerizer.gif),url(assets/images/permTt.webp)!important}
+.skMkR{background-image:url(assets/images/skMkR.webp)}
+.skTtB{background-image:url(assets/images/skTtB.webp)}
 .mkMzT{background-image:url(assets/images/miku-tak.gif)!important}
 .ttMzT{background-image:url(assets/images/teto-tak.gif),url(assets/images/permTt.webp)!important}`;
 document.head.appendChild(css);
@@ -164,7 +174,7 @@ const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u.mv[k];
  if(mv&&mv.mk=="world"){b.ht=new Set();u.ch=0;sfx("ult");const A=live(AL(u));
   A.forEach(x=>{const g=Math.round(x.mh*.15);x.shd=(x.shd||0)+g;x.mkS=g;x.mkST=2;addB(x,"spd",1.2,2);x.pdg=2;x.pdv=Math.max(x.pdv||0,.15);x.fx="🛡️ "+g});
-  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkTheme="world";music();
+  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkTheme=skinOn(u,"miku-retry-now")?"rinne":"world";music();
   lg(`🎤 ${u.n} → World Is Mine : bouclier 15 %, vitesse +20 % et esquive 15 % (2 tours)`);return}
  const r=_da(u,k,t);
  if(isMiku(u)){addB(u,"spa",1.1,4);
