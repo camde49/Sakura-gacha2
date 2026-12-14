@@ -1,0 +1,16 @@
+/* =====================================================================
+   CORRECTIF — cartes de l'équipe qui rétrécissent quand une seule carte est équipée
+   À charger APRÈS css/desktop.css (voir index.html).
+   · Onglet Team : les 4 colonnes restent égales quoi qu'il y ait dedans, chaque carte garde son format 3/4
+     et prend toute la largeur de sa colonne (plus d'étirement ni de réduction à cause des emplacements vides).
+   · Menu Combat (« Ton équipe ») : avec une seule carte, elle est affichée à une taille confortable au centre.
+   ===================================================================== */
+.team{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.team>.tm,.team>.slot{width:100%;min-width:0;box-sizing:border-box}
+.team>.slot{height:auto;aspect-ratio:3/4}
+.team>.tm>div:first-child{width:100%;min-width:0}
+.team>.tm .k{width:100%;height:auto;aspect-ratio:3/4;flex:none}
+.team>.tm .its{width:100%}
+
+.cbx-tm{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cbx-tm:has(>.cbx-mc:only-child){grid-template-columns:minmax(0,170px);justify-content:center}
