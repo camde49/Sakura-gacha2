@@ -6,11 +6,11 @@
                     « Raid » → raid.mp3 (menu du raid) ;
                     quand un combat se lance : une musique tirée au hasard dans BATTLE (jamais deux fois la
                     même d'affilée) pendant tout le combat ; plus de musique sur l'écran de victoire / défaite.
-                    Exception : le boss Lei Heng joue battle-leiheng.mp3 ; un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
+                    Exception : le boss Lei Heng joue battle-leiheng.mp3, qui passe avant toutes les autres musiques de combat ; un combat de RAID joue la musique propre à son raid (voir RAIDM : Spiegel → raid-spiegel.mp3).
                     Autre exception : si le BOSS du combat (l'ennemi marqué 👑 boss : tours, donjon…) est Frieren, Fern,
                     Sung Jin Woo ou Megumin, sa musique de boss joue à la place du tirage au hasard (voir BOSSM).
                     Sasuke : « Avenger » (boss-avenger.mp3) quand il est le boss ennemi, et dès qu'un Sasuke (allié ou ennemi)
-                    passe en CM2, jusqu'à la fin du combat (passe alors avant toutes les autres musiques de combat).
+                    passe en CM2, jusqu'à la fin du combat (passe alors avant les autres musiques de combat, sauf Lei Heng).
                     Les musiques « propres » (Lei Heng, raid) passent avant celles de BOSSM.
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
                     Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
@@ -42,11 +42,11 @@
    let fight=false,tw=false,rd=false,dj=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid";dj=BT=="dungeon"}catch(e){}
    if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
+    if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique passe avant toutes les autres musiques de combat
     let av=false;try{if([].concat(B.P||[],B.E||[]).some(u=>u&&u.n=="Sasuke Uchiha"&&u.cm2))B.avg=1;av=!!B.avg}catch(e){}
     if(av)return "boss-avenger";               // Sasuke en CM2 : « Avenger » jusqu'à la fin du combat
     if(rk)return rk;                           // combat de raid : musique du raid
     if(B.lhSel||window.LHPRE)return "free";                  // boss Lei Heng : écran de choix d'équipe → musique du menu
-    if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique (leiheng.js)
     if(B!==fB){fB=B;let bk=null;                // nouveau combat : nouveau choix (fixé une fois pour tout le combat)
      try{const bu=(B.E||[]).find(u=>u&&u.boss&&BOSSM[u.n]);if(bu)bk=BOSSM[bu.n]}catch(e){}  // le boss est Frieren / Fern / Sung Jin Woo / Megumin ?
      if(bk)fK=bk;

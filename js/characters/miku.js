@@ -50,12 +50,13 @@ HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/mu
 function music(){const b=B;let w=null;
  /* musique du duo : coupée pour le reste du combat dès que Miku ou Teto meurt */
  if(b&&b.mkT>0&&!b.mkMort&&b.mkDuo&&b.mkDuo.every(d=>d.some(z=>z.hp<=0)))b.mkMort=1;
- if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null;
+ const lei=!!(b&&b.lhMusic);                     /* boss Lei Heng : sa musique a la priorité, aucun thème ni coupure */
+ if(b&&!b.over&&!mute&&TAB=="bt"&&!lei)w=b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null;
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
  if(w)theme[w].volume=lvl(w)
  if(w){theme[w].muted=!!quiet;if(theme[w].paused)theme[w].play().catch(()=>{})}
- game.forEach(a=>{a.muted=!!(w||quiet)})}
+ game.forEach(a=>{a.muted=!!(w||(quiet&&!lei))})}
 function snd(n){if(mute)return;const a=sounds[n];a.currentTime=0;a.volume=lvl(n);a.muted=false;quiet=a;
  a.onended=a.onerror=()=>{if(quiet===a)quiet=null;music()};music();
  a.play().catch(()=>{quiet=null;music()});return a}

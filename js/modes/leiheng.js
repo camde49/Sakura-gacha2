@@ -19,7 +19,7 @@ const CFG={
  stat:2,      /* multiplicateur de ses stats : attaque (dégâts), attaque spé, défense et défense spé (1.5 = plus facile, 2 = plus dur) */
  hit:.015     /* puissance des coups : 100 % d'attaque ≈ 1,5 % des PV moyens avant bonus (les bonus du boss montent jusqu'à ×5) */
 };
-const BURN_FIX=100;   /* dégâts FIXES de la brûlure sur Lei Heng, par tour (mets 150 pour plus fort) */
+const BURN_MAX=500;   /* brûlure sur Lei Heng : 10 % de ses PV max par tour, plafonnée à cette valeur */
 const IMG="assets/images/lei-heng.webp",ARM="assets/images/lei-heng-arme.webp",NAME="Lei Heng";
 let FORCE=0;
 const lg=s=>B.log.push(s);
@@ -58,6 +58,9 @@ const css=document.createElement("style");css.textContent=`
 .carLeiH{background-image:url("${IMG}"),linear-gradient(160deg,#5a0d18,#14040a);background-position:center 20%}
 .sf-lb,.sf-lt,.sf-prey,.sf-tm{font-style:normal;font-weight:800;font-size:11px;line-height:1.2;padding:0 3px;border-radius:6px;background:#000b;color:#fff}
 .sf-lb{color:#ff9a3c}.sf-lt{color:#ffe27a}.sf-prey{color:#ff5a6a}
+/* « .sf » couvre toute la carte : ces compteurs doivent rester de petites pastilles, sinon leur fond noir assombrit l'illustration */
+.sf.sf-lb,.sf.sf-lt,.sf.sf-prey,.sf.sf-tm{inset:auto;left:2px;width:max-content;height:auto;border-radius:6px;background:#000a}
+.sf.sf-lb{top:2px}.sf.sf-lt{top:17px}.sf.sf-prey{top:32px}.sf.sf-tm{top:47px}
 .lh-ov{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#3a060cee,#080203f5);color:#fff;text-align:center;padding:16px}
 .lh-ov img.c{width:min(72vw,340px);border-radius:14px;box-shadow:0 0 50px #ff3a1a99}
 .lh-ov img.w{width:min(50vw,220px);margin-top:-40px;filter:drop-shadow(0 0 14px #ff5a1a)}
@@ -157,7 +160,7 @@ kzTick=function(){
  if(!u)return _kzTick.apply(this,arguments);
  const brn=u.brn;u.brn=0;                          /* brûlure du jeu remplacée par des dégâts fixes pour le boss */
  _kzTick.apply(this,arguments);
- if(brn>0&&u.hp>0){u.brn=brn-1;const n=BURN_FIX;u.hp-=n;u.fx="🔥−"+n;lg(`🔥 ${NAME} subit la brûlure : dégâts fixes (−${n})`);ko(u)}
+ if(brn>0&&u.hp>0){u.brn=brn-1;const n=Math.min(BURN_MAX,Math.round(u.mh*.1));u.hp-=n;u.fx="🔥−"+n;lg(`🔥 ${NAME} subit la brûlure (−${n}, ${BURN_MAX} maximum)`);ko(u)}
  const L=u.lei;
  for(const p of b.P){
   if(p.lhW&&p.lhW.t>0)p.lhW.t--;if(p.lhD>0)p.lhD--;
