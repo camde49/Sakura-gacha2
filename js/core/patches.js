@@ -30,10 +30,14 @@ if(typeof kzTick=="function"){
 }
 
 /* ---------- 3. Invocation x10 : un clic en dehors des cartes ferme l'affichage ---------- */
-/* Actif seulement une fois les 10 cartes affichées (classe « rv ») : l'animation et la « meilleure carte » ne sont pas coupées. */
+/* Vaut aussi pour l'écran « Meilleure carte » : toucher la carte montre les 10, toucher à côté ferme tout. */
+/* Rien ne se ferme pendant l'animation d'invocation. Phase de capture : on passe avant le « onclick » de la meilleure carte. */
 document.addEventListener("click",e=>{
- const t=e.target;
- if(!t.closest||!t.closest("#ov.ov10.rv")||t.closest(".k,.spot,button"))return;
- sfx("click");render();
-});
+ const t=e.target,o=t.closest&&t.closest("#ov.ov10");
+ if(!o||t.closest(".k,button"))return;
+ if(!o.classList.contains("rv")){
+  const s=o.querySelector(".spot");
+  if(!s||Date.now()<window.SPT||getComputedStyle(s).visibility=="hidden")return}
+ e.stopPropagation();sfx("click");render();
+},true);
 })();
