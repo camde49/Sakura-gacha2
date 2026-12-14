@@ -41,7 +41,7 @@ doAct=function(u,k,t){const b=B,mv=u.mv[k];
  const r=_da(u,k,t);
  if(isT(u)&&mv&&(k==1||k==2)){
   live(AL(u)).forEach(x=>{(x.kcs=x.kcs||[]).push({c:k==2?.3:.2,t:3});if(k==2)x.tcd=3;x.fx=k==2?"Critique +30 %":"Critique +20 %"});
-  if(k==2&&!(b.mkT>0))b.mkTheme=(window.MKSKIN&&MKSKIN(u,"teto-birdbrain"))?"bird":"teto"}
+  if(k==2&&(!(b.mkT>0)||b.mkMort))b.mkTheme=(window.MKSKIN&&MKSKIN(u,"teto-birdbrain"))?"bird":"teto"}
  if(u.n=="Hatsune Miku"&&mv&&!mv.duo&&!mv.sup)follow(u,t);
  return r};
 

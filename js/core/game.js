@@ -123,7 +123,7 @@ PS.exp=["Expérience d’aventurier","Gagne 5 % d’attaque après chaque attaqu
 PS.mit=["Aura du héros","+10 % d’attaque contre un boss ; donne 10 % de chances de coup critique à toute son équipe (lui compris)"];
 KITS["Mitsurugi"]={mh:75,atk:85,spa:25,def:65,sdf:45,spd:75,ps:["mit"],mv:[
  {k:0,t:"p",nm:"Tranche Runique",vfx:"mslash",pre:1,pw:66,ds:"Inflige 110 % de l’attaque"},
- {k:1,t:"p",nm:"Rune of saber",vfx:"mrune",pre:1,pw:102,cd:2,crit:.2,ds:"Inflige 170 % de l’attaque avec 20 % de chances de coup critique (×2,5 dégâts)"},
+ {k:1,t:"p",nm:"Rune of saber",vfx:"mrune",pre:1,pw:102,cd:2,crit:.2,ds:"Inflige 170 % de l’attaque avec 20 % de chances de coup critique (×2 dégâts)"},
  {k:2,t:"p",nm:"Lame du héros",vfx:"mhero",pre:1,pw:156,pen:.2,ds:"Inflige 260 % de l’attaque en ignorant 20 % de la défense"}]};
 PS.gbo=["Grande bouche","Plus ses PV sont bas, plus son attaque augmente (jusqu’à +25 % à 0 PV)"];
 PS.cim=["Corps immortel","Insensible au poison et soigne 5 % de ses PV max à chaque tour"];
@@ -616,7 +616,7 @@ function hit(a,d,mv){
  if(has(a,"mit")&&d.boss)x*=1.1;
  if(has(a,"meg")&&mv.t=="s")x*=1+.1*(a.sdm||0);
  x*=hit.bm||1;if(a.blk)x*=.5;if(a.dgt>0)x*=1+(a.dgb||0)/100;
- hit.crit=0;const cc=(mv.crit||0)+((a.side=="p"?B.P:B.E).some(z=>z.hp>0&&has(z,"mit"))?.1:0);if(cc>0&&Math.random()<cc){x*=2.5;hit.crit=1}
+ hit.crit=0;const cc=(mv.crit||0)+((a.side=="p"?B.P:B.E).some(z=>z.hp>0&&has(z,"mit"))?.1:0);if(cc>0&&Math.random()<cc){x*=2;hit.crit=1}
  if(mv.k==0&&has(a,"bru"))x*=1.4;
  if(mv.t=="p"&&has(d,"arm")||mv.t=="s"&&has(d,"voi"))x*=.85;
  if(has(d,"dkp"))x*=1-dkRed(d);

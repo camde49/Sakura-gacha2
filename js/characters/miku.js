@@ -25,7 +25,7 @@ window.MKSKIN=skinOn;
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:40,spa:90,def:50,sdf:60,spd:70,nd:240};
-PS.mkdiva=["Virtual Diva","Gagne 1 charge de mélodie à chacun de ses tours (max 3). Au tour suivant la 3e charge : Miku Miku Beam automatique (220 % att. spé sur 1 ennemi). Chaque attaque : att. spé +10 % (4 tours)"];
+PS.mkdiva=["Virtual Diva","Gagne 1 charge de mélodie à chacun de ses tours (max 3). Au tour suivant la 3e charge : Miku Miku Beam automatique (220 % att. spé sur 1 ennemi), 1 seule fois par combat. Chaque attaque : att. spé +10 % (4 tours)"];
 PS.mkjoint=["Terrain joint : Mesmerizer","Avec Kasane Teto au début du combat : stats de l’équipe +10 % pendant 4 tours ; à chaque attaque de Teto, Miku enchaîne avec Sonic Note"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["mkdiva","mkjoint"],mv:[
  {k:0,t:"s",nm:"Sonic Note",pw:P(80),so:1,pre:1,vfx:"mkNote",ds:"Inflige 80 % de l’attaque spéciale"},
@@ -48,7 +48,9 @@ const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
 HTMLMediaElement.prototype.play=function(){if((this.src||"").includes("assets/music/")){game.add(this);this.muted=!!(cur||quiet)}return _play.apply(this,arguments)};
 function music(){const b=B;let w=null;
- if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0?(b.mkTak?"tak":"mesm"):b.mkTheme||null;
+ /* musique du duo : coupée pour le reste du combat dès que Miku ou Teto meurt */
+ if(b&&b.mkT>0&&!b.mkMort&&b.mkDuo&&b.mkDuo.every(d=>d.some(z=>z.hp<=0)))b.mkMort=1;
+ if(b&&!b.over&&!mute&&TAB=="bt")w=b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null;
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
  if(w)theme[w].volume=lvl(w)
@@ -174,7 +176,7 @@ const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u.mv[k];
  if(mv&&mv.mk=="world"){b.ht=new Set();u.ch=0;sfx("ult");const A=live(AL(u));
   A.forEach(x=>{const g=Math.round(x.mh*.15);x.shd=(x.shd||0)+g;x.mkS=g;x.mkST=2;addB(x,"spd",1.2,2);x.pdg=2;x.pdv=Math.max(x.pdv||0,.15);x.fx="🛡️ "+g});
-  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0))b.mkTheme=skinOn(u,"miku-retry-now")?"rinne":"world";music();
+  addB(u,"spa",1.1,4);u.vs=mv.vfx;b.la={u,mv};if(!(b.mkT>0)||b.mkMort)b.mkTheme=skinOn(u,"miku-retry-now")?"rinne":"world";music();
   lg(`🎤 ${u.n} → World Is Mine : bouclier 15 %, vitesse +20 % et esquive 15 % (2 tours)`);return}
  const r=_da(u,k,t);
  if(isMiku(u)){addB(u,"spa",1.1,4);
@@ -189,7 +191,8 @@ const _dc=duoCheck;
 duoCheck=async function(b){await _dc.apply(this,arguments);
  const u=b.cur;if(B!==b||b.over||!u||!isMiku(u)||u.hp<=0||u.imm>0||u.mkR===b.round)return;
  u.mkR=b.round;
- if(u.mkc>=3){u.mkc=0;await beam(u)}
+ if(u.mkBeam)return;                                   /* Miku Miku Beam : 1 seule fois par combat, puis plus de charges */
+ if(u.mkc>=3){u.mkc=0;u.mkBeam=1;await beam(u)}
  else{u.mkc++;u.fx="🎵 "+u.mkc+"/3";snd(["one","two","three"][u.mkc-1]);lg(`🎵 ${u.n} : charge de mélodie ${u.mkc}/3`);rb()}};
 
 /* ---------- Intro du terrain Mesmerizer (début de combat) ---------- */
@@ -212,10 +215,10 @@ function mzIntro(m,t,tak){const pm=pos(m),pt=pos(t);if(!pm||!pt)return false;con
 
 /* ---------- Terrain joint et durées ---------- */
 const _ki=kzInit;
-kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;b.mkTak=0;
+kzInit=function(b){_ki(b);b.mkT=0;b.mkTheme=null;b.mkTak=0;b.mkMort=0;b.mkDuo=[];
  for(const A of[b.P,b.E]){const m=A.find(isMiku),t=A.find(z=>z.n=="Kasane Teto");if(!m||!t)continue;
   const tak=!!(m.sh&&t.sh);   /* Miku ET Teto shiny : duo « Tak » (illustrations, intro et musique PPPP) */
-  b.mkT=4;if(tak)b.mkTak=1;A.forEach(x=>STK.forEach(q=>addB(x,q,1.1,4)));m.artO=tak?"mkMzT":"mkMz";t.artO=tak?"ttMzT":"ttMz";
+  b.mkT=4;b.mkDuo.push([m,t]);if(tak)b.mkTak=1;A.forEach(x=>STK.forEach(q=>addB(x,q,1.1,4)));m.artO=tak?"mkMzT":"mkMz";t.artO=tak?"ttMzT":"ttMz";
   lg("🌀 Terrain joint Mesmerizer"+(tak?" ✨ version Tak":"")+" : stats de l’équipe +10 % (4 tours)");
   const go=n=>{if(B!==b||b.over)return;if(!mzIntro(m,t,tak)&&n<12)setTimeout(()=>go(n+1),250)};setTimeout(()=>go(0),600)}};
 const _kt=kzTick;
