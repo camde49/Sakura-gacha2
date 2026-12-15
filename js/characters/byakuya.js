@@ -22,7 +22,7 @@ const {AL,FO,live,rnd}=window.SOLO;
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 const isBy=u=>!!u&&u.n=="Byakuya Kuchiki"&&!u.isCl;
-const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2";
+const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2",ART3="by3",BK=1.3,BK_WAIT=2,V_BK="assets/video/byakuya-bankai.mp4";
 
 /* ---------- Kit ---------- */
 const ST={mh:90,atk:75,spa:92,def:55,sdf:58,spd:85,nd:240};
@@ -44,6 +44,12 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
 
 const sty=document.createElement("style");
 sty.textContent=`.${ART2}{background-image:url(assets/images/byakuya-2.jpg);background-size:cover;background-position:center 12%}
+.${ART3}{background-image:url(assets/images/byakuya-3.jpg);background-size:cover;background-position:center 12%}
+.byb-root{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+.byb-bg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,#6a1b4d 0,#1a0620 55%,#000 100%)}
+.byb-t{position:absolute;left:0;right:0;top:40%;text-align:center;font-weight:900;font-size:clamp(40px,13vmin,100px);letter-spacing:10px;opacity:0;color:#ffe3f0;text-shadow:0 0 14px #ff6fb0,0 0 40px #d02a7a}
+.byb-s{position:absolute;left:0;right:0;top:calc(40% + clamp(56px,16vmin,120px));text-align:center;font-size:clamp(14px,4vmin,24px);letter-spacing:4px;color:#ffd6e8;opacity:0}
+.byb-f{position:absolute;inset:0;background:#fff;opacity:0}
 .byfx{position:fixed;pointer-events:none;z-index:9000;left:0;top:0}`;
 document.head.appendChild(sty);
 if(typeof bacl=="function"&&!bacl.__artO){const _bacl=bacl;bacl=function(x){return(x&&x.artO)||_bacl.apply(this,arguments)};bacl.__artO=1}
@@ -276,8 +282,75 @@ async function libFx(u){const e=uEl(u);if(!e)return;
 function liberate(u){if(!isBy(u)||u.by1||u.hp<=0)return;
  u.by1=1;u.fst=u.fst||{};for(const k of["atk","spa","spd"])u.fst[k]=(u.fst[k]||1)*BUFF;   /* +15 % sauf les deux défenses */
  u.artO=ART2;u.mv[0]={...LB};u.mv[1]={...LA,cd:u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:LA.cd};
- u.ps=[...(u.ps||[]),...["pby2"].filter(x=>!(u.ps||[]).includes(x))];u.fx="🌸 Libération";
+ u.ps=[...(u.ps||[]),...["pby2"].filter(x=>!(u.ps||[]).includes(x))];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
  lg(`🌸 ${u.n} libère son épée : Attaque, Att. spé et Vitesse +15 %, nouvelles attaques, 40 % de chances d’annuler une attaque reçue`);rb()}
+
+/* ---------- Bankai ---------- */
+const STK=["atk","spa","def","sdf","spd"];
+const bkReady=u=>isBy(u)&&u.by1&&!u.bnk&&u.hp>0&&!(u.imm>0)&&B&&B.round>=(u.libR||0)+BK_WAIT;
+const MOBILE=()=>{try{return/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches)}catch(e){return false}};
+const inFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+async function enterFs(root,vd){const rq=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(rq){try{const r=rq.call(root,{navigationUI:"hide"});if(r&&r.then)await r}catch(e){}
+  try{const o=screen.orientation;if(o&&o.lock)o.lock("landscape").catch(()=>{})}catch(e){}
+  if(inFs())return true}
+ if(vd&&vd.webkitEnterFullscreen){try{vd.webkitEnterFullscreen();return true}catch(e){}}
+ return false}
+function openStage(){const r=document.createElement("div");r.className="byb-root";
+ r.innerHTML='<div class="byb-bg"></div><div class="byb-t">BANKAI</div><div class="byb-s">SENBONZAKURA KAGEYOSHI</div><div class="byb-f"></div>';document.body.appendChild(r);enterFs(r,null).catch(()=>{});return r}
+function closeStage(r){try{if(inFs()){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}}catch(e){}
+ try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+ try{r.remove()}catch(e){}}
+function playVideo(root,src){return new Promise(res=>{root.innerHTML="";
+ const box=document.createElement("div"),vd=document.createElement("video");let native=false,end=false,started=false,tm=0,pr=null;
+ vd.src=src;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
+ vd.style.cssText="width:100%;height:100%;object-fit:contain;background:#000;display:block";box.appendChild(vd);root.appendChild(box);
+ const fit=()=>{if(native){box.style.cssText="position:absolute;inset:0";return}const w=innerWidth,h=innerHeight;
+  box.style.cssText=h>w?`position:absolute;top:0;left:${w}px;width:${h}px;height:${w}px;transform-origin:0 0;transform:rotate(90deg)`:"position:absolute;inset:0"};
+ fit();addEventListener("resize",fit);
+ const finish=()=>{if(end)return;end=true;clearTimeout(tm);removeEventListener("resize",fit);try{vd.pause()}catch(e){}res()};
+ vd.onended=finish;vd.onerror=finish;vd.addEventListener("webkitendfullscreen",()=>{if(native)finish()});
+ const go=()=>{if(started||end)return;started=true;if(pr)pr.remove();
+  const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.muted=true;const r=vd.play();if(r&&r.catch)r.catch(finish)});
+  enterFs(root,vd).then(ok=>{native=ok&&!inFs();fit()}).catch(()=>{});
+  tm=setTimeout(finish,20000);setTimeout(()=>{root.onclick=finish},600)};
+ if(MOBILE()&&!inFs()){pr=document.createElement("div");
+  pr.style.cssText="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle,#6a1b4d,#000);color:#fff;font:700 clamp(18px,5vw,30px) system-ui,sans-serif";
+  pr.innerHTML='<div style="font-size:clamp(44px,13vw,76px)">👆</div><div>Touche l’écran pour lancer le Bankai</div>';
+  pr.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:1200,iterations:Infinity});root.appendChild(pr);
+  root.addEventListener("click",go,{once:true});tm=setTimeout(go,9000)}else go()})}
+async function scene(root){const q=s=>root.querySelector(s),bg=q(".byb-bg"),tx=q(".byb-t"),sb=q(".byb-s"),fl=q(".byb-f");
+ try{
+  tn(80,0,.3,"sine",.25,40);tn(80,.4,.3,"sine",.25,40);tn(300,0,1.4,"sawtooth",.03,900);nz(.05,1,.07);
+  bg.animate([{opacity:0},{opacity:1}],{duration:350,fill:"forwards"});
+  for(let i=0;i<(lo()?20:60);i++){const e=document.createElement("div"),x=R(0,innerWidth);e.textContent="🌸";
+   e.style.cssText=`position:absolute;left:${x}px;top:-30px;font-size:${R(14,30)}px;opacity:.9`;root.appendChild(e);
+   e.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${R(-160,160)}px,${innerHeight+60}px) rotate(${R(200,700)}deg)`}],{duration:R(1100,1800),delay:R(0,700),easing:"ease-in"})}
+  tx.animate([{opacity:0,letterSpacing:"44px",transform:"scale(1.4)"},{opacity:1,letterSpacing:"10px",transform:"scale(1)"}],{duration:700,easing:"ease-out",fill:"forwards"});
+  sb.animate([{opacity:0},{opacity:1}],{duration:600,delay:350,fill:"forwards"});
+  fl.animate([{opacity:0},{opacity:.9,offset:.2},{opacity:0}],{duration:500,delay:300});
+  await wait(1700);
+  await new Promise(r=>{bg.animate([{background:"#000"},{background:"#000"}],{duration:300,fill:"forwards"});for(const e of[...root.children])if(e!==bg)e.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});setTimeout(r,320)});
+  await playVideo(root,V_BK);
+  await new Promise(r=>{root.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"});setTimeout(r,360)});
+ }catch(e){console.error("[byakuya] bankai",e)}
+ closeStage(root)}
+function bankai(u){if(u.bnk)return;u.bnk=1;u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*BK;
+ u.artO=ART3;u.fx="🌸 Bankai";u.mv[4]={...u.mv[4],sm:"Utilisé"};
+ u.ps=[...(u.ps||[])];lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
+if(typeof av=="function"){const _av=av;
+ av=function(u){const a=_av.apply(this,arguments);
+  if(isBy(u)&&u.by1&&!u.bnk&&u.mv&&u.mv[4]){const w=(u.libR||0)+BK_WAIT-(B?B.round:0);u.mv[4].sm=w>0?`Dans ${w} tour${w>1?"s":""}`:"1×";
+   if(bkReady(u)&&!a.includes(4))a.push(4)}
+  return a}}
+if(typeof btMove=="function"){const _bm=btMove;
+ btMove=function(k){const b=B;
+  if(k==4&&b&&b.cur&&isBy(b.cur)&&b.cur.mv[4]&&b.cur.mv[4].fa=="bky"){const u=b.cur;if(!b.res||b.over||b.busy||!bkReady(u))return;sfx("click");actB(u);return}
+  return _bm.apply(this,arguments)}}
+async function actB(u){const b=B;b.busy=1;const st=openStage();
+ try{bankai(u);await (window.SGHUSH||(f=>f()))(()=>scene(st));rb()}catch(e){console.error("[byakuya] bankai",e);closeStage(st)}finally{if(B===b)b.busy=0;rb()}}
+if(typeof btAI=="function"){const _ai=btAI;
+ btAI=function(u){if(bkReady(u)&&u.mv[4]){bankai(u);Q({fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(openStage()))})}return _ai.apply(this,arguments)}}
 
 /* esquive : +30 % */
 if(typeof dgc=="function"){const _dgc=dgc;
@@ -311,5 +384,5 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
    if(!u.by1&&u.hp>0){const o=u;Q({fn:()=>(window.SGHUSH||(f=>f()))(async()=>{liberate(o);await libFx(o)})})}}
  }catch(e){console.error("[byakuya] doAct",e)}
  return r};
-window.BYK={wall,libFx,liberate};
+window.BYK={wall,libFx,liberate,bankai,bkReady,scene,openStage};
 })();
