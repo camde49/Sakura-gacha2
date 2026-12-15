@@ -22,6 +22,9 @@ const kind=m=>m.sup||m.all?"u":m.t=="p"?"p":"s";
 const tname={p:"Physique",s:"Spécial",u:"Soutien"};
 const strip=h=>String(h||"").replace(/<br\s*\/?>/gi," · ").replace(/<[^>]+>/g,"");
 const pct=m=>m&&m.pw>0?Math.round(m.pw/.6):0;
+/* La case 4 (mv[4]) est l'« action libre » (Transformation, Invocation, Tag, Attaque jointe) ; la case 3 est alors vide */
+const isFree=k=>k>2;
+const moves=u=>(u.mv||[]).map((m,k)=>[m,k]).filter(x=>x&&x[0]);   /* saute les cases vides */
 const safe=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 
 /* Cible de l'attaque, déduite de ses réglages (aoe = nombre de cibles, 6 = tous) */
@@ -69,6 +72,7 @@ function state(u,k){
  if(!B||!u.mv[k])return null;
  try{
   const ok=av(u).includes(k);
+  if(isFree(k))return ok?{t:"✅ Prêt",c:"o"}:{t:u.mv[k].sm||"Indisponible",c:"w"};
   if(k==0)return u.bcd>0?{t:"⏸ Pause",c:"w"}:{t:"✅ Prêt",c:"o"};
   if(k==1)return u.cd>0?{t:"⏳ "+u.cd+" tour"+(u.cd>1?"s":""),c:"w"}:{t:"✅ Prêt",c:"o"};
   if(ok)return{t:"⚡ PRÊT",c:"o up"};
@@ -91,11 +95,12 @@ fiche=function(u){
   return`<div class="dms"><span>${s.i} ${s.n}</span><div class="bar2"><i style="width:${Math.min(100,s.v/mx*100)}%;background:${s.c}"></i></div>${vv}</div>`};
  const fl=(a,c,ti)=>a.length?`<div class="dmf2 ${c}"><h5>${ti}</h5>${a.map(x=>`<p>${x}</p>`).join("")}</div>`:"";
  const fxh=fx.b.length||fx.m.length?`<div class="dmt">Effets en cours</div>${fl(fx.b,"gd","✅ Bonus")}${fl(fx.m,"bd","⚠️ Malus")}`:"";
- const sk=u.mv.map((m,k)=>{
-  const t=kind(m),s=state(u,k),e=lines(m.ds)[0]||(pct(m)?`Inflige ${pct(m)} % de son ${m.t=="p"?"Attaque":"Att. spé"}`:"");
-  return`<button class="dmk" style="--tc:${t=="u"?TCOL.u:t=="p"?TCOL.p:TCOL.s}${k==2?";--tc:"+TCOL.x:""}" onclick="dt('f',${k})"><i>${mi(m,k)}</i><span><b>${m.nm}</b><small>${KIND[k]} · ${tname[t]}</small><em>${strip(e)}</em></span>${s?`<u class="${s.c}">${s.t}</u>`:""}<s>›</s></button>`}).join("");
+ const sk=moves(u).map(([m,k])=>{
+  const t=isFree(k)?"u":kind(m),s=state(u,k),e=lines(m.ds)[0]||(pct(m)?`Inflige ${pct(m)} % de son ${m.t=="p"?"Attaque":"Att. spé"}`:"");
+  return`<button class="dmk" style="--tc:${t=="u"?TCOL.u:t=="p"?TCOL.p:TCOL.s}${k==2?";--tc:"+TCOL.x:""}" onclick="dt('f',${k})"><i>${mi(m,k)}</i><span><b>${m.nm}</b><small>${isFree(k)?"Action libre · sans perdre son tour":KIND[k]+" · "+tname[t]}</small><em>${strip(e)}</em></span>${s?`<u class="${s.c}">${s.t}</u>`:""}<s>›</s></button>`}).join("");
  const pn=(u.ps||[]).map(p=>PS[p]?PS[p][0]:p);
  const pas=`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dt('f','p')"><i>${PI}</i><span><b>Passif${pn.length>1?"s":""}</b><small>${pn.length?pn.join(" · "):"Aucun passif"}</small></span><s>›</s></button>`;
+ const trf=safe(()=>window.trfInfo&&window.trfInfo(u),null)?`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dtr('f')"><i>🔄</i><span><b>Transformation</b><small>Voir la forme transformée</small></span><s>›</s></button>`:"";
  dbx(`<div class="dmh" style="--rc:${rc}"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button>
    <div class="dmp${u.sh?" sh":""}">${art?`<div class="ca ${art}"></div>`:`<div class="em">${u.e}</div>`}</div>
    <div class="dmi"><h3>${u.n}</h3><div class="chips">${chips}</div></div></div>
@@ -107,7 +112,7 @@ fiche=function(u){
    </div>
    <div class="dmt">Statistiques</div><div class="dmst">${S.map(stat).join("")}</div>
    ${fxh}
-   <div class="dmt">Compétences <small>· touche pour le détail</small></div><div class="dmsk">${sk}${pas}</div>
+   <div class="dmt">Compétences <small>· touche pour le détail</small></div><div class="dmsk">${sk}${pas}${trf}</div>
   </div>
   <div class="dmft"><button class="dmc" onclick="dc()">Fermer</button></div>`);
  const p=document.querySelector("#dt .dp");if(p)p.classList.add("dpx")};
@@ -117,7 +122,7 @@ dt=function(s,k){
  try{sfx("click")}catch(e){}
  window.FIO=0;
  const u=s=="c"?window.CU:s=="f"?window.FU:B&&B.info;if(!u)return;
- const tabs=[...u.mv.map((m,i)=>[i,mi(m,i),SHORT[i]]),["p",PI,"Passif"]].map(([i,ic,n])=>`<button class="${i==k?"on":""}" onclick="dt('${s}',${typeof i=="number"?i:"'p'"})"><i>${ic}</i><small>${n}</small></button>`).join("");
+ const tabs=[...moves(u).map(([m,i])=>[i,mi(m,i),isFree(i)?"Action":SHORT[i]]),["p",PI,"Passif"]].map(([i,ic,n])=>`<button class="${i==k?"on":""}" onclick="dt('${s}',${typeof i=="number"?i:"'p'"})"><i>${ic}</i><small>${n}</small></button>`).join("");
  let col,head,body;
  if(k=="p"){
   col=TCOL.pa;
@@ -126,7 +131,7 @@ dt=function(s,k){
   body=L.length?L.map(p=>{const q=PS[p]||[p,""];return`<div class="dmc2"><h4>${q[0]}</h4>${rows(q[1])}</div>`}).join(""):`<div class="dmempty"><span>🌫️</span>Cette carte n’a aucun passif.</div>`}
  else{
   const m=u.mv[k];if(!m)return;
-  const t=kind(m),ph=m.t=="p";col=k==2?TCOL.x:t=="u"?TCOL.u:ph?TCOL.p:TCOL.s;
+  const free=isFree(k),t=free?"u":kind(m),ph=m.t=="p";col=k==2?TCOL.x:t=="u"?TCOL.u:ph?TCOL.p:TCOL.s;
   const st=state(u,k),P=pct(m),stat=ph?{i:"🗡️",n:"Attaque",v:u.atk,d:"🛡️ Défense"}:{i:"✨",n:"Att. spé",v:u.spa,d:"🔰 Déf. spé"};
   const g=[];
   if(P&&!m.sup&&!m.all)g.push(["💥","Puissance",P+" %"]);
@@ -134,11 +139,12 @@ dt=function(s,k){
   if(m.crit)g.push(["🎯","Critique","+"+Math.round(m.crit*100)+" %"]);
   const grid=g.length?`<div class="dmg">${g.map(([i,a,b])=>`<div><small>${i} ${a}</small><b>${b}</b></div>`).join("")}</div>`:"";
   let use;
-  if(k==0)use=`<div class="dmu"><b>♾️ Utilisable à volonté</b>${has(u,"bru")?`<p>💪 Force brute : +40 % de dégâts, mais 1 tour de pause après usage.</p>`:""}${st?`<span class="${st.c}">${st.t}</span>`:""}</div>`;
+  if(free){const s2=st?`<span class="${st.c}">${st.t}</span>`:"";use=`<div class="dmu"><b>🎬 Action libre</b><p>S’utilise sans perdre son tour, quand ses conditions sont remplies.</p>${s2}</div>`}
+  else if(k==0)use=`<div class="dmu"><b>♾️ Utilisable à volonté</b>${has(u,"bru")?`<p>💪 Force brute : +40 % de dégâts, mais 1 tour de pause après usage.</p>`:""}${st?`<span class="${st.c}">${st.t}</span>`:""}</div>`;
   else if(k==1)use=`<div class="dmu"><b>⏳ Recharge : ${m.cd} tour${m.cd>1?"s":""}</b><p>Après usage, il faut attendre ${m.cd} tour${m.cd>1?"s":""} pour la relancer.</p>${st?`<span class="${st.c}">${st.t}</span>`:""}</div>`;
   else{const c=ultOn(u)?Math.min(100,u.ch/u.need*100):0;
    use=`<div class="dmu"><b>⚡ Se charge en combattant : ${num(u.need)} requis</b><p>La jauge monte en infligeant ou en subissant des dégâts, puis revient à zéro après usage.</p>${B&&ultOn(u)?`<div class="bar2 big ult${st&&/PRÊT/.test(st.t)?" rdy":""}"><i style="width:${c}%"></i><span>${num(Math.min(u.ch,u.need))} / ${num(u.need)}</span></div>`:""}</div>`}
-  head=`<div class="dmhd"><div class="dmic">${mi(m,k)}</div><div><h3>${m.nm}</h3><div class="chips"><span class="chip kd">${KIND[k]}</span><span class="chip">${tname[t]}</span><span class="chip">🎯 ${target(m)}</span></div></div></div>`;
+  head=`<div class="dmhd"><div class="dmic">${mi(m,k)}</div><div><h3>${m.nm}</h3><div class="chips"><span class="chip kd">${free?"Action libre":KIND[k]}</span><span class="chip">${tname[t]}</span>${free?"":`<span class="chip">🎯 ${target(m)}</span>`}</div></div></div>`;
   body=`<div class="dmc2">${rows(m.ds,P?`Inflige ${P} % de son ${ph?"Attaque":"Att. spé"} à ${target(m).toLowerCase()}`:"")}</div>${grid}${use}`}
  dbx(`<div class="dmx2" style="--tc:${col}"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button>${head}<div class="dmtabs">${tabs}</div></div>
   <div class="dmsc">${body}</div>

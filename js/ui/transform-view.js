@@ -15,6 +15,7 @@ function trfInfo(u){if(!u)return null;const n=u.n;
  if(n=="Baek Yoonho"){const m=u.mv&&u.mv[2];return{from:{n:"Baek Yoonho",ps:u.ps},to:{n:"Tigre blanc",ps:u.ps,note:m&&m.ds?m.ds:"Toutes les stats +35 %."}}}
  return null}
 const mvH=mv=>(mv||[]).filter(Boolean).map((m,k)=>m.fa?"":`<p>${["🗡️ Attaque de base","⚔️ Attaque avancée","💥 Ultime"][k]||"✨"} <b>${m.nm}</b>${m.ds?"<br>"+m.ds:""}</p>`).join("");
+window.trfInfo=trfInfo;   /* utilisé par la nouvelle fiche (detail-menu.js) */
 const _ir=icoRow;
 icoRow=function(u,s){let h=_ir.apply(this,arguments);try{if(trfInfo(u))h=h.replace(/<\/div>\s*$/,`<button class="pa" onclick="dtr('${s}')"><i>🔄</i><small>Transformation</small></button></div>`)}catch(e){}return h};
 window.dtr=function(s){try{sfx("click")}catch(e){}window.FIO=0;
