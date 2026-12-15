@@ -30,19 +30,26 @@
                Exécute un ennemi (hors boss) sous 20 % de PV (télékinésie) puis se soigne de 30 % de ses PV
                3 stacks de prison : « Sphère de prison » automatique sur l'ennemi le plus puissant (150 % Att. spé, immobilise 1 tour)
                Une fois en forme finale : la musique de combat change (assets/audio/freezer-final.mp3, gérée dans miku.js)
+   FORME 100 % (bouton « 100 % » de la forme finale)
+     Base      « Barrage et coup de pied » : 150 % de l'Attaque sur 1 ennemi, Vitesse +10 % pendant 2 tours
+     Avancée   « Death saucer » : 145 % de l'Att. spé sur 1 ennemi ; 50 % de chances que le disque revienne (au hasard sur Freezer
+               ou sur l'ennemi) pour 50 % de l'Att. spé de Freezer (recharge : 2 tours)
+     Ultime    « Death ball » (inchangée)
+     Passif    Sous 15 % de ses PV : vidéo automatique puis rayon rose géant sur un ennemi (400 % de l'Att. spé), 1 fois par combat
    Pour équilibrer : modifie ST (stats, coût de l'ultime) et les pourcentages P(...) dans les kits ci-dessous.
    FICHIERS À AJOUTER AU JEU
-     assets/images/freezer-2.jpg · -3.jpg · -4.jpg · freezer-100.jpg · supernova.webp — assets/video/freezer-transformation.mp4 · -2 · -3 · -4.mp4 — assets/audio/freezer-final.mp3
+     assets/images/freezer-2.jpg · -3.jpg · -4.jpg · freezer-100.jpg · supernova.webp — assets/video/freezer-transformation.mp4 · -2 · -3 · -4.mp4 — assets/audio/freezer-final.mp3 — assets/video/freezer-attaque-finale.mp4
    ===================================================================== */
 (function(){
 "use strict";
 if(typeof KITS=="undefined"||typeof POOL=="undefined"||!window.SOLO||typeof NV=="undefined")return;
 const card=POOL.find(c=>c.n=="Freezer");if(!card)return;
 const {AL,FO,live,rnd,STK}=window.SOLO;
+const addB=(u,k,m,t)=>window.SOLO.addB(u,k,m,t);
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 const isFz=u=>!!u&&u.n=="Freezer"&&!u.isCl;
-const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freezer-transformation-2.mp4",V_TRF4="assets/video/freezer-transformation-3.mp4",V_TRF100="assets/video/freezer-transformation-4.mp4",ART2="frz2",ART3="frz3",ART4="frz4",ART5="frz5",ART2S="frz2s",ART3S="frz3s",ART4S="frz4s",ART5S="frz5s";
+const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freezer-transformation-2.mp4",V_TRF4="assets/video/freezer-transformation-3.mp4",V_TRF100="assets/video/freezer-transformation-4.mp4",V_RAGE="assets/video/freezer-attaque-finale.mp4",ART2="frz2",ART3="frz3",ART4="frz4",ART5="frz5",ART2S="frz2s",ART3S="frz3s",ART4S="frz4s",ART5S="frz5s";
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:80,spa:90,def:55,sdf:55,spd:75,nd:250};
@@ -56,6 +63,7 @@ PS.pfz8=["Orgueil de l’empereur","La première fois qu’il subirait des dég�
 PS.pfz9=["Exécution télékinétique","Exécute tout ennemi (hors boss) qui passe sous 20 % de PV, puis se soigne de 30 % de ses PV"];
 PS.pfz10=["Prison psychique","Ses attaques de base et avancée donnent 1 stack de prison. À 3 stacks : lance automatiquement « Sphère de prison » sur l’ennemi le plus puissant (150 % de l’att. spé, immobilise 1 tour)"];
 PS.pfz11=["Instinct de tueur","20 % de chances de coup critique"];
+PS.pfz12=["Dernier souffle","Sous 15 % de ses PV, déclenche automatiquement (1 fois par combat) une attaque finale : vidéo, puis un rayon rose géant sur un ennemi (400 % de l’attaque spéciale)"];
 PS.pfz6=["Instinct de tueur","20 % de chances de coup critique. Quand un ennemi passe sous 50 % de PV, utilise automatiquement son attaque de base sur lui (1 fois par tour). Quand un ennemi passe sous 20 % de PV, utilise automatiquement son attaque ultime sur lui (1 fois par combat)"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["pfz","pfz2"],mv:[
  {k:0,t:"s",nm:"Death beam",pw:P(100),pen:.7,so:1,pre:1,vfx:"fzBeam",ds:"Inflige 100 % de l’attaque spéciale et ignore 70 % de la défense spéciale de la cible"},
@@ -71,6 +79,9 @@ const DW={k:1,t:"s",nm:"Death Wave",pw:P(180),aoe:2,pen:.2,cd:2,so:1,pre:1,vfx:"
 const DB={k:2,t:"s",nm:"Death ball",pw:P(420),aoe:3,so:1,pre:1,vfx:"fzBall",ds:"Inflige 420 % de l’attaque spéciale à 3 ennemis"};
 const PR={k:3,t:"s",nm:"Sphère de prison",pw:P(150),imm:1,so:1,pre:1,vfx:"fzPrison",fzpr:1,ds:"Inflige 150 % de l’attaque spéciale à l’ennemi le plus puissant et l’immobilise 1 tour"};
 const BTN={k:4,t:"s",nm:"100 %",so:1,sup:1,self:1,fa:"fz100",sm:"1 contre 1",ds:"Libère 100 % de sa puissance : nouvelle apparence et toutes les stats +20 %. Utilisable sans perdre son tour, uniquement en 1 contre 1 (Freezer seul contre 1 ennemi)"};
+/* attaques de la forme 100 % (l'ultime « Death ball » reste la même) */
+const B100={k:0,t:"p",nm:"Barrage et coup de pied",pw:P(150),so:1,pre:1,vfx:"fz100b",fz100b:1,ds:"Inflige 150 % de l’attaque à 1 ennemi et augmente la vitesse de Freezer de 10 % pendant 2 tours"};
+const SAUC={k:1,t:"s",nm:"Death saucer",pw:P(145),cd:2,so:1,pre:1,vfx:"fzSaucer",fzsc:1,ds:"Inflige 145 % de l’attaque spéciale à 1 ennemi. 50 % de chances que le disque revienne, au hasard sur Freezer lui-même ou sur l’ennemi (50 % de l’attaque spéciale de Freezer)"};
 const DS={k:2,t:"s",nm:"Death storm",pw:P(250),aoe:6,so:1,pre:1,vfx:"fzStorm",fzs:1,ds:"Inflige 250 % de l’attaque spéciale à tous les ennemis et en immobilise 2 d’entre eux"};
 card.kit=1;
 const _mkU=mkU;
@@ -635,10 +646,108 @@ async function counterFx(x,t){const a=uEl(x),e=uEl(t);if(!a||!e)return;const A=c
  fx(A.x,A.y-6,`width:${L}px;height:12px;border-radius:6px;transform-origin:0 50%;background:linear-gradient(90deg,#fff,#b44bff);box-shadow:0 0 20px #b44bff`,"",[{transform:`rotate(${an}deg) scaleX(0)`,opacity:1},{transform:`rotate(${an}deg) scaleX(1)`,opacity:1,offset:.3},{transform:`rotate(${an}deg) scaleX(1)`,opacity:0}],{duration:420});
  glow(P,220*s,"#b44bff",500,200);shk(t,14,400);await wait(700)}
 
+/* ---------- Barrage et coup de pied (100 %) : charge, barrage de coups, gros coup de pied qui envoie la cible au sol ---------- */
+NV.fz100b=async u=>{const a=uEl(u),T=tgOf(u,"fz100b")[0];if(!a||!T)return;
+ const s=SC(),el=T.e,A=ctr(a),P=ctr(el),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1,ang=Math.atan2(dy,dx)*180/Math.PI,
+  DUR=3000,HX=dx*.82,HY=dy*.82,NB=16,TX=sg*260*s,GR=P.h*.14,G={x:P.x+TX,y:P.y+GR+P.h*.5},prevZ=a.style.zIndex,prevT=el.style.zIndex;
+ a.style.zIndex=10;el.style.zIndex=9;
+ const fa=[[0,0,0,0,1],[260,-ux*14,-uy*14,-sg*5,.94],[420,HX,HY,0,1.08]],ft=[[0,0,0,0,1],[420,0,0,0,1]];
+ for(let i=0;i<NB;i++){const t=450+i*52;fa.push([t,HX+(i%2?-1:1)*R(4,10),HY+R(-6,6),(i%2?-1:1)*sg*R(2,5),1.08]);ft.push([t+10,(i%2?1:-1)*sg*R(4,9),R(-4,4),(i%2?1:-1)*R(1,3),.97])}
+ fa.push([1330,HX,HY,0,1.08],[1480,HX-sg*34*s,HY,-sg*10,1.04],[1560,HX+sg*8,HY,sg*16,1.14],[1800,HX*.9,HY*.9,sg*6,1.08],[2300,HX*.4,HY*.4,0,1.02],[DUR,0,0,0,1]);
+ ft.push([1340,0,0,0,1],[1560,0,0,0,1],[1660,TX*.6,-70*s,sg*300,.98],[1900,TX,GR,sg*720,1],[1990,TX,GR-24,sg*720,1],[2100,TX,GR,sg*720,1],[DUR,0,0,sg*720,1]);
+ const mA=a.animate(kfs(fa,DUR,[]),{duration:DUR,fill:"forwards"}),mT=el.animate(kfs(ft,DUR,[]),{duration:DUR,fill:"forwards"});
+ fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at 50% 55%,#12002233,#07000fcc 88%)`,"",[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.92},{opacity:0}],{duration:DUR});
+ tn(140,0,.3,"sawtooth",.05,700);
+ /* 260 → 420 ms : charge fulgurante */
+ setTimeout(()=>{nz(0,.25,.3);tn(300,0,.18,"sawtooth",.1,1400);
+  for(let i=0;i<14;i++){const q=Math.random(),pp=R(-70,70)*s;fx(A.x+dx*.82*q-uy*pp,A.y+dy*.82*q+ux*pp,`width:${R(110,220)*s}px;height:${R(2,4)}px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff)`,"",[{transform:`translate(-50%,-50%) rotate(${ang}deg) scaleX(.3)`,opacity:.95},{transform:`translate(-50%,-50%) translate(${-ux*90}px,${-uy*90}px) rotate(${ang}deg) scaleX(1)`,opacity:0}],{duration:260})}
+  for(let t=0;t<4;t++)setTimeout(()=>ghost(a),t*30)},260);
+ /* 450 → 1300 ms : barrage de coups */
+ for(let i=0;i<NB;i++)setTimeout(()=>{const Q={x:P.x+R(-.32,.32)*P.w,y:P.y+R(-.32,.32)*P.h};
+  glow(Q,100*s,i%3?"#ffd0f0":"#ff9ad0",220);sparks(Q,4,50*s,300,["#fff","#ff9ad0"]);if(i%2==0)ring(Q,"#fff",70*s,260,0,3,2.2);shk(T.z,5,140);tn(160+(i%4)*50,0,.05,"square",.12,60);if(i%3==0)nz(0,.06,.3)},450+i*52+30);
+ /* 1480 ms : il recule, 1560 ms : énorme coup de pied circulaire, la cible est projetée */
+ setTimeout(()=>{tn(240,0,.3,"sawtooth",.08,900)},1480);
+ setTimeout(()=>{nz(0,.3,.5);tn(110,0,.3,"square",.3,45);flash(240,"#fff",.7);glow(P,320*s,"#ffd0f0",520);ring(P,"#fff",200*s,560,0,6,3);sparks(P,16,150*s,650,["#fff","#ff9ad0","#c070ff"]);shk(T.z,20,460);
+  fx(A.x+HX,A.y+HY+10*s,`width:${230*s}px;height:${230*s}px;border-radius:50%;border:${16*s}px solid transparent;border-top-color:#fff;border-right-color:#ff9ad0;filter:drop-shadow(0 0 14px #ff5fb0)`,"",[{transform:at(0,0,.5,sg>0?-110:70),opacity:0},{transform:at(0,0,1,sg>0?30:-30),opacity:1,offset:.4},{transform:at(0,0,1.25,sg>0?140:-140),opacity:0}],{duration:340});
+  for(let i=0;i<6;i++)fx(P.x+TX*(i/6)*.7,P.y+(G.y-P.y)*Math.pow(i/6,2)*.7,`width:${70*s}px;height:6px;background:linear-gradient(90deg,transparent,#fff);border-radius:3px`,"",[{transform:at(0,0,1,sg*20),opacity:.9},{transform:at(0,0,.4,sg*20),opacity:0}],{duration:240,delay:i*20})},1560);
+ /* 1900 ms : chute au sol et onde de choc */
+ setTimeout(()=>{nz(0,.45,.55);tn(55,0,.7,"sine",.4,20);flash(300,"#fff",.4);glow(G,300*s,"#ffd0f0",620);
+  fx(G.x,G.y,`width:${P.w*2.6}px;height:${P.h*.55}px;border-radius:50%;border:${10*s}px solid #fff;box-shadow:0 0 24px #ff7ac8`,"",[{transform:at(0,0,.2,0),opacity:1},{transform:at(0,0,1.8,0),opacity:0}],{duration:700});
+  [["#fff",0],["#ff9ad0",110],["#c0207e",220]].forEach(([c,dl])=>ring(G,c,200*s,900,dl,6,5));
+  sparks(G,16,130*s,700,["#fff","#ffb0e0","#ff7ac8"]);dustAt(G,s,10);cracksAt(G,s);shakeScr(12,600);shk(T.z,18,520)},1900);
+ try{await Promise.all([mA.finished,mT.finished])}catch(e){}
+ finally{try{mA.cancel();mT.cancel()}catch(e){}a.style.zIndex=prevZ;el.style.zIndex=prevT}};
+
+/* ---------- Death saucer : deux disques de ki rose qui tranchent l'adversaire ; le disque peut revenir sur Freezer ou sur l'ennemi ---------- */
+NV.fzSaucer=async u=>{const a=uEl(u),T=tgOf(u,"fzSaucer")[0];if(!a||!T)return;
+ const s=SC(),el=T.e,A=ctr(a),P=ctr(el),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=ux>=0?1:-1,
+  HP={x:A.x+ux*30*s,y:A.y-A.h*.5-26*s},prevZ=a.style.zIndex,ret=u.fzRet,PK="#ff7ac8",DSZ=110*s;
+ a.style.zIndex=10;
+ fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${A.x}px ${A.y}px,#2a082a44,#07000fcc 88%)`,"",[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.93},{opacity:0}],{duration:2900});
+ /* il lève la main : un disque de ki rose se forme, puis un second */
+ a.animate([{transform:"none"},{transform:`translate(${ux*6}px,-8px) rotate(${-sg*4}deg)`,offset:.3},{transform:`translate(${ux*16}px,${uy*10}px) rotate(${sg*8}deg)`,offset:.55},{transform:"none"}],{duration:1500});
+ const disc=(p,k)=>{const e=document.createElement("div");e.className="fzfx";
+  e.style.cssText=`left:${p.x}px;top:${p.y}px;width:${DSZ}px;height:${DSZ*.3}px;border-radius:50%;background:radial-gradient(ellipse,#fff 0,#ffd0ec 30%,${PK} 62%,#b0107a 100%);box-shadow:0 0 24px 6px #ff5fb0`;document.body.appendChild(e);
+  e.animate([{transform:`translate(-50%,-50%) rotate(${k}deg) scaleY(1)`},{transform:`translate(-50%,-50%) rotate(${k+10}deg) scaleY(.5)`}],{duration:90,iterations:Infinity,direction:"alternate"});return e};
+ const flight=(e,pts,dur,ease)=>e.animate(pts.map((q,i)=>({offset:i/(pts.length-1),transform:`translate(-50%,-50%) translate(${q[0]-pts[0][0]}px,${q[1]-pts[0][1]}px) rotate(${i*180}deg) scale(${q[2]||1})`})),{duration:dur,easing:ease||"ease-in",fill:"forwards"});
+ const slash=(p,an)=>{fx(p.x,p.y,`width:${P.w*2}px;height:${6*s}px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff 20%,#fff 80%,transparent);box-shadow:0 0 18px 6px ${PK}`,"",
+   [{transform:`translate(-50%,-50%) rotate(${an}deg) scaleX(0)`,opacity:1},{transform:`translate(-50%,-50%) rotate(${an}deg) scaleX(1)`,opacity:1,offset:.25},{transform:`translate(-50%,-50%) rotate(${an}deg) scaleX(1) scaleY(.3)`,opacity:0}],{duration:420});
+  glow(p,200*s,PK,420);ring(p,"#fff",140*s,480,0,4,2.6);sparks(p,10,90*s,500,["#fff",PK]);shk(T.z,16,420);nz(0,.12,.4);tn(2200,0,.08,"sawtooth",.14,200);
+  try{el.animate([{filter:"brightness(2.6) drop-shadow(0 0 14px #ff5fb0)"},{filter:"none"}],{duration:420})}catch(x){}};
+ const discs=[];
+ [0,1].forEach(i=>setTimeout(()=>{const d0=disc({x:HP.x+(i?28:-28)*s,y:HP.y},i*40);glow(HP,130*s,PK,420);tn(500+i*200,0,.3,"sine",.06,900);
+  d0.animate([{transform:"translate(-50%,-50%) scale(.1)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:1}],{duration:380,fill:"forwards"});discs[i]=d0},i*420));
+ /* lancers : arcs légèrement différents, les disques tranchent la cible */
+ const throwAt=(i,t0)=>setTimeout(()=>{const d0=discs[i];if(!d0)return;nz(0,.2,.3);tn(200,0,.25,"sawtooth",.08,1300);
+  const S0={x:HP.x+(i?28:-28)*s,y:HP.y},mid={x:(S0.x+P.x)/2,y:Math.min(S0.y,P.y)-(i?90:20)*s};
+  flight(d0,[[S0.x,S0.y,1],[mid.x,mid.y,1.1],[P.x,P.y,1.2]],380,"ease-in");
+  for(let k=0;k<8;k++)setTimeout(()=>fx(S0.x+(P.x-S0.x)*k/8,S0.y+(P.y-S0.y)*k/8,`width:${DSZ*.7}px;height:${DSZ*.2}px;border-radius:50%;background:radial-gradient(ellipse,#fff,${PK} 60%,transparent)`,"",[{transform:at(0,0,1,0),opacity:.7},{transform:at(0,0,.4,0),opacity:0}],{duration:240}),k*45);
+  setTimeout(()=>{slash(P,i?28:-28);d0.remove();discs[i]=null},380)},t0);
+ throwAt(0,800);throwAt(1,1050);
+ /* retour du disque (50 %) : sur l'ennemi ou sur Freezer lui-même */
+ if(ret)setTimeout(()=>{nz(0,.2,.3);tn(300,0,.3,"sine",.08,700);
+  const d2=disc(P,70);
+  if(ret=="enemy"){flight(d2,[[P.x,P.y,1],[P.x+sg*120*s,P.y-110*s,1.1],[P.x,P.y,1.2]],520,"ease-in-out");setTimeout(()=>{slash(P,-60);d2.remove()},520)}
+  else{flight(d2,[[P.x,P.y,1],[(P.x+A.x)/2,Math.min(P.y,A.y)-100*s,1.1],[A.x,A.y,1.2]],560,"ease-in-out");
+   setTimeout(()=>{d2.remove();flash(220,"#ff2a55",.45);glow(A,240*s,"#ff2a55",500);ring(A,"#ff9ad0",160*s,550,0,5,3);sparks(A,10,100*s,500,["#fff",PK]);shk(u,14,420);nz(0,.2,.4)},560)}},1850);
+ await wait(ret?2700:1900);a.style.zIndex=prevZ};
+
+/* ---------- Attaque finale (sous 15 % de PV) : aura rose, rayon très grand et imposant, énorme explosion de fumée rose ---------- */
+async function rageAnim(u,x){const a=uEl(u),el=uEl(x);if(!a||!el)return;
+ const s=SC(),W=innerWidth,H=innerHeight,A=ctr(a),P=ctr(el),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx)*180/Math.PI,HY=Math.hypot(W,H),
+  F={x:A.x+ux*58*s,y:A.y+uy*58*s-6*s},len=d+HY,PK="#ff7ac8",prevZ=a.style.zIndex,light=lo();
+ a.style.zIndex=10;
+ fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${A.x}px ${A.y}px,#3a0a3088,#0a0010ee 85%)`,"",[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0}],{duration:5400});
+ /* l'aura rose entoure Freezer */
+ a.animate([{transform:"none",filter:"none"},{transform:"scale(1.05)",filter:"brightness(1.3) drop-shadow(0 0 20px #ff7ac8)",offset:.2},{transform:"scale(1.07)",filter:"brightness(1.6) drop-shadow(0 0 34px #ffd0ec)",offset:.6},{transform:"none",filter:"none"}],{duration:3000,easing:"ease-in-out"});
+ fx(A.x,A.y,`width:${A.w*2.4}px;height:${A.h*2.2}px;border-radius:50%;background:radial-gradient(ellipse,#ffd0ec88 0,#ff7ac877 40%,#ff2a9c33 62%,transparent 72%);filter:blur(6px)`,"",[{transform:at(0,0,.4,0),opacity:0},{transform:at(0,0,1,0),opacity:1,offset:.2},{transform:at(0,-6,1.1,0),opacity:.9,offset:.8},{transform:at(0,-10,1.15,0),opacity:0}],{duration:2400});
+ for(let i=0;i<(light?14:30);i++){const w=R(26,60)*s;fx(A.x+R(-.55,.55)*A.w,A.y+A.h*.4,`width:${w}px;height:${w*1.5}px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(#fff,#ff9ad0 40%,transparent 70%)`,"",[{transform:at(0,0,.5,0),opacity:0},{transform:at(R(-20,20),-R(60,180)*s,1,0),opacity:.9,offset:.4},{transform:at(R(-30,30),-R(160,320)*s,.4,0),opacity:0}],{duration:R(900,1500),delay:R(0,1000)})}
+ tn(55,0,1.5,"sawtooth",.06,260);nz(0,1.4,.07);
+ fx(F.x,F.y,`width:${60*s}px;height:${60*s}px;border-radius:50%;background:radial-gradient(#fff,${PK} 45%,transparent 70%);box-shadow:0 0 40px ${PK}`,"",[{transform:at(0,0,.2,0),opacity:0},{transform:at(0,0,1.2,0),opacity:1,offset:.6},{transform:at(0,0,3,0),opacity:1}],{duration:1500});
+ await wait(1500);
+ /* un rayon rose très grand et imposant */
+ const lay=(th,bg,sh,dur)=>fx(F.x,F.y-th/2,`width:${len}px;height:${th}px;border-radius:${th}px;transform-origin:0 50%;background:${bg};box-shadow:${sh}`,"",[{transform:`rotate(${ang}deg) scale(0,.3)`,opacity:1},{transform:`rotate(${ang}deg) scale(1,1.1)`,opacity:1,offset:.1},{transform:`rotate(${ang}deg) scale(1,.95)`,opacity:1,offset:.7},{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0}],{duration:dur});
+ lay(300*s,`linear-gradient(transparent,#c0207e88 28%,#ff5fb0cc 50%,#c0207e88 72%,transparent)`,"0 0 80px #ff5fb0",1700);
+ lay(150*s,`linear-gradient(transparent,${PK} 28%,#fff 50%,${PK} 72%,transparent)`,`0 0 50px ${PK}`,1600);
+ lay(54*s,"#fff","0 0 30px #fff",1500);
+ nz(0,1.3,.55);tn(70,0,1,"sine",.45,22);tn(1800,0,.4,"sawtooth",.16,120);
+ fx(0,0,"width:100vw;height:100vh;background:#ffd0ec","",[{opacity:0},{opacity:.85,offset:.08},{opacity:0}],{duration:500});
+ glow(F,360*s,PK,900);ring(F,"#fff",240*s,800,0,6,4);
+ shakeScr(14,1400);
+ await wait(450);
+ /* impact : grosse explosion de fumée rose */
+ fx(0,0,"width:100vw;height:100vh;background:#fff","",[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.35},{opacity:0}],{duration:1000});
+ glow(P,560*s,PK,1200);[["#fff",0],["#ff9ad0",110],["#c0207e",220]].forEach(([c,dl])=>ring(P,c,240*s,1000,dl,7,5));
+ fx(P.x,P.y,`width:${HY*.9}px;height:${HY*.9}px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd0ec 14%,#ff7ac8 34%,#c0207e 56%,transparent 74%)`,"",[{transform:at(0,0,.05,0),opacity:1},{transform:at(0,0,.9,0),opacity:1,offset:.4},{transform:at(0,0,1.2,0),opacity:0}],{duration:1800});
+ smoke(P,light?18:40,s*1.8,3200,"#ff9ad0dd");smoke({x:P.x,y:P.y+P.h*.2},light?10:22,s*2.4,3600,"#c0207ecc");
+ sparks(P,26,240*s,1000,["#fff","#ffb0e0","#ff5fb0"]);shakeScr(16,900);shk(x,24,700);
+ try{el.animate([{filter:"brightness(3) saturate(.6) drop-shadow(0 0 22px #ff5fb0)"},{filter:"brightness(1.5)",offset:.4},{filter:"none"}],{duration:1200})}catch(e){}
+ await wait(2800);a.style.zIndex=prevZ}
+
 /* =====================================================================
    Transformations (2e, 3e puis forme finale) : annonce animée, puis vidéo plein écran (sur mobile : un toucher lance la vidéo en plein écran), puis nouvelle illustration
    ===================================================================== */
-const FORMS={2:{sub:"2e FORME",video:V_TRF},3:{sub:"3e FORME",video:V_TRF3},4:{sub:"FORME FINALE",video:V_TRF4,port:true},5:{sub:"100 %",video:V_TRF100}};   /* port : vidéo en portrait (pas de rotation) */
+const FORMS={2:{sub:"2e FORME",video:V_TRF},3:{sub:"3e FORME",video:V_TRF3},4:{sub:"FORME FINALE",video:V_TRF4,port:true},5:{sub:"100 %",video:V_TRF100},6:{sub:"ATTAQUE FINALE",video:V_RAGE,port:true,tap:"l’attaque finale"}};   /* port : vidéo en portrait (pas de rotation) */
 const MOBILE=()=>{try{return/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches)}catch(e){return false}};
 const inFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 /* plein écran : élément entier (Android, ordinateur, iPad) ; sur iPhone seul le lecteur vidéo natif peut passer en plein écran */
@@ -656,7 +765,7 @@ function closeStage(root){
  try{if(inFs()){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}}catch(e){}
  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
  try{root.remove()}catch(e){}}
-function playVideo(root,src,port){return new Promise(res=>{
+function playVideo(root,src,port,label){return new Promise(res=>{
  root.innerHTML="";
  const box=document.createElement("div"),vd=document.createElement("video");let native=false,end=false,started=false,tm=0,pr=null;
  vd.src=src;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
@@ -676,7 +785,7 @@ function playVideo(root,src,port){return new Promise(res=>{
  if(MOBILE()&&!inFs()){
   pr=document.createElement("div");
   pr.style.cssText="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle,#3a1366,#000);color:#fff;font:700 clamp(18px,5vw,30px) system-ui,sans-serif";
-  pr.innerHTML='<div style="font-size:clamp(44px,13vw,76px)">👆</div><div>Touche l’écran pour lancer la transformation</div><div style="font-weight:400;font-size:.55em;opacity:.8">(lecture en plein écran)</div>';
+  pr.innerHTML='<div style="font-size:clamp(44px,13vw,76px)">👆</div><div>Touche l’écran pour lancer '+(label||'la transformation')+'</div><div style="font-weight:400;font-size:.55em;opacity:.8">(lecture en plein écran)</div>';
   pr.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:1200,iterations:Infinity});root.appendChild(pr);
   root.addEventListener("click",go,{once:true});
   tm=setTimeout(go,9000)                       /* sans toucher : la vidéo se lance quand même après 9 s */
@@ -690,7 +799,7 @@ async function scene(f){const root=openStage(f),q=s=>root.querySelector(s),bg=q(
   fl.animate([{opacity:0},{opacity:.9,offset:.2},{opacity:0}],{duration:500,delay:300});
   await wait(1500);
   await new Promise(r=>{bg.animate([{background:"#000"},{background:"#000"}],{duration:300,fill:"forwards"});for(const e of[tx,sb])e.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});setTimeout(r,320)});
-  await playVideo(root,FORMS[f].video,FORMS[f].port);
+  await playVideo(root,FORMS[f].video,FORMS[f].port,FORMS[f].tap);
   await new Promise(r=>{root.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"});setTimeout(r,360)});
  }catch(e){console.error("[freezer] transformation",e)}
  closeStage(root)}
@@ -716,7 +825,9 @@ async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
 
 /* ---------- bouton « 100 % » (action libre, mv[4]) : seulement en 1 contre 1 ---------- */
 const fz100OK=u=>{const b=B;return!!(b&&u&&isFz(u)&&u.k4&&!u.p100&&u.hp>0&&!(u.imm>0)&&live(AL(u)).length===1&&live(FO(u)).length===1)};
-function apply100(u){u.p100=1;boost(u,1.2);u.artO=u.sh?ART5S:ART5;u.fx="🔥 100 %";if(u.mv[4])u.mv[4].sm="utilisé";lg(`🔥 ${u.n} libère 100 % de sa puissance (toutes les stats +20 %)`)}
+function apply100(u){u.p100=1;boost(u,1.2);u.artO=u.sh?ART5S:ART5;u.fx="🔥 100 %";if(u.mv[4])u.mv[4].sm="utilisé";
+ u.mv=Object.assign([{...B100},{...SAUC},u.mv[2]],{4:u.mv[4]});          /* Barrage et coup de pied, Death saucer, Death ball (inchangée) */
+ u.ps=[...(u.ps||[]).filter(x=>x!=="pfz10"),...["pfz12"].filter(x=>!(u.ps||[]).includes(x))];u.prs=0;lg(`🔥 ${u.n} libère 100 % de sa puissance (toutes les stats +20 %)`)}
 async function transform100(u){const b=B;if(!b||u.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>scene(5));if(B!==b)return;   /* appelé tout de suite par le bouton : geste du joueur → plein écran autorisé */
  apply100(u);rb();try{flash(500,"#ffd0ec",.7)}catch(e){}}
@@ -769,7 +880,7 @@ hit=function(a,d,mv){const b=B;if(!b||!a||!d||!mv)return _hit.apply(this,argumen
  let m=mv;
  if(isFz(a)){let cr=m.crit||0,ch=false;
   if(a.k3){cr+=.2;ch=true}                                                        /* 3e forme : 20 % de chances de coup critique */
-  if(a.f2&&hasRed(d)){cr=1;ch=true}                                              /* coup critique garanti contre une cible avec réduction de dégâts */
+  if(a.f2&&a!==d&&hasRed(d)){cr=1;ch=true}                                              /* coup critique garanti contre une cible avec réduction de dégâts */
   if(ch)m={...m,crit:Math.min(1,cr)}}
  if(isFz(d)&&d.fzRed>0)m={...m,pw:(m.pw||0)*(1-d.fzRed)};                        /* 10 % de réduction de dégâts après un kill */
  const prev=b.fzK;b.fzK=a;let n;if(isFz(d))d.fzHp0=d.hp;
@@ -822,6 +933,14 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
     if(F.length){const x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m);
      Q({u,k:3,t:x,txt:`${u.n} : 3 stacks de prison, il emprisonne ${x.n} dans une sphère dorée`,mvx:{...PR,k:3,noTwo:1,chn:1,auto:1}})}}}
   if(mv&&mv.fzpr&&isFz(u)){for(const x of[...(b.ht||[])]){if(x&&x.hp>0&&x.side!==u.side){x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé"}}}
+  /* 100 % — Barrage et coup de pied : vitesse +10 % pendant 2 tours */
+  if(mv&&mv.fz100b&&isFz(u)&&u.hp>0){addB(u,"spd",1.1,2);u.fx="⚡ Vitesse +10 %"}
+  /* 100 % — Death saucer : 50 % de chances que le disque revienne (au hasard sur Freezer ou sur l'ennemi) pour 50 % de l'att. spé */
+  if(mv&&mv.fzsc&&isFz(u)){u.fzRet=null;
+   const x=[...(b.ht||[])].find(z=>z&&z!==u&&z.side!==u.side);
+   if(x&&Math.random()<.5){const self=Math.random()<.5,tg=self?u:x;
+    if(tg.hp>0){u.fzRet=self?"self":"enemy";const n=hit(u,tg,{k:3,t:"s",nm:"Retour du disque",pw:P(50),noTwo:1,chn:1,noCl:1});
+     lg(`💿 Le disque revient sur ${self?u.n+" lui-même":x.n} (−${n})`)}}}
   /* un allié utilise son ultime : Freezer enchaîne avec son attaque de base */
   if(mv&&k==2&&!isFz(u)&&b&&!b.over){
    for(const fz of live(AL(u)).filter(isFz)){if(fz===u||fz.hp<=0||fz.imm>0||!fz.mv||!fz.mv[0])continue;
@@ -831,6 +950,13 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
  try{autoCheck()}catch(e){console.error("[freezer] auto",e)}
  return r};
 
+async function rage(u,x){const b=B;if(!b||b.over||u.hp<=0)return;
+ lg(`🔥 ${u.n} est sous 15 % de PV : il déchaîne son attaque finale !`);
+ await (window.SGHUSH||(f=>f()))(()=>scene(6));if(B!==b||u.hp<=0)return;
+ const F=live(FO(u));if(!F.length)return;if(!(x&&x.hp>0))x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m);
+ await (window.SGHUSH||(f=>f()))(()=>rageAnim(u,x));if(B!==b)return;
+ if(x.hp>0){const n=hit(u,x,{k:3,t:"s",nm:"Rayon final",pw:P(400),noTwo:1,chn:1,noCl:1});lg(`🌸 ${u.n} balaie ${x.n} d'un rayon rose géant (−${n})`)}
+ rb();chkOver()}
 async function execute(u,x){const b=B;if(!b||b.over||u.hp<=0||x.hp<=0||u.imm>0)return;
  lg(`🫳 ${u.n} lève le poing : ${x.n} est exécuté par télékinésie`);
  await (window.SGHUSH||(f=>f()))(()=>execAnim(u,x));if(B!==b)return;
@@ -842,6 +968,8 @@ async function execute(u,x){const b=B;if(!b||b.over||u.hp<=0||x.hp<=0||u.imm>0)r
 function autoCheck(){const b=B;if(!b||b.over)return;
  for(const fz of[...b.P,...b.E]){if(!isFz(fz)||!fz.k3||fz.hp<=0||fz.imm>0||!fz.mv||!fz.mv[2])continue;
   const F=live(FO(fz));if(!F.length)continue;
+  if(fz.p100&&!fz.rageUsed&&fz.hp>0&&fz.hp<fz.mh*.15){                 /* 100 % : sous 15 % de PV → vidéo puis rayon rose géant (1 fois par combat) */
+   fz.rageUsed=1;const x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m),o=fz;Q({fn:()=>rage(o,x)})}
   if(fz.k4){                                           /* forme finale : exécute les ennemis (hors boss) sous 20 % de PV */
    for(const x of F)if(x.hp<x.mh*.2&&!x.boss&&!x.fzExe){x.fzExe=1;const o=fz;Q({fn:()=>execute(o,x)})}
    continue}
@@ -854,7 +982,7 @@ function autoCheck(){const b=B;if(!b||b.over)return;
 const _ki=kzInit;
 kzInit=function(b){_ki(b);b.fzOst=0;
  for(const A of[b.P,b.E])for(const u of A){if(!isFz(u))continue;
-  u.f2=0;u.f3=0;u.f4=0;u.f2R=null;u.f3R=null;u.k3=0;u.k4=0;u.prs=0;u.p100=0;u.fzSurv=0;u.fzHp0=null;u.autoUlt=0;u.autoR=null;u.fzRed=0;u.fzKd=0;
+  u.f2=0;u.f3=0;u.f4=0;u.f2R=null;u.f3R=null;u.k3=0;u.k4=0;u.prs=0;u.p100=0;u.fzSurv=0;u.fzHp0=null;u.rageUsed=0;u.fzRet=null;u.autoUlt=0;u.autoR=null;u.fzRed=0;u.fzKd=0;
   u.fzLock=A.some(z=>z!==u&&/^Dodoria/.test(z.n))&&A.some(z=>z!==u&&/^(Zarbon|Super Zarbon|Dodoria et Zarbon)/.test(z.n));
   if(u.fzLock)lg(`👹 ${u.n} : Dodoria et Zarbon sont là, il ne se transformera pas tant qu’il n’est pas seul`)}};
 
