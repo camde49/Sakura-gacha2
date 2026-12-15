@@ -21,11 +21,13 @@ const card=POOL.find(c=>c.n=="Byakuya Kuchiki");if(!card)return;
 const {AL,FO,live,rnd}=window.SOLO;
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* skin « TYBW » (boutique Skins, aussi cher que ceux de Miku et Teto) : autres illustrations (libération, Bankai) et autre vidéo de Bankai */
+if(!SKINS.some(k=>k.id=="byakuya-bandeau"))SKINS.push({id:"byakuya-bandeau",name:"Bandeau Écarlate",c:"Byakuya Kuchiki",n:"skByB",p:15000});
 if(!SKINS.some(k=>k.id=="byakuya-tybw"))SKINS.push({id:"byakuya-tybw",name:"TYBW",c:"Byakuya Kuchiki",n:"skByT",p:15000});
 const tySkin=u=>{try{return!!(window.MKSKIN&&MKSKIN(u,"byakuya-tybw"))}catch(e){return false}};
+const bdSkin=u=>{try{return!!(window.MKSKIN&&MKSKIN(u,"byakuya-bandeau"))}catch(e){return false}};
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 const isBy=u=>!!u&&u.n=="Byakuya Kuchiki"&&!u.isCl;
-const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2",ART3="by3",ART2S="by2s",ART2T="by2t",ART3T="by3t",V_BKT="assets/video/byakuya-bankai-tybw.mp4",ART3S="by3s",BK=1.3,BK_WAIT=2,V_BK="assets/video/byakuya-bankai.mp4";
+const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2",ART3="by3",ART2S="by2s",ART2T="by2t",ART2B="by2b",ART3B="by3b",ART3T="by3t",V_BKT="assets/video/byakuya-bankai-tybw.mp4",ART3S="by3s",BK=1.3,BK_WAIT=2,V_BK="assets/video/byakuya-bankai.mp4";
 
 /* ---------- Kit ---------- */
 const ST={mh:90,atk:75,spa:92,def:55,sdf:58,spd:85,nd:240};
@@ -50,6 +52,9 @@ sty.textContent=`.${ART2}{background-image:url(assets/images/byakuya-2.jpg);back
 .skByT{background-image:url(assets/images/skByT.webp);background-size:cover;background-position:58% center}
 .${ART2T}{background-image:url(assets/images/byakuya-2-tybw.jpg);background-size:cover;background-position:center 20%}
 .${ART3T}{background-image:url(assets/images/byakuya-3-tybw.jpg);background-size:cover;background-position:center 15%}
+.skByB{background-image:url(assets/images/skByB.jpg);background-size:cover;background-position:center 20%}
+.${ART2B}{background-image:url(assets/images/byakuya-2-bandeau.gif);background-size:cover;background-position:50% center}
+.${ART3B}{background-image:url(assets/images/byakuya-3-bandeau.jpg);background-size:cover;background-position:50% 20%}
 .${ART2S}{background-image:url(assets/images/byakuya-2-shiny.gif);background-size:cover;background-position:50% center}
 .${ART3S}{background-image:url(assets/images/byakuya-3-shiny.gif);background-size:cover;background-position:42% center}
 .${ART3}{background-image:url(assets/images/byakuya-3.jpg);background-size:cover;background-position:center 12%}
@@ -289,7 +294,7 @@ async function libFx(u){const e=uEl(u);if(!e)return;
 /* ---------- Mécanique ---------- */
 function liberate(u){if(!isBy(u)||u.by1||u.hp<=0)return;
  u.by1=1;u.fst=u.fst||{};for(const k of["atk","spa","spd"])u.fst[k]=(u.fst[k]||1)*BUFF;   /* +15 % sauf les deux défenses */
- u.artO=tySkin(u)?ART2T:u.sh?ART2S:ART2;u.mv[0]={...LB};u.mv[1]={...LA,cd:u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:LA.cd};
+ u.artO=bdSkin(u)?ART2B:tySkin(u)?ART2T:u.sh?ART2S:ART2;u.mv[0]={...LB};u.mv[1]={...LA,cd:u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:LA.cd};
  u.ps=[...(u.ps||[]),...["pby2"].filter(x=>!(u.ps||[]).includes(x))];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
  lg(`🌸 ${u.n} libère son épée : Attaque, Att. spé et Vitesse +15 %, nouvelles attaques, 40 % de chances d’annuler une attaque reçue`);rb()}
 
@@ -344,7 +349,7 @@ async function scene(root,vid){const q=s=>root.querySelector(s),bg=q(".byb-bg"),
  }catch(e){console.error("[byakuya] bankai",e)}
  closeStage(root)}
 function bankai(u){if(u.bnk)return;u.bnk=1;u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*BK;
- u.artO=tySkin(u)?ART3T:u.sh?ART3S:ART3;u.fx="🌸 Bankai";u.mv[4]={...u.mv[4],sm:"Utilisé"};
+ u.artO=bdSkin(u)?ART3B:tySkin(u)?ART3T:u.sh?ART3S:ART3;u.fx="🌸 Bankai";u.mv[4]={...u.mv[4],sm:"Utilisé"};
  setForm(u,0);u.ps=[...(u.ps||[]),...["pby3"].filter(x=>!(u.ps||[]).includes(x))];if(B)B.bykOst=u;   /* musique de combat du Bankai (voir miku.js) */
  lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
 if(typeof av=="function"){const _av=av;
