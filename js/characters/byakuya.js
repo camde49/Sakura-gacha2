@@ -339,7 +339,8 @@ async function scene(root){const q=s=>root.querySelector(s),bg=q(".byb-bg"),tx=q
  closeStage(root)}
 function bankai(u){if(u.bnk)return;u.bnk=1;u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*BK;
  u.artO=u.sh?ART3S:ART3;u.fx="🌸 Bankai";u.mv[4]={...u.mv[4],sm:"Utilisé"};
- setForm(u,0);u.ps=[...(u.ps||[]),...["pby3"].filter(x=>!(u.ps||[]).includes(x))];lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
+ setForm(u,0);u.ps=[...(u.ps||[]),...["pby3"].filter(x=>!(u.ps||[]).includes(x))];if(B)B.bykOst=u;   /* musique de combat du Bankai (voir miku.js) */
+ lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
 if(typeof av=="function"){const _av=av;
  av=function(u){const a=_av.apply(this,arguments);
   if(isBy(u)&&u.by1&&!u.bnk&&u.mv&&u.mv[4]){const w=(u.libR||0)+BK_WAIT-(B?B.round:0);u.mv[4].sm=w>0?`Dans ${w} tour${w>1?"s":""}`:"1×";

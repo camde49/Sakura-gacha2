@@ -40,9 +40,9 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
 /* ---------- Sons et musique ---------- */
 /* Les mp3 sont dans assets/audio/ : freezer-final (musique de combat de Freezer en forme finale, b.fzOst), retry-now (skin Retry Now de Miku), birdbrain (skin BirdBrain de Teto), one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto), tak-pppp (duo shiny Miku + Teto) */
 const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3"),rinne:new Audio(DIR+"retry-now.mp3"),bird:new Audio(DIR+"birdbrain.mp3"),fz:new Audio(DIR+"freezer-final.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3"),rinne:new Audio(DIR+"retry-now.mp3"),bird:new Audio(DIR+"birdbrain.mp3"),fz:new Audio(DIR+"freezer-final.mp3"),byk:new Audio(DIR+"byakuya-bankai.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
-["tak","rinne","bird","fz"].forEach(k=>{theme[k].preload="none"});   /* musiques optionnelles : chargées seulement quand elles servent */
+["tak","rinne","bird","fz","byk"].forEach(k=>{theme[k].preload="none"});   /* musiques optionnelles : chargées seulement quand elles servent */
 [...Object.values(sounds),...Object.values(theme)].forEach(a=>a.addEventListener("error",()=>console.warn("[miku] fichier audio introuvable :",a.src)));
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
@@ -51,7 +51,7 @@ function music(){const b=B;let w=null;
  /* musique du duo : coupée pour le reste du combat dès que Miku ou Teto meurt */
  if(b&&b.mkT>0&&!b.mkMort&&b.mkDuo&&b.mkDuo.every(d=>d.some(z=>z.hp<=0)))b.mkMort=1;
  const lei=!!(b&&b.lhMusic);                     /* boss Lei Heng : sa musique a la priorité, aucun thème ni coupure */
- if(b&&!b.over&&!mute&&TAB=="bt"&&!lei)w=b.fzOst?"fz":(b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null);   /* Freezer en forme finale : sa musique prime */
+ if(b&&!b.over&&!mute&&TAB=="bt"&&!lei)w=b.fzOst?"fz":b.bykOst&&b.bykOst.hp>0?"byk":(b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null);   /* Freezer en forme finale : sa musique prime */
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
  if(w)theme[w].volume=lvl(w)
