@@ -77,9 +77,9 @@ function petal(p0,p1,o){o=o||{};const sz=o.sz||12,arc=o.arc||0,dx=p1.x-p0.x,dy=p
  const e=fx(0,0,`width:${sz}px;height:${sz*.7}px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffe3ef,#ff8fbf);box-shadow:0 0 6px #ff9ac8`,"",
   [{transform:`translate(${p0.x}px,${p0.y}px) rotate(0deg) scale(.5)`,opacity:0},
    {transform:`translate(${p0.x+dx*.45+nx*arc}px,${p0.y+dy*.45+ny*arc}px) rotate(${sp*.5}deg) scale(1)`,opacity:1,offset:.35},
-   {transform:`translate(${p1.x}px,${p1.y}px) rotate(${sp}deg) scale(.8)`,opacity:o.keep?.9:0}],{duration:o.dur||800,delay:o.delay||0,easing:o.ease||"ease-in"});return e}
+   {transform:`translate(${p1.x}px,${p1.y}px) rotate(${sp}deg) scale(.8)`,opacity:o.keep?.9:0}],{duration:(o.dur||800)*PSPD,delay:o.delay||0,easing:o.ease||"ease-in"});return e}
 const edge=()=>{const W=innerWidth,H=innerHeight,k=Math.random()*4|0;return k==0?{x:R(0,W),y:-20}:k==1?{x:R(0,W),y:H+20}:k==2?{x:-20,y:R(0,H)}:{x:W+20,y:R(0,H)}};
-const PINK="#ff9ac8";
+const PINK="#ff9ac8",PSPD=.55;   /* pétales : durée ×0,55 (plus rapides) */
 
 /* ---------- Vitesse fulgurante : il se téléporte devant l'ennemi puis le frappe d'un coup d'épée ---------- */
 NV.byFlash=async u=>{const a=uEl(u),T=tgOf(u,"byFlash")[0];if(!a||!T)return;
@@ -162,9 +162,9 @@ NV.byUlt=async u=>{const a=uEl(u),T=tgOf(u,"byUlt")[0];if(!a||!T)return;
  a.animate([{filter:"none"},{filter:"brightness(1.5) drop-shadow(0 0 20px #ff9ac8)",offset:.4},{filter:"none"}],{duration:1100});
  for(let w=0;w<3;w++){
   const t0=w*700;
-  for(let i=0;i<(light?24:46);i++)petal(edge(),{x:P.x+R(-.7,.7)*P.w,y:P.y+R(-.6,.6)*P.h},{dur:R(650,950),delay:t0+R(0,280),sz:R(10,20)*s,arc:R(-120,120),ease:"cubic-bezier(.5,0,.9,.6)",keep:1});
+  for(let i=0;i<(light?50:100);i++)petal(edge(),{x:P.x+R(-.7,.7)*P.w,y:P.y+R(-.6,.6)*P.h},{dur:R(650,950),delay:t0+R(0,280),sz:R(10,20)*s,arc:R(-120,120),ease:"cubic-bezier(.5,0,.9,.6)",keep:1});
   setTimeout(()=>{flash(160,"#ffc0dc",.35);glow(P,260*s,PINK,520);ring(P,"#ffd6e8",150*s,640,0,5,3);sparks(P,10,110*s,640,["#fff","#ff9ac8"]);shk(T.z,12+w*4,400);nz(0,.2,.3);tn(120,0,.3,"sine",.25,40);
-   T.e.animate([{filter:"brightness(2.4) saturate(1.4) hue-rotate(-30deg)"},{filter:"none"}],{duration:520})},t0+900)}
+   T.e.animate([{filter:"brightness(2.4) saturate(1.4) hue-rotate(-30deg)"},{filter:"none"}],{duration:520})},t0+640)}
  await wait(3400)};
 
 /* ---------- Hadō 31 : Shakkahō (contre sur esquive) : il passe derrière l'adversaire, sphère écarlate lancée à grande vitesse ---------- */
@@ -226,7 +226,7 @@ async function wall(d,att){const e=uEl(d),f=att&&uEl(att);if(!e)return;
  const s=SC(),D=ctr(e),Af=f?ctr(f):{x:D.x,y:D.y-200},M={x:D.x+(Af.x-D.x)*.38,y:D.y+(Af.y-D.y)*.38},hh=Math.min(innerHeight*.28,210*s);
  tn(500,0,.3,"sine",.06,1100);
  fx(M.x,M.y,`width:${50*s}px;height:${hh*2}px;border-radius:30px;background:linear-gradient(90deg,transparent,#ff9ac855,#ffe3ef88,#ff9ac855,transparent);filter:blur(4px)`,"",[{transform:at(0,0,.3,0),opacity:0},{transform:at(0,0,1,0),opacity:1,offset:.25},{transform:at(0,0,1,0),opacity:1,offset:.7},{transform:at(0,0,1.4,0),opacity:0}],{duration:1000});
- for(let i=0;i<(lo()?30:64);i++){const y=R(-hh,hh),x=R(-26,26)*s,p={x:M.x+x,y:M.y+y},q={x:M.x+x+R(-30,30),y:M.y+y+R(-30,30)};
+ for(let i=0;i<(lo()?60:130);i++){const y=R(-hh,hh),x=R(-26,26)*s,p={x:M.x+x,y:M.y+y},q={x:M.x+x+R(-30,30),y:M.y+y+R(-30,30)};
   petal({x:D.x,y:D.y+R(-30,30)},p,{dur:380,delay:R(0,180),sz:R(12,22)*s,arc:R(-40,40),keep:1,ease:"ease-out"});
   petal(p,{x:M.x+R(-110,110)*s,y:M.y+R(-hh*1.1,hh*1.1)},{dur:600,delay:620+R(0,150),sz:R(12,22)*s,arc:R(-60,60)})}
  setTimeout(()=>{glow(M,200*s,PINK,500);ring(M,"#ffd6e8",120*s,520,0,4,2.4);nz(0,.1,.25)},260);
@@ -243,9 +243,9 @@ NV.byGust=async u=>{const a=uEl(u),T=tgOf(u,"byGust");if(!a||!T.length)return;
  const O={x:A.x,y:A.y-UP};
  glow(O,180*s,PINK,600);tn(500,0,.9,"sawtooth",.05,200);nz(0,.6,.14);
  T.forEach((o,i)=>{const p=TP[i];
-  for(let k=0;k<(light?22:44);k++)petal({x:O.x+R(-30,30),y:O.y+R(-30,30)},{x:p.x+R(-.5,.5)*p.w,y:p.y+R(-.4,.4)*p.h},{dur:R(600,900),delay:k*14+i*90,sz:R(12,22)*s,arc:R(-110,110),ease:"cubic-bezier(.4,0,.8,.7)",keep:1});
+  for(let k=0;k<(light?44:90);k++)petal({x:O.x+R(-30,30),y:O.y+R(-30,30)},{x:p.x+R(-.5,.5)*p.w,y:p.y+R(-.4,.4)*p.h},{dur:R(600,900),delay:k*7+i*90,sz:R(12,22)*s,arc:R(-110,110),ease:"cubic-bezier(.4,0,.8,.7)",keep:1});
   setTimeout(()=>{glow(p,240*s,PINK,520);ring(p,"#ffd6e8",150*s,620,0,5,3);sparks(p,8,100*s,620,["#fff","#ff9ac8"]);shk(o.z,13,420);nz(0,.2,.3);
-   o.e.animate([{filter:"brightness(2.2) saturate(1.5) hue-rotate(-30deg)"},{filter:"none"}],{duration:520})},720+i*90)});
+   o.e.animate([{filter:"brightness(2.2) saturate(1.5) hue-rotate(-30deg)"},{filter:"none"}],{duration:520})},560+i*90)});
  await wait(1800)};
 
 /* ---------- Cascade de pétales : pendant 3 à 4 secondes ---------- */
@@ -259,7 +259,7 @@ NV.byCascade=async u=>{const a=uEl(u),T=tgOf(u,"byCascade")[0];if(!a||!T)return;
  const cw=P.w*1.25,h=P.y-TOP;
  fx(P.x,TOP,`width:${cw}px;height:${h+P.h*.4}px;transform-origin:50% 0;background:linear-gradient(90deg,transparent,#ff9ac844 20%,#ffe3ef88 50%,#ff9ac844 80%,transparent);filter:blur(5px)`,"",
   [{transform:"translate(-50%,0) scaleY(0)",opacity:1},{transform:"translate(-50%,0) scaleY(1)",opacity:1,offset:.12},{transform:"translate(-50%,0) scaleY(1)",opacity:1,offset:.88},{transform:"translate(-50%,0) scaleY(1)",opacity:0}],{duration:3500,easing:"ease-out"});
- const N=light?60:150;
+ const N=light?120:320;
  for(let i=0;i<N;i++){const x=P.x+R(-.6,.6)*cw,t=R(0,3000),sw=R(-60,60);
   petal({x:x+sw,y:TOP},{x:x-sw,y:P.y+R(-.2,.4)*P.h},{dur:R(700,1100),delay:t,sz:R(11,22)*s,arc:R(-70,70),ease:"ease-in",spin:R(300,700)})}
  for(let k=0;k<6;k++)setTimeout(()=>{glow(P,230*s,PINK,520);ring(P,"#ffd6e8",130*s,600,0,4,2.8);sparks(P,6,90*s,560,["#fff","#ff9ac8"]);shk(T.z,8+k*2,320);nz(0,.12,.22);tn(110,0,.2,"sine",.2,40);
@@ -272,7 +272,7 @@ NV.byCascade=async u=>{const a=uEl(u),T=tgOf(u,"byCascade")[0];if(!a||!T)return;
 async function libFx(u){const e=uEl(u);if(!e)return;
  const s=SC(),A=ctr(e);
  glow(A,260*s,PINK,1100);ring(A,"#ffd6e8",170*s,1000,0,5,3);ring(A,PINK,130*s,1100,200,4,3.6);flash(380,"#ffd6e8",.45);tn(440,0,1,"sine",.05,900);
- for(let i=0;i<(lo()?14:32);i++){const an=R(0,6.28),r=R(50,150)*s;petal({x:A.x+Math.cos(an)*r*.3,y:A.y+Math.sin(an)*r*.3},{x:A.x+Math.cos(an+1.4)*r*1.6,y:A.y+Math.sin(an+1.4)*r*1.2-70*s},{dur:R(800,1300),delay:R(0,500),sz:R(10,18)*s,arc:R(-60,60),ease:"ease-out"})}
+ for(let i=0;i<(lo()?30:70);i++){const an=R(0,6.28),r=R(50,150)*s;petal({x:A.x+Math.cos(an)*r*.3,y:A.y+Math.sin(an)*r*.3},{x:A.x+Math.cos(an+1.4)*r*1.6,y:A.y+Math.sin(an+1.4)*r*1.2-70*s},{dur:R(800,1300),delay:R(0,500),sz:R(10,18)*s,arc:R(-60,60),ease:"ease-out"})}
  e.animate([{filter:"none"},{filter:"brightness(1.9) drop-shadow(0 0 22px #ff9ac8)",offset:.35},{filter:"none"}],{duration:1200});
  await wait(1300)}
 
