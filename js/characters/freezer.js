@@ -42,7 +42,7 @@ const {AL,FO,live,rnd,STK}=window.SOLO;
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 const isFz=u=>!!u&&u.n=="Freezer"&&!u.isCl;
-const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freezer-transformation-2.mp4",V_TRF4="assets/video/freezer-transformation-3.mp4",V_TRF100="assets/video/freezer-transformation-4.mp4",ART2="frz2",ART3="frz3",ART4="frz4",ART5="frz5";
+const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freezer-transformation-2.mp4",V_TRF4="assets/video/freezer-transformation-3.mp4",V_TRF100="assets/video/freezer-transformation-4.mp4",ART2="frz2",ART3="frz3",ART4="frz4",ART5="frz5",ART2S="frz2s",ART3S="frz3s",ART4S="frz4s",ART5S="frz5s";
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:80,spa:90,def:55,sdf:55,spd:75,nd:250};
@@ -84,6 +84,11 @@ sty.textContent=`.${ART2}{background-image:url(assets/images/freezer-2.jpg);back
 .${ART3}{background-image:url(assets/images/freezer-3.jpg);background-size:cover;background-position:center 8%}
 .${ART4}{background-image:url(assets/images/freezer-4.jpg);background-size:cover;background-position:center 18%}
 .${ART5}{background-image:url(assets/images/freezer-100.jpg);background-size:cover;background-position:center 16%}
+/* versions shiny (gifs animés) */
+.${ART2S}{background-image:url(assets/images/freezer-2-shiny.gif);background-size:cover;background-position:50% center}
+.${ART3S}{background-image:url(assets/images/freezer-3-shiny.gif);background-size:cover;background-position:50% center}
+.${ART4S}{background-image:url(assets/images/freezer-4-shiny.gif);background-size:cover;background-position:50% center}
+.${ART5S}{background-image:url(assets/images/freezer-100-shiny.gif);background-size:cover;background-position:50% 30%}
 .fzfx{position:fixed;pointer-events:none;z-index:9000;left:0;top:0}
 .fz-root{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
 .fz-bg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,#4a1a7a 0,#14002a 55%,#000 100%)}
@@ -694,15 +699,15 @@ function boost(u,m){u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*(m
 async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>scene(f));if(B!==b)return;
  boost(u);const ps=u.ps||[];
- if(f==2){u.artO=ART2;
+ if(f==2){u.artO=u.sh?ART2S:ART2;
   u.mv=u.mv.map((m,i)=>i==1?{...DF}:i==2?{...DS}:m);   /* Death fork + Death storm, la base ne change pas */
   u.ps=[...ps.filter(x=>x!="pfz2"),...["pfz3","pfz4"].filter(x=>!ps.includes(x))];
   u.fx="👹 2e forme";lg(`👹 ${u.n} se transforme en 2e forme (toutes les stats +10 %) : Death fork et Death storm`)}
- else if(f==3){u.artO=ART3;
+ else if(f==3){u.artO=u.sh?ART3S:ART3;
   u.mv=u.mv.map((m,i)=>i==1?{...AD3}:i==2?{...UL3}:m);  /* Barrage et boule de ki + Pluie de Death beams */
   u.ps=[...ps.filter(x=>x!="pfz4"),...["pfz5","pfz6"].filter(x=>!ps.includes(x))];u.k3=1;
   u.fx="👹 3e forme";lg(`👹 ${u.n} se transforme en 3e forme (toutes les stats +10 %) : Barrage et boule de ki, Pluie de Death beams`)}
- else{u.artO=ART4;
+ else{u.artO=u.sh?ART4S:ART4;
   const kit=[{...PB},{...DW},{...DB}];kit[4]={...BTN};u.mv=kit;                      /* Psycho blast, Death Wave, Death ball + bouton « 100 % » */
   u.ps=[...ps.filter(x=>x!="pfz5"&&x!="pfz6"),...["pfz11","pfz7","pfz8","pfz9","pfz10"].filter(x=>!ps.includes(x))];u.k4=1;u.prs=0;
   b.fzOst=1;                                                                             /* musique de combat de la forme finale (voir miku.js) */
@@ -711,7 +716,7 @@ async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
 
 /* ---------- bouton « 100 % » (action libre, mv[4]) : seulement en 1 contre 1 ---------- */
 const fz100OK=u=>{const b=B;return!!(b&&u&&isFz(u)&&u.k4&&!u.p100&&u.hp>0&&!(u.imm>0)&&live(AL(u)).length===1&&live(FO(u)).length===1)};
-function apply100(u){u.p100=1;boost(u,1.2);u.artO=ART5;u.fx="🔥 100 %";if(u.mv[4])u.mv[4].sm="utilisé";lg(`🔥 ${u.n} libère 100 % de sa puissance (toutes les stats +20 %)`)}
+function apply100(u){u.p100=1;boost(u,1.2);u.artO=u.sh?ART5S:ART5;u.fx="🔥 100 %";if(u.mv[4])u.mv[4].sm="utilisé";lg(`🔥 ${u.n} libère 100 % de sa puissance (toutes les stats +20 %)`)}
 async function transform100(u){const b=B;if(!b||u.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>scene(5));if(B!==b)return;   /* appelé tout de suite par le bouton : geste du joueur → plein écran autorisé */
  apply100(u);rb();try{flash(500,"#ffd0ec",.7)}catch(e){}}
