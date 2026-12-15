@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 if(typeof mkU0!="function")return;
-const UR=["Goku (Namek Saga)","Vegeta (Namek Saga)","Zoro (Enies Lobby)","Sanji (Enies Lobby)","Ichigo (Soul Society)","Zaraki Kenpachi"],
+const UR=["Vegeta (Namek Saga)","Zoro (Enies Lobby)","Sanji (Enies Lobby)","Ichigo (Soul Society)","Zaraki Kenpachi"],
  SSR=["Goku et Piccolo","Vegeta (Saiyan Saga)","Renji Abarai","Tosen Kaname","Komamura","Mayuri","Yoruichi","Kakashi","Gaara (PTS)"];
 const BUFF={UR:{mh:1.1,atk:1.1,spa:1.1,def:1.15,sdf:1.15},SSR:{mh:1.15,atk:1.1,spa:1.1,def:1.3,sdf:1.3}};
 const _mk=mkU0;
