@@ -6,7 +6,7 @@
      Base      « Death beam » : 100 % de l'Att. spé, perfore 70 % de la défense
      Avancée   « Uppercut et lancer de queue » : 130 % de l'Attaque puis 20 % de l'Attaque + immobilise 1 tour (recharge : 2 tours)
      Ultime    « Supernova » : 400 % de l'Att. spé sur 3 ennemis
-     Passif    1 soldat de Freezer à chaque fin de tour · enchaîne avec Death beam quand un allié utilise son ultime
+     Passif    1 soldat de Freezer à chaque fin de tour (plus aucun une fois transformé) · enchaîne avec Death beam quand un allié utilise son ultime
                À la fin du tour : se transforme en 2e forme (+10 % de toutes les stats). Si Dodoria et Zarbon sont dans l'équipe,
                il ne se transforme pas tant qu'il n'est pas seul (ses soldats invoqués ne comptent pas)
    2e FORME (base inchangée)
@@ -31,7 +31,7 @@ const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freez
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:80,spa:90,def:55,sdf:55,spd:75,nd:250};
-PS.pfz=["Armée de Freezer","À la fin de chaque tour : invoque 1 soldat de Freezer. Quand un allié utilise son attaque ultime, Freezer enchaîne aussitôt avec son attaque de base"];
+PS.pfz=["Armée de Freezer","Tant qu’il n’est pas transformé, à la fin de chaque tour : invoque 1 soldat de Freezer. Quand un allié utilise son attaque ultime, Freezer enchaîne aussitôt avec son attaque de base"];
 PS.pfz2=["Seconde forme","À la fin du tour : se transforme en 2e forme (nouvelle apparence, +10 % dans toutes les stats). Si Dodoria et Zarbon sont dans l’équipe, il ne se transforme pas tant qu’il n’est pas seul (les soldats qu’il invoque ne comptent pas)"];
 PS.pfz3=["Chasseur implacable","Attaquer un ennemi qui a de la réduction de dégâts lui donne un coup critique garanti. Tuer un ennemi donne 10 % de réduction de dégâts pour le reste du combat (conservée à la transformation suivante)"];
 PS.pfz4=["Forme finale","À la fin du tour : se transforme en 3e forme (nouvelle apparence, +10 % dans toutes les stats)"];
@@ -463,13 +463,13 @@ kzInit=function(b){_ki(b);
   u.fzLock=A.some(z=>z!==u&&/^Dodoria/.test(z.n))&&A.some(z=>z!==u&&/^(Zarbon|Super Zarbon|Dodoria et Zarbon)/.test(z.n));
   if(u.fzLock)lg(`👹 ${u.n} : Dodoria et Zarbon sont là, il ne se transformera pas tant qu’il n’est pas seul`)}};
 
-/* fin de tour : durée de l'hémorragie, 1 soldat de Freezer, puis transformations (2e forme, puis 3e forme au tour suivant) */
+/* fin de tour : durée de l'hémorragie, 1 soldat de Freezer (1re forme seulement), puis transformations (2e forme, puis 3e forme au tour suivant) */
 const _kt=kzTick;
 kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b||b.over)return;
  for(const x of[...b.P,...b.E])if(x.hem>0){x.hem--;if(x.hem<=0)x.hemHp=null}
  for(const u of[...b.P,...b.E]){if(!isFz(u)||u.hp<=0)continue;
   const S=window.PERM&&PERM.T&&PERM.T.summonSoldiers;
-  if(S&&live(AL(u)).length<6){const o=u;Q({fn:()=>S(o,1)})}
+  if(!u.f2&&S&&live(AL(u)).length<6){const o=u;Q({fn:()=>S(o,1)})}
   if(!u.f2){const others=live(AL(u)).filter(z=>z!==u&&z.n!="Soldat de Freezer");
    if(!u.fzLock||!others.length){u.f2=1;u.f2R=b.round;Q({fn:()=>transform(u,2)})}}
   else if(!u.f3&&u.f2R!=null&&b.round>u.f2R){u.f3=1;Q({fn:()=>transform(u,3)})}}};
