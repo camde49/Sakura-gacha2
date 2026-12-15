@@ -12,7 +12,7 @@ function trfInfo(u){if(!u)return null;const n=u.n;
  if(n=="Zarbon"){const sz=(window.PERM&&PERM.SUPERZ)||[];return{from:{n:"Zarbon",ps:["pza"]},to:{n:"Super Zarbon",ps:["pza","psz"],mv:sz,note:"Toutes les stats +35 % et nouvelles attaques. Se transforme quand la jauge de transformation est pleine."}}}
  if(n=="Dodoria"||n=="Dodoria et Zarbon"){const k=kit("Dodoria et Zarbon");return{from:{n:"Dodoria",ps:["pdo"]},to:{n:"Dodoria et Zarbon",ps:["pdz"],mv:k&&k.mv,note:"Fusion avec Zarbon (les deux sous 50 % de PV, Zarbon non transformé) via le bouton Tag."}}}
  if(n=="Sasuke Uchiha"){const m=u.mv&&u.mv[4];return{from:{n:"Sasuke Uchiha",ps:u.ps},to:{n:"Sharingan",ps:u.ps,note:m&&m.ds?m.ds:"Active le Sharingan (bouton dans le combat, 1 fois)."}}}
- if(n=="Byakuya Kuchiki"){const m=u.mv&&u.mv[4];return{from:{n:"Byakuya Kuchiki",ps:u.ps},to:{n:"Bankai",ps:u.ps,note:m&&m.ds?m.ds:"Bankai : toutes les stats +30 % (disponible 2 tours après la libération)."}}}
+ if(n=="Byakuya Kuchiki"){const m=u.mv&&u.mv[4];return{from:{n:"Byakuya Kuchiki",ps:u.ps},to:{n:"Bankai",ps:(u.ps||[]).includes("pby3")?u.ps:[...(u.ps||[]),"pby3"],mv:window.BYK&&BYK.BK_MV,note:m&&m.ds?m.ds:"Bankai : toutes les stats +30 % (disponible 2 tours après la libération)."}}}
  if(n=="Baek Yoonho"){const m=u.mv&&u.mv[2];return{from:{n:"Baek Yoonho",ps:u.ps},to:{n:"Tigre blanc",ps:u.ps,note:m&&m.ds?m.ds:"Toutes les stats +35 %."}}}
  return null}
 const mvH=mv=>(mv||[]).filter(Boolean).map((m,k)=>m.fa?"":`<p>${["🗡️ Attaque de base","⚔️ Attaque avancée","💥 Ultime"][k]||"✨"} <b>${m.nm}</b>${m.ds?"<br>"+m.ds:""}</p>`).join("");

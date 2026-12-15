@@ -337,7 +337,7 @@ async function scene(root){const q=s=>root.querySelector(s),bg=q(".byb-bg"),tx=q
  closeStage(root)}
 function bankai(u){if(u.bnk)return;u.bnk=1;u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*BK;
  u.artO=ART3;u.fx="🌸 Bankai";u.mv[4]={...u.mv[4],sm:"Utilisé"};
- u.ps=[...(u.ps||[])];lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
+ setForm(u,0);u.ps=[...(u.ps||[]),...["pby3"].filter(x=>!(u.ps||[]).includes(x))];lg(`🌸 ${u.n} : BANKAI — Senbonzakura Kageyoshi ! Toutes les stats +30 %`);rb()}
 if(typeof av=="function"){const _av=av;
  av=function(u){const a=_av.apply(this,arguments);
   if(isBy(u)&&u.by1&&!u.bnk&&u.mv&&u.mv[4]){const w=(u.libR||0)+BK_WAIT-(B?B.round:0);u.mv[4].sm=w>0?`Dans ${w} tour${w>1?"s":""}`:"1×";
@@ -363,10 +363,10 @@ hit=function(a,d,mv){
   hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌸 Annulé";(B.byBlk=B.byBlk||new Set()).add(d);
   lg(`🌸 ${d.n} : un mur de pétales annule l’attaque de ${a.n} !`);
   const dd=d,aa=a;Q({fn:()=>wall(dd,aa)});
-  Q({u:dd,k:3,t:aa,txt:`${dd.n} contre : ${CTR2.nm}`,mvx:{...CTR2}});
+  if(!dd.bkOn)Q({u:dd,k:3,t:aa,txt:`${dd.n} contre : ${CTR2.nm}`,mvx:{...CTR2}});
   return 0}
  const r=_hit.apply(this,arguments);
- try{if(B&&hit.dg&&isBy(d)&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
+ try{if(B&&hit.dg&&isBy(d)&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
   d.byCR=B.round;lg(`💨 ${d.n} esquive et contre !`);
   Q({u:d,k:3,t:a,txt:`${d.n} contre : ${CTR1.nm}`,mvx:{...CTR1}})}}
  catch(e){console.error("[byakuya] contre",e)}
@@ -378,11 +378,192 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
  try{
   /* les attaques annulées n'ont plus d'animation */
   if(b&&b.byBlk){for(const d of b.byBlk)d.va="";b.byBlk=null}
+  if(mv&&mv.bsk&&isBy(u)&&u.hp>0)startField(u);
+  if(mv&&mv.once&&isBy(u))u.ikU=1;
   /* Senbonzakura : immobilise 2 tours, puis libération */
   if(mv&&mv.byu&&isBy(u)){
    for(const x of[...(b.ht||[])]){if(!x||x===u||x.hp<=0||x.side===u.side)continue;x.imm=Math.max(x.imm||0,2);x.fx="⛓️ Immobilisé";lg(`⛓️ ${x.n} est emprisonné par les six rayons : immobilisé 2 tours`)}
    if(!u.by1&&u.hp>0){const o=u;Q({fn:()=>(window.SGHUSH||(f=>f()))(async()=>{liberate(o);await libFx(o)})})}}
  }catch(e){console.error("[byakuya] doAct",e)}
  return r};
-window.BYK={wall,libFx,liberate,bankai,bkReady,scene,openStage};
+
+/* =====================================================================
+   BANKAI : Senbonzakura Kageyoshi — nouvelles attaques, terrain Senkei
+   ===================================================================== */
+PS.pby3=["Kageyoshi","Bankai : toutes les stats +30 %. Ses attaques changent (vagues de pétales, Gokei, Senkei). Quand le terrain Senkei est actif, il perd son contre (il garde son esquive et son mur de pétales) et ses attaques deviennent offensives (Ikka senjinka, Hakuteiken)"];
+const BBw={k:0,t:"s",nm:"Vagues de pétales",pw:P(70),hits:3,so:1,pre:1,vfx:"byWave",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Des vagues de pétales viennent de la gauche, de la droite, puis le percent en ligne droite"};
+const BBs={...BBw,nm:"Lames de sakura",vfx:"byWaveS",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Terrain Senkei : les pétales sont remplacés par des épées de sakura"};
+const BG={k:1,t:"s",nm:"Gokei",pw:P(150),aoe:3,cd:2,so:1,pre:1,vfx:"byGokei",ds:"Inflige 150 % de l’attaque spéciale à 3 ennemis<br>Une sphère de lames les emprisonne puis se referme sur eux<br>Recharge : 2 tours"};
+const BS={k:2,t:"s",nm:"Senkei",pw:0,sup:1,self:1,so:1,pre:1,vfx:"bySenkei",bsk:1,ds:"Active le terrain Senkei pendant 3 tours : au début de chacun de ses tours, tous les ennemis subissent 50 % de l’attaque spéciale<br>Ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken<br>Il perd son contre pendant le terrain<br>La jauge d’ultime est rechargée"};
+const IK={k:1,t:"s",nm:"Ikka senjinka",pw:P(350),once:1,so:1,pre:1,vfx:"byIkka",ds:"Inflige 350 % de l’attaque spéciale à 1 ennemi<br>Toutes les épées de Senkei le frappent en même temps<br>1 seule utilisation"};
+const HK={k:2,t:"s",nm:"Hakuteiken",pw:P(500),pen:.6,so:1,pre:1,vfx:"byHaku",ds:"Inflige 500 % de l’attaque spéciale à 1 ennemi et ignore 60 % de sa défense<br>Toutes les lames forment une épée blanche, des ailes et un halo"};
+const TICK={k:3,t:"s",nm:"Senkei",pw:P(50),aoe:9,so:1,pre:1,vfx:"byTick",byC:1,noTwo:1,chn:1,noCl:1};
+const BK_MV=[BBw,BG,BS,BBs,IK,HK];
+
+function setForm(u,field){
+ const cd1=u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:0;
+ if(field){u.mv[0]={...BBs};u.mv[1]={...IK,cd:0};u.mv[2]={...HK};u.cd=0}
+ else{u.mv[0]={...BBw};u.mv[1]={...BG,cd:BG.cd};u.mv[2]={...BS}}}
+function startField(u){u.bkOn=1;u.bkF=3;u.ikU=0;setForm(u,1);u.ch=u.need;u.fx="⚔️ Senkei";
+ lg(`⚔️ ${u.n} déploie le terrain Senkei (3 tours) : il perd son contre, ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken`);rb()}
+function endField(u){if(!u.bkOn)return;u.bkOn=0;u.bkF=0;setForm(u,0);hideField();lg(`⚔️ Le terrain Senkei se dissipe`);rb()}
+function fieldAlive(){return!!(B&&!B.over&&[...B.P,...B.E].some(x=>x.hp>0&&x.bkOn))}
+
+/* terrain : anneaux d'épées autour de l'arène (reste affiché tant que Senkei est actif) */
+function showField(){let f=document.getElementById("byField");if(f)return;
+ f=document.createElement("div");f.id="byField";f.style.cssText="position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s";
+ const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,rows=[[.5,.42,26,.55],[.7,.58,34,.7],[.92,.74,44,.85]];
+ for(const[rx,ry,n,sc]of rows)for(let i=0;i<n;i++){const th=i/n*6.283,x=cx+Math.cos(th)*rx*W*.62,y=cy+Math.sin(th)*ry*H*.62,d=th*180/Math.PI+180,e=document.createElement("div"),L=70*sc*SC();
+  e.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${L}px;height:${Math.max(3,5*sc)}px;margin:${-2*sc}px 0 0 ${-L/2}px;background:linear-gradient(90deg,transparent,#ff8fd0 55%,#fff);box-shadow:0 0 10px #ff8fd0;border-radius:4px;transform:rotate(${d}deg);opacity:${.35+sc*.4}`;
+  e.animate([{transform:`rotate(${d}deg) translateX(0)`},{transform:`rotate(${d}deg) translateX(${-10*sc}px)`}],{duration:R(1400,2600),iterations:Infinity,direction:"alternate",delay:-R(0,2000)});f.appendChild(e)}
+ document.body.appendChild(f);requestAnimationFrame(()=>{f.style.opacity="1"});
+ if(!showField.t)showField.t=setInterval(()=>{if(!fieldAlive())hideField()},700)}
+function hideField(){const f=document.getElementById("byField");if(f){f.style.opacity="0";setTimeout(()=>f.remove(),900)}if(showField.t){clearInterval(showField.t);showField.t=0}}
+
+/* ---------- aides ---------- */
+const arena=()=>document.querySelector(".cbt");
+function shakeScreen(amp,ms){const e=arena();if(!e)return;const k=[{transform:"none"}];for(let i=0;i<10;i++)k.push({transform:`translate(${(i%2?-1:1)*amp*(1-i/11)}px,${(i%3-1)*amp*.5}px)`});k.push({transform:"none"});e.animate(k,{duration:ms||500})}
+function blade(p0,p1,o){o=o||{};const L=o.len||44,h=o.h||5,dx=p1.x-p0.x,dy=p1.y-p0.y,ang=Math.atan2(dy,dx)*180/Math.PI,Ln=Math.hypot(dx,dy)||1,nx=-dy/Ln,ny=dx/Ln,arc=o.arc||0,c=o.c||"#ff8fd0";
+ return fx(0,0,`width:${L}px;height:${h}px;margin:${-h/2}px 0 0 ${-L/2}px;border-radius:${h}px;background:linear-gradient(90deg,transparent,${c} 55%,#fff);box-shadow:0 0 8px ${c}`,"",
+  [{transform:`translate(${p0.x}px,${p0.y}px) rotate(${ang}deg) scaleX(.4)`,opacity:0},
+   {transform:`translate(${p0.x+dx*.5+nx*arc}px,${p0.y+dy*.5+ny*arc}px) rotate(${ang}deg) scaleX(1)`,opacity:1,offset:.35},
+   {transform:`translate(${p1.x}px,${p1.y}px) rotate(${ang}deg) scaleX(1)`,opacity:o.keep?1:0}],{duration:o.dur||600,delay:o.delay||0,easing:o.ease||"ease-in"})}
+function impact(P,z,col,big){const s=SC();glow(P,(big?300:170)*s,col||PINK,700);ring(P,"#fff",(big?260:150)*s,650,0,4,2.2);flash(260,col||"#ffd6e8",big?.6:.3);sparks(P,big?26:12,(big?170:100)*s,700,["#fff",col||PINK]);if(z)shk(z,big?16:9,380);nz(.1,.7,big?.3:.18);tn(big?150:260,0,.4,"sine",.1,big?500:300)}
+const lift=(a,s)=>a.animate([{transform:"none"},{transform:`translateY(${-20*s}px)`},{transform:`translateY(${-20*s}px)`},{transform:"none"}],{duration:900,easing:"ease-in-out"});
+
+/* ---------- Bankai base : vagues de pétales (ou d'épées dans le terrain) ---------- */
+async function waveFx(u,vfx,sword){const a=uEl(u),T=tgOf(u,vfx)[0];if(!a||!T)return;
+ const s=SC(),A=ctr(a),P=ctr(T.e),W=innerWidth,n=lo()?18:44,mk=sword?blade:petal;
+ dim(2700,"radial-gradient(circle at 50% 55%,#1a062822,#05050fb0 88%)");tn(500,0,.9,"sine",.05,1600);
+ const stream=(x0,arc,t0)=>{for(let i=0;i<n;i++){const p0={x:x0+R(-30,30),y:P.y+R(-120,120)*s},p1={x:P.x+R(-30,30),y:P.y+R(-50,50)};
+  mk(p0,p1,{dur:R(700,950),delay:t0+i*14,arc:arc*R(.6,1.3)*s,sz:R(11,18)*s,len:R(34,60)*s,h:R(4,6)*s})}};
+ stream(-30,230,0);setTimeout(()=>impact(P,T.z,PINK),820);
+ stream(W+30,-230,720);setTimeout(()=>impact(P,T.z,PINK),1540);
+ for(let i=0;i<(lo()?30:80);i++){const p0={x:A.x+R(-14,14),y:A.y+R(-14,14)},p1={x:P.x+R(-10,10),y:P.y+R(-10,10)};
+  mk(p0,p1,{dur:R(380,520),delay:1440+i*7,arc:R(-12,12),sz:R(14,22)*s,len:R(46,80)*s,h:R(5,7)*s,ease:"ease-in"})}
+ setTimeout(()=>{impact(P,T.z,"#ffe0f0",1);shakeScreen(10,420)},2060);
+ lift(a,s);await wait(2700)}
+NV.byWave=u=>waveFx(u,"byWave",false);NV.byWaveS=u=>waveFx(u,"byWaveS",true);
+
+/* ---------- Gokei : sphère de lames qui se referme ---------- */
+NV.byGokei=async u=>{const a=uEl(u),T=tgOf(u,"byGokei");if(!a||!T.length)return;
+ const s=SC(),A=ctr(a),R0=(T.length>1?150:190)*s;
+ dim(3200,"radial-gradient(circle at 50% 55%,#12062022,#05050fc0 88%)");tn(300,0,1.4,"sine",.05,1800);
+ glow(A,200*s,PINK,900);ring(A,"#ffd6e8",150*s,900,0,4,2.6);lift(a,s);
+ for(const o of T){const P=ctr(o.e);
+  fx(P.x,P.y,`width:${2*R0}px;height:${2*R0}px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffb0d8dd 0 1.4deg,transparent 1.4deg 6deg),radial-gradient(circle,#ff9ac810 25%,#ff5fa84a 70%,#ffd6e899 100%);box-shadow:0 0 44px #ff7fb8,inset 0 0 50px #ff7fb8`,"",
+   [{transform:at(0,0,.1,0),opacity:0},{transform:at(0,0,1,200),opacity:1,offset:.28},{transform:at(0,0,1,620),opacity:1,offset:.62},{transform:at(0,0,.55,820),opacity:1,offset:.8},{transform:at(0,0,.05,900),opacity:.9,offset:.93},{transform:at(0,0,0,900),opacity:0}],{duration:2300,delay:300,easing:"ease-in-out"});
+  const N=lo()?20:46;
+  for(let i=0;i<N;i++){const th=i/N*6.283,r=R0*R(.9,1.05),p0={x:P.x+Math.cos(th)*r,y:P.y+Math.sin(th)*r};
+   blade(p0,{x:P.x,y:P.y},{dur:420,delay:1650+i*6,len:52*s,h:5*s,ease:"ease-in"})}
+  for(let i=0;i<(lo()?10:24);i++){const th=R(0,6.283),r=R0*R(.5,1);const p0={x:P.x+Math.cos(th)*r,y:P.y+Math.sin(th)*r};
+   blade(p0,{x:P.x+Math.cos(th+3.14)*r*.3,y:P.y+Math.sin(th+3.14)*r*.3},{dur:520,delay:1900+i*10,len:60*s,h:4*s,c:"#fff"})}
+  setTimeout(()=>{glow(P,260*s,"#fff",600);flash(220,"#ffd6e8",.5);shk(o.z,10,300)},2050);
+  setTimeout(()=>{impact(P,o.z,PINK,1);for(let i=0;i<(lo()?10:28);i++){const th=R(0,6.283);blade({x:P.x,y:P.y},{x:P.x+Math.cos(th)*R0*1.7,y:P.y+Math.sin(th)*R0*1.7},{dur:650,len:60*s,h:5*s,ease:"ease-out"})}},2330)}
+ setTimeout(()=>shakeScreen(20,700),2330);await wait(3200)};
+
+/* ---------- Senkei : naissance du terrain d'épées ---------- */
+NV.bySenkei=async u=>{const a=uEl(u);if(!a)return;
+ const s=SC(),A=ctr(a),W=innerWidth,H=innerHeight,C={x:W/2,y:H/2};
+ dim(4300,"radial-gradient(circle at 50% 55%,#18062a33,#05050fd8 88%)");tn(200,0,3.2,"sine",.05,2400);
+ /* le sang touche les lames */
+ glow(A,120*s,"#ff3a5a",900);ring(A,"#ff6a80",90*s,900,100,3,2.2);
+ fx(A.x,A.y-30*s,`width:9px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#d8142e;box-shadow:0 0 12px #ff4060`,"",[{transform:at(0,0,1,0),opacity:0},{transform:at(0,0,1,0),opacity:1,offset:.2},{transform:at(0,50*s,.8,0),opacity:0}],{duration:800});
+ /* pétales en tourbillon qui deviennent des épées */
+ for(let i=0;i<(lo()?30:80);i++){const th=R(0,6.283),r0=R(90,260)*s,r1=r0*R(.9,1.5);
+  petal({x:C.x+Math.cos(th)*r0,y:C.y+Math.sin(th)*r0},{x:C.x+Math.cos(th+1.6)*r1,y:C.y+Math.sin(th+1.6)*r1},{dur:R(1400,1900),delay:R(300,1100),sz:R(10,17)*s,arc:R(-80,80)*s,ease:"ease-in-out"})}
+ flash(500,"#ffd6e8",.55);
+ for(const[k,n]of[[.55,22],[.78,30],[1,38]])for(let i=0;i<(lo()?Math.round(n/2):n);i++){const th=i/n*6.283,P1={x:C.x+Math.cos(th)*k*W*.38,y:C.y+Math.sin(th)*k*H*.34};
+  blade({x:P1.x-Math.cos(th)*40*s,y:P1.y-Math.sin(th)*40*s},P1,{dur:700,delay:1500+k*500+i*20,len:70*s,h:5*s,keep:1,ease:"ease-out"})}
+ setTimeout(()=>{showField();flash(500,"#fff",.7);shakeScreen(8,500)},2900);
+ /* l'épée apparaît dans sa paume */
+ const sw=fx(A.x,A.y,`width:${160*s}px;height:${6*s}px;margin:${-3*s}px 0 0 0;background:linear-gradient(90deg,#fff,#ff9ad0);box-shadow:0 0 14px #ff8fd0;border-radius:4px;transform-origin:0 50%`,"",
+  [{transform:"rotate(-40deg) scaleX(0)",opacity:0},{transform:"rotate(-40deg) scaleX(1)",opacity:1,offset:.25},{transform:"rotate(-40deg) scaleX(1)",opacity:1,offset:.8},{transform:"rotate(-40deg) scaleX(1)",opacity:0}],{duration:1500,delay:2700});
+ a.animate([{filter:"none"},{filter:"brightness(1.7) drop-shadow(0 0 20px #ff9ac8)",offset:.5},{filter:"none"}],{duration:2000,delay:1500});
+ await wait(4300)};
+
+/* ---------- Ikka senjinka : toutes les épées sur une cible ---------- */
+NV.byIkka=async u=>{const a=uEl(u),T=tgOf(u,"byIkka")[0];if(!a||!T)return;
+ const s=SC(),A=ctr(a),P=ctr(T.e),ang=Math.atan2(P.y-A.y,P.x-A.x),N=lo()?40:110;
+ dim(3000,"radial-gradient(circle at 50% 55%,#12062022,#05050fc0 88%)");tn(400,0,1.6,"sine",.05,2000);
+ glow(A,240*s,"#fff",900);
+ const B1=[];
+ /* les lames brillent autour de lui, pivotent vers la cible et s'immobilisent */
+ for(let i=0;i<N;i++){const th=i/N*6.283,r=R(120,300)*s,p={x:A.x+Math.cos(th)*r,y:A.y+Math.sin(th)*r*.7-40*s},d0=th*180/Math.PI,d1=ang*180/Math.PI,L=64*s,h=5*s;
+  const e=fx(0,0,`width:${L}px;height:${h}px;margin:${-h/2}px 0 0 ${-L/2}px;background:linear-gradient(90deg,transparent,#ff8fd0 55%,#fff);box-shadow:0 0 10px #ff8fd0;border-radius:4px`,"",
+   [{transform:`translate(${p.x}px,${p.y}px) rotate(${d0}deg) scaleX(.2)`,opacity:0,filter:"brightness(1)"},
+    {transform:`translate(${p.x}px,${p.y}px) rotate(${d0}deg) scaleX(1)`,opacity:1,filter:"brightness(1.4)",offset:.2},
+    {transform:`translate(${p.x}px,${p.y}px) rotate(${d0}deg) scaleX(1)`,opacity:1,filter:"brightness(3)",offset:.42},
+    {transform:`translate(${p.x}px,${p.y}px) rotate(${d1}deg) scaleX(1)`,opacity:1,filter:"brightness(3)",offset:.58},
+    {transform:`translate(${p.x}px,${p.y}px) rotate(${d1}deg) scaleX(1)`,opacity:1,filter:"brightness(3)",offset:.7},
+    {transform:`translate(${P.x+R(-20,20)}px,${P.y+R(-20,20)}px) rotate(${d1}deg) scaleX(2.2)`,opacity:1,filter:"brightness(3)",offset:.82},
+    {transform:`translate(${P.x}px,${P.y}px) rotate(${d1}deg) scaleX(2.2)`,opacity:0}],{duration:2000,delay:i*4,easing:"ease-in-out"})}
+ for(let i=0;i<18;i++)ring(A,"#ffd6e8",(80+i*10)*s,700,300+i*40,2,1.8);
+ setTimeout(()=>{impact(P,T.z,"#fff",1);glow(P,420*s,PINK,900);ring(P,PINK,380*s,900,100,6,2.6);shakeScreen(22,750)},1700);
+ setTimeout(()=>{for(let i=0;i<(lo()?14:40);i++){const th=R(0,6.283);blade(P,{x:P.x+Math.cos(th)*260*s,y:P.y+Math.sin(th)*260*s},{dur:700,len:70*s,h:5*s,ease:"ease-out"})}},1760);
+ await wait(3000)};
+
+/* ---------- Hakuteiken : l'épée blanche, les ailes et le halo ---------- */
+NV.byHaku=async u=>{const a=uEl(u),T=tgOf(u,"byHaku")[0];if(!a||!T)return;
+ const s=SC(),A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,HX=dx*.85,HY=dy*.85,sg=Math.sign(dx)||1,W=innerWidth,H=innerHeight,prevZ=a.style.zIndex;
+ a.style.zIndex=10;
+ dim(4600,"radial-gradient(circle at 50% 55%,#0a0a2a44,#02020ad8 88%)");tn(160,0,4,"sine",.05,3000);
+ /* 1) toutes les lames viennent vers lui et se défont en pétales */
+ for(let i=0;i<(lo()?24:70);i++){const th=R(0,6.283),r=Math.max(W,H)*R(.3,.55),p0={x:W/2+Math.cos(th)*r,y:H/2+Math.sin(th)*r*.7};
+  blade(p0,{x:A.x,y:A.y},{dur:R(800,1100),delay:R(0,700),len:R(50,80)*s,h:5*s,ease:"ease-in"});
+  petal({x:A.x+R(-40,40),y:A.y+R(-40,40)},{x:A.x,y:A.y},{dur:R(700,900),delay:R(800,1400),sz:R(10,16)*s,arc:R(-60,60)*s})}
+ glow(A,500*s,"#fff",1800,900);setTimeout(()=>flash(900,"#fff",.9),1500);
+ /* 2) ailes, halo et aura d'oiseau */
+ const g=document.createElement("div");g.className="byfx";g.style.cssText=`left:${A.x}px;top:${A.y}px;opacity:0;transform:scale(.2)`;
+ const wing=(sc,op)=>{for(const sd of[-1,1])for(let i=0;i<11;i++){const f=document.createElement("div"),L=(150-i*6)*s*sc,ag=sd>0?-80+i*9:-100-i*9+0;
+  f.style.cssText=`position:absolute;left:${sd*6*s}px;top:${-18*s}px;width:${L}px;height:${(20-i*.8)*s*sc}px;transform-origin:${sd>0?"0":"100%"} 50%;margin-left:${sd>0?0:-L}px;transform:rotate(${sd>0?ag:ag+180}deg);background:linear-gradient(${sd>0?90:270}deg,#fff,#cfe6ff00);border-radius:${sd>0?"0 100% 100% 0":"100% 0 0 100%"};box-shadow:0 0 14px #fff;opacity:${op}`;g.appendChild(f)}};
+ wing(1,.95);wing(1.9,.28);
+ const halo=document.createElement("div");halo.style.cssText=`position:absolute;left:${-62*s}px;top:${-128*s}px;width:${124*s}px;height:${124*s}px;border-radius:50%;border:${5*s}px solid #fff;box-shadow:0 0 24px #fff,inset 0 0 24px #fff`;g.appendChild(halo);
+ const halo2=halo.cloneNode();halo2.style.cssText+=`;transform:scale(1.25);border-width:${2*s}px;opacity:.7`;g.appendChild(halo2);
+ const aura=document.createElement("div");aura.style.cssText=`position:absolute;left:${-90*s}px;top:${-120*s}px;width:${180*s}px;height:${230*s}px;border-radius:50% 50% 45% 45%;background:radial-gradient(#fff9,#cfe6ff44 60%,transparent 75%);filter:blur(5px)`;g.appendChild(aura);
+ document.body.appendChild(g);
+ g.animate([{opacity:0,transform:"scale(.2)"},{opacity:1,transform:"scale(1)"}],{duration:900,delay:1500,fill:"forwards",easing:"ease-out"});
+ ring(A,"#fff",300*s,900,1500,5,3);
+ /* 3) épée blanche dans la main */
+ const sw=fx(A.x,A.y,`width:${190*s}px;height:${8*s}px;margin:${-4*s}px 0 0 0;background:linear-gradient(90deg,#fff,#dff0ff);box-shadow:0 0 22px #fff,0 0 50px #bfe0ff;border-radius:4px;transform-origin:0 50%`,"",
+  [{transform:`rotate(${sg>0?-50:-130}deg) scaleX(0)`,opacity:0},{transform:`rotate(${sg>0?-50:-130}deg) scaleX(1)`,opacity:1,offset:.2},{transform:`rotate(${sg>0?-50:-130}deg) scaleX(1)`,opacity:1,offset:1}],{duration:2000,delay:1700,fill:"forwards"});
+ /* 4) il s'envole et fonce sur la cible, ailes comprises */
+ const tr=(x,y)=>`translate(${x}px,${y}px)`,KF=[{transform:"none",offset:0},{transform:tr(0,-30*s),offset:.12},{transform:tr(0,-30*s),offset:.3},{transform:tr(dx*.3,dy*.3-30*s),opacity:1,offset:.38},{transform:tr(HX,HY),opacity:1,offset:.46},{transform:tr(HX+sg*14,HY),offset:.56},{transform:tr(HX,HY),offset:.7},{transform:tr(0,0),offset:1}];
+ const D0=2700,DU=1600;
+ a.animate(KF,{duration:DU,delay:D0,easing:"ease-in-out"});
+ g.animate(KF.map(f=>({...f,transform:f.transform==="none"?"scale(1)":f.transform+" scale(1)"})),{duration:DU,delay:D0,easing:"ease-in-out"});
+ sw.animate(KF.map(f=>({transform:f.transform,offset:f.offset})),{duration:DU,delay:D0,easing:"ease-in-out"});
+ for(let i=0;i<(lo()?10:26);i++)ghost(a,"#fff");
+ /* 5) coup d'épée */
+ const hit0=D0+DU*.42;
+ setTimeout(()=>{bar({x:P.x-130*s*sg,y:P.y-130*s},45*(sg>0?1:-1)+(sg>0?0:180)-0,300*s,12*s,"linear-gradient(90deg,transparent,#fff 40%,#fff)","0 0 24px #fff,0 0 50px #bfe0ff",
+   [{transform:"rotate(45deg) scaleX(0)",opacity:1},{transform:"rotate(45deg) scaleX(1)",opacity:1,offset:.4},{transform:"rotate(45deg) scaleX(1)",opacity:0}],{duration:420});
+  impact(P,T.z,"#fff",1);glow(P,520*s,"#fff",900);ring(P,"#fff",460*s,900,80,7,2.8);ring(P,"#bfe0ff",360*s,900,220,4,3);shakeScreen(26,800);
+  for(let i=0;i<14;i++)bar({x:P.x,y:P.y},R(0,360),R(160,360)*s,R(3,7)*s,"linear-gradient(90deg,#fff,transparent)","0 0 10px #fff",[{transform:`rotate(0deg) scaleX(0)`,opacity:1},{transform:`rotate(0deg) scaleX(1)`,opacity:0}],{duration:700})},hit0);
+ setTimeout(()=>{g.animate([{opacity:1},{opacity:0}],{duration:600,fill:"forwards"}).onfinish=()=>g.remove()},D0+DU-200);
+ await wait(D0+DU+200);a.style.zIndex=prevZ};
+
+/* ---------- Senkei : chaque tour, des épées du terrain découpent tous les ennemis ---------- */
+NV.byTick=async u=>{const T=tgOf(u,"byTick");if(!T.length)return;const s=SC(),W=innerWidth;
+ tn(700,0,.3,"sine",.05,600);
+ for(const o of T){const P=ctr(o.e);
+  for(let i=0;i<(lo()?4:9);i++){const p0={x:R(0,W),y:R(-30,innerHeight*.4)<0?-30:R(0,innerHeight*.3)},p1={x:P.x+R(-26,26),y:P.y+R(-40,40)};
+   blade(p0,p1,{dur:R(380,520),delay:i*70,len:60*s,h:5*s,ease:"ease-in"})}
+  setTimeout(()=>{impact(P,o.z,PINK);bar({x:P.x-60*s,y:P.y-60*s},45,150*s,5*s,"linear-gradient(90deg,transparent,#fff)","0 0 12px #fff",[{transform:"rotate(45deg) scaleX(0)",opacity:1},{transform:"rotate(45deg) scaleX(1)",opacity:0}],{duration:300})},560)}
+ await wait(1300)};
+
+if(typeof av=="function"){const _av2=av;
+ av=function(u){const a=_av2.apply(this,arguments);if(isBy(u)&&u.mv&&u.mv[1]&&u.mv[1].once&&u.ikU){const i=a.indexOf(1);if(i>=0)a.splice(i,1)}return a}}
+/* terrain Senkei : au début de chaque tour de Byakuya, 50 % de l'attaque spéciale à tous les ennemis ; fin après 3 tours */
+if(typeof duoCheck=="function"){const _dc=duoCheck;
+ duoCheck=async function(b){const r=await _dc.apply(this,arguments);
+  try{const u=b&&b.cur;if(u&&isBy(u)&&u.bkOn&&u.hp>0&&!b.over&&B===b){
+   if(u.bkF<=0)endField(u);
+   else{u.bkF--;const F=FO(u).filter(x=>x.hp>0);
+    if(F.length){lg(`⚔️ Senkei : les épées du terrain découpent tous les ennemis (${u.bkF} tour${u.bkF>1?"s":""} restant${u.bkF>1?"s":""})`);
+     Q({u,k:3,t:F[0],txt:`${u.n} : terrain Senkei`,mvx:{...TICK}});rb();await kzChain();if(B!==b)return r;rb()}}}}
+  catch(e){console.error("[byakuya] terrain",e)}
+  return r}}
+
+window.BYK={wall,libFx,liberate,bankai,bkReady,scene,openStage,startField,endField,showField,hideField,BK_MV};
 })();
