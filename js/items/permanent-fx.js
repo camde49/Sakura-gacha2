@@ -394,4 +394,6 @@ function jntBtn(){const b=B;if(!b||!b.cur||!b.cur.mv)return;const m=b.cur.mv[4];
  bt.innerHTML="💞 Attaque jointe<small>Sakura + Naruto + Sasuke · Sasuke 130 %, Naruto 120 %, Sakura 50 % · immobilise la cible 2 tours</small>";
  row.insertAdjacentElement("afterend",bt)}
 if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{apply()}catch(e){}try{jntBtn()}catch(e){}return r}}
+/* transformation (Super Zarbon) et fusion (Dodoria et Zarbon) : son coupé pendant l’animation */
+["transform","fuse"].forEach(k=>{const f=window.PFX&&PFX[k];if(f)PFX[k]=(...a)=>(window.SGHUSH||(f=>f()))(()=>f(...a))});
 })();

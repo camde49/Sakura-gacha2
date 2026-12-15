@@ -225,7 +225,7 @@ function checkForm(d){if(!isN(d)||d.nrF1||d.hp<=0||!inB()||d.hp>=d.mh*FORM_HP)re
  d.artO=ART1;d.fx="💚 +"+hl+" · +"+pc(FORM_STATS-1)+" %";
  d.mv[0]={...d.mv[0],nm:FIST_NAME,t:"p",pw:P(FIST_PCT),aoe:0,fist:1,ds:DSF,...(ANIM?{vfx:VFXF,pre:1}:{})};delete d.mv[0].hits;delete d.mv[0].two;
  lg("🔥 "+d.n+" passe sous "+pc(FORM_HP)+" % de PV : toutes ses stats +"+pc(FORM_STATS-1)+" %, il se soigne de "+hl+" PV · sa base devient « "+FIST_NAME+" »");
- Q({fn:()=>formFx(d)})}
+ Q({fn:()=>(window.SGHUSH||(f=>f()))(()=>formFx(d))})}
 
 /* Gamabunta : carte invoquée */
 function mkGama(n){
@@ -266,7 +266,7 @@ function doKy(u){u.nrKy=1;permAll(u,KY_STATS);
 
 /* bouton d'action libre (joueur) : openStage doit être appelé tout de suite (geste du joueur → plein écran autorisé) */
 async function act(u,ph){const b=B;b.busy=1;const st=ph=="ky"?openStage():null;
- try{if(ph=="gama")await summon(u);else{doKy(u);rb();await scene(st);u.artO=ART2;rb()}}
+ try{if(ph=="gama")await summon(u);else{doKy(u);rb();await (window.SGHUSH||(f=>f()))(()=>scene(st));u.artO=ART2;rb()}}
  catch(e){console.error("[naruto-fx] action libre",e);if(st)closeStage(st)}
  finally{if(B===b)b.busy=0;rb()}}
 if(typeof btMove=="function"){const _bm=btMove;
@@ -278,7 +278,7 @@ if(typeof btAI=="function"){const _ai=btAI;
  btAI=function(u){
   try{if(isN(u)){const ph=phase(u);
    if(ph=="gama"){u.nrGd=1;const o=u;Q({fn:()=>summon(o)})}
-   else if(ph=="ky"){doKy(u);const o=u;Q({fn:async()=>{await banner("TRANSFORMATION","Toutes les stats +"+pc(KY_STATS-1)+" % · soin de "+pc(KY_HEAL)+" % des PV","#ffb04a","#c04000");o.artO=ART2;rb()}})}}}
+   else if(ph=="ky"){doKy(u);const o=u;Q({fn:async()=>{await (window.SGHUSH||(f=>f()))(()=>banner("TRANSFORMATION","Toutes les stats +"+pc(KY_STATS-1)+" % · soin de "+pc(KY_HEAL)+" % des PV","#ffb04a","#c04000"));o.artO=ART2;rb()}})}}}
   catch(e){console.error("[naruto-fx] ia",e)}
   return _ai.apply(this,arguments)}}
 

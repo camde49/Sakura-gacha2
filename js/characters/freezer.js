@@ -239,9 +239,9 @@ NV.fzFork=async u=>{const a=uEl(u),T=tgOf(u,"fzFork")[0];if(!a||!T)return;
  const s=SC(),el=T.e,A=ctr(a),P=ctr(el),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1,ang=Math.atan2(dy,dx)*180/Math.PI,
   DUR=2100,LIFT=Math.min(90*s,innerHeight*.14),TX=sg*210*s,GR=P.h*.15,HX=dx*.86,HY=dy*.86,G={x:P.x+TX,y:P.y+GR+P.h*.5},prevZ=a.style.zIndex,prevT=el.style.zIndex;
  a.style.zIndex=10;el.style.zIndex=9;
- const kA=kfs([[0,0,0,0,1],[230,-ux*16,-uy*16,-sg*5,.94],[400,HX,HY,0,1.08],[470,HX,HY,0,1.08],[740,HX,HY-LIFT,-sg*14,1.1],[880,HX,HY+8,sg*16,1.1],[1300,HX*.6,HY*.6,sg*6,1.04],[DUR,0,0,0,1]],
+ const kA=kfs([[0,0,0,0,1],[230,-ux*16,-uy*16,-sg*5,.94],[400,HX,HY,0,1.08],[470,HX,HY,0,1.08],[740,HX,HY-LIFT,-sg*14,1.1],[880,HX,HY+8,sg*16,1.1],[1300,HX*.6,HY*.6,sg*6,1.04],[DUR,0,0,0,1]],DUR,
   ["ease-in-out","cubic-bezier(.95,0,1,.45)","linear","ease-out","cubic-bezier(.7,0,1,.4)","ease-out","ease-in-out"]);
- const kT=kfs([[0,0,0,0,1],[400,0,0,0,1],[470,sg*14,0,sg*8,.92],[740,sg*10,-LIFT,-sg*18,.95],[880,sg*10,8,sg*20,.95],[1010,TX,GR,sg*720,1],[1100,TX,GR-26,sg*720,1],[1230,TX,GR,sg*720,1],[DUR,0,0,sg*720,1]],
+ const kT=kfs([[0,0,0,0,1],[400,0,0,0,1],[470,sg*14,0,sg*8,.92],[740,sg*10,-LIFT,-sg*18,.95],[880,sg*10,8,sg*20,.95],[1010,TX,GR,sg*720,1],[1100,TX,GR-26,sg*720,1],[1230,TX,GR,sg*720,1],[DUR,0,0,sg*720,1]],DUR,
   ["linear","ease-out","ease-in-out","ease-in","cubic-bezier(.4,0,1,.6)","ease-out","ease-in","ease-in-out"]);
  const mA=a.animate(kA,{duration:DUR,fill:"forwards"}),mT=el.animate(kT,{duration:DUR,fill:"forwards"});
  fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at 50% 55%,#12002233,#07000fcc 88%)`,"",[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],{duration:DUR});
@@ -377,7 +377,7 @@ async function scene(f){const root=openStage(f),q=s=>root.querySelector(s),bg=q(
 /* +10 % dans toutes les stats (Attaque, Att. spé, Défense, Déf. spé, Vitesse) */
 function boost(u){u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*1.1}
 async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
- await scene(f);if(B!==b)return;
+ await (window.SGHUSH||(f=>f()))(()=>scene(f));if(B!==b)return;
  boost(u);
  if(f==2){u.artO=ART2;
   u.mv=u.mv.map((m,i)=>i==1?{...DF}:i==2?{...DS}:m);   /* Death fork + Death storm, la base ne change pas */

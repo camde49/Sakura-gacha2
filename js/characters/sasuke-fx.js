@@ -214,10 +214,10 @@ if(typeof btMove=="function"){const _bm=btMove;
   if(k==4&&b&&b.cur&&isS(b.cur)){const ph=phase(b.cur);if(!b.res||b.over||b.busy||!ph)return;sfx("click");act(b.cur,ph);return}
   return _bm.apply(this,arguments)}}
 async function act(u,ph){const b=B;b.busy=1;const st=openStage(ph);       /* openStage doit être appelé tout de suite (geste du joueur → plein écran autorisé) */
- try{if(ph=="cm2")doCm2(u);else doShg(u);rb();await scene(u,st,ph);rb()}catch(e){console.error("[sasuke-fx] transformation",e);closeStage(st)}finally{if(B===b)b.busy=0;rb()}}
+ try{if(ph=="cm2")doCm2(u);else doShg(u);rb();await (window.SGHUSH||(f=>f()))(()=>scene(u,st,ph));rb()}catch(e){console.error("[sasuke-fx] transformation",e);closeStage(st)}finally{if(B===b)b.busy=0;rb()}}
 /* transformation (ennemi / combat automatique) */
 if(typeof btAI=="function"){const _ai=btAI;
- btAI=function(u){if(isS(u)){ensure(u);const ph=phase(u);if(ph){if(ph=="cm2")doCm2(u);else doShg(u);const st=openStage(ph);Q({fn:()=>scene(u,st,ph)})}}return _ai.apply(this,arguments)}}
+ btAI=function(u){if(isS(u)){ensure(u);const ph=phase(u);if(ph){if(ph=="cm2")doCm2(u);else doShg(u);const st=openStage(ph);Q({fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(u,st,ph))})}}return _ai.apply(this,arguments)}}
 
 /* ---------- 2c) Annonce animée puis vidéo plein écran paysage ---------- */
 const cssS=document.createElement("style");
