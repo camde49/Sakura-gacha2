@@ -725,7 +725,7 @@ btMove=function(k){const b=B;
   try{sfx("click")}catch(e){}freeAct100(b.cur);return}
  return _btMove.apply(this,arguments)};
 const _btAI=btAI;
-btAI=function(u){try{if(u&&u.mv&&u.mv[4]&&u.mv[4].fa=="fz100"&&fz100OK(u)){apply100(u);Q({fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(5))})}}catch(e){console.error("[freezer] ia",e)}
+btAI=function(u){try{if(u&&u.mv&&u.mv[4]&&u.mv[4].fa=="fz100"&&fz100OK(u)){apply100(u);Q({trf:1,fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(5))})}}catch(e){console.error("[freezer] ia",e)}
  return _btAI.apply(this,arguments)};
 function labels(){const b=B;if(!b)return;for(const u of[...b.P,...b.E]){const m=u.mv&&u.mv[4];if(m&&m.fa=="fz100")m.sm=u.p100?"utilisé":fz100OK(u)?"prêt":"1 contre 1"}}
 

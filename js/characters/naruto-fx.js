@@ -277,8 +277,8 @@ if(typeof btMove=="function"){const _bm=btMove;
 if(typeof btAI=="function"){const _ai=btAI;
  btAI=function(u){
   try{if(isN(u)){const ph=phase(u);
-   if(ph=="gama"){u.nrGd=1;const o=u;Q({fn:()=>summon(o)})}
-   else if(ph=="ky"){doKy(u);const o=u;Q({fn:async()=>{await (window.SGHUSH||(f=>f()))(()=>banner("TRANSFORMATION","Toutes les stats +"+pc(KY_STATS-1)+" % · soin de "+pc(KY_HEAL)+" % des PV","#ffb04a","#c04000"));o.artO=ART2;rb()}})}}}
+   if(ph=="gama"){u.nrGd=1;const o=u;Q({trf:1,fn:()=>summon(o)})}
+   else if(ph=="ky"){doKy(u);const o=u;Q({trf:1,fn:async()=>{await (window.SGHUSH||(f=>f()))(()=>banner("TRANSFORMATION","Toutes les stats +"+pc(KY_STATS-1)+" % · soin de "+pc(KY_HEAL)+" % des PV","#ffb04a","#c04000"));o.artO=ART2;rb()}})}}}
   catch(e){console.error("[naruto-fx] ia",e)}
   return _ai.apply(this,arguments)}}
 

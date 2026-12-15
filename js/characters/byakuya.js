@@ -364,7 +364,7 @@ if(typeof btMove=="function"){const _bm=btMove;
 async function actB(u){const b=B;b.busy=1;const st=openStage();
  try{bankai(u);await (window.SGHUSH||(f=>f()))(()=>scene(st,tySkin(u)?V_BKT:V_BK));rb()}catch(e){console.error("[byakuya] bankai",e);closeStage(st)}finally{if(B===b)b.busy=0;rb()}}
 if(typeof btAI=="function"){const _ai=btAI;
- btAI=function(u){if(bkReady(u)&&u.mv[4]){bankai(u);Q({fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(openStage(),V_BK))})}return _ai.apply(this,arguments)}}
+ btAI=function(u){if(bkReady(u)&&u.mv[4]){bankai(u);Q({trf:1,fn:()=>(window.SGHUSH||(f=>f()))(()=>scene(openStage(),V_BK))})}return _ai.apply(this,arguments)}}
 
 /* esquive : +30 % */
 if(typeof dgc=="function"){const _dgc=dgc;

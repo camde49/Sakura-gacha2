@@ -19,4 +19,11 @@ if(P){const _play=P.play,_pause=P.pause;
   try{return await fn()}
   finally{if(!--n){held.forEach(a=>{const p=_play.call(a);if(p&&p.catch)p.catch(()=>{})});held.clear()}}}}
 else window.SGHUSH=async fn=>fn();
+/* Tour d'un ennemi / combat automatique : l'animation de transformation (entrées marquées trf:1 dans la file B.fr) se joue en entier
+   AVANT l'animation de son attaque (et avant l'intro de l'ultime) : l'ennemi attend la fin de la transformation pour attaquer. */
+const drain=async()=>{const b=typeof B!="undefined"?B:null;if(!b||!b.fr||!b.fr.some(e=>e&&e.trf))return true;
+ const t=b.fr.filter(e=>e&&e.trf);b.fr=b.fr.filter(e=>!(e&&e.trf));
+ for(const e of t){try{await e.fn()}catch(x){console.error("[hush] transformation",x)}if(B!==b)return false}return true};
+if(typeof castAnim=="function"){const _ca=castAnim;castAnim=async function(){if(!(await drain()))return null;return _ca.apply(this,arguments)}}
+if(typeof ultIntro=="function"){const _ui=ultIntro;ultIntro=async function(){if(!(await drain()))return;return _ui.apply(this,arguments)}}
 })();
