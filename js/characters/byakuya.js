@@ -139,16 +139,12 @@ NV.byUlt=async u=>{const a=uEl(u),T=tgOf(u,"byUlt")[0];if(!a||!T)return;
  tn(300,0,1.2,"sine",.05,900);
  await wait(700);
  /* six larges rayons surgissent autour de la cible et se verrouillent à l'abdomen */
- const L=Math.min(W*.55,360*s),BH=22*s,beams=[];
- for(let i=0;i<6;i++){const an=i*60+R(-8,8),rr=HY*.55,st={x:C.x+Math.cos(an*Math.PI/180)*rr,y:C.y+Math.sin(an*Math.PI/180)*rr},
-   fy=(i-2.5)*9*s,fa=(i%2?1:-1)*(3+i*2);
-  const e=fx(0,0,`width:${L}px;height:${BH}px;margin:${-BH/2}px 0 0 ${-L/2}px;border-radius:${BH}px;background:linear-gradient(90deg,transparent,${GOLD} 18%,#fff6c0 50%,${GOLD} 82%,transparent);box-shadow:0 0 22px ${GOLD},0 0 44px #ffb300`,"",
-   [{transform:`translate(${st.x}px,${st.y}px) rotate(${an}deg) scaleX(.5)`,opacity:0},
-    {transform:`translate(${st.x}px,${st.y}px) rotate(${an}deg) scaleX(1)`,opacity:1,offset:.12},
-    {transform:`translate(${C.x}px,${C.y+fy}px) rotate(${fa}deg) scaleX(1)`,opacity:1,offset:.3},
-    {transform:`translate(${C.x}px,${C.y+fy}px) rotate(${fa}deg) scaleX(1.06)`,opacity:1,offset:.45},
-    {transform:`translate(${C.x}px,${C.y+fy}px) rotate(${fa}deg) scaleX(1)`,opacity:1,offset:.62},
-    {transform:`translate(${C.x}px,${C.y+fy}px) rotate(${fa}deg) scaleX(1)`,opacity:0}],{duration:2900,delay:i*90,easing:"ease-in"});
+ /* Rikujōkōrō : six larges plaques de lumière jaune pâle, à bouts plats, qui s'abattent en étoile et se verrouillent sur son abdomen */
+ const L=Math.min(W*.42,290*s),BH=L*.36,beams=[];
+ for(let i=0;i<6;i++){const an=-90+i*60,far=HY*.6,T=(d,o,sc)=>`translate(${C.x}px,${C.y}px) rotate(${an}deg) translateX(${d}px) scaleY(${sc||1})`;
+  const e=fx(0,0,`width:${L}px;height:${BH}px;margin:${-BH/2}px 0 0 0;transform-origin:0 50%;border-radius:4px;background:linear-gradient(90deg,#fffde0 0%,#fff7a8 55%,#ffe04a 100%);border:3px solid #ffd21a;box-sizing:border-box;box-shadow:0 0 26px 8px #ffe85a,0 0 60px 18px #ffc40088,inset 0 0 26px #fff`,"",
+   [{transform:T(far,0,.5),opacity:0},{transform:T(far*.5,0,.9),opacity:1,offset:.1},{transform:T(L*.08,0,1),opacity:1,offset:.3},{transform:T(0,0,1),opacity:1,offset:.34},
+    {transform:T(0,0,1.06),opacity:1,offset:.5},{transform:T(0,0,1),opacity:1,offset:.64},{transform:T(0,0,1),opacity:0}],{duration:2900,delay:i*90,easing:"cubic-bezier(.6,0,.9,.5)"});
   beams.push(e);
   setTimeout(()=>{ring(C,GOLD,90*s,420,0,3,2.4);nz(0,.1,.3);tn(900,0,.12,"square",.1,300)},i*90+2900*.3)}
  setTimeout(()=>{flash(220,"#fff4b0",.6);glow(C,260*s,GOLD,800);shk(T.z,10,400)},2900*.3+450);
