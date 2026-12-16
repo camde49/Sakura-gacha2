@@ -105,3 +105,12 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les migrations de noms historiques et la réparation des équipements invalides/doublons.
 - Recharger la page et confirmer que la progression persiste.
 - Exporter/importer une sauvegarde depuis l'interface et vérifier que les données restent intactes.
+
+
+## Après extraction de gacha-ui.js
+
+- Vérifier le premier affichage du Gacha après connexion et le changement d'onglets.
+- Naviguer entre Gacha, Collection, Team, Shop et Combat.
+- Changer de booster, ouvrir son contenu et vérifier les probabilités affichées.
+- Lancer une invocation x1 et x10, passer/terminer l'animation et vérifier la mise à jour des diamants et de la collection.
+- Vérifier les contrôles de test administrateur et le rendu des cartes normales/shiny.
