@@ -147,6 +147,7 @@ if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1
   fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
 } else pass("Ordre d'initialisation de l'état joueur valide.");
 
+const gameFoundationSource = read("js/core/game-foundation.js");
 const audioEngineSource = read("js/core/audio-engine.js");
 for (const declaration of ["const VOLV=.4;", "let FXV=1;", "function ac()", "const SRC=new Set();", "function reg(n)", "function stopSnd()", "function tone(", "function noise("]) {
   if (!audioEngineSource.includes(declaration)) fail("Déclaration audio absente de audio-engine.js : " + declaration);
