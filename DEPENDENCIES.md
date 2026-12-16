@@ -101,3 +101,14 @@ Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Va
 ## Moteur de combat
 
 `js/core/combat-engine.js` fournit les fonctions globales du combat (`has`, `av`, `mkU`, `hit`, `doAct`, `btStart`, `btRun`, `btDo`, etc.) ainsi que les réglages `BAL`, `HPM` et `NDM`. Il dépend de l'état joueur, des catalogues, des kits et de l'état global `B` initialisé par les fondations. Il doit être chargé immédiatement après `game.js` et avant les interfaces qui appellent ses fonctions. Les animations sont fournies ensuite par `combat-action-effects.js` et `battle-effects.js`.
+
+
+## Moteur Gacha
+
+`js/core/gacha-engine.js` fournit `pickR`, `roll`, `summon` et `FCARD`. Il dépend de l'état joueur, des catalogues, des probabilités `R`, du booster sélectionné `BST` et des effets sonores/animations définis par les fondations. Il appelle `render` uniquement lors d'une action utilisateur ; `gacha-ui.js` est chargé plus tard avant toute interaction.
+
+## Modules de personnages
+
+`js/characters/darkness.js` fournit `dkRed`, `dkSelf`, `dkTick` et les helpers de positionnement. Il est chargé après `combat-engine.js` car le moteur appelle ces règles pendant la résolution des actions.
+
+`js/characters/wolbach.js` fournit son kit et `wolDs`, `wolKill`, `wolTick`, `wolGrief`, `wolSolo`. Il est chargé après le moteur afin que les callbacks de mécaniques soient disponibles avant le premier combat.
