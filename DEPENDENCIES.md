@@ -68,3 +68,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Extraction de l'interface de collection
 
 `js/ui/collection-ui.js` regroupe les handlers et vues de collection, vente, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement. Il dépend volontairement de l'état et des fonctions initialisés par `game.js` et doit donc rester immédiatement après celui-ci dans le manifeste. Ne pas déplacer avant le moteur ni charger en parallèle.
+
+
+## Interface de détail du combat
+
+`js/ui/combat-detail-ui.js` contient les fonctions globales d'affichage `mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt` et `dc`, ainsi que `ICO` et `PI`. Il doit être chargé après `collection-ui.js` et avant `ultimate-intro.js` puis les modules d'extension. Plusieurs fichiers enveloppent ensuite `stH`, `stx` ou `icoRow` : ne pas déplacer ce module plus bas dans le manifeste sans réexaminer ces wrappers.
