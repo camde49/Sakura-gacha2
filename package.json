@@ -2,10 +2,11 @@
   "name": "sakura-gacha-2",
   "private": true,
   "version": "1.0.0",
-  "description": "Scripts de vérification statique pour Sakura Gacha 2",
+  "description": "Scripts de vérification statique et de non-régression pour Sakura Gacha 2",
   "scripts": {
     "test": "npm run test:architecture && npm run check:syntax",
     "test:architecture": "node scripts/verify-architecture.cjs",
-    "check:syntax": "node scripts/check-syntax.cjs"
+    "check:syntax": "node scripts/check-syntax.cjs",
+    "test:browser": "node scripts/browser-regression.cjs"
   }
 }
