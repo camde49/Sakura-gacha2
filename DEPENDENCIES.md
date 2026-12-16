@@ -161,3 +161,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/modes/tower100.js` conserve les règles, les boss, les récompenses, le lancement et les succès. Il expose `window.TOWER100_CORE` pour les constantes `RW`, `RWB` et `REPLAY`.
 
 `js/modes/tower100-ui.js` consomme ce pont et remplace `towerHTML`, surcharge `twSel` et expose les contrôles de navigation des paliers. Il doit être chargé immédiatement après `tower100.js` afin de préserver l'ordre des extensions qui suivent.
+
+
+## Boss Lei Heng
+
+`js/modes/leiheng.js` installe les mécaniques et wrappers du boss, la sélection de l'équipe/réserve et son apparition dans le combat libre. Il publie `window.LEI_CORE`.
+
+`js/modes/leiheng-fx.js` consomme `LEI_CORE`, les primitives `NV`, `nT`, `nEl`, `nA`, `sl`, les sons et les helpers visuels. Il étend `NV` et doit suivre immédiatement `leiheng.js`.
