@@ -19,6 +19,12 @@
    PASSIF SUPER SAIYAN : quand un allié meurt (1 fois par combat), vidéo de transformation, Super Saiyan (toutes les stats +40 %,
      illustration assets/images/goku-ssj.webp, musique de combat assets/audio/goku-ssj.mp3 via miku.js) et il récupère aussitôt la prochaine action
    Vidéo : assets/video/goku-ssj.mp4
+   FORME SUPER SAIYAN (après la transformation) : remplace Kaioken, action active et pièges
+     Base      « Combo du Super Saiyan » : 80 % de l'Attaque puis 90 % de l'Attaque sur le même ennemi
+     Avancée   « Maintenant je suis vraiment en colère » : attire toutes les attaques, dégâts subis −70 % (1 tour) ; chaque attaque encaissée : Attaque +20 %
+     Ultime    « Kamehameha » : 60 % de l'Attaque puis 245 % de l'Att. spé (il attrape l'ennemi, le fait tournoyer puis le lance)
+     Passifs   toutes les 3 attaques encaissées : jauge d'ultime +20 % · 20 % de critique, +2 % par critique (max +10 %)
+               contre : un ennemi vise Goku avec une ultime à dégâts spéciaux → annulée, vidéo (assets/video/goku-counter.mp4), puis rayon jaune 330 % Att. spé (1 fois)
    Pour équilibrer : modifie CFG ci-dessous.
    ===================================================================== */
 (function(){
@@ -31,13 +37,14 @@ const CFG={
  kaioChance:.2,kaioTurns:2,kaioMult:1.5,
  actRound:2,absPts:10,absDef:.05,
  trapChance:.25,trapMax:2,trapPct:60,
- miniMin:.5,miniMult:5,genkiPct:550,ultDebuff:.9,ssjMult:1.4
+ miniMin:.5,miniMult:5,genkiPct:550,ultDebuff:.9,ssjMult:1.4,
+ rageRed:.7,rageAtk:.2,rageTurns:2,rageCd:3,ultEvery:3,ultGain:.2,ssjCrit:.2,critStep:.02,critMax:.1,ctrPct:330
 };
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 const isGk=u=>!!u&&u.n==NAME&&!u.isCl&&!!u.mv;
 const perm=(u,k,m)=>{u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m},permAll=(u,m)=>STK.forEach(k=>perm(u,k,m));
-const ART="gkk",ART_S="gkssj",VIDEO="assets/video/goku-ssj.mp4";
+const ART="gkk",ART_S="gkssj",VIDEO="assets/video/goku-ssj.mp4",VIDEO2="assets/video/goku-counter.mp4";
 
 /* ---------- Textes ---------- */
 PS.pgk1=["Énergie de la nature (action active)","Bouton libre (sans perdre son tour) utilisable à partir du 2e tour s’il n’est pas en Kaioken. Ensuite, à la fin de chaque tour, il absorbe "+CFG.absPts+" % de l’ultime de chacun de ses alliés : sa jauge d’ultime se remplit et, pour chaque 10 % récupéré, sa défense et sa déf. spé augmentent de "+Math.round(CFG.absDef*100)+" %. Sa jauge d’ultime ne se charge pas autrement"];
@@ -45,6 +52,9 @@ PS.pgk2=["Pièges de ki","Une fois l’action active lancée : chaque fois qu’
 PS.pgk3=["Kaioken","Ses attaques de base et avancée ont "+Math.round(CFG.kaioChance*100)+" % de chances de le faire passer en Kaioken pendant "+CFG.kaioTurns+" tours : toutes ses stats +"+Math.round((CFG.kaioMult-1)*100)+" %, nouvelle illustration, aura permanente. Ses attaques de base et avancée deviennent Assaut Kaioken (70 % de l’Att. spé puis 80 % de l’Attaque, 25 % de critique) et Kaioken Kamehameha (160 % de l’Attaque, 20 % de critique)"];
 
 PS.pgk4=["Super Saiyan","Quand un allié meurt (1 fois par combat) : une vidéo se lance et Goku se transforme en Super Saiyan : toutes ses stats +"+Math.round((CFG.ssjMult-1)*100)+" %, nouvelle illustration et musique de combat différente. Il se transforme pendant le tour et récupère aussitôt la prochaine action"];
+PS.pgs1=["Rage du Super Saiyan","Toutes les "+CFG.ultEvery+" attaques encaissées, sa jauge d’ultime augmente de "+Math.round(CFG.ultGain*100)+" %"];
+PS.pgs2=["Instinct du guerrier","Chance de coup critique "+Math.round(CFG.ssjCrit*100)+" %. À chaque coup critique, +"+Math.round(CFG.critStep*100)+" % de chance de coup critique (maximum +"+Math.round(CFG.critMax*100)+" %)"];
+PS.pgs3=["Contre : rayon d’énergie","Si un ennemi le vise avec son attaque ultime et qu’elle inflige des dégâts spéciaux, Goku l’annule, une vidéo se lance, puis il riposte sur cet ennemi avec un énorme rayon jaune : "+CFG.ctrPct+" % de l’attaque spéciale. Ne s’active qu’une seule fois"];
 const ULT_DS="Utilisable dès 50 % de la jauge : inflige (5 × le % de jauge) % de l’attaque spéciale à 1 ennemi (250 % à 50 %, jusqu’à 495 % à 99 %), puis toutes ses stats −10 %. À 100 % : Genkidama, 550 % de l’attaque spéciale à 1 ennemi, puis toutes ses stats −10 %<br>La jauge ne se charge que par l’action active";
 const DB={k:0,t:"p",nm:"Coup de poing",pw:P(100),so:1,pre:1,vfx:"gkPunch",gkc:1,ds:"Inflige 100 % de l’attaque à 1 ennemi, 20 % de chances de passer en Kaioken (2 tours)<br>Il fonce sur l’ennemi et le frappe d’un coup de poing."};
 const DA={k:1,t:"s",nm:"Kamehameha",pw:P(160),cd:2,so:1,pre:1,vfx:"gkKame",gkc:1,ds:"Inflige 160 % de l’attaque spéciale à 1 ennemi, 20 % de chances de passer en Kaioken (2 tours)<br>Une sphère d’énergie bleue grossit entre ses mains, puis un immense rayon bleu balaie l’écran."};
@@ -54,6 +64,12 @@ const KB={k:0,t:"s",nm:"Assaut Kaioken",pw:P(70),crit:.25,so:1,pre:1,vfx:"gkKaio
 const KB2={k:0,t:"p",nm:"Assaut Kaioken (coup de pied)",pw:P(80),crit:.25,gkb2:1};
 const KA={k:1,t:"p",nm:"Kaioken Kamehameha",pw:P(160),cd:2,crit:.2,so:1,pre:1,vfx:"gkKaioK",ds:"Inflige 160 % de l’attaque à 1 ennemi, 20 % de chances de coup critique<br>Le Kamehameha, version Kaioken : tout est rouge."};
 const BTN={k:4,t:"s",nm:"Énergie de la nature",so:1,sup:1,self:1,fa:"gkact",sm:"tour 2",ds:"Action active, sans perdre son tour : utilisable à partir du 2e tour s’il n’est pas en Kaioken. À la fin de chaque tour il absorbe 10 % de l’ultime de ses alliés (défenses +5 % par 10 % absorbé) et peut poser des pièges de ki quand un allié est attaqué"};
+const SB={k:0,t:"p",nm:"Combo du Super Saiyan",pw:P(80),so:1,pre:1,vfx:"gkSsjB",gks1:1,ds:"Inflige 80 % de l’attaque puis 90 % de l’attaque au même ennemi<br>Son aura dorée jaillit, il fonce et frappe l’ennemi qui valse, puis il le rejoint et le frappe à nouveau."};
+const SB2={k:0,t:"p",nm:"Combo du Super Saiyan (2e coup)",pw:P(90),gks1b:1};
+const SA={k:1,t:"s",nm:"Maintenant je suis vraiment en colère",pw:0,cd:CFG.rageCd,sup:1,self:1,so:1,pre:1,vfx:"gkRage",gkrg:1,ds:"Attire toutes les attaques ennemies sur lui et réduit les dégâts subis de "+Math.round(CFG.rageRed*100)+" % pendant 1 tour. Pour chaque attaque encaissée, son attaque augmente de "+Math.round(CFG.rageAtk*100)+" %"};
+const SU={k:2,t:"p",nm:"Kamehameha",pw:P(60),so:1,pre:1,vfx:"gkSsjU",gks3:1,ds:"Inflige 60 % de l’attaque puis 245 % de l’attaque spéciale à 1 ennemi<br>Il attrape l’ennemi, le fait tournoyer dans tous les sens puis le jette et lui lance un Kamehameha encore plus impressionnant."};
+const SU2={k:2,t:"s",nm:"Kamehameha (rayon)",pw:P(245),gks3b:1};
+const CTRM={k:3,t:"s",nm:"Rayon d’énergie",pw:P(CFG.ctrPct),so:1,pre:1,vfx:"gkCtr",chn:1,noTwo:1,noCl:1,gkC:1};
 const TRAP={k:3,t:"s",nm:"Piège de ki",pw:P(CFG.trapPct),so:1,pre:1,vfx:"gkTrap",chn:1,noTwo:1,noCl:1,gkT:1};
 KITS[NAME]={mh:CFG.stats.mh,atk:CFG.stats.atk,spa:CFG.stats.spa,def:CFG.stats.def,sdf:CFG.stats.sdf,spd:CFG.stats.spd,ps:["pgk1","pgk2","pgk3","pgk4"],mv:[DB,DA,DU]};
 KITS[NAME].mv[4]=BTN;
@@ -62,7 +78,7 @@ card.kit=1;
 /* ---------- Création de l'unité : jauge d'ultime verrouillée ---------- */
 /* la jauge u.ch ne peut plus que baisser, sauf via gain() (absorption de l'action active) */
 function guard(u){let v=u.ch||0;
- Object.defineProperty(u,"ch",{get(){return v},set(x){if(x<=v||u.__gkIn)v=x},enumerable:true,configurable:true})}
+ Object.defineProperty(u,"ch",{get(){return v},set(x){if(x<=v||u.__gkIn||u.gkSsj)v=x},enumerable:true,configurable:true})}
 function gain(u,amt){u.__gkIn=1;try{u.ch=Math.min(u.need,u.ch+amt)}finally{u.__gkIn=0}}
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh);
@@ -102,16 +118,16 @@ new MutationObserver(()=>{if(pend)return;pend=1;requestAnimationFrame(()=>{pend=
 
 /* ---------- Mécanique ---------- */
 function ultForm(u){
- if(!isGk(u)||!u.mv[2]||!(u.need>0))return;
+ if(!isGk(u)||u.gkSsj||!u.mv[2]||!(u.need>0))return;
  const pc=Math.floor(Math.min(100,u.ch/u.need*100+1e-6));
  if(pc>=100)u.mv[2]={...GU};
  else u.mv[2]={...DU,pw:P(CFG.miniMult*Math.max(pc,50)),ds:ULT_DS}}
-const freeOK=u=>{const b=B;return!!(b&&b.round!=null&&isGk(u)&&u.mv[4]&&u.mv[4].fa=="gkact"&&!u.gkOn&&!u.gkK&&(b.round||1)>=CFG.actRound&&u.hp>0&&!(u.imm>0))};
+const freeOK=u=>{const b=B;return!!(b&&b.round!=null&&isGk(u)&&u.mv[4]&&u.mv[4].fa=="gkact"&&!u.gkOn&&!u.gkK&&!u.gkSsj&&(b.round||1)>=CFG.actRound&&u.hp>0&&!(u.imm>0))};
 function label(u){const m=u.mv&&u.mv[4];if(m&&m.fa=="gkact")m.sm=u.gkOn?"actif":u.gkK?"Kaioken":(B&&(B.round||1)<CFG.actRound)?"tour "+CFG.actRound:"prêt"}
 
 const _av=av;
 av=function(u){
- if(!isGk(u))return _av.apply(this,arguments);
+ if(!isGk(u)||u.gkSsj)return _av.apply(this,arguments);
  ultForm(u);label(u);
  const need=u.need;let a;u.need=need*CFG.miniMin;
  try{a=_av.apply(this,arguments)}finally{u.need=need}
@@ -158,34 +174,64 @@ function trapChance(d){
   if(g.gkTr>=CFG.trapMax)launch(g)}}
 
 const _hit=hit;
+function taken(d){/* une attaque encaissée (comptée une seule fois par action ennemie) */
+ const b=B;if(!isGk(d)||!d.gkSsj||d.gkTK===b.gkAid)return;d.gkTK=b.gkAid;
+ if(d.gkRg>0){perm(d,"atk",1+CFG.rageAtk);d.fx="Attaque +"+Math.round(CFG.rageAtk*100)+" %";lg(`${d.n} encaisse l’attaque : son attaque +${Math.round(CFG.rageAtk*100)} %`)}
+ d.gkHN=(d.gkHN||0)+1;
+ if(d.gkHN%CFG.ultEvery==0){d.ch=Math.min(d.need,d.ch+Math.round(d.need*CFG.ultGain));lg(`${d.n} a encaissé ${CFG.ultEvery} attaques : jauge d’ultime +${Math.round(CFG.ultGain*100)} %`)}}
 hit=function(a,d,mv){
- if(isGk(a)&&mv&&mv.gkb&&!mv.gkb2)a.gkLT=d;
- const r=_hit.apply(this,arguments);
- try{if(B&&r>0&&a&&d&&a.side!==d.side&&mv&&mv.pw>0&&!mv.gkT)trapChance(d)}catch(e){console.error("[goku] piège",e)}
+ const foe=B&&a&&d&&a.side!==d.side&&mv&&mv.pw>0;
+ if(foe&&isGk(d)&&d.gkSsj&&d.hp>0){
+  /* contre : une ultime à dégâts spéciaux visant Goku est annulée */
+  if(!mv.gkC&&((!d.gkCtr&&mv.k==2&&mv.t=="s")||d.gkCtrA===B.gkAid)){
+   if(!d.gkCtr){d.gkCtr=1;d.gkCtrA=B.gkAid;const dd=d,aa=a;lg(`${d.n} annule l’attaque ultime de ${a.n} et prépare sa riposte !`);Q({fn:()=>counterScene(dd,aa)})}
+   hit.ab=0;hit.crit=0;hit.dg=0;d.fx="Annulé";(B.gkBlk=B.gkBlk||new Set()).add(d);return 0}
+  if(d.gkRg>0)mv={...mv,pw:mv.pw*(1-CFG.rageRed)}}
+ const r=_hit.call(this,a,d,mv);
+ try{
+  if(B&&r>0&&foe&&!mv.gkT){trapChance(d);if(isGk(d)&&d.gkSsj)taken(d)}
+  /* chance de coup critique : +2 % à chaque critique (max +10 %) */
+  if(B&&a&&isGk(a)&&a.gkSsj&&hit.crit&&mv&&mv.pw>0&&(a.gkCB||0)<CFG.critMax-1e-9){a.gkCB=Math.min(CFG.critMax,(a.gkCB||0)+CFG.critStep);a.wc=CFG.ssjCrit+a.gkCB}
+  if(isGk(a)&&mv&&mv.gkb&&!mv.gkb2)a.gkLT=d;
+  if(isGk(a)&&mv&&(mv.gks1||mv.gks3))a.gkLT=d;
+ }catch(e){console.error("[goku] hit",e)}
  return r};
+
+function second(u,mm,what){
+ const b=B,d=u.gkLT;
+ if(!b||b.over||!d||d.hp<=0||d.side===u.side)return;
+ const n=hit(u,d,{...mm});
+ lg(`${u.e} ${u.n} enchaîne : ${what} sur ${d.e} ${d.n} (−${n}${hit.crit?" · critique":""}${hit.dg?" · esquive":""})`);
+ if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
+ if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p")(B.tw?twWin:frWin)()}}
+function rage(u,mv){
+ u.cd=mv.cd;try{kzQ(u,1,null)}catch(e){}
+ u.tnt=CFG.rageTurns;u.gkRg=CFG.rageTurns;u.fx="Colère";u.vs=mv.vfx;B.la={u,mv};
+ lg(`${u.e} ${u.n} → ${mv.nm} : toutes les attaques ennemies sont attirées sur lui, dégâts subis −${Math.round(CFG.rageRed*100)} %, +${Math.round(CFG.rageAtk*100)} % d’attaque par attaque encaissée`)}
 
 const _da=doAct;
 doAct=function(u,k,t){
  const b=B;if(b)b.gkAid=(b.gkAid||0)+1;
- if(isGk(u)&&k==2)ultForm(u);
+ if(isGk(u)&&k==2&&!u.gkSsj)ultForm(u);
  const mv=u&&u.mv&&u.mv[k];
+ if(isGk(u)&&u.gkSsj&&mv&&mv.gkrg){B.la=null;rage(u,mv);return}
+ if(isGk(u))u.gkLT=null;
  const r=_da.apply(this,arguments);
  try{
+  if(b&&b.gkBlk){for(const d of b.gkBlk)d.va="";b.gkBlk=null}
   if(isGk(u)&&mv){
-   if(mv.gkb&&b&&!b.over&&u.gkLT&&u.gkLT.hp>0&&u.gkLT.side!==u.side){
-    const d=u.gkLT,n=hit(u,d,{...KB2});
-    lg(`${u.e} ${u.n} enchaîne un coup de pied sur ${d.e} ${d.n} (−${n}${hit.crit?" · critique":""}${hit.dg?" · esquive":""})`);
-    if(!B.E.some(x=>x.hp>0))B.over="p";else if(!B.P.some(x=>x.hp>0))B.over="e";
-    if(B.over){sfx(B.over=="p"?"win":"lose");if(B.over=="p")(B.tw?twWin:frWin)()}}
+   if(mv.gkb&&b&&!b.over)second(u,KB2,"un coup de pied");
+   if(mv.gks1&&b&&!b.over)second(u,SB2,"un deuxième coup");
+   if(mv.gks3&&b&&!b.over)second(u,SU2,"le Kamehameha");
    if(mv.gkc&&!u.gkK&&u.hp>0&&Math.random()<CFG.kaioChance)kaio(u);
    if(mv.gku&&k==2){permAll(u,CFG.ultDebuff);u.fx="Stats −10 %";lg(`${u.n} s’épuise après ${mv.nm} : toutes ses stats −${Math.round((1-CFG.ultDebuff)*100)} %`)}}
  }catch(e){console.error("[goku] doAct",e)}
  return r};
 
 /* ---------- Super Saiyan : un allié meurt ---------- */
-function ssjVideo(){return new Promise(res=>{
+function ssjVideo(src){return new Promise(res=>{
  const root=document.createElement("div");root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
- const vd=document.createElement("video");vd.src=VIDEO;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
+ const vd=document.createElement("video");vd.src=src||VIDEO;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
  vd.style.cssText="width:100%;height:100%;object-fit:contain;background:#000;display:block";root.appendChild(vd);document.body.appendChild(root);
  let done=0,tm=0,pr=null,fsT=0;
  const finish=()=>{if(done)return;done=1;clearTimeout(tm);clearTimeout(fsT);try{vd.pause()}catch(e){}
@@ -213,12 +259,22 @@ async function extraTurn(u){const b=B;if(!b||b.over||!u||u.hp<=0||u.imm>0)return
   else lg(u.n+" ne peut pas agir.")}
  catch(e){console.error("[goku] action supplémentaire",e)}
  finally{if(B===b){b.cur=prev.cur;b.info=prev.info;b.mv=null;rb()}}}
+function applySsj(g){
+ if(g.gkK)unkaio(g);
+ g.gkSsj=1;permAll(g,CFG.ssjMult);g.artO=ART_S;g.fx="Super Saiyan";
+ g.gkOn=0;g.gkTr=0;delete g.mv[4];
+ g.mv[0]={...SB};g.mv[1]={...SA};g.mv[2]={...SU};
+ g.ps=["pgk4","pgs1","pgs2","pgs3"];g.wc=(g.wc||0)+CFG.ssjCrit;g.gkCB=0;g.gkHN=0;g.gkCtr=0;g.gkRg=0}
 async function ssjScene(g){const b=B;if(!b||b.over||g.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>ssjVideo());if(B!==b||b.over||g.hp<=0)return;
- g.gkSsj=1;permAll(g,CFG.ssjMult);g.artO=ART_S;b.gkOst=1;g.fx="Super Saiyan";
+ applySsj(g);b.gkOst=1;
  lg(`⭐ ${g.n} se transforme en Super Saiyan (toutes ses stats +${Math.round((CFG.ssjMult-1)*100)} %) : il récupère la prochaine action`);
  rb();await ssjFx(g);if(B!==b||b.over)return;
  await extraTurn(g)}
+async function counterScene(g,a){const b=B;if(!b||b.over||g.hp<=0)return;
+ await (window.SGHUSH||(f=>f()))(()=>ssjVideo(VIDEO2));if(B!==b||b.over||g.hp<=0)return;
+ const t=a&&a.hp>0&&a.side!==g.side?a:rnd(live(FO(g)));if(!t)return;
+ Q({u:g,k:3,t,txt:`${g.e} ${g.n} riposte : ${CTRM.nm} sur ${t.n} !`,mvx:{...CTRM}})}
 function allyDied(d){
  const b=B;if(!b||b.over||!d||d.isCl||d.rmv)return;
  for(const g of AL(d)){if(!isGk(g)||g===d||g.gkSsj||g.gkSq||g.hp<=0)continue;
@@ -231,7 +287,7 @@ ko=function(u){const was=u&&u.dead,r=_ko.apply(this,arguments);
 const _kzTick=kzTick;
 kzTick=function(){const b=B;_kzTick.apply(this,arguments);if(!b||B!==b)return;
  for(const g of[...b.P,...b.E]){if(!isGk(g)||g.hp<=0)continue;
-  try{if(g.gkOn)absorb(g);
+  try{if(g.gkRg>0)g.gkRg--;if(g.gkOn)absorb(g);
    if(g.gkK){g.gkKT--;if(g.gkKT<=0){unkaio(g);launch(g)}}}catch(e){console.error("[goku] fin de tour",e)}}};
 
 /* action libre : bouton « Énergie de la nature » */
@@ -253,6 +309,7 @@ const R=(a,b)=>a+Math.random()*(b-a),cl=x=>Math.max(0,Math.min(1,x)),easeO=x=>1-
 const tn=(...a)=>{try{tone(...a)}catch(e){}},nz=(...a)=>{try{noise(...a)}catch(e){}};
 const at=(x,y,s,r)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s}) rotate(${r||0}deg)`;
 const tgOf=(u,v)=>FO(u).filter(z=>z.va==v).map(z=>({z,e:uEl(z)})).filter(o=>o.e);
+const YEL={core:"#fffbe6",mid:"#ffe680",edge:"#ffb800",glow:"#ffc933",dim:"radial-gradient(circle at 50% 55%,#3a2a0022,#1a1000b8 88%)",rgb:"255,200,60"};
 const BLUE={core:"#ffffff",mid:"#a8e0ff",edge:"#2f8bff",glow:"#3aa0ff",dim:"radial-gradient(circle at 50% 55%,#0a1a3a22,#02061ab8 88%)",rgb:"110,190,255"};
 const RED={core:"#fff3ee",mid:"#ff9a9a",edge:"#ff2a2a",glow:"#ff3b3b",dim:"radial-gradient(circle at 50% 55%,#3a0a0a22,#1a0202b8 88%)",rgb:"255,90,80"};
 function fx(x,y,style,frames,opt){const e=document.createElement("div");e.className="gkfx";e.style.cssText=`left:${x}px;top:${y}px;${style}`;document.body.appendChild(e);
@@ -285,15 +342,15 @@ NV.gkPunch=async(u,v)=>{const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
  try{await m.finished}catch(e){}a.style.zIndex=prev};
 
 /* Kamehameha (bleu) et Kaioken Kamehameha (rouge) */
-async function kame(u,v,C,kaio){const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
- const s=SC(),A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1,ang=Math.atan2(dy,dx)*180/Math.PI;
- const S0={x:A.x-sg*A.w*.45,y:A.y+A.h*.12},F={x:A.x+ux*A.h*.38,y:A.y+uy*A.h*.38-6*s},L=d+Math.hypot(innerWidth,innerHeight),CH=1500,DUR=3300;
+async function kame(u,v,C,kaio,o){o=o||{};const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
+ const s=SC(),A=ctr(a),P=o.P||ctr(T.e),W=o.big||1,dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1,ang=Math.atan2(dy,dx)*180/Math.PI;
+ const S0={x:A.x-sg*A.w*.45,y:A.y+A.h*.12},F={x:A.x+ux*A.h*.38,y:A.y+uy*A.h*.38-6*s},L=d+Math.hypot(innerWidth,innerHeight),CH=o.CH||1500,DUR=CH+1800;
  dim(DUR+200,C.dim);
  a.animate([{transform:"none"},{transform:`translate(${-ux*9}px,${-uy*9}px) scale(.97)`,offset:.3},{transform:`translate(${-ux*9}px,${-uy*9}px) scale(.97)`,offset:.44},{transform:`translate(${ux*20}px,${uy*20}px) scale(1.07)`,offset:.5},{transform:`translate(${ux*20}px,${uy*20}px) scale(1.07)`,offset:.82},{transform:"none"}],{duration:DUR,easing:"ease-in-out"});
  if(kaio){glow(A,340*s,C.glow,CH,0,.8);glow(A,300*s,C.edge,1200,CH-300,.7)}
  /* sphère entre les paumes, qui grossit, arcs électriques */
- orb(S0,90*s,C,[{transform:at(0,0,.08),opacity:.2},{transform:at(0,0,.55),opacity:1,offset:.7},{transform:at(0,0,1),opacity:1}],{duration:CH,easing:"ease-in"});
- glow(S0,230*s,C.glow,CH+200,0,.7);
+ orb(S0,90*s*W,C,[{transform:at(0,0,.08),opacity:.2},{transform:at(0,0,.55),opacity:1,offset:.7},{transform:at(0,0,1),opacity:1}],{duration:CH,easing:"ease-in"});
+ glow(S0,230*s*W,C.glow,CH+200,0,.7);
  tn(160,0,CH/1000,"sawtooth",.05,900);
  const arcs=setInterval(()=>{for(let i=0;i<3;i++){const an=R(0,360),len=R(45,100)*s;
   bar(S0,an,len,2.5,`linear-gradient(90deg,#fff,${C.mid})`,`0 0 8px ${C.glow}`,[{transform:`rotate(${an}deg) scaleX(.3)`,opacity:1},{transform:`rotate(${an+R(-25,25)}deg) scaleX(1)`,opacity:0}],{duration:200})}},90);
@@ -301,18 +358,18 @@ async function kame(u,v,C,kaio){const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
  /* tir : l'immense rayon traverse l'écran */
  nz(0,.5,.5);tn(80,0,1,"sawtooth",.12,220);flash(260,C.mid,.55);glow(F,300*s,C.glow,700,0,.9);
  const mk=(w,bg,sh,dur,delay)=>bar(F,ang,L,w,bg,sh,[{transform:`rotate(${ang}deg) scale(0,1)`,opacity:1},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.13},{transform:`rotate(${ang}deg) scale(1,1.1)`,opacity:1,offset:.4},{transform:`rotate(${ang}deg) scale(1,.92)`,opacity:1,offset:.65},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.8},{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0}],{duration:dur,delay:delay||0});
- mk(150*s,`linear-gradient(transparent,${C.edge}55 30%,${C.edge}88 50%,${C.edge}55 70%,transparent)`,`0 0 40px ${C.glow}`,1300);
- mk(86*s,`linear-gradient(transparent,${C.mid} 25%,#fff 50%,${C.mid} 75%,transparent)`,`0 0 30px ${C.glow}`,1250);
- mk(34*s,"#fff",`0 0 20px #fff,0 0 40px ${C.mid}`,1200);
+ mk(150*s*W,`linear-gradient(transparent,${C.edge}55 30%,${C.edge}88 50%,${C.edge}55 70%,transparent)`,`0 0 40px ${C.glow}`,1300);
+ mk(86*s*W,`linear-gradient(transparent,${C.mid} 25%,#fff 50%,${C.mid} 75%,transparent)`,`0 0 30px ${C.glow}`,1250);
+ mk(34*s*W,"#fff",`0 0 20px #fff,0 0 40px ${C.mid}`,1200);
  fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${P.x}px ${P.y}px,${C.mid}88,transparent 70%)`,[{opacity:0},{opacity:1,offset:.15},{opacity:.8,offset:.7},{opacity:0}],{duration:1300});
  const tHit=Math.max(120,d/innerHeight*160);
  await wait(tHit);
  /* impact : énorme explosion + onde de choc circulaire */
- flash(320,"#fff",.85);glow(P,560*s,C.glow,1000);glow(P,340*s,"#fff",760);
- ring(P,"#fff",200*s,850,0,7,5.2);ring(P,C.edge,170*s,950,140,6,6.4);ring(P,C.mid,140*s,1000,300,4,7.6);
+ flash(320,"#fff",.85);glow(P,560*s*Math.sqrt(W),C.glow,1000);glow(P,340*s*Math.sqrt(W),"#fff",760);
+ ring(P,"#fff",200*s*W,850,0,7,5.2);ring(P,C.edge,170*s,950,140,6,6.4);ring(P,C.mid,140*s,1000,300,4,7.6);
  for(let i=0;i<(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?14:34);i++){const an=R(0,6.283),r=R(90,320)*s,sz=R(5,12);
   fx(P.x,P.y,`width:${sz}px;height:${sz}px;border-radius:50%;background:${i%2?"#fff":C.mid};box-shadow:0 0 12px ${C.glow}`,[{transform:at(0,0,1),opacity:1},{transform:at(Math.cos(an)*r,Math.sin(an)*r,.3),opacity:0}],{duration:R(700,1400)})}
- nz(0,.6,.55);tn(55,0,.9,"sine",.4,22);quake(10*s,600);shk(T.z,20,600);
+ nz(0,.6,.55);tn(55,0,.9,"sine",.4,22);quake(10*s*Math.sqrt(W),600+300*(W>1));if(!o.hold)shk(T.z,20,600);
  T.e.animate([{filter:`brightness(3.2) saturate(.5)`},{filter:"none"}],{duration:900});
  await wait(DUR-CH-tHit)}
 NV.gkKame=(u,v)=>kame(u,v,BLUE,false);
@@ -348,6 +405,76 @@ NV.gkKaioB=async(u,v)=>{const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
   {transform:`translate(${Bk.x-ux*40}px,${Bk.y-uy*40}px) rotate(${sg*-14}deg) scale(1.1)`,opacity:1,offset:.76},
   {transform:"none",opacity:1,offset:1}],{duration:2400,easing:"ease-in-out"});
  try{await m.finished}catch(e){}a.style.zIndex=prev};
+
+/* ---------- Super Saiyan ---------- */
+/* aura dorée qui jaillit (l'aura animée, passée du rouge au jaune) */
+function aura(A,s,dur){
+ const e=fx(A.x,A.y+A.h*.12,`width:${A.w*1.9}px;height:${A.h*1.7}px;background:url(assets/images/goku-aura.webp) 0 0/400% 100% no-repeat;mix-blend-mode:screen;filter:hue-rotate(52deg) saturate(1.5) brightness(1.25) drop-shadow(0 0 16px #ffc933)`,
+  [{transform:at(0,0,.4),opacity:0},{transform:at(0,0,1.05),opacity:1,offset:.2},{transform:at(0,0,1.15),opacity:.95,offset:.75},{transform:at(0,0,1.4),opacity:0}],{duration:dur});
+ e.animate([{backgroundPosition:"0 0"},{backgroundPosition:"33.333% 0"},{backgroundPosition:"66.666% 0"},{backgroundPosition:"100% 0"}],{duration:240,iterations:Math.ceil(dur/240),easing:"steps(1,end)"});return e}
+
+/* Combo : l'ennemi valse, Goku le rejoint et le frappe à nouveau */
+NV.gkSsjB=async(u,v)=>{const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
+ const s=SC(),C=YEL,A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1;
+ const HX=dx*.78,HY=dy*.78,FL=Math.max(150*s,Math.min(240*s,d*.5)),FX=ux*FL,FY=uy*FL,G2={x:dx+FX-ux*T.e.getBoundingClientRect().height*.5,y:dy+FY-uy*T.e.getBoundingClientRect().height*.5},prev=a.style.zIndex;a.style.zIndex=10;
+ dim(3400,C.dim);aura(A,s,1100);glow(A,360*s,C.glow,1100,0,.9);ring(A,C.mid,150*s,800,0,5,3.6);tn(90,0,.9,"sawtooth",.1,360);
+ a.animate([{filter:"none"},{filter:"brightness(1.6) drop-shadow(0 0 26px #ffc933)",offset:.3},{filter:"brightness(1.3) drop-shadow(0 0 20px #ffc933)",offset:.85},{filter:"none"}],{duration:1000});
+ await wait(900);
+ ghost(a,"#ffd23a");tn(500,0,.2,"sine",.06,200);
+ const m=a.animate([{transform:"none",offset:0},{transform:`translate(${-ux*14}px,${-uy*14}px) scale(.96)`,offset:.05},{transform:`translate(${HX}px,${HY}px) scale(1.12)`,offset:.16},{transform:`translate(${HX}px,${HY}px) scale(1.12)`,offset:.32},
+  {transform:`translate(${G2.x}px,${G2.y}px) scale(1.12) rotate(${sg*-8}deg)`,offset:.4},{transform:`translate(${G2.x}px,${G2.y}px) scale(1.12) rotate(${sg*-8}deg)`,offset:.55},{transform:"none",offset:1}],{duration:2300,easing:"ease-in-out"});
+ setTimeout(()=>{nz(0,.14,.45);tn(150,0,.2,"square",.16,45);flash(140,"#fff",.45);hit0(P,s,C);shk(T.z,16,360);
+  T.e.animate([{transform:"none",filter:"brightness(2.6)",offset:0},{transform:`translate(${FX}px,${FY}px) rotate(${sg*26}deg) scale(.9)`,filter:"none",offset:.25},{transform:`translate(${FX}px,${FY}px) rotate(${sg*26}deg) scale(.9)`,offset:.36},
+   {transform:`translate(${FX*1.12}px,${FY*1.12}px) rotate(${sg*34}deg) scale(.88)`,offset:.42},{transform:`translate(${FX*1.12}px,${FY*1.12}px) rotate(${sg*34}deg) scale(.88)`,offset:.62},{transform:"none",offset:1}],{duration:1550,easing:"ease-out"})},370);
+ setTimeout(()=>ghost(a,"#ffd23a"),560);
+ setTimeout(()=>{const Q2={x:P.x+FX,y:P.y+FY};nz(0,.2,.55);tn(130,0,.25,"square",.2,40);flash(200,"#fff",.6);glow(Q2,420*s,C.glow,720);glow(Q2,240*s,"#fff",560);ring(Q2,"#fff",170*s,700,0,6,4.2);ring(Q2,C.edge,140*s,800,120,5,5);sparks(Q2,22,170*s,700,["#fff",C.mid,C.edge]);quake(8*s,420);
+  T.e.animate([{filter:"brightness(3) saturate(.4)"},{filter:"none"}],{duration:620})},930);
+ try{await m.finished}catch(e){}a.style.zIndex=prev};
+
+/* Maintenant je suis vraiment en colère */
+NV.gkRage=async(u,v)=>{const a=uEl(u);if(!a)return;const s=SC(),C=YEL,A=ctr(a);
+ dim(2400,"radial-gradient(circle at 50% 55%,#40100022,#240500c0 88%)");
+ tn(60,0,1.4,"sawtooth",.12,180);nz(0,.9,.4);
+ aura(A,s,1800);glow(A,520*s,"#ff9a1a",1500,0,.9);
+ for(let i=0;i<4;i++)ring(A,i%2?"#fff":C.edge,160*s,1000,i*260,6,5.5);
+ const el=setInterval(()=>{for(let i=0;i<4;i++){const an=R(0,360),len=R(80,200)*s,r=an*Math.PI/180;
+  bar({x:A.x+Math.cos(r)*60*s,y:A.y+Math.sin(r)*60*s},an,len,3,`linear-gradient(90deg,#fff,${C.mid})`,`0 0 10px ${C.glow}`,[{transform:`rotate(${an}deg) scaleX(.2)`,opacity:1},{transform:`rotate(${an+R(-20,20)}deg) scaleX(1)`,opacity:0}],{duration:240})}},110);
+ for(const z of FO(u)){const e=uEl(z);if(!e||z.hp<=0)continue;const Z=ctr(e),ddx=A.x-Z.x,ddy=A.y-Z.y,L=Math.hypot(ddx,ddy),an=Math.atan2(ddy,ddx)*180/Math.PI;
+  bar(Z,an,L,5*s,`linear-gradient(90deg,transparent,${C.mid},${C.edge})`,`0 0 14px ${C.glow}`,[{transform:`rotate(${an}deg) scaleX(0)`,opacity:.9},{transform:`rotate(${an}deg) scaleX(1)`,opacity:.9,offset:.6},{transform:`rotate(${an}deg) scaleX(1)`,opacity:0}],{duration:1100,delay:600})}
+ a.animate([{transform:"none",filter:"none"},{transform:"scale(1.1)",filter:"brightness(1.7) drop-shadow(0 0 28px #ffb000)",offset:.3},{transform:"scale(1.06)",filter:"brightness(1.4) drop-shadow(0 0 22px #ffb000)",offset:.8},{transform:"none",filter:"none"}],{duration:2000});
+ quake(9*s,1200);await wait(2000);clearInterval(el)};
+
+/* Kamehameha (ultime Super Saiyan) : il attrape l'ennemi, le fait tournoyer, le jette puis le Kamehameha */
+NV.gkSsjU=async(u,v)=>{const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
+ const s=SC(),C=YEL,A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,te=T.e;
+ const G={x:dx*.72,y:dy*.72},Mc={x:(A.x+G.x+P.x)/2,y:(A.y+G.y+P.y)/2},r0=Math.max(48*s,Math.min(110*s,d*.14)),th0=Math.atan2(A.y+G.y-Mc.y,A.x+G.x-Mc.x);
+ const FL=Math.max(170*s,Math.min(260*s,d*.5)),TF={x:P.x+ux*FL,y:P.y+uy*FL};
+ const pa=a.style.zIndex,pt=te.style.zIndex,ta=a.style.transition,tt=te.style.transition;
+ a.style.zIndex=10;te.style.zIndex=9;a.style.transition=te.style.transition="none";
+ dim(8200,C.dim);aura(A,s,900);tn(90,0,.9,"sawtooth",.1,360);
+ const set=(e,x0,y0,x,y,rot,sc)=>{e.style.transform=`translate(${x-x0}px,${y-y0}px) rotate(${rot}rad) scale(${sc||1})`};
+ const T0=performance.now(),D1=420,D2=1700,D3=380;let did=0,ghosted=0;
+ await new Promise(res=>{const f=now=>{const t=now-T0;
+  if(t<D1){const e=easeO(t/D1);set(a,A.x,A.y,A.x+G.x*e,A.y+G.y*e,0,1+.1*e);if(!ghosted&&t>120){ghosted=1;ghost(a,"#ffd23a")}}
+  else if(t<D1+D2){const q=(t-D1)/D2,ang=th0+30*q*q,rr=r0*(1+.6*q);
+   if(!did){did=1;nz(0,.2,.5);tn(120,0,.2,"square",.16,50);ring(Mc,"#fff",120*s,500,0,5,3);glow(Mc,260*s,C.glow,600)}
+   set(a,A.x,A.y,Mc.x+Math.cos(ang)*rr,Mc.y+Math.sin(ang)*rr,ang+1.5,1.12);set(te,P.x,P.y,Mc.x-Math.cos(ang)*rr,Mc.y-Math.sin(ang)*rr,ang+Math.PI*.5,.95);
+   if(Math.random()<.35)glow({x:Mc.x+Math.cos(ang)*rr,y:Mc.y+Math.sin(ang)*rr},70*s,C.glow,260,0,.6)}
+  else if(t<D1+D2+D3){const q=easeO((t-D1-D2)/D3),ang=th0+30+q*2;
+   const gx=Mc.x+Math.cos(th0+30)*r0*1.6,gy=Mc.y+Math.sin(th0+30)*r0*1.6,tx0=Mc.x-Math.cos(th0+30)*r0*1.6,ty0=Mc.y-Math.sin(th0+30)*r0*1.6;
+   set(a,A.x,A.y,gx+(A.x-gx)*q,gy+(A.y-gy)*q,(th0+31.5)*(1-q),1.12-.12*q);set(te,P.x,P.y,tx0+(TF.x-tx0)*q,ty0+(TF.y-ty0)*q,ang+Math.PI*.5+q*2,.95-.05*q)}
+  else{res();return}
+  requestAnimationFrame(f)};requestAnimationFrame(f)});
+ /* lancé : il se place et tire */
+ a.style.transform="";set(te,P.x,P.y,TF.x,TF.y,.35,.9);
+ flash(200,"#fff",.4);nz(0,.3,.4);sparks(TF,12,120*s,500,["#fff",C.mid,C.edge]);
+ await kame(u,v,C,false,{CH:950,big:1.7,P:{x:TF.x,y:TF.y},hold:1});
+ a.style.transform="";a.style.zIndex=pa;a.style.transition=ta;
+ const back=te.animate([{transform:`translate(${TF.x-P.x}px,${TF.y-P.y}px) rotate(.35rad) scale(.9)`},{transform:"none"}],{duration:420,easing:"ease-out"});
+ try{await back.finished}catch(e){}te.style.transform="";te.style.zIndex=pt;te.style.transition=tt};
+
+/* Contre : énorme rayon jaune, chargé très vite */
+NV.gkCtr=(u,v)=>kame(u,v,YEL,false,{CH:520,big:2.7});
 
 /* Mini Genkidama / Genkidama : canvas plein écran */
 function stage(dur,draw){
@@ -475,6 +602,6 @@ async function activateFx(g){const a=uEl(g);if(!a)return;const s=SC(),A=ctr(a);
 /* aperçu des formes dans la fiche (js/ui/form-view.js) */
 (window.FORMVIEW=window.FORMVIEW||{})[NAME]=[
  {n:"Kaioken",apply:P=>{try{kaio(P)}catch(e){}}},
- {n:"Super Saiyan",apply:P=>{try{unkaio(P)}catch(e){}P.gkSsj=1;permAll(P,CFG.ssjMult);P.artO=ART_S}}];
-window.GOKU={kaio,unkaio,activate,absorb,launch,CFG};
+ {n:"Super Saiyan",apply:P=>{try{applySsj(P)}catch(e){}}}];
+window.GOKU={kaio,unkaio,activate,absorb,launch,applySsj,CTRM,CFG};
 })();
