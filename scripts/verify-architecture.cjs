@@ -36,6 +36,18 @@ if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
   fail("loader-manifest.js doit être chargé avant accounts.js dans index.html.");
 } else pass("Ordre de démarrage HTML valide.");
 
+const gameIndex = manifest.game.indexOf("js/core/game.js");
+const towersIndex = manifest.game.indexOf("js/modes/towers.js");
+if (gameIndex < 0 || towersIndex !== gameIndex + 1) {
+  fail("Le module towers.js doit être chargé immédiatement après game.js.");
+} else pass("Ordre du module Tours valide.");
+
+const gameSource = read("js/core/game.js");
+const towersSource = read("js/modes/towers.js");
+if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
+  fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
+} else pass("Le module Tours est bien séparé du moteur principal.");
+
 const accountLoader = read("js/accounts/accounts.js");
 const postLoginLoader = read("js/accounts/accounts-ui.js");
 const skinLoader = read("js/ui/skins.js");
