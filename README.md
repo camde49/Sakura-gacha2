@@ -10,7 +10,7 @@ js/loader-manifest.js  Source unique des listes de scripts (ordre historique con
 css/                  Toutes les feuilles de style (style.css = base, une feuille par grande fonctionnalité)
 assets/               Images, icônes, audio, musiques, vidéos (+ fichiers audio encodés en .js)
 js/
-  core/               Moteur et règles : game.js (combat, gacha), balance.js (équilibrage, passe après game.js),
+  core/               Moteur et règles : game-foundation.js (socle historique : raretés, données, kits et helpers), game.js (état, sauvegarde, gacha et interface), balance.js (équilibrage, passe après game.js),
                       descriptions.js (textes des capacités), rules.js, levels.js, stars.js, ultcharge.js, version.js
   accounts/           Comptes et profil : accounts.js (connexion + CHARGEUR PRINCIPAL), accounts-ui.js, profile.js
   characters/         Kits et effets visuels des personnages : frieren*, solo*, serie-fx, aqua-fx
@@ -35,10 +35,17 @@ L'**ordre de chargement compte** (certains fichiers redéfinissent des fonctions
 
 | Sujet | Fichier |
 | --- | --- |
-| Calcul des dégâts, `hit`, `doAct`, `ko` | `js/core/game.js` |
+| Socle historique, catalogues et helpers de combat | `js/core/game-foundation.js` |
+| État du jeu, sauvegarde, gacha et interface principale | `js/core/game.js` |
+| Calculs étendus des dégâts, `hit`, `doAct`, `ko` | `js/core/game.js` et `js/core/balance.js` |
 | Valeurs d'équilibrage, passifs modifiés (Darkness, Megumin…) | `js/core/balance.js` |
 | Textes des capacités | `js/core/descriptions.js` |
 | Charge d'ultime des attaques de soutien | `js/core/ultcharge.js` |
 | Frieren et ses effets | `js/characters/frieren.js`, `frieren-fx.js` |
 | Sung Jin Woo, Cha Hae-In, ombres | `js/characters/solo.js`, `solo-fx.js` |
 | Booster Permanent (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Sakura PTS, Ino, Tenten…) | `js/items/permanent-kits.js` (kits, passifs, mécaniques), `permanent-fx.js` (animations) |
+
+## Vérifications automatiques
+
+- `npm test` vérifie les chemins et doublons du manifeste, l'ordre de démarrage et la syntaxe de tous les fichiers JavaScript.
+- GitHub Actions exécute ces vérifications sur les pushes de `main` et de la branche de refactorisation, ainsi que sur les pull requests vers `main`.
