@@ -212,3 +212,13 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 - Tester les animations de ses attaques normales, avancées, spéciales et ultime : Double Slash, Twin Slash, Double Smash, Twin Smash, Tanglecleaver, Tanglecleaver Storm, Blazing Storm et Reload.
 - Vérifier les effets de lame, impacts, fissures, fumée, secousses et sons sur petit écran et ordinateur.
 - Vérifier les phases du boss, les changements d'arme, la réserve qui remplace un allié K.O. et le retour au combat normal.
+
+
+## Correctif du pont des événements du Double Donjon
+
+- Lancer une nouvelle partie et atteindre une salle événementielle.
+- Vérifier que le titre, la description et tous les choix de l'événement s'affichent.
+- Cliquer chaque type de choix pertinent : choix direct, choix demandant une cible, option conditionnelle désactivée et portail rouge.
+- Vérifier que le résultat s'affiche puis que le bouton de progression fonctionne.
+- Revenir au portail, changer d'onglet, retourner dans le donjon et lancer une nouvelle partie.
+- Vérifier la console : aucune erreur `EV is not defined` ni erreur de rendu de l'interface du donjon.

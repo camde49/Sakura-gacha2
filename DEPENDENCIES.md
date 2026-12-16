@@ -168,3 +168,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/modes/leiheng.js` installe les mécaniques et wrappers du boss, la sélection de l'équipe/réserve et son apparition dans le combat libre. Il publie `window.LEI_CORE`.
 
 `js/modes/leiheng-fx.js` consomme `LEI_CORE`, les primitives `NV`, `nT`, `nEl`, `nA`, `sl`, les sons et les helpers visuels. Il étend `NV` et doit suivre immédiatement `leiheng.js`.
+
+
+### Correctif du pont des événements
+
+Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_CORE` et importé par `dungeon-ui.js`. L'interface l'utilise pour construire les choix d'événement ; toute nouvelle donnée partagée entre ces modules doit être ajoutée explicitement au pont et contrôlée par le test d'architecture.
