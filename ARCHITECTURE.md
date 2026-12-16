@@ -132,3 +132,8 @@ Le moteur Gacha est isolé dans `js/core/gacha-engine.js`. Les règles propres �
 ## État final de la grande réorganisation
 
 `js/core/game.js` est désormais un petit pont de compatibilité contenant uniquement `VC`, `bacl`, `hb` et `rb`. Le Gacha, le combat, l'état joueur, les mécaniques de Darkness/Wolbach et les vues/animations sont répartis dans `gacha-engine.js`, `combat-engine.js`, `player-state.js`, `characters/darkness.js`, `characters/wolbach.js` et les modules `ui/` dédiés. Les descriptions antérieures qui situent encore ces responsabilités dans `game.js` correspondent à des étapes intermédiaires de la refactorisation. L'ordre séquentiel du manifeste est contractuel et vérifié par CI.
+
+
+## Séparation de Freezer
+
+Le module Freezer est désormais scindé en deux responsabilités : `freezer.js` porte les mécaniques et `freezer-fx.js` porte les animations. Un pont `FREEZER_FX` relie les appels visuels au moteur sans exposer les helpers internes. L'ordre des deux scripts est contrôlé par les tests d'architecture. Cache version : 22.
