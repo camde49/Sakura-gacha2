@@ -3,39 +3,39 @@
    À charger APRÈS js/items/permanent-kits.js (voir FILES dans js/accounts/accounts.js).
 
    1re FORME
-     Base      « Death beam » : 100 % de l'Att. spé, perfore 70 % de la défense
-     Avancée   « Uppercut et lancer de queue » : 130 % de l'Attaque puis 20 % de l'Attaque + immobilise 1 tour (recharge : 2 tours)
-     Ultime    « Supernova » : 400 % de l'Att. spé sur 3 ennemis
+     Base      « Death beam » : 75 % de l'Att. spé, perfore 70 % de la défense
+     Avancée   « Uppercut et lancer de queue » : 100 % de l'Attaque puis 15 % de l'Attaque + immobilise 1 tour (recharge : 2 tours)
+     Ultime    « Supernova » : 300 % de l'Att. spé sur 3 ennemis
      Passif    1 soldat de Freezer à chaque fin de tour (plus aucun une fois transformé) · enchaîne avec Death beam quand un allié utilise son ultime
                À la fin du tour : se transforme en 2e forme (+10 % de toutes les stats). Si Dodoria et Zarbon sont dans l'équipe,
                il ne se transforme pas tant qu'il n'est pas seul (ses soldats invoqués ne comptent pas)
    2e FORME (base inchangée)
-     Avancée   « Death fork » : 160 % de l'Attaque sur 1 ennemi + hémorragie 3 tours (comme saigner, mais chaque soin lui fait PERDRE des PV)
-     Ultime    « Death storm » : 250 % de l'Att. spé sur tous les ennemis, immobilise 2 d'entre eux
+     Avancée   « Death fork » : 120 % de l'Attaque sur 1 ennemi + hémorragie 3 tours (comme saigner, mais chaque soin lui fait PERDRE des PV)
+     Ultime    « Death storm » : 190 % de l'Att. spé sur tous les ennemis, immobilise 2 d'entre eux
      Passifs   Fin du tour suivant : 3e forme (+10 % de toutes les stats)
                Attaquer un ennemi qui a de la réduction de dégâts = coup critique garanti
                Tuer un ennemi : 10 % de réduction de dégâts pour le reste du combat (conservée à la transformation suivante)
    3e FORME (base inchangée)
-     Avancée   « Barrage et boule de ki » : 130 % de l'Attaque puis 120 % de l'Att. spé sur 1 ennemi
-     Ultime    « Pluie de Death beams » : 50 coups de 5 % de l'Att. spé (250 %) sur 1 ennemi
+     Avancée   « Barrage et boule de ki » : 100 % de l'Attaque puis 90 % de l'Att. spé sur 1 ennemi
+     Ultime    « Pluie de Death beams » : 40 coups de 5 % de l'Att. spé (200 %) sur 1 ennemi
      Passifs   Fin du tour suivant : forme finale (+10 % de toutes les stats, vidéo + illustration)
                20 % de coup critique · un ennemi sous 50 % de PV : attaque de base automatique (1 fois par tour)
                un ennemi sous 20 % de PV : attaque ultime automatique sur lui (1 fois par combat)
    FORME FINALE
-     Base      « Psycho blast » : 150 % de l'Attaque sur 1 ennemi + 1 stack de prison
-     Avancée   « Death Wave » : 180 % de l'Att. spé sur 2 ennemis, perfore 20 % + 1 stack de prison (recharge : 2 tours)
-     Ultime    « Death ball » : 420 % de l'Att. spé sur 3 ennemis
+     Base      « Psycho blast » : 110 % de l'Attaque sur 1 ennemi + 1 stack de prison
+     Avancée   « Death Wave » : 135 % de l'Att. spé sur 2 ennemis, perfore 20 % + 1 stack de prison (recharge : 2 tours)
+     Ultime    « Death ball » : 315 % de l'Att. spé sur 3 ennemis
      Passifs   Bouton « 100 % » (action libre, seulement en 1 contre 1) : vidéo + illustration, toutes les stats +20 %
                Survit une fois à un coup mortel avec 1 PV et renvoie 70 % des dégâts reçus à l'ennemi qui a le moins de PV
-               Exécute un ennemi (hors boss) sous 20 % de PV (télékinésie) puis se soigne de 30 % de ses PV
-               3 stacks de prison : « Sphère de prison » automatique sur l'ennemi le plus puissant (150 % Att. spé, immobilise 1 tour)
+               Exécute un ennemi (hors boss) sous 10 % de PV (télékinésie) puis se soigne de 30 % de ses PV
+               3 stacks de prison : « Sphère de prison » automatique sur l'ennemi le plus puissant (110 % Att. spé, immobilise 1 tour)
                Une fois en forme finale : la musique de combat change (assets/audio/freezer-final.mp3, gérée dans miku.js)
    FORME 100 % (bouton « 100 % » de la forme finale)
-     Base      « Barrage et coup de pied » : 150 % de l'Attaque sur 1 ennemi, Vitesse +10 % pendant 2 tours
-     Avancée   « Death saucer » : 145 % de l'Att. spé sur 1 ennemi ; 50 % de chances que le disque revienne (au hasard sur Freezer
-               ou sur l'ennemi) pour 50 % de l'Att. spé de Freezer (recharge : 2 tours)
+     Base      « Barrage et coup de pied » : 110 % de l'Attaque sur 1 ennemi, Vitesse +10 % pendant 2 tours
+     Avancée   « Death saucer » : 110 % de l'Att. spé sur 1 ennemi ; 50 % de chances que le disque revienne (au hasard sur Freezer
+               ou sur l'ennemi) pour 40 % de l'Att. spé de Freezer (recharge : 2 tours)
      Ultime    « Death ball » (inchangée)
-     Passif    Sous 15 % de ses PV : vidéo automatique puis rayon rose géant sur un ennemi (400 % de l'Att. spé), 1 fois par combat
+     Passif    Sous 15 % de ses PV : vidéo automatique puis rayon rose géant sur un ennemi (300 % de l'Att. spé), 1 fois par combat
    Pour équilibrer : modifie ST (stats, coût de l'ultime) et les pourcentages P(...) dans les kits ci-dessous.
    FICHIERS À AJOUTER AU JEU
      assets/images/freezer-2.jpg · -3.jpg · -4.jpg · freezer-100.jpg · supernova.webp — assets/video/freezer-transformation.mp4 · -2 · -3 · -4.mp4 — assets/audio/freezer-final.mp3 — assets/video/freezer-attaque-finale.mp4
@@ -60,29 +60,29 @@ PS.pfz4=["Troisième forme","À la fin du tour : se transforme en 3e forme (nouv
 PS.pfz5=["Dernière transformation","À la fin du tour : se transforme en forme finale (nouvelle apparence, +10 % dans toutes les stats)"];
 PS.pfz7=["Bouton « 100 % »","Action libre utilisable seulement en 1 contre 1 : libère 100 % de sa puissance (vidéo, nouvelle apparence, toutes les stats +20 %) sans perdre son tour. À partir de la forme finale, la musique de combat change"];
 PS.pfz8=["Orgueil de l’empereur","La première fois qu’il subirait des dégâts mortels : il survit avec 1 PV et inflige 70 % des dégâts reçus à l’ennemi qui a le moins de PV"];
-PS.pfz9=["Exécution télékinétique","Exécute tout ennemi (hors boss) qui passe sous 20 % de PV, puis se soigne de 30 % de ses PV"];
-PS.pfz10=["Prison psychique","Ses attaques de base et avancée donnent 1 stack de prison. À 3 stacks : lance automatiquement « Sphère de prison » sur l’ennemi le plus puissant (150 % de l’att. spé, immobilise 1 tour)"];
+PS.pfz9=["Exécution télékinétique","Exécute tout ennemi (hors boss) qui passe sous 10 % de PV, puis se soigne de 30 % de ses PV"];
+PS.pfz10=["Prison psychique","Ses attaques de base et avancée donnent 1 stack de prison. À 3 stacks : lance automatiquement « Sphère de prison » sur l’ennemi le plus puissant (110 % de l’att. spé, immobilise 1 tour)"];
 PS.pfz11=["Instinct de tueur","20 % de chances de coup critique"];
-PS.pfz12=["Dernier souffle","Sous 15 % de ses PV, déclenche automatiquement (1 fois par combat) une attaque finale : vidéo, puis un rayon rose géant sur un ennemi (400 % de l’attaque spéciale)"];
+PS.pfz12=["Dernier souffle","Sous 15 % de ses PV, déclenche automatiquement (1 fois par combat) une attaque finale : vidéo, puis un rayon rose géant sur un ennemi (300 % de l’attaque spéciale)"];
 PS.pfz6=["Instinct de tueur","20 % de chances de coup critique. Quand un ennemi passe sous 50 % de PV, utilise automatiquement son attaque de base sur lui (1 fois par tour). Quand un ennemi passe sous 20 % de PV, utilise automatiquement son attaque ultime sur lui (1 fois par combat)"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["pfz","pfz2"],mv:[
- {k:0,t:"s",nm:"Death beam",pw:P(100),pen:.7,so:1,pre:1,vfx:"fzBeam",ds:"Inflige 100 % de l’attaque spéciale et ignore 70 % de la défense spéciale de la cible"},
- {k:1,t:"p",nm:"Uppercut et lancer de queue",pw:P(130),cd:2,so:1,pre:1,vfx:"fzCombo",fzc:1,ds:"Inflige 130 % de l’attaque puis 20 % de l’attaque et immobilise la cible 1 tour"},
- {k:2,t:"s",nm:"Supernova",pw:P(400),aoe:3,so:1,pre:1,vfx:"fzSuper",ds:"Inflige 400 % de l’attaque spéciale à 3 ennemis"}]};
+ {k:0,t:"s",nm:"Death beam",pw:P(75),pen:.7,so:1,pre:1,vfx:"fzBeam",ds:"Inflige 75 % de l’attaque spéciale et ignore 70 % de la défense spéciale de la cible"},
+ {k:1,t:"p",nm:"Uppercut et lancer de queue",pw:P(100),cd:2,so:1,pre:1,vfx:"fzCombo",fzc:1,ds:"Inflige 100 % de l’attaque puis 15 % de l’attaque et immobilise la cible 1 tour"},
+ {k:2,t:"s",nm:"Supernova",pw:P(300),aoe:3,so:1,pre:1,vfx:"fzSuper",ds:"Inflige 300 % de l’attaque spéciale à 3 ennemis"}]};
 /* attaques de la 2e forme (la base « Death beam » reste la même) */
-const DF={k:1,t:"p",nm:"Death fork",pw:P(160),cd:2,so:1,pre:1,vfx:"fzFork",fzf:1,ds:"Inflige 160 % de l’attaque à 1 ennemi et lui inflige une hémorragie pendant 3 tours (comme saigner, mais chaque fois qu’il essaie de se soigner il perd des PV)"};
-const AD3={k:1,t:"p",nm:"Barrage et boule de ki",pw:P(130),cd:2,so:1,pre:1,vfx:"fzBarrage",fzb:1,ds:"Inflige 130 % de l’attaque puis 120 % de l’attaque spéciale à 1 ennemi : barrage de coups, puis grosse boule de ki rose"};
-const UL3={k:2,t:"s",nm:"Pluie de Death beams",pw:P(5),hits:50,so:1,pre:1,vfx:"fzRafale",ds:"Inflige 50 coups de 5 % de l’attaque spéciale (250 % au total) à 1 ennemi : une pluie de rayons violets concentrés"};
+const DF={k:1,t:"p",nm:"Death fork",pw:P(120),cd:2,so:1,pre:1,vfx:"fzFork",fzf:1,ds:"Inflige 120 % de l’attaque à 1 ennemi et lui inflige une hémorragie pendant 3 tours (comme saigner, mais chaque fois qu’il essaie de se soigner il perd des PV)"};
+const AD3={k:1,t:"p",nm:"Barrage et boule de ki",pw:P(100),cd:2,so:1,pre:1,vfx:"fzBarrage",fzb:1,ds:"Inflige 100 % de l’attaque puis 90 % de l’attaque spéciale à 1 ennemi : barrage de coups, puis grosse boule de ki rose"};
+const UL3={k:2,t:"s",nm:"Pluie de Death beams",pw:P(5),hits:40,so:1,pre:1,vfx:"fzRafale",ds:"Inflige 40 coups de 5 % de l’attaque spéciale (200 % au total) à 1 ennemi : une pluie de rayons violets concentrés"};
 /* attaques de la forme finale */
-const PB={k:0,t:"p",nm:"Psycho blast",pw:P(150),so:1,pre:1,vfx:"fzPsy",fzp:1,ds:"Inflige 150 % de l’attaque à 1 ennemi et donne 1 stack de prison"};
-const DW={k:1,t:"s",nm:"Death Wave",pw:P(180),aoe:2,pen:.2,cd:2,so:1,pre:1,vfx:"fzWave",fzw:1,ds:"Inflige 180 % de l’attaque spéciale à 2 ennemis, ignore 20 % de leur défense spéciale et donne 1 stack de prison"};
-const DB={k:2,t:"s",nm:"Death ball",pw:P(420),aoe:3,so:1,pre:1,vfx:"fzBall",ds:"Inflige 420 % de l’attaque spéciale à 3 ennemis"};
-const PR={k:3,t:"s",nm:"Sphère de prison",pw:P(150),imm:1,so:1,pre:1,vfx:"fzPrison",fzpr:1,ds:"Inflige 150 % de l’attaque spéciale à l’ennemi le plus puissant et l’immobilise 1 tour"};
+const PB={k:0,t:"p",nm:"Psycho blast",pw:P(110),so:1,pre:1,vfx:"fzPsy",fzp:1,ds:"Inflige 110 % de l’attaque à 1 ennemi et donne 1 stack de prison"};
+const DW={k:1,t:"s",nm:"Death Wave",pw:P(135),aoe:2,pen:.2,cd:2,so:1,pre:1,vfx:"fzWave",fzw:1,ds:"Inflige 135 % de l’attaque spéciale à 2 ennemis, ignore 20 % de leur défense spéciale et donne 1 stack de prison"};
+const DB={k:2,t:"s",nm:"Death ball",pw:P(315),aoe:3,so:1,pre:1,vfx:"fzBall",ds:"Inflige 315 % de l’attaque spéciale à 3 ennemis"};
+const PR={k:3,t:"s",nm:"Sphère de prison",pw:P(110),imm:1,so:1,pre:1,vfx:"fzPrison",fzpr:1,ds:"Inflige 110 % de l’attaque spéciale à l’ennemi le plus puissant et l’immobilise 1 tour"};
 const BTN={k:4,t:"s",nm:"100 %",so:1,sup:1,self:1,fa:"fz100",sm:"1 contre 1",ds:"Libère 100 % de sa puissance : nouvelle apparence et toutes les stats +20 %. Utilisable sans perdre son tour, uniquement en 1 contre 1 (Freezer seul contre 1 ennemi)"};
 /* attaques de la forme 100 % (l'ultime « Death ball » reste la même) */
-const B100={k:0,t:"p",nm:"Barrage et coup de pied",pw:P(150),so:1,pre:1,vfx:"fz100b",fz100b:1,ds:"Inflige 150 % de l’attaque à 1 ennemi et augmente la vitesse de Freezer de 10 % pendant 2 tours"};
-const SAUC={k:1,t:"s",nm:"Death saucer",pw:P(145),cd:2,so:1,pre:1,vfx:"fzSaucer",fzsc:1,ds:"Inflige 145 % de l’attaque spéciale à 1 ennemi. 50 % de chances que le disque revienne, au hasard sur Freezer lui-même ou sur l’ennemi (50 % de l’attaque spéciale de Freezer)"};
-const DS={k:2,t:"s",nm:"Death storm",pw:P(250),aoe:6,so:1,pre:1,vfx:"fzStorm",fzs:1,ds:"Inflige 250 % de l’attaque spéciale à tous les ennemis et en immobilise 2 d’entre eux"};
+const B100={k:0,t:"p",nm:"Barrage et coup de pied",pw:P(110),so:1,pre:1,vfx:"fz100b",fz100b:1,ds:"Inflige 110 % de l’attaque à 1 ennemi et augmente la vitesse de Freezer de 10 % pendant 2 tours"};
+const SAUC={k:1,t:"s",nm:"Death saucer",pw:P(110),cd:2,so:1,pre:1,vfx:"fzSaucer",fzsc:1,ds:"Inflige 110 % de l’attaque spéciale à 1 ennemi. 50 % de chances que le disque revienne, au hasard sur Freezer lui-même ou sur l’ennemi (40 % de l’attaque spéciale de Freezer)"};
+const DS={k:2,t:"s",nm:"Death storm",pw:P(190),aoe:6,so:1,pre:1,vfx:"fzStorm",fzs:1,ds:"Inflige 190 % de l’attaque spéciale à tous les ennemis et en immobilise 2 d’entre eux"};
 card.kit=1;
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh);
@@ -409,7 +409,7 @@ NV.fzBarrage=async u=>{const a=uEl(u),T=tgOf(u,"fzBarrage")[0];if(!a||!T)return;
 /* ---------- Pluie de Death beams : sans charge, une rafale de petits rayons violets concentrés sur la cible, puis un dernier tir puissant et un flash blanc ---------- */
 NV.fzRafale=async u=>{const a=uEl(u),T=tgOf(u,"fzRafale")[0];if(!a||!T)return;
  const s=SC(),el=T.e,A=ctr(a),P=ctr(el),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,px=-uy,py=ux,sg=ux>=0?1:-1,
-  H1={x:A.x+ux*58*s+px*28*s,y:A.y+uy*58*s+py*28*s-8*s},H2={x:A.x+ux*58*s-px*28*s,y:A.y+uy*58*s-py*28*s-8*s},NS=50,GAP=36,T0=150,prevZ=a.style.zIndex,light=lo();
+  H1={x:A.x+ux*58*s+px*28*s,y:A.y+uy*58*s+py*28*s-8*s},H2={x:A.x+ux*58*s-px*28*s,y:A.y+uy*58*s-py*28*s-8*s},NS=40,GAP=45,T0=150,prevZ=a.style.zIndex,light=lo();
  a.style.zIndex=10;
  fx(0,0,`width:100vw;height:100vh;background:radial-gradient(circle at ${A.x}px ${A.y}px,#12002244,#07000fcc 85%)`,"",[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.93},{opacity:0}],{duration:3700});
  /* les deux bras tendus vers l'adversaire, index et majeur pointés : deux points de lumière aux doigts */
@@ -911,10 +911,10 @@ const _da=doAct;
 doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
  const r=_da.apply(this,arguments);
  try{
-  /* 1re forme — Uppercut et lancer de queue : 130 % puis 20 % de l'attaque + immobilise 1 tour */
+  /* 1re forme — Uppercut et lancer de queue : 100 % puis 15 % de l'attaque + immobilise 1 tour */
   if(mv&&mv.fzc&&isFz(u)){
    for(const x of[...(b.ht||[])]){if(x===u||!x||x.hp<=0||x.side===u.side)continue;
-    const n=hit(u,x,{k:3,t:"p",nm:"Lancer de queue",pw:P(20),noTwo:1,chn:1,noCl:1});
+    const n=hit(u,x,{k:3,t:"p",nm:"Lancer de queue",pw:P(15),noTwo:1,chn:1,noCl:1});
     if(x.hp>0){x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé"}
     lg(`🐍 ${u.n} lance ${x.n} avec sa queue (−${n})${x.hp>0?" · immobilisé 1 tour":""}`)}}
   /* 2e forme — Death fork : hémorragie 3 tours */
@@ -926,10 +926,10 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
    const L=[...(b.ht||[])].filter(x=>x&&x!==u&&x.hp>0&&x.side!==u.side).sort(()=>Math.random()-.5).slice(0,2);
    L.forEach(x=>{x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé"});
    if(L.length)lg(`⛓️ ${u.n} : Death storm immobilise ${L.map(x=>x.n).join(" et ")} (1 tour)`)}
-  /* 3e forme — Barrage et boule de ki : 130 % de l'attaque puis 120 % de l'attaque spéciale */
+  /* 3e forme — Barrage et boule de ki : 100 % de l'attaque puis 90 % de l'attaque spéciale */
   if(mv&&mv.fzb&&isFz(u)){
    for(const x of[...(b.ht||[])]){if(x===u||!x||x.hp<=0||x.side===u.side)continue;
-    const n=hit(u,x,{k:3,t:"s",nm:"Boule de ki rose",pw:P(120),noTwo:1,chn:1,noCl:1});
+    const n=hit(u,x,{k:3,t:"s",nm:"Boule de ki rose",pw:P(90),noTwo:1,chn:1,noCl:1});
     lg(`🌸 ${u.n} jette une grosse boule de ki rose sur ${x.n} (−${n})`)}}
   /* forme finale — Psycho blast / Death Wave : 1 stack de prison ; à 3 stacks : Sphère de prison sur l'ennemi le plus puissant */
   if(mv&&(mv.fzp||mv.fzw)&&isFz(u)&&u.hp>0){u.prs=(u.prs||0)+1;u.fx="⛓️ Prison "+u.prs+"/3";
@@ -939,11 +939,11 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
   if(mv&&mv.fzpr&&isFz(u)){for(const x of[...(b.ht||[])]){if(x&&x.hp>0&&x.side!==u.side){x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé"}}}
   /* 100 % — Barrage et coup de pied : vitesse +10 % pendant 2 tours */
   if(mv&&mv.fz100b&&isFz(u)&&u.hp>0){addB(u,"spd",1.1,2);u.fx="⚡ Vitesse +10 %"}
-  /* 100 % — Death saucer : 50 % de chances que le disque revienne (au hasard sur Freezer ou sur l'ennemi) pour 50 % de l'att. spé */
+  /* 100 % — Death saucer : 50 % de chances que le disque revienne (au hasard sur Freezer ou sur l'ennemi) pour 40 % de l'att. spé */
   if(mv&&mv.fzsc&&isFz(u)){u.fzRet=null;
    const x=[...(b.ht||[])].find(z=>z&&z!==u&&z.side!==u.side);
    if(x&&Math.random()<.5){const self=Math.random()<.5,tg=self?u:x;
-    if(tg.hp>0){u.fzRet=self?"self":"enemy";const n=hit(u,tg,{k:3,t:"s",nm:"Retour du disque",pw:P(50),noTwo:1,chn:1,noCl:1});
+    if(tg.hp>0){u.fzRet=self?"self":"enemy";const n=hit(u,tg,{k:3,t:"s",nm:"Retour du disque",pw:P(40),noTwo:1,chn:1,noCl:1});
      lg(`💿 Le disque revient sur ${self?u.n+" lui-même":x.n} (−${n})`)}}}
   /* un allié utilise son ultime : Freezer enchaîne avec son attaque de base */
   if(mv&&k==2&&!isFz(u)&&b&&!b.over){
@@ -959,7 +959,7 @@ async function rage(u,x){const b=B;if(!b||b.over||u.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>scene(6));if(B!==b||u.hp<=0)return;
  const F=live(FO(u));if(!F.length)return;if(!(x&&x.hp>0))x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m);
  await (window.SGHUSH||(f=>f()))(()=>rageAnim(u,x));if(B!==b)return;
- if(x.hp>0){const n=hit(u,x,{k:3,t:"s",nm:"Rayon final",pw:P(400),noTwo:1,chn:1,noCl:1});lg(`🌸 ${u.n} balaie ${x.n} d'un rayon rose géant (−${n})`)}
+ if(x.hp>0){const n=hit(u,x,{k:3,t:"s",nm:"Rayon final",pw:P(300),noTwo:1,chn:1,noCl:1});lg(`🌸 ${u.n} balaie ${x.n} d'un rayon rose géant (−${n})`)}
  rb();chkOver()}
 async function execute(u,x){const b=B;if(!b||b.over||u.hp<=0||x.hp<=0||u.imm>0)return;
  lg(`🫳 ${u.n} lève le poing : ${x.n} est exécuté par télékinésie`);
@@ -974,8 +974,8 @@ function autoCheck(){const b=B;if(!b||b.over)return;
   const F=live(FO(fz));if(!F.length)continue;
   if(fz.p100&&!fz.rageUsed&&fz.hp>0&&fz.hp<fz.mh*.15){                 /* 100 % : sous 15 % de PV → vidéo puis rayon rose géant (1 fois par combat) */
    fz.rageUsed=1;const x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m),o=fz;Q({fn:()=>rage(o,x)})}
-  if(fz.k4){                                           /* forme finale : exécute les ennemis (hors boss) sous 20 % de PV */
-   for(const x of F)if(x.hp<x.mh*.2&&!x.boss&&!x.fzExe){x.fzExe=1;const o=fz;Q({fn:()=>execute(o,x)})}
+  if(fz.k4){                                           /* forme finale : exécute les ennemis (hors boss) sous 10 % de PV */
+   for(const x of F)if(x.hp<x.mh*.1&&!x.boss&&!x.fzExe){x.fzExe=1;const o=fz;Q({fn:()=>execute(o,x)})}
    continue}
   const l20=F.filter(x=>x.hp<x.mh*.2).sort((x,y)=>x.hp-y.hp)[0];
   if(l20&&!fz.autoUlt){fz.autoUlt=1;Q({u:fz,k:3,t:l20,txt:`${fz.n} : ${l20.n} est sous 20 % de PV, il lance aussitôt son attaque ultime sur lui !`,mvx:{...fz.mv[2],k:2,cd:0,auto:1}});continue}
