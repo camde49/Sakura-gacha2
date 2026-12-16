@@ -80,6 +80,12 @@ async function waitForGame(page) {
     const account = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (account !== "CI Regression") throw new Error("Le compte jetable n'est pas actif.");
 
+    // Le module des récompenses quotidiennes ouvre volontairement une fenêtre après le premier rendu.
+    await page.waitForTimeout(800);
+    const dailyClose = page.locator("#drov .drx");
+    if (await dailyClose.count()) await dailyClose.click();
+    await page.waitForFunction(() => !document.getElementById("drov"));
+
     console.log("2/5 — Préparation d'une équipe isolée et lancement d'une tour");
     await page.evaluate(() => {
       S.col["Megumin"] = Math.max(1, +(S.col["Megumin"] || 0));
