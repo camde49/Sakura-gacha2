@@ -112,3 +112,8 @@ Les animations génériques de combat et leurs helpers DOM/audio sont regroupés
 ## Extraction de l'état joueur
 
 L'état persistant `S`, sa migration et les helpers d'objets sont maintenant dans `js/core/player-state.js`. Il est chargé après les catalogues et avant le moteur afin que les fonctions de gacha, de collection et de combat partagent toujours la même instance d'état. Le bloc a été déplacé sans réécriture. Cache version : 18.
+
+
+## Extraction de l'interface Gacha
+
+L'interface principale Gacha et le routeur de rendu des onglets sont dans `js/ui/gacha-ui.js`. Les règles de tirage et la modification des ressources restent dans le moteur. Le module est chargé après `collection-ui.js` et déclenche le rendu initial une fois les vues disponibles. Cache version : 19.
