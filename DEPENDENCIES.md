@@ -209,10 +209,10 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 
 ## Ponts graphiques partagés — Solo et Permanent
 
-- `solo.js` publie `window.SOLO` et ses helpers ; `solo-fx.js` publie `window.SXH` après avoir installé les animations `NV` de Solo.
+- `solo.js` publie `window.SOLO` et ses helpers ; `js/ui/fx-toolkit.js` publie `window.SXH` ; `solo-fx.js` consomme ce pont et installe les animations `NV` de Solo.
 - `permanent-kits.js` consomme `window.SOLO`, publie `window.PERM` / `window.PERM.T` et résout les fonctions `PFX` à l'exécution des actions, pas au chargement du script.
 - `permanent-fx.js` exige `NV`, `window.SXH` et `window.PERM`, puis publie `window.PFX` et les animations `NV` du booster Permanent.
 - `naruto-fx.js` est un consommateur de `window.PFX` ; `sasuke-punch-fx.js`, Naruto Aura et plusieurs autres animations réutilisent `window.SXH`.
-- `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent tous `render`. L'ordre des wrappers doit être conservé.
+- `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent tous `render`. L'ordre des wrappers doit être conservé ; fx-toolkit.js ne touche pas à `render`.
 
-Ordre critique du noyau partagé : `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`. Le manifeste complet reste la référence ; cette chaîne documente uniquement les dépendances entre ces modules.
+Ordre critique du noyau partagé : `solo.js` → `fx-toolkit.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`. Le manifeste complet reste la référence ; cette chaîne documente uniquement les dépendances entre ces modules.
