@@ -5,18 +5,6 @@ S.em=+S.em||0;S.sk=S.sk||{};S.it=(S.it&&typeof S.it=="object")?S.it:{};S.eq=S.eq
 try{for(const k of["pity","ur"])if(typeof S[k]!="object"||S[k]===null)S[k]={0:+S[k]||0}}catch(e){}
 try{for(const o of[S.col,S.sh])if(o["Chibi Ninja"]){o["Luna"]=(o["Luna"]||0)+o["Chibi Ninja"];delete o["Chibi Ninja"]}S.team=S.team.map(t=>t&&t.n=="Chibi Ninja"?{...t,n:"Luna"}:t)}catch(e){}
 try{const RN={"Lapin Lune":"Sena","Renarde Miko":"Grenouille géante","Apprenti Mage":"Keith","Mage Étoilé":"Dust","Golem Gardien":"Mitsurugi","Archère du Vent":"Beldia","Samouraï":"Yunyun","Valkyrie Éclat":"Chris","Oni Écarlate":"Eris","Dragon Sakura":"Vanir","Kitsune Ultime":"Darkness","Déesse Lune":"Wiz","Impératrice Astrale":"Aqua","Dieu du Cosmos":"Satou Kazuma","Roi du Néant":"Megumin","Ange Immaculé":"Wolbach","Petit Diablotin":"Scharf","Salamandre":"Ehre","Braise Vivante":"Richter","Moine Ardent":"Laufen","Forgeron Oni":"Kanne","Chien d’Enfer":"Lawine","Archer Cendré":"Methode","Chevalier Magma":"Land","Phénix Vermeil":"Wirbel","Sorcière Écarlate":"Denken","Dragon Pourpre":"Genau","Seigneur Démon":"Sense","Reine des Cendres":"Edel","Titan Solaire":"Fern","Empereur Volcan":"Ubel","Faucheur d’Enfer":"Frieren","Flamme Originelle":"Serie","Poisson Lune":"Mari Ishida","Petit Poulpe":"Minoru Hoshino","Crabe Sentinelle":"Atsushi Kumamoto","Sirène Timide":"Hanekawa","Harponneur":"Ippei Izawa","Tortue Ancienne":"Kei","Requin Spectral":"Akari Shimizu","Capitaine Fantôme":"Kenzo Tanaka","Prêtresse des Marées":"Tatsumi Fushijima","Kraken Mineur":"Min Byung-Gyu","Léviathan":"Ma Dongwook","Amiral des Glaces":"Choi Jong-in","Reine Corail":"Baek Yoonho","Poséidon Éternel":"Cha Hae-In","Déesse des Abysses":"Goto Ryuji","Gouffre Éternel":"Sung Jin Woo","Perle Divine":"Beru"};for(const o of[S.col,S.sh])for(const k in RN)if(o[k]){o[RN[k]]=(o[RN[k]]||0)+o[k];delete o[k]}S.team=S.team.map(t=>t&&RN[t.n]?{...t,n:RN[t.n]}:t)}catch(e){}
-const ART={"Luna":{n:"carL",s:"carLs"},"Sena":{n:"carS",s:"carSs"},"Grenouille géante":{n:"carG",s:"carGs"},"Keith":{n:"carK",s:"carKs"},"Dust":{n:"carD",s:"carDs"},"Mitsurugi":{n:"carM",s:"carMs"},"Beldia":{n:"carB",s:"carBs"},"Yunyun":{n:"carY",s:"carYs"},"Chris":{n:"carC",s:"carCs"},"Eris":{n:"carE",s:"carEs"},"Vanir":{n:"carV",s:"carVs"},"Darkness":{n:"carDk",s:"carDks"},"Wiz":{n:"carW",s:"carWs"},"Aqua":{n:"carA",s:"carAs"},"Satou Kazuma":{n:"carZ",s:"carZs"},"Megumin":{n:"carR",s:"carRs"},"Wolbach":{n:"carWo",s:"carWos"},"Scharf":{n:"carFSc",s:"carFScs"},"Ehre":{n:"carFEh",s:"carFEhs"},"Richter":{n:"carFRi",s:"carFRis"},"Laufen":{n:"carFLa",s:"carFLas"},"Kanne":{n:"carFKa",s:"carFKas"},"Lawine":{n:"carFLw",s:"carFLws"},"Methode":{n:"carFMe",s:"carFMes"},"Land":{n:"carFLa2",s:"carFLa2s"},"Wirbel":{n:"carFWi",s:"carFWis"},"Denken":{n:"carFDe",s:"carFDes"},"Genau":{n:"carFGe",s:"carFGes"},"Sense":{n:"carFSe",s:"carFSes"},"Edel":{n:"carFEd",s:"carFEds"},"Fern":{n:"carFFe",s:"carFFes"},"Ubel":{n:"carFUb",s:"carFUbs"},"Frieren":{n:"carFFr",s:"carFFrs"},"Serie":{n:"carFSr",s:"carFSrs"},"Mari Ishida":{n:"carSoMa",s:"carSoMas"},"Minoru Hoshino":{n:"carSoMi",s:"carSoMis"},"Atsushi Kumamoto":{n:"carSoAt",s:"carSoAts"},"Hanekawa":{n:"carSoHa",s:"carSoHas"},"Ippei Izawa":{n:"carSoIp",s:"carSoIps"},"Kei":{n:"carSoKe",s:"carSoKes"},"Akari Shimizu":{n:"carSoAk",s:"carSoAks"},"Kenzo Tanaka":{n:"carSoKz",s:"carSoKzs"},"Tatsumi Fushijima":{n:"carSoTa",s:"carSoTas"},"Min Byung-Gyu":{n:"carSoMb",s:"carSoMbs"},"Ma Dongwook":{n:"carSoMd",s:"carSoMds"},"Choi Jong-in":{n:"carSoCj",s:"carSoCjs"},"Baek Yoonho":{n:"carSoBy",s:"carSoBys"},"Cha Hae-In":{n:"carSoCh",s:"carSoChs"},"Goto Ryuji":{n:"carSoGr",s:"carSoGrs"},"Sung Jin Woo":{n:"carSoSj",s:"carSoSjs"},"Beru":{n:"carSoBe",s:"carSoBes"}};
-/* Skins : { id:"megumin-xxx", name:"Nom", c:"Megumin", n:"classeCSSart", s:"classeCSSartShiny(optionnel)", p:prix en émeraudes } */
-const SKINS=[
-{id:"megumin-crepuscule",name:"Crépuscule Explosif",c:"Megumin",n:"skMeg",p:3000},
-{id:"kazuma-archer",name:"Archer de la Forêt",c:"Satou Kazuma",n:"skKaz",p:2000},
-{id:"aqua-eaux",name:"Déesse des Eaux",c:"Aqua",n:"skAqu",p:2000},
-{id:"darkness-choux",name:"Tempête de Choux",c:"Darkness",n:"skDar",p:2000},
-{id:"wiz-nuit",name:"Nuit Tranquille",c:"Wiz",n:"skWiz",p:2000},
-{id:"wiz-reine",name:"Reine des Ténèbres",c:"Wiz",n:"skWi2",p:2500},
-{id:"aqua-eclair",name:"Éclair Divin",c:"Aqua",n:"skAq2",p:12000,a:1},
-{id:"kazuma-pensif",name:"Regard Pensif",c:"Satou Kazuma",n:"skKa3",p:10000,a:1},
-{id:"yunyun-trio",name:"Trio de l’Académie",c:"Yunyun",n:"skYun",p:2000}];
 const skOf=(n,sh)=>{const id=S.eq&&S.eq[sh?n+"|sh":n];return id&&S.sk[id]?SKINS.find(k=>k.id==id):null};
 function acl(n,sh){const k=skOf(n,sh);if(k)return sh&&k.s?k.s:k.n;const a=ART[n];return a?(sh&&a.s?a.s:a.n):""}
 /* Objets : { id, name, e:emoji, s:{stat:+%}, p:prix en émeraudes } — stats : mh (PV), atk, spa, def, sdf, spd */
@@ -36,12 +24,10 @@ const ITEMS=[
 {id:"tal-n",name:"Talisman Normal",e:"N",s:{mh:100,atk:100,spa:100,def:100,sdf:100,spd:100},p:500,r:"UR",only:"N"},
 {id:"tal-r",name:"Talisman Rare",e:"R",s:{mh:50,atk:50,spa:50,def:50,sdf:50,spd:50},p:1000,r:"UR",only:"R"},
 {id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
-const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
 const itOf=id=>ITEMS.find(x=>x.id==id);
 const itD=it=>{const st=it.only?`Toutes les stats +${it.s.mh} %`:Object.keys(it.s||{}).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · ");return (it.d?(st?st+" · ":"")+it.d:st)+(it.only?` · Cartes ${it.only} uniquement`:"")};   /* it.d = description d'un effet spécial (objets à passif : items2.js, raid.js) */
 const itOk=(it,n)=>{if(!it||!it.only)return true;const c=POOL.find(x=>x.n==n);return !!c&&c.r==it.only};
 /* Rareté des objets : calculée d’après la puissance = somme des bonus (en %). Seuils du plus haut au plus bas : [puissance min, rareté]. Pour AJOUTER un palier, ajoute une ligne. */
-const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
 const itP=it=>Object.keys(it.s).reduce((a,k)=>a+it.s[k],0);
 const itR=it=>it.r||(IRT.find(x=>itP(it)>=x[0])||IRT[IRT.length-1])[1];
 const itCol=it=>{const r=R[itR(it)];return r.p||r.c};
