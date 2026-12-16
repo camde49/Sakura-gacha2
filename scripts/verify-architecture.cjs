@@ -48,6 +48,26 @@ for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt(
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("État joueur, migration de sauvegarde et helpers d'objets isolés du moteur.");
+const gachaEngineSource = read("js/core/gacha-engine.js");
+for (const declaration of ["function pickR(", "let FCARD=null;", "function roll(", "function summon("]) {
+  if (!gachaEngineSource.includes(declaration)) fail("Déclaration absente de gacha-engine.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Probabilités, pity, tirages et invocation isolés du moteur principal.");
+
+const darknessSource = read("js/characters/darkness.js");
+for (const declaration of ["function dkRed(", "function dkSelf(", "function dkTick(", "function dkPos(", "function dkList(", "function dkOff("]) {
+  if (!darknessSource.includes(declaration)) fail("Déclaration absente de darkness.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Mécaniques et disposition de Darkness isolées dans son module.");
+
+const wolbachSource = read("js/characters/wolbach.js");
+for (const declaration of ['KITS["Wolbach"]', "function wolDs(", "function wolKill(", "function wolTick(", "function wolGrief(", "async function wolSolo("]) {
+  if (!wolbachSource.includes(declaration)) fail("Déclaration absente de wolbach.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Kit, passifs et mécaniques de Wolbach isolés dans son module.");
 const combatEngineSource = read("js/core/combat-engine.js");
 for (const declaration of ["function hs(s){", "function has(u,p)", "const BAL=", "function mkU(", "function mkU0(", "function hit(", "function doAct(", "function btAI(", "function btStart(", "function btRun(", "function btDo(", "function btMove(", "function duoPair(", "function duoCheck(", "function duoOK(", "function duoAct(", "async function btDuo("]) {
   if (!combatEngineSource.includes(declaration)) fail("Déclaration absente de combat-engine.js : " + declaration);
