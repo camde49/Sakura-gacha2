@@ -48,15 +48,24 @@ for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt(
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("État joueur, migration de sauvegarde et helpers d'objets isolés du moteur.");
+const combatEngineSource = read("js/core/combat-engine.js");
+for (const declaration of ["function hs(s){", "function has(u,p)", "const BAL=", "function mkU(", "function mkU0(", "function hit(", "function doAct(", "function btAI(", "function btStart(", "function btRun(", "function btDo(", "function btMove(", "function duoPair(", "function duoCheck(", "function duoOK(", "function duoAct(", "async function btDuo("]) {
+  if (!combatEngineSource.includes(declaration)) fail("Déclaration absente de combat-engine.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Mécaniques, calculs et orchestration du combat isolés du fichier principal.");
+
 const gameIndex = manifest.game.indexOf("js/core/game.js");
+const combatEngineIndex = manifest.game.indexOf("js/core/combat-engine.js");
 const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
 const hushIndex = manifest.game.indexOf("js/core/hush.js");
 const collectionIndex = manifest.game.indexOf("js/ui/collection-ui.js");
+const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
 const combatDetailIndex = manifest.game.indexOf("js/ui/combat-detail-ui.js");
-if (gameIndex < 0 || collectionIndex !== gameIndex + 1 || combatDetailIndex !== collectionIndex + 1 || ultimateIndex !== combatDetailIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
-  fail("collection-ui.js puis combat-detail-ui.js doivent suivre game.js dans cet ordre, avant ultimate-intro.js et towers.js.");
-} else pass("Ordre du moteur, de la collection, des fiches de combat, des animations d’ultime et du module Tours valide.");
+if (gameIndex < 0 || combatEngineIndex !== gameIndex + 1 || collectionIndex !== combatEngineIndex + 1 || gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1 || ultimateIndex !== manifest.game.indexOf("js/ui/battle-effects.js") + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("game.js doit être suivi de combat-engine.js, collection-ui.js, gacha-ui.js, combat-detail-ui.js, combat-action-effects.js, battle-effects.js puis ultimate-intro.js et towers.js.");
+} else pass("Ordre du moteur, de ses vues et des extensions de combat valide.");
 
 const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
 if (gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1) {
