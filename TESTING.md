@@ -256,3 +256,11 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 
 - Répéter les parcours principaux sur ordinateur et téléphone, en particulier les vidéos de transformation, les animations plein écran et les interfaces de sélection.
 - Contrôler la console après les attaques et les changements de forme ; relever le nom du module, l'étape, le résultat attendu et le résultat observé pour toute anomalie.
+## Après extraction du FX Toolkit partagé
+
+- Solo Leveling : vérifier plusieurs animations `NV.s*`, les domaines/cercle magique, les particules et les états persistants ; confirmer que les effets CSS `.sx-*` sont présents.
+- Permanent : tester les pièges, clones, interceptions, transformations, fusion et attaque jointe (consommateur indirect de `SXH`).
+- Sasuke : tester les attaques de base et les effets Chidori qui utilisent `SXH`.
+- Naruto : tester l'interception par clone et les effets d'aura.
+- Nami et Chopper : tester au moins une animation de chaque personnage.
+- Vérifier la réduction des animations, les effets plein écran et la suppression des éléments FX à la fin de chaque animation.
