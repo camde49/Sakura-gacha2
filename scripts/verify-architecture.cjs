@@ -165,6 +165,22 @@ if (gameSource.includes("function ultIntro(") || !ultimateSource.includes("async
   fail("Les animations d’ultime et d’attaque jointe doivent être uniquement dans ui/ultimate-intro.js.");
 } else pass("Le module d’animations d’ultime est bien séparé du moteur principal.");
 
+const freezerIndex = manifest.game.indexOf("js/characters/freezer.js");
+const freezerFxIndex = manifest.game.indexOf("js/characters/freezer-fx.js");
+if (freezerFxIndex !== freezerIndex + 1) fail("freezer-fx.js doit être chargé immédiatement après freezer.js.");
+else pass("Ordre de chargement des mécaniques et animations de Freezer valide.");
+
+const freezerSource = read("js/characters/freezer.js");
+const freezerFxSource = read("js/characters/freezer-fx.js");
+for (const declaration of ["function boost(u,m)", "async function transform(u,f)", "function applyForm(u,f)", "function apply100(u)", "async function transform100(u)", "function autoCheck()"]) {
+  if (!freezerSource.includes(declaration)) fail("Mécanique absente de freezer.js : " + declaration);
+}
+for (const declaration of ['const sty=document.createElement("style");', "function fx(", "function ring(", "async function execAnim(", "async function counterFx(", "async function rageAnim(", "async function scene("]) {
+  if (!freezerFxSource.includes(declaration)) fail("Animation absente de freezer-fx.js : " + declaration);
+  if (freezerSource.includes(declaration)) fail("Animation encore présente dans freezer.js : " + declaration);
+}
+if (!freezerFxSource.includes("window.FREEZER_FX={flash,execAnim,counterFx,rageAnim,scene};")) fail("Les fonctions visuelles de Freezer ne sont pas exposées au module de mécaniques.");
+if (!process.exitCode) pass("Mécaniques et animations de Freezer séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
