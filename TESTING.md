@@ -204,3 +204,11 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 - Vérifier les états verrouillé, à combattre et rejouable, ainsi que l'affichage des boss fixes.
 - Lancer un étage normal et un boss, puis vérifier les récompenses de première victoire et de rejeu.
 - Vérifier l'affichage et les contrôles sur téléphone et ordinateur.
+
+
+## Après séparation de leiheng-fx.js
+
+- Déclencher Lei Heng en combat libre et vérifier l'écran d'alerte puis la sélection de l'équipe et de la réserve.
+- Tester les animations de ses attaques normales, avancées, spéciales et ultime : Double Slash, Twin Slash, Double Smash, Twin Smash, Tanglecleaver, Tanglecleaver Storm, Blazing Storm et Reload.
+- Vérifier les effets de lame, impacts, fissures, fumée, secousses et sons sur petit écran et ordinateur.
+- Vérifier les phases du boss, les changements d'arme, la réserve qui remplace un allié K.O. et le retour au combat normal.

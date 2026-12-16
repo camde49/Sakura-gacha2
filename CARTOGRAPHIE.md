@@ -8,7 +8,7 @@ Le projet est une application navigateur sans bundler ni système de modules ES.
 
 Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
 
-- JavaScript recensé : **103 fichiers**.
+- JavaScript recensé : **104 fichiers**.
 - Manifeste : `js/loader-manifest.js`.
 - Point d'entrée HTML : `index.html`.
 - Chargement après connexion : `js/accounts/accounts.js`.
@@ -99,7 +99,8 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `dungeon-combat.js` | Enveloppes du combat du donjon : bonus de bénédictions, résurrection, mécaniques et phases de boss. |
 | `dungeon-ui.js` | Vues du Double Donjon, sélection d’équipe, rendu du combat et wrappers d’interface. Consomme `window.DJ_CORE`. |
 | `freecombat.js` | Combat libre, préparation des adversaires et récompenses. |
-| `leiheng.js` | Boss Lei Heng : équipe, phases, mécaniques, IA, affichage et animations. |
+| `leiheng.js` | Moteur du boss Lei Heng : phases, attaques, IA, équipe/réserve, sélection et intégration au combat libre. Publie `LEI_CORE`. |
+| `leiheng-fx.js` | Animations des attaques de Lei Heng et effets visuels ajoutés à `NV`. Consomme `LEI_CORE`. |
 | `quests.js` | Quêtes, objectifs et succès. |
 | `raid.js` | Raid, boss Spiegel, règles spéciales, récompenses et boutique. |
 | `tower100.js` | Moteur de la Tour du Défi : difficulté, équipes de boss, lancement des combats, récompenses et succès. Publie `TOWER100_CORE`. |
@@ -368,3 +369,10 @@ Ordre requis : `dungeon.js` → `dungeon-combat.js` → `dungeon-ui.js` → `dun
 `js/modes/tower100.js` conserve les règles du mode : difficulté des 100 étages, raretés, compositions fixes des boss, lancement des combats, récompenses et succès. Il publie `window.TOWER100_CORE` pour partager les trois constantes de récompense avec la vue.
 
 `js/modes/tower100-ui.js` contient les volets de navigation entre les tours et les paliers, le rendu des étages et les styles mobiles. Il est chargé immédiatement après `tower100.js`, avant les extensions de combat suivantes.
+
+
+## Séparation des animations de Lei Heng
+
+`js/modes/leiheng.js` conserve le kit du boss, ses phases, les attaques, les wrappers du moteur, la sélection de l'équipe de 12 personnages, la réserve et le déclenchement dans le combat libre. Il publie `window.LEI_CORE` avec le chemin de l'arme utilisé par les effets.
+
+`js/modes/leiheng-fx.js` regroupe les primitives visuelles et les animations `lh_ds`, `lh_ts`, `lh_dsb`, `lh_tsb`, `lh_tc`, `lh_st`, `lh_bs` et `lh_rl`. Il étend `NV` et doit être chargé immédiatement après `leiheng.js`, une fois les primitives génériques de combat disponibles.
