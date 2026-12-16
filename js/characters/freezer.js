@@ -53,9 +53,9 @@ const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freez
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:80,spa:90,def:55,sdf:55,spd:75,nd:250};
-PS.pfz=["Armée de Freezer","Tant qu’il n’est pas transformé, à la fin de chaque tour : invoque 1 soldat de Freezer. Quand un allié utilise son attaque ultime, Freezer enchaîne aussitôt avec son attaque de base"];
+PS.pfz=["Armée de Freezer","Tant qu’il n’est pas transformé, à la fin de chaque tour : invoque 1 soldat de Freezer. Si Dodoria et Zarbon sont tous les deux dans son équipe, chaque ultime utilisé par un allié déclenche aussi une attaque de base de Freezer (s’il peut agir)."];
 PS.pfz2=["Seconde forme","À la fin du tour : se transforme en 2e forme (nouvelle apparence, +10 % dans toutes les stats). Si Dodoria et Zarbon sont dans l’équipe, il ne se transforme pas tant qu’il n’est pas seul (les soldats qu’il invoque ne comptent pas)"];
-PS.pfz3=["Chasseur implacable","Attaquer un ennemi qui a de la réduction de dégâts lui donne un coup critique garanti. Tuer un ennemi donne 10 % de réduction de dégâts pour le reste du combat (conservée à la transformation suivante)"];
+PS.pfz3=["Chasseur implacable","En 2e forme, attaquer un ennemi qui réduit les dégâts qu’il reçoit lui inflige un coup critique garanti. Tuer un ennemi lui donne 10 % de réduction de dégâts pour le reste du combat, bonus conservé lors des transformations suivantes."];
 PS.pfz4=["Troisième forme","À la fin du tour : se transforme en 3e forme (nouvelle apparence, nouvelles attaques, +10 % dans toutes les stats)"];
 PS.pfz5=["Dernière transformation","À la fin du tour : se transforme en forme finale (nouvelle apparence, +10 % dans toutes les stats)"];
 PS.pfz7=["Bouton « 100 % »","Action libre utilisable seulement en 1 contre 1 : libère 100 % de sa puissance (vidéo, nouvelle apparence, toutes les stats +20 %) sans perdre son tour. À partir de la forme finale, la musique de combat change"];
