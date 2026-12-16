@@ -29,6 +29,7 @@ function build(u){
  finally{B=svB;rb=svR}
  return out}
 const forms=u=>{if(!u)return null;const k=u.n+"|"+(u.sh?1:0);try{return cache[k]||(cache[k]=build(u))}catch(e){return null}};
+window.FVDEBUG={forms,build};
 const has=u=>!!(u&&((window.FORMVIEW&&FORMVIEW[u.n])||(window._trfInfo&&_trfInfo(u))));
 
 let cur={s:"f",n:null,i:0};

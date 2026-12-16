@@ -472,5 +472,9 @@ async function activateFx(g){const a=uEl(g);if(!a)return;const s=SC(),A=ctr(a);
  a.animate([{filter:"none"},{filter:"drop-shadow(0 0 20px #8fd4ff) brightness(1.5)",offset:.4},{filter:"none"}],{duration:900});
  await wait(700)}
 
+/* aperçu des formes dans la fiche (js/ui/form-view.js) */
+(window.FORMVIEW=window.FORMVIEW||{})[NAME]=[
+ {n:"Kaioken",apply:P=>{try{kaio(P)}catch(e){}}},
+ {n:"Super Saiyan",apply:P=>{try{unkaio(P)}catch(e){}P.gkSsj=1;permAll(P,CFG.ssjMult);P.artO=ART_S}}];
 window.GOKU={kaio,unkaio,activate,absorb,launch,CFG};
 })();
