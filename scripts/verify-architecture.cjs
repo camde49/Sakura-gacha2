@@ -61,6 +61,18 @@ for (const declaration of ["const ICO=", "function mi(", "function icoRow(", "fu
 }
 if (!process.exitCode) pass("Fiches de combat, statistiques, états et détails de compétences séparés du moteur principal.");
 
+const battleEffectsIndex = manifest.game.indexOf("js/ui/battle-effects.js");
+if (battleEffectsIndex !== combatDetailIndex + 1 || ultimateIndex !== battleEffectsIndex + 1) {
+  fail("battle-effects.js doit suivre combat-detail-ui.js et précéder ultimate-intro.js.");
+} else pass("Ordre du module d'effets de combat valide.");
+
+const battleEffectsSource = read("js/ui/battle-effects.js");
+for (const declaration of ["const nAncS=new Set();", "const nEl=", "const nA=", "const nT=", "const FAN=", "const NV={"]) {
+  if (!battleEffectsSource.includes(declaration)) fail("Déclaration absente de battle-effects.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Infrastructure et animations visuelles de combat séparées du moteur principal.");
+
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
 const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
