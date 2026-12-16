@@ -89,3 +89,8 @@ Le bloc d'animations d'ultime et d'attaque jointe a été déplacé sans modific
 ## Deuxième étape sûre : interface de collection et boutique
 
 Le bloc historique de gestion de collection, vente de doublons, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement d'objets a été déplacé tel quel de `js/core/game.js` vers `js/ui/collection-ui.js`. Le nouveau script est chargé immédiatement après `game.js` : le rendu initial du gacha reste exécuté par le moteur, puis les interactions de collection sont disponibles avant toute interaction utilisateur. Les références aux fonctions du moteur (`mkU`, `stH`, `render`, `save`, etc.) sont résolues à l'exécution, après chargement de tous les scripts. Aucun calcul de vente, prix, coût, règle d'équipement ou format de sauvegarde n'a été modifié. La version de cache est passée à 14 pour forcer le chargement du nouveau fichier.
+
+
+## Extraction de l'interface de détail du combat
+
+Les fonctions de présentation des unités et de leurs compétences (`mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt`, `dc`) sont maintenant dans `js/ui/combat-detail-ui.js`. Le bloc est déplacé sans réécriture ; il est chargé après `collection-ui.js` et avant les extensions qui décorent ces fonctions. Les règles de combat, les calculs de statistiques et les structures de données restent dans le moteur. Cache version : 15.
