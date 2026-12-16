@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const C=window.RAID_CORE;if(!C)return;
-const {CFG,DK,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;
+const {CFG,DK,cyc,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;
 /* ---------- Onglet Raid dans la partie Combat ---------- */
 let RDV="main",RDCY=0;
 btSub=function(){const b=(k,l)=>`<button class="${BT==k?"on":""}" onclick="btTab('${k}')">${l}</button>`;
