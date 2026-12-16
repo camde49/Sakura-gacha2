@@ -72,6 +72,11 @@ for (const declaration of ["const nAncS=new Set();", "const nEl=", "const nA=", 
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("Infrastructure et animations visuelles de combat séparées du moteur principal.");
+for (const declaration of ["NV.dkblind=async", "NV.dkadv=async", "NV.dkult=async", "const nU=", "const nShard=", "NV.wice=async", "NV.wcage=async", "NV.wrain=async", "NV.vray=async", "NV.vmind=async", "NV.vgaze=async", "NV.kzarrow=async", "NV.kzsteal=async", "const wShard=", "const wEmb=", "const wHue=", "NV.wfrz=async", "NV.winf=async", "function wolCastHTML()", "NV.wdiv=async"]) {
+  if (!battleEffectsSource.includes(declaration)) fail("Effet visuel absent de battle-effects.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Effet visuel encore présent dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Animations de Darkness, Wiz, Vanir, Kazuma et Wolbach centralisées dans battle-effects.js.");
 
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
