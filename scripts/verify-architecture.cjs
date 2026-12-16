@@ -135,16 +135,31 @@ if (!process.exitCode) pass("Animations de Darkness, Wiz, Vanir, Kazuma et Wolba
 
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
+const audioEngineIndex = manifest.game.indexOf("js/core/audio-engine.js");
+const bannerEffectsIndex = manifest.game.indexOf("js/ui/gacha-banner-effects.js");
 const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
 const playerStateIndex = manifest.game.indexOf("js/core/player-state.js");
-if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
-  fail("L'ordre doit être game-foundation.js, catalogs.js, player-state.js puis game.js.");
-} else pass("Ordre des fondations, catalogues et état joueur valide.");
+if (foundationIndex < 0 || audioEngineIndex !== foundationIndex + 1 || bannerEffectsIndex !== audioEngineIndex + 1 || catalogsIndex !== bannerEffectsIndex + 1 || playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
+  fail("L'ordre doit être game-foundation.js, audio-engine.js, gacha-banner-effects.js, catalogs.js, player-state.js puis game.js.");
+} else pass("Ordre des fondations, audio, bannières, catalogues et état joueur valide.");
 
 if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
   fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
 } else pass("Ordre d'initialisation de l'état joueur valide.");
 
+const audioEngineSource = read("js/core/audio-engine.js");
+for (const declaration of ["const VOLV=.4;", "let FXV=1;", "function ac()", "const SRC=new Set();", "function reg(n)", "function stopSnd()", "function tone(", "function noise("]) {
+  if (!audioEngineSource.includes(declaration)) fail("Déclaration audio absente de audio-engine.js : " + declaration);
+  if (gameFoundationSource.includes(declaration)) fail("Déclaration audio encore présente dans game-foundation.js : " + declaration);
+}
+if (!process.exitCode) pass("Moteur audio partagé séparé des fondations.");
+
+const bannerEffectsSource = read("js/ui/gacha-banner-effects.js");
+for (const declaration of ["const TM=", "const WT=", "function wolHTML(", "function wsfx(", "const MT=", "function mpre(", "function mplay(", "function msfx(", "function megHTML("]) {
+  if (!bannerEffectsSource.includes(declaration)) fail("Déclaration de bannière absente de gacha-banner-effects.js : " + declaration);
+  if (gameFoundationSource.includes(declaration)) fail("Déclaration de bannière encore présente dans game-foundation.js : " + declaration);
+}
+if (!process.exitCode) pass("Rendus et effets sonores des bannières séparés des fondations.");
 const playerStateSource = read("js/core/player-state.js");
 for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt()", "function applyIt(", "const save="]) {
   if (!playerStateSource.includes(declaration)) fail("Déclaration absente de player-state.js : " + declaration);
