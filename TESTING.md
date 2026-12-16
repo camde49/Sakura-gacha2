@@ -67,3 +67,13 @@ La branche `main` reste inchangée pendant cette phase. La fusion est une décis
 - Modifier l'équipe, rechercher/filtrer/trier les cartes et retirer une carte.
 - Équiper/retirer les deux emplacements d'objets et vérifier les restrictions de rareté.
 - Exporter puis réimporter une sauvegarde de test et vérifier que les données persistent.
+
+
+## Après extraction de combat-detail-ui.js
+
+- Lancer un combat et ouvrir la fiche d'une unité alliée puis ennemie.
+- Vérifier les PV, statistiques, bonus/malus, boucliers et jauge d'ultime affichés.
+- Ouvrir les détails des trois compétences et des passifs.
+- Vérifier les boutons « Formes » et « Transformation » lorsqu'ils sont disponibles.
+- Fermer les fiches en touchant le fond, puis avec le bouton Fermer ; vérifier le retour à l'interface de combat.
+- Depuis la Collection, ouvrir une carte et vérifier que sa fiche, ses statistiques et ses compétences s'affichent toujours.
