@@ -44,7 +44,7 @@ async function waitForGame(page) {
     const root = document.getElementById("w");
     if (!manifest || !root || !root.innerHTML.trim()) return false;
     const loaded = performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname);
-    return [...manifest.game, ...manifest.postLogin].every(file =>
+    return [...manifest.game, ...manifest.postLogin, ...manifest.skinAssets].every(file =>
       loaded.some(url => url.endsWith("/" + file))
     );
   }, null, { timeout: 180000 });
@@ -80,10 +80,9 @@ async function waitForGame(page) {
     const account = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (account !== "CI Regression") throw new Error("Le compte jetable n'est pas actif.");
 
-    // Le module des récompenses quotidiennes ouvre volontairement une fenêtre après le premier rendu.
-    await page.waitForTimeout(800);
-    const dailyClose = page.locator("#drov .drx");
-    if (await dailyClose.count()) await dailyClose.click();
+    // Le module des récompenses quotidiennes ouvre volontairement une fenêtre après le chargement.
+    await page.waitForSelector("#drov .drx", { timeout: 15000 });
+    await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
 
     console.log("2/5 — Préparation d'une équipe isolée et lancement d'une tour");
