@@ -165,6 +165,15 @@ if (gameSource.includes("function ultIntro(") || !ultimateSource.includes("async
   fail("Les animations d’ultime et d’attaque jointe doivent être uniquement dans ui/ultimate-intro.js.");
 } else pass("Le module d’animations d’ultime est bien séparé du moteur principal.");
 
+const shenronAssetsIndex = manifest.game.indexOf("js/summons/shenron-assets.js");
+const shenronSummonIndex = manifest.game.indexOf("js/summons/shenron-summon.js");
+if (shenronAssetsIndex + 1 !== shenronSummonIndex) fail("shenron-assets.js doit être chargé juste avant shenron-summon.js.");
+else pass("Ordre de chargement de l'image Shenron avant l'animation valide.");
+const shenronAssetSource = read("js/summons/shenron-assets.js");
+const shenronSummonSource = read("js/summons/shenron-summon.js");
+if (!shenronAssetSource.includes("window.SHENRON_IMAGE=") || !shenronSummonSource.includes("SHEN=window.SHENRON_IMAGE") || shenronSummonSource.includes("data:image/webp;base64,")) {
+  fail("L'image Shenron doit être dans shenron-assets.js et référencée par shenron-summon.js.");
+} else pass("Image Shenron isolée du scénario d'invocation.");
 const freezerIndex = manifest.game.indexOf("js/characters/freezer.js");
 const freezerFxIndex = manifest.game.indexOf("js/characters/freezer-fx.js");
 if (freezerFxIndex !== freezerIndex + 1) fail("freezer-fx.js doit être chargé immédiatement après freezer.js.");
