@@ -237,7 +237,7 @@ for (const declaration of ["function raidHTML()", "function raidShopHTML(", "win
   if (!raidUiSource.includes(declaration)) fail("Interface absente de raid-ui.js : " + declaration);
   if (raidSource.includes(declaration)) fail("Interface encore présente dans raid.js : " + declaration);
 }
-if (!raidUiSource.includes("const {CFG,DK,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;")) fail("Le pont RAID_CORE est incomplet.");
+if (!raidUiSource.includes("const {CFG,DK,cyc,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;")) fail("Le pont RAID_CORE est incomplet.");
 if (!process.exitCode) pass("Mécaniques et interface du raid séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
