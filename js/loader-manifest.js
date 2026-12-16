@@ -12,6 +12,7 @@
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
   "js/core/game-foundation.js",
+  "js/core/catalogs.js",
   "js/core/game.js",
   "js/modes/towers.js",
   "js/core/hush.js",
