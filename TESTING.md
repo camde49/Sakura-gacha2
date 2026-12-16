@@ -148,3 +148,11 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les sept Dragon Balls, les éclairs, le rayon et le retour du booster à l'écran.
 - Vérifier aussi les invocations ordinaires sans fakeout et les autres animations de rareté.
 - Confirmer qu'aucune image ne manque sur ordinateur et téléphone.
+
+
+## Après séparation de frieren.js / frieren-animations.js
+
+- Tester les animations Zoltraak, Zoltraak continu, barrage, Vollzanbel, Judrajim et Zoltraak ultime.
+- Vérifier les animations de pluie, Height of the magic, forme corps à corps de Denken, ailes et champ de fleur.
+- Vérifier que les wrappers de fin de tour, les stacks de Zoltraak, le champ de fleur de Scharf et la gestion du 1 PV de Frieren fonctionnent toujours.
+- Vérifier les effets de statut et les fiches des personnages Frieren, Fern, Lawine, Kanne et Denken.
