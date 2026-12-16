@@ -396,7 +396,7 @@ function abandonRun(){
 
 /* Pont explicite entre le moteur du donjon et son interface séparée. */
 window.DJ_CORE=Object.freeze({
- CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RAR,RT,FIGHT,esc,clamp,cardOf,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,resolve,RANK,V
+ CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RAR,RT,FIGHT,EV,esc,clamp,cardOf,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,resolve,RANK,V
 });
 
 /* L'interface et ses wrappers sont chargés par dungeon-ui.js juste après le moteur. */
