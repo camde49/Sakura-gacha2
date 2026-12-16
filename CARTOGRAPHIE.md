@@ -8,7 +8,7 @@ Le projet est une application navigateur sans bundler ni système de modules ES.
 
 Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
 
-- JavaScript recensé : **101 fichiers**.
+- JavaScript recensé : **102 fichiers**.
 - Manifeste : `js/loader-manifest.js`.
 - Point d'entrée HTML : `index.html`.
 - Chargement après connexion : `js/accounts/accounts.js`.
@@ -95,7 +95,8 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `daily.js` | Activités et récompenses quotidiennes. |
 | `dungeon-data.js` | Données de salles, ennemis, boss et contenu du donjon. |
 | `dungeon-shop.js` | Boutique associée au donjon. |
-| `dungeon.js` | Moteur du donjon : sauvegarde de run, génération des salles, combats, événements, marchand, bénédictions et récompenses. |
+| `dungeon.js` | Moteur de progression : sauvegarde de run, génération des salles, événements, marchand, bénédictions et récompenses. Publie `DJ_CORE`. |
+| `dungeon-combat.js` | Enveloppes du combat du donjon : bonus de bénédictions, résurrection, mécaniques et phases de boss. |
 | `dungeon-ui.js` | Vues du Double Donjon, sélection d’équipe, rendu du combat et wrappers d’interface. Consomme `window.DJ_CORE`. |
 | `freecombat.js` | Combat libre, préparation des adversaires et récompenses. |
 | `leiheng.js` | Boss Lei Heng : équipe, phases, mécaniques, IA, affichage et animations. |
@@ -352,3 +353,10 @@ Le moteur audio (`ac`, `tone`, `noise`, `stopSnd`, curseur d'effets) est mainten
 `js/modes/dungeon-ui.js` contient les vues du portail, de l'équipe, des salles, des événements, des bénédictions, du bilan et du combat, ainsi que les wrappers `render`, `btHTML` et `btSub`. Il doit être chargé immédiatement après `dungeon.js` et avant `dungeon-shop.js`, qui remplace ensuite l'écran de boutique du donjon.
 
 Cette extraction ne modifie ni les règles de génération, ni les calculs, ni les récompenses, ni les clés de sauvegarde. Le pont est volontairement explicite pour limiter les dépendances implicites entre le moteur et ses vues.
+
+
+## Séparation des extensions de combat du Double Donjon
+
+`js/modes/dungeon-combat.js` regroupe les enveloppes `hit`, `ko`, `kzInit` et `kzTick`, ainsi que les mécaniques de boss (phases, régénération, boucliers, ralentissements, invocations et attaques de zone). Il consomme `cardOf` via `window.DJ_CORE` et conserve les mêmes conditions d'activation : les modifications ne s'appliquent que lorsqu'un combat du Double Donjon est actif.
+
+Ordre requis : `dungeon.js` → `dungeon-combat.js` → `dungeon-ui.js` → `dungeon-shop.js`. Le moteur de progression ne contient plus les wrappers de combat ; l'interface reste indépendante de ces règles.
