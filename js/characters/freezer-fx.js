@@ -3,6 +3,7 @@
 "use strict";
 const D=window.FREEZER_FX_DATA;
 if(!D||typeof NV=="undefined"||!window.SOLO)return;
+const {FO}=window.SOLO;
 const {wait,V_TRF,V_TRF3,V_TRF4,V_TRF100,V_RAGE,ART2,ART3,ART4,ART5,ART2S,ART3S,ART4S,ART5S}=D;
 const sty=document.createElement("style");
 sty.textContent=`.${ART2}{background-image:url(assets/images/freezer-2.jpg);background-size:cover;background-position:center 12%}
