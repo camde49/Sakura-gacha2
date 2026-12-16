@@ -5,7 +5,8 @@ Jeu de gacha / combat par tours, 100 % navigateur (aucune compilation : on ouvre
 ## Organisation du dépôt
 
 ```
-index.html            Page unique : charge les CSS, version.js puis accounts.js
+index.html            Page unique : charge les CSS, version.js, loader-manifest.js puis accounts.js
+js/loader-manifest.js  Source unique des listes de scripts (ordre historique conservé)
 css/                  Toutes les feuilles de style (style.css = base, une feuille par grande fonctionnalité)
 assets/               Images, icônes, audio, musiques, vidéos (+ fichiers audio encodés en .js)
 js/
@@ -23,9 +24,11 @@ js/
 
 L'**ordre de chargement compte** (certains fichiers redéfinissent des fonctions de `game.js`, par exemple `balance.js`).
 
-- Fichier principal : l'ajouter dans la liste `FILES` de `js/accounts/accounts.js`, à la bonne place.
-- Fichier de profil / invocations : liste dans `js/accounts/accounts-ui.js`.
-- Icônes d'objets, boosters, quêtes : liste `F` dans `js/ui/skins.js` (la version `V` sert à vider le cache).
+- Fichier de jeu : l'ajouter dans `game` de `js/loader-manifest.js`, à la bonne place.
+- Fichier de profil / invocations : l'ajouter dans `postLogin` de `js/loader-manifest.js`.
+- Icônes d'objets, boosters, quêtes : l'ajouter dans `skinAssets` de `js/loader-manifest.js`.
+- La valeur `cacheVersion` de ce manifeste remplace l'ancienne constante `V` de `skins.js`.
+- **Ne jamais réordonner `game` sans analyser les dépendances** : plusieurs scripts remplacent volontairement des fonctions globales. La liste est chargée séquentiellement.
 - Chemins relatifs à `index.html` (donc `assets/...` et `js/...`), sauf dans les CSS où il faut `../assets/...`.
 
 ## Où corriger quoi ?
