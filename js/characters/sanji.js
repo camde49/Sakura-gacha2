@@ -87,7 +87,7 @@ doAct=function(u,k,t){
  const original=u.mv[k];
  const woman=isFemale(t);
  const mv=woman?{...LOVE,k,cd:original.cd}:({...original});
- if(u.sanjiDemon&&!woman){mv.brn=CFG.burnChance;mv.sanjiFire=1}
+ if(u.sanjiDemon&&!woman){mv.sanjiFire=1}
  u.mv[k]=mv;
  const battle=B;
  if(!woman&&battle){
@@ -95,7 +95,7 @@ doAct=function(u,k,t){
   u.sanjiActionId=battle.sanjiAction;
   if(k===2&&mv.sanjiUltimate){
    Q({u,k:3,t,txt:u.n+" termine Extra hachis sur tous les ennemis !",
-    mvx:{...ULT_FINAL,k:3,cd:0,auto:1,brn:mv.brn,sanjiFire:!!mv.sanjiFire}});
+    mvx:{...ULT_FINAL,k:3,cd:0,auto:1,sanjiFire:!!mv.sanjiFire}});
   }
  }
  try{return _doAct.apply(this,arguments)}
@@ -119,13 +119,19 @@ hit=function(a,d,mv){
  }
  const n=_hit.apply(this,arguments);
  const cr=hit.crit,dg=hit.dg,ab=hit.ab;
+ if(isSanji(a)&&a.sanjiDemon&&mv&&mv.sanjiFire&&!dg&&d&&d.hp>0&&!isFemale(d)&&B){
+  B.sanjiBurns=B.sanjiBurns||new WeakMap();
+  let seen=B.sanjiBurns.get(d);if(!seen){seen=new Set();B.sanjiBurns.set(d,seen)}
+  const burnKey=(a.sanjiActionId||0)+"|"+(mv.nm||"attaque");
+  if(!seen.has(burnKey)){seen.add(burnKey);if(Math.random()<CFG.burnChance){d.brn=CFG.burnTurns;d.fx="🔥 Brûlé";lg("🔥 "+d.n+" est brûlé pendant "+CFG.burnTurns+" tours !")}}
+ }
  if(isSanji(a)&&cr&&!dg&&mv&&mv.sanjiPrimary&&a.hp>0&&a.sanjiActionId&&B.sanjiCritAction!==a.sanjiActionId){
   B.sanjiCritAction=a.sanjiActionId;
   STK.forEach(k=>window.SOLO.addB(a,k,CFG.statBuff,CFG.statBuffTurns));
   a.fx="Toutes stats +10 %";
   lg("💥 "+a.n+" inflige un coup critique : toutes ses stats +10 % pendant 2 tours, puis Concasser !");
   if(d&&d.side!==a.side&&d.hp>0)Q({u:a,k:3,t:d,txt:a.n+" enchaîne automatiquement avec Concasser !",
-   mvx:{...CONCASSER,k:3,cd:0,auto:1,brn:a.sanjiDemon?CFG.burnChance:undefined,sanjiFire:!!a.sanjiDemon}});
+   mvx:{...CONCASSER,k:3,cd:0,auto:1,sanjiFire:!!a.sanjiDemon}});
  }
  if(isSanji(a)&&cr&&!dg&&mv&&mv.sanjiConcasser){
   a.sanjiFlames=(a.sanjiFlames||0)+1;
@@ -316,9 +322,9 @@ window.FORMVIEW=window.FORMVIEW||{};
 window.FORMVIEW[NAME]=[{n:"Diable Jambe",apply:P0=>{
  P0.artO=ART_DJ;P0.fst=P0.fst||{};
  STK.forEach(k=>{P0.fst[k]=(P0.fst[k]||1)*CFG.transformBuff});
- P0.mv[0]={...P0.mv[0],brn:CFG.burnChance,vfx:"sanjiBase"};
- P0.mv[1]={...P0.mv[1],brn:CFG.burnChance,vfx:"sanjiParty"};
- P0.mv[2]={...P0.mv[2],brn:CFG.burnChance,vfx:"sanjiExtra"};
+ P0.mv[0]={...P0.mv[0],sanjiFire:1,vfx:"sanjiBase"};
+ P0.mv[1]={...P0.mv[1],sanjiFire:1,vfx:"sanjiParty"};
+ P0.mv[2]={...P0.mv[2],sanjiFire:1,vfx:"sanjiExtra"};
  }}];
 window.SANJI_ENIES_LOBBY={CFG,isFemale};
 })();
