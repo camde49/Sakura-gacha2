@@ -280,6 +280,23 @@ for (const declaration of ["window.twMenu=function(", "window.twStep=function(",
 }
 if (!tower100UiSource.includes("const {RW,RWB,REPLAY}=C;")) fail("Le pont TOWER100_CORE est incomplet.");
 if (!process.exitCode) pass("Mécaniques et interface de la Tour du Défi séparées avec un pont explicite.");
+const leihengIndex = manifest.game.indexOf("js/modes/leiheng.js");
+const leihengFxIndex = manifest.game.indexOf("js/modes/leiheng-fx.js");
+const cardMenuIndex = manifest.game.indexOf("js/ui/cardmenu.js");
+if (leihengFxIndex !== leihengIndex + 1 || cardMenuIndex <= leihengFxIndex) {
+  fail("leiheng-fx.js doit suivre leiheng.js et précéder cardmenu.js.");
+} else pass("Ordre de chargement des mécaniques et animations de Lei Heng valide.");
+const leihengSource = read("js/modes/leiheng.js");
+const leihengFxSource = read("js/modes/leiheng-fx.js");
+for (const declaration of ["function mkBoss(", "function pickTeam(", "btStart=function(", "window.LEI_CORE=Object.freeze({ARM});", "window.LEITEST="]) {
+  if (!leihengSource.includes(declaration)) fail("Mécanique ou interface de sélection absente de leiheng.js : " + declaration);
+}
+for (const declaration of ["const R_=", "const fx=", "const ctx=", "Object.assign(NV,{", "async lh_ds(", "async lh_tc(", "async lh_rl("]) {
+  if (!leihengFxSource.includes(declaration)) fail("Animation absente de leiheng-fx.js : " + declaration);
+  if (leihengSource.includes(declaration)) fail("Animation encore présente dans leiheng.js : " + declaration);
+}
+if (!leihengFxSource.includes("const {ARM}=C;")) fail("Le pont LEI_CORE entre les mécaniques et les animations est incomplet.");
+if (!process.exitCode) pass("Mécaniques et animations de Lei Heng séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
