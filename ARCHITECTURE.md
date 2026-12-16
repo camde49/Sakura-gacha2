@@ -107,3 +107,8 @@ Le registre `NV` et ses extensions visuelles de Darkness, Wiz, Vanir, Kazuma et 
 ## Extraction des animations d'action génériques
 
 Les animations génériques de combat et leurs helpers DOM/audio sont regroupés dans `js/ui/combat-action-effects.js`. Ce module est chargé avant `battle-effects.js` et avant les extensions de personnages. Les calculs de dégâts, les choix de cible et l'état de tour restent dans le moteur. Cache version : 17.
+
+
+## Extraction de l'état joueur
+
+L'état persistant `S`, sa migration et les helpers d'objets sont maintenant dans `js/core/player-state.js`. Il est chargé après les catalogues et avant le moteur afin que les fonctions de gacha, de collection et de combat partagent toujours la même instance d'état. Le bloc a été déplacé sans réécriture. Cache version : 18.
