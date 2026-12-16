@@ -1,6 +1,6 @@
 # Carte des dépendances d'exécution
 
-> Index de suivi des décorateurs globaux. Pour la cartographie fonctionnelle complète des 100 scripts, les familles de dépendances, les zones de risque et les frontières de refactorisation, voir [CARTOGRAPHIE.md](CARTOGRAPHIE.md). Les signatures ci-dessous sont les principaux wrappers directement repérés ; elles ne prétendent pas recenser chaque accès global.
+> Index de suivi des décorateurs globaux. Pour la cartographie fonctionnelle complète des 105 scripts, les familles de dépendances, les zones de risque et les frontières de refactorisation, voir [CARTOGRAPHIE.md](CARTOGRAPHIE.md). Les signatures ci-dessous sont les principaux wrappers directement repérés ; elles ne prétendent pas recenser chaque accès global.
 
 ## Pourquoi l'ordre de chargement est critique
 
@@ -13,7 +13,8 @@ Le chargeur principal exécute les fichiers de `SG_LOAD_MANIFEST.game` **séquen
 | `js/core/balance.js` | `hit`, `stx`, `doAct`, `kzTick`, `ko` ; redéfinit aussi `dkRed` | Équilibrage et passifs de combat |
 | `js/characters/frieren.js` | `mkU`, `eatk`, `edef`, `esdf`, `spd`, `dgc`, `av`, `duoCheck`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`, `kzChain`, `stx`, `stfx`, `render`, `btReset`, `btAb` | Formes, passifs, effets et règles propres à Frieren |
 | `js/characters/solo.js` | `bacl`, `mkU`, `spd`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `stx` | Sung Jin Woo, ombres et effets associés |
-| `js/characters/solo-fx.js` | `render` | Bibliothèque visuelle Solo Leveling ; publie `window.SXH` et ajoute les `NV.s*` |
+| `js/ui/fx-toolkit.js` | — | Primitives graphiques partagées ; publie `window.SXH` |
+| `js/characters/solo-fx.js` | `render` | Animations Solo Leveling ; consomme `window.SXH` et ajoute les `NV.s*` |
 | `js/items/permanent-kits.js` | `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `duoCheck`, `btMove`, `btAI`, `render`, `stx` | Passifs, mécaniques, états et actions libres des kits permanents ; publie `window.PERM` |
 | `js/items/permanent-fx.js` | `render` (2 couches), `PFX.transform`, `PFX.fuse` | Bibliothèque visuelle Permanent ; publie `window.PFX` et ajoute les `NV.p*` |
 | `js/core/rules.js` | `mkU0`, `kzInit`, `doAct`, `kzTick`, `duoCheck` | Plafond de bouclier et règles persistantes de raid |
@@ -211,11 +212,11 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 
 ## Bibliothèques partagées : `SXH`, `PFX` et `PERM`
 
-### `window.SXH` — fourni par `js/characters/solo-fx.js`
+### `window.SXH` — fourni par `js/ui/fx-toolkit.js`
 
 `SXH` est une API de 40 primitives d'animation et de positionnement (SVG/DOM, trajectoires, impacts, particules, lumière, sons, ciblage et helpers d'équipe). Elle est consommée par `permanent-fx.js`, `sasuke-punch-fx.js`, `naruto-fx.js`, `naruto-aura-fx.js`, `nami.js` et `chopper.js`. Le fournisseur doit donc être chargé avant chacun de ces fichiers.
 
-Le module Solo FX ajoute aussi 80 animations `NV.s*`, réapplique les états visuels persistants via `render` et écoute `resize`. Il ne doit pas être traité comme un fichier de kits ni déplacé après ses consommateurs.
+`solo-fx.js` consomme cette API, ajoute 80 animations `NV.s*`, réapplique les états visuels persistants via `render` et écoute `resize`. Le toolkit doit rester avant Solo FX et tous les autres consommateurs.
 
 ### `window.PFX` — fourni par `js/items/permanent-fx.js`
 

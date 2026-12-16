@@ -1,6 +1,6 @@
 # Cartographie technique complète — Sakura Gacha 2
 
-> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 104 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
+> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 105 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
 
 ## 1. Vue d'ensemble
 
@@ -16,7 +16,7 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 - Vérification locale : `npm test` (architecture + syntaxe).
 - Intégration continue : workflow GitHub Actions `validate.yml`.
 
-## 2. Carte des responsabilités — les 104 fichiers
+## 2. Carte des responsabilités — les 105 fichiers
 
 ### Démarrage, comptes et plateforme
 
@@ -151,6 +151,7 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `combatmenu.js` | Menus de choix des modes et du combat. |
 | `detail-menu.js` | Fiche détaillée des unités et compétences. |
 | `filters.js` | Filtres de collection. |
+| `fx-toolkit.js` | Primitives graphiques partagées publiées via `window.SXH`. |
 | `form-view.js` | Présentation des formes/transformation. |
 | `icons.js` | Remplacement/normalisation d'icônes. |
 | `music.js` | Musiques selon le mode et le boss. |
@@ -494,23 +495,31 @@ Le point le plus sensible est la transformation : elle modifie les attaques, les
 
 ## 8. Bibliothèques d'effets partagées : Solo Leveling et Permanent
 
-Cette passe examine les deux bibliothèques visuelles déjà séparées de leurs kits. Elles ne sont pas indépendantes : `solo-fx.js` publie une API commune utilisée par plusieurs personnages et par `permanent-fx.js`, tandis que `permanent-kits.js` appelle les événements de `permanent-fx.js` à l'exécution.
+Cette passe examine les bibliothèques visuelles déjà séparées de leurs kits. `fx-toolkit.js` publie l'API commune utilisée par Solo, Permanent et plusieurs personnages ; `solo-fx.js` conserve les animations Solo et ses effets persistants. `permanent-kits.js` appelle les événements de `permanent-fx.js` à l'exécution.
 
-### Solo Leveling — `js/characters/solo-fx.js` (~82 Ko)
+### FX Toolkit — `js/ui/fx-toolkit.js` (~13 Ko)
 
-**Rôle :** bibliothèque de dessin CSS/SVG/DOM pour les attaques Solo Leveling, plus les effets persistants des cartes (ombre, rage, transformation, blessures). Elle ne calcule pas les dégâts ni les règles de combat, mais enveloppe `render` pour réappliquer les états visuels et écoute `resize`.
+**Rôle :** fournit 40 helpers graphiques communs (DOM/SVG, particules, impacts, trajectoires, sons et transitions) via `window.SXH`. Aucune mécanique de combat, aucun wrapper `render` et aucune modification des statistiques.
 
-**Prérequis et ordre :** le module vérifie `NV` et `nEl`, utilise les primitives de rendu/audio partagées, et doit suivre `solo.js`. Ordre actuel : `solo.js` → `solo-fx.js` → `permanent-kits.js`. Il doit rester avant tous les consommateurs de `window.SXH`.
+**Prérequis et ordre :** nécessite `nEl`, `nA`, `uEl` et `ctr`, fournis en amont. Il est chargé après `solo.js` et immédiatement avant `solo-fx.js`. Les styles `.sx-*` sont installés par `solo-fx.js` juste après, avant le premier consommateur.
+
+**Consommateurs :** `solo-fx.js`, `permanent-fx.js`, `sasuke-punch-fx.js`, `naruto-fx.js`, `naruto-aura-fx.js`, `nami.js` et `chopper.js`.
+
+### Solo Leveling — `js/characters/solo-fx.js` (~70 Ko)
+
+**Rôle :** bibliothèque d'animations CSS/SVG/DOM pour les attaques Solo Leveling, plus les effets persistants des cartes (ombre, rage, transformation, blessures). Elle consomme `window.SXH`, ne calcule pas les dégâts ni les règles de combat, mais enveloppe `render` pour réappliquer les états visuels et écoute `resize`.
+
+**Prérequis et ordre :** le module vérifie `NV`, `nEl` et `window.SXH`, puis suit immédiatement `fx-toolkit.js`. Ordre actuel : `solo.js` → `fx-toolkit.js` → `solo-fx.js` → `permanent-kits.js`.
 
 **Dépendances directes :** `NV`, `nEl`, `nA`, `uEl`, `ctr`, `nFlash`, `nGlow`, `nRing`, `sfxThwack`, `sfxSwing`, `tone`, `noise`, `render`, DOM et Web Animations API. Le rendu persistant lit l'état de combat (`B`) et les marqueurs posés par les mécaniques.
 
 **Registre d'animations :** 80 entrées `NV.s*`, réparties en familles d'attaques par personnage (`sMa*`, `sMi*`, `sAt*`, `sHa*`, `sIp*`, `sKe*`, `sAk*`, `sKz*`, `sTa*`, `sMb*`, `sMd*`, `sCj*`, `sBy*`, `sCh*`, `sGr*`, `sSj*`, `sBe*`, `sIg*`, `sIr*`, `sTk*`, `sTu*`, `sKa*`, `sFo*`) et fonctions d'événement (`sSummon`, `sLvl`, `sRez`, `sDomain`, `sBlood`, `sRage`, `sHeal`, `sGuard`). Les variantes `*b` sont des animations alternatives et font partie du contrat.
 
-**API partagée publiée :** `window.SXH` expose 40 helpers : `E`, `go`, `gone`, `full`, `wait`, `who`, `els`, `foesOf`, `alliesOf`, `shakeScr`, `hitS`, `swS`, `snd`, `nz`, `flash`, `rot`, `dist`, `glow`, `bump`, `slash`, `orb`, `beam`, `burst`, `sparks`, `smoke`, `shock`, `ring`, `circle`, `pillar`, `plus`, `gather`, `glowDisc`, `dim`, `bars`, `closeUp`, `vanish`, `N`, `R`, `ctrs`, `STAR4`.
+**API partagée fournie par `fx-toolkit.js` :** `window.SXH` expose 40 helpers : `E`, `go`, `gone`, `full`, `wait`, `who`, `els`, `foesOf`, `alliesOf`, `shakeScr`, `hitS`, `swS`, `snd`, `nz`, `flash`, `rot`, `dist`, `glow`, `bump`, `slash`, `orb`, `beam`, `burst`, `sparks`, `smoke`, `shock`, `ring`, `circle`, `pillar`, `plus`, `gather`, `glowDisc`, `dim`, `bars`, `closeUp`, `vanish`, `N`, `R`, `ctrs`, `STAR4`.
 
 **Consommateurs repérés de `SXH` :** `permanent-fx.js`, `sasuke-punch-fx.js`, `naruto-fx.js`, `naruto-aura-fx.js`, `nami.js` et `chopper.js`. Certains récupèrent plusieurs helpers par destructuration, d'autres via un petit adaptateur (`h` / `hh`) ou par appel direct à `SXH.flash`.
 
-**Frontière à risque :** `SXH` est devenu une bibliothèque partagée par des personnages de plusieurs univers. Déplacer ou renommer un helper peut casser une animation éloignée de Solo Leveling. Le module installe aussi un wrapper `render` et un listener `resize` : ce sont des effets globaux qui doivent être conservés même si les animations `NV.s*` sont subdivisées.
+**Frontière à risque :** `SXH` est fourni par `fx-toolkit.js` et partagé par des personnages de plusieurs univers. Déplacer ou renommer un helper peut casser une animation éloignée de Solo Leveling. `solo-fx.js` conserve son wrapper `render` et son listener `resize` : ces effets globaux doivent rester en place même si les animations `NV.s*` sont subdivisées.
 
 ### Kits Permanent — `js/items/permanent-kits.js` (~40 Ko)
 
