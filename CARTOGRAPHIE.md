@@ -293,3 +293,8 @@ Les helpers DOM de combat (`uEl`, `ctr`), les sons d'impact et les animations g�
 ## Extraction de l'état joueur
 
 L'initialisation de `S`, les migrations de sauvegarde historiques, les helpers de skins et d'objets, la réparation des équipements et la persistance `save` ont été déplacés à l'identique vers `js/core/player-state.js`. Ce module est chargé après les catalogues (dont il utilise les données) et avant `game.js`. Les règles de gacha et de combat restent dans le moteur. Cache version : 18.
+
+
+## Extraction de l'interface Gacha
+
+Le rendu de l'écran Gacha, la navigation des onglets, les cartes, le contenu des boosters, les filtres de collection utilisés par la navigation et les contrôles de test admin ont été déplacés à l'identique vers `js/ui/gacha-ui.js`. Le rendu initial est déclenché à la fin de ce module, chargé après `collection-ui.js` afin que toutes les vues d'onglets soient disponibles. Les probabilités, tirages, coûts et récompenses restent dans `game.js`. Cache version : 19.
