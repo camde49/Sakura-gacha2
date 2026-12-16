@@ -148,7 +148,7 @@ const MV={
  "Richter":[
   "Inflige 110 % de son Att. spé à 1 ennemi (il jette un rocher).",
   "Inflige 50 % de son Att. spé<br>Immobilise la cible pendant 2 tours.",
-  "Donne à toute l’équipe un bouclier égal à 35 % des PV max de Richter."],
+  "Donne à toute l’équipe un bouclier égal à 40 % des PV max de Richter."],
  "Ehre":[
   "Inflige 60 % de son Attaque à 3 ennemis.",
   "Charge son ultime d’autant de % que de PV perdus (maximum +50 %).<br>Exemple : à 70 % de PV, +30 %.",
@@ -166,9 +166,9 @@ const MV={
   "Sa Défense et sa Déf. spé augmentent de 40 % pendant 2 tours.",
   "Inflige 190 % de son Att. spé à 2 ennemis<br>50 % de chances de geler chacun "+GEL+"."],
  "Methode":[
-  "Inflige 50 % de son Att. spé<br>Rend la cible confuse pendant 1 tour (50 % de chances de ne pas attaquer).",
-  "Soigne 1 allié de 20 % de ses PV max.",
-  "Inflige 200 % de son Att. spé à 3 ennemis."],
+  "Inflige 50 % de son Att. spé<br>Rend la cible confuse pendant 1 tour (60 % de chances de ne pas attaquer).",
+  "Soigne 1 allié de 25 % de ses PV max.",
+  "Inflige 220 % de son Att. spé à 3 ennemis."],
  "Land":[
   "Inflige 70 % de son Att. spé à 1 ennemi.",
   "Son double apparaît derrière la cible et la frappe : 160 % de son Attaque.",
