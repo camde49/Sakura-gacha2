@@ -11,7 +11,7 @@ const FX="assets/images/frieren-fx/";
 
 /* ---------- Passifs (nom, description) ---------- */
 PS.lfp=["Vif comme l’éclair","Plus sa vitesse est augmentée, plus elle inflige de dégâts (jusqu’à +50 %) et plus elle gagne de chances d’esquiver (jusqu’à 35 %)"];
-PS.rip=["Croissance rocheuse","À chaque tour qui passe, +10 % dans une statistique aléatoire (+15 % si Denken est dans l’équipe). Face à un adversaire qui utilise l’eau : +5 % dans toutes ses stats au début du combat"];
+PS.rip=["Croissance rocheuse","À chaque tour qui passe, +12 % dans une statistique aléatoire (+17 % si Denken est dans l’équipe). Face à un adversaire qui utilise l’eau : +5 % dans toutes ses stats au début du combat"];
 PS.ehp=["Recharge défensive","Avec un bouclier et sous 30 % de PV, passe son tour pour regagner un bouclier de 20 % de ses PV max et charger son ultime de 15 % (au plus tous les 2 tours)"];
 PS.sch=["Œil de fleuriste","25 % de chances de coup critique. Quand Champ de fleur est actif, ses alliés profitent aussi du bonus de dégâts"];
 PS.mtd=["Barrière anti-statut","La première fois qu’un allié subit un statut, il est annulé. Se réarme à chaque utilisation de l’attaque avancée ou ultime. Après 3 annulations, renvoie la prochaine attaque reçue sur son auteur"];
@@ -38,10 +38,10 @@ KITS.Laufen={mh:70,atk:60,spa:20,def:40,sdf:40,spd:80,ps:["lfp"],mv:[
  {k:0,t:"p",nm:"Coup de bâton",pw:P(100),vfx:"frhit",pre:1,ds:"Inflige 100 % de l’attaque"},
  {k:1,t:"p",nm:"Jilwer",sup:1,self:1,fid:"jilwer",cd:2,vfx:"frvanish",pre:1,ds:"Augmente sa vitesse de 100 % pendant 1 tour (elle disparaît sur place puis réapparaît)"},
  {k:2,t:"p",nm:"Frappe éclair",pw:P(180),vfx:"frblitz",pre:1,ds:"Inflige 180 % de l’attaque : elle disparaît, réapparaît derrière l’ennemi, le frappe et revient à sa place"}]};
-KITS.Richter={mh:85,atk:30,spa:60,def:60,sdf:55,spd:35,ps:["rip"],mv:[
+KITS.Richter={mh:90,atk:35,spa:70,def:65,sdf:60,spd:45,ps:["rip"],mv:[
  {k:0,t:"s",nm:"Éclat terrestre",pw:P(110),vfx:"frrock",pre:1,ds:"Jette un rocher : inflige 110 % de l’attaque spéciale"},
  {k:1,t:"s",nm:"Prison de roche",pw:P(50),cd:2,fp:"imm2",vfx:"frcage",pre:1,ds:"Inflige 50 % de l’attaque spéciale et immobilise l’ennemi pendant 2 tours"},
- {k:2,t:"s",nm:"Mur défensif",sup:1,wall:1,fid:"wall",vfx:"frwall",pre:1,ds:"Un mur de roche donne un bouclier de 35 % des PV max de Richter à toute l’équipe"}]};
+ {k:2,t:"s",nm:"Mur défensif",sup:1,wall:1,fid:"wall",vfx:"frwall",pre:1,ds:"Un mur de roche donne un bouclier de 40 % des PV max de Richter à toute l’équipe"}]};
 KITS.Ehre={mh:80,atk:55,spa:25,def:55,sdf:45,spd:45,ps:["ehp"],mv:[
  {k:0,t:"p",nm:"Balle de roche",pw:P(60),aoe:3,vfx:"frbullets",pre:1,ds:"Inflige 60 % de l’attaque à 3 ennemis (rafale de balles de roche)"},
  {k:1,t:"s",nm:"High mana output",sup:1,self:1,fid:"hmo",cd:2,vfx:"fraura",pre:1,ds:"Charge son ultime selon les PV perdus (1 % par % de PV perdu, max 50 %)"},
@@ -58,10 +58,10 @@ KITS.Lawine={mh:80,atk:30,spa:75,def:55,sdf:70,spd:50,ps:["law"],mv:[
  {k:0,t:"s",nm:"Pique de glace",pw:P(110),vfx:"fricespike",pre:1,ds:"Jette plusieurs piques de glace : 110 % de l’attaque spéciale"},
  {k:1,t:"s",nm:"Magie défensive",sup:1,self:1,fid:"lawdef",cd:2,vfx:"frbarrier",pre:1,ds:"Augmente sa défense et sa défense spéciale de 40 % pendant 2 tours"},
  {k:2,t:"s",nm:"Pilier de glace",pw:P(190),aoe:2,fz:.5,vfx:"friceP",pre:1,ds:"Inflige 190 % de l’attaque spéciale à 2 ennemis, avec 50 % de chances de les geler"}]};
-KITS.Methode={mh:75,atk:25,spa:70,def:45,sdf:80,spd:55,ps:["mtd"],mv:[
- {k:0,t:"s",nm:"Confusion",pw:P(50),fp:"cnf",vfx:"frconf",pre:1,ds:"Inflige 50 % de l’attaque spéciale et rend l’adversaire confus 1 tour (50 % de chances de ne pas attaquer)"},
- {k:1,t:"s",nm:"Soin",sup:1,heal:20,cd:2,vfx:"frheal",pre:1,ds:"Soigne un allié de 20 % de ses PV max"},
- {k:2,t:"s",nm:"Orb attack",pw:P(200),aoe:3,vfx:"frorbs",pre:1,ds:"Fait grandir 8 orbes rouges autour d’elle puis inflige 200 % de l’attaque spéciale à 3 ennemis"}]};
+KITS.Methode={mh:85,atk:30,spa:75,def:50,sdf:85,spd:60,ps:["mtd"],mv:[
+ {k:0,t:"s",nm:"Confusion",pw:P(50),fp:"cnf",cnfChance:.6,vfx:"frconf",pre:1,ds:"Inflige 50 % de l’attaque spéciale et rend l’adversaire confus 1 tour (60 % de chances de ne pas attaquer)"},
+ {k:1,t:"s",nm:"Soin",sup:1,heal:25,cd:2,vfx:"frheal",pre:1,ds:"Soigne un allié de 20 % de ses PV max"},
+ {k:2,t:"s",nm:"Orb attack",pw:P(220),aoe:3,vfx:"frorbs",pre:1,ds:"Fait grandir 8 orbes rouges autour d’elle puis inflige 200 % de l’attaque spéciale à 3 ennemis"}]};
 KITS.Land={mh:90,atk:72,spa:66,def:50,sdf:55,spd:65,ps:["lnd"],mv:[
  {k:0,t:"s",nm:"Projectile magique",pw:P(70),vfx:"frmproj",pre:1,ds:"Inflige 70 % de l’attaque spéciale"},
  {k:1,t:"p",nm:"Frappe du double",pw:P(160),cd:3,vfx:"frdouble",pre:1,ds:"Un double apparaît derrière l’ennemi et le frappe : 160 % de l’attaque"},
@@ -219,7 +219,7 @@ const doneFx=(u,mv,tg)=>{u.vs=mv.vfx;tg.forEach(x=>{x.va=mv.vfx});if(mv.pre)B.la
 const FRM={
  jilwer(u,k,t,mv){u.spb=100;u.spt=2;u.fx="⚡+100 %";doneFx(u,mv,[u]);lg(`${u.e} ${u.n} → Jilwer (vitesse +100 % pendant 1 tour)`)},
  hmo(u,k,t,mv){const pc=Math.min(50,Math.round((u.mh-u.hp)/u.mh*100)),g=Math.round(u.need*pc/100);u.ch=Math.min(u.need,u.ch+g);u.fx="⚡+"+pc+" %";doneFx(u,mv,[u]);lg(`${u.e} ${u.n} → High mana output (ultime +${pc} %)`)},
- wall(u,k,t,mv){const A=live(ALLY(u));A.forEach(x=>{const g=Math.round(u.mh*.35);x.shd=Math.min(x.mh,Math.round((x.shd||0)+g));x.fx="🛡️+"+g});doneFx(u,mv,A);lg(`${u.e} ${u.n} → Mur défensif (bouclier de 35 % des PV de ${u.n} pour toute l’équipe)`)},
+ wall(u,k,t,mv){const A=live(ALLY(u));A.forEach(x=>{const g=Math.round(u.mh*.40);x.shd=Math.min(x.mh,Math.round((x.shd||0)+g));x.fx="🛡️+"+g});doneFx(u,mv,A);lg(`${u.e} ${u.n} → Mur défensif (bouclier de 35 % des PV de ${u.n} pour toute l’équipe)`)},
  field(u,k,t,mv){const A=live(ALLY(u));A.forEach(x=>{x.dgb=50;x.dgt=3;x.fx="⚔️+50 %"});u.fld=3;doneFx(u,mv,A);lg(`${u.e} ${u.n} → Champ de fleur (dégâts +50 % pour l’équipe, 3 tours)`)},
  lawdef(u,k,t,mv){addBuff(u,"def",1.4,2);addBuff(u,"sdf",1.4,2);u.fx="🛡️+40 %";doneFx(u,mv,[u]);lg(`${u.e} ${u.n} → Magie défensive (défenses +40 %, 2 tours)`)},
  denback(u,k,t,mv){const h=Math.min(u.mh-u.hp,Math.round(u.mh*.2));u.hp+=h;u.mv=u.mvS.map((m,i)=>({...m,cd:i==1?u.mv[1].cd:m.cd}));u.form=null;u.fx="💚+"+h;doneFx(u,mv,[u]);lg(`${u.e} ${u.n} → Changement de forme : retour à Denken (+${h} PV)`)},
@@ -249,7 +249,7 @@ const FRP={
  par50(u,mv,tg){tg.forEach(x=>{if(x.hp>0&&Math.random()<.5){x.par=1;x.fx="⚡"}})},
  brn3(u,mv,tg){tg.forEach(x=>{if(x.hp>0&&Math.random()<.5){x.brn=Math.max(x.brn||0,3);x.fx="🔥"}})},
  imm2(u,mv,tg){tg.forEach(x=>{if(x.hp>0){x.imm=Math.max(x.imm||0,2);x.fx="⛓️"}})},
- cnf(u,mv,tg){tg.forEach(x=>{if(x.hp>0){x.cnf=1;x.fx="😵"}})},
+ cnf(u,mv,tg){tg.forEach(x=>{if(x.hp>0){x.cnf=1;x.cnfChance=mv.cnfChance||.5;x.fx="😵"}})},
  spd10(u,mv,tg){u.spb=10;u.spt=2},
  ehult(u,mv,tg){const g=Math.round(B.fdm*.5);if(g>0){u.shd=Math.min(u.mh,Math.round((u.shd||0)+g));lg(`🛡️ ${u.e} ${u.n} se protège : bouclier de ${g} PV`)}},
  exec7(u,mv,tg){tg.forEach(x=>{if(x.hp>0&&(x.hp<x.mh*.07||x.ex7)){x.hp=0;lg(`⚔️ ${x.e} ${x.n} est exécuté !`);ko(x)}})}
@@ -307,7 +307,7 @@ doAct=function(u,k,t){
 function frSkip(u){const b=B;
  if(u.slp>0){u.slp--;u.fx="💤";lg(`💤 ${u.e} ${u.n} dort et passe son tour.`);return true}
  if(u.par>0){u.par--;if(Math.random()<.5){u.fx="⚡";lg(`⚡ ${u.e} ${u.n} est paralysé et ne peut pas agir.`);return true}lg(`⚡ ${u.e} ${u.n} résiste à la paralysie.`)}
- if(u.cnf>0){u.cnf--;if(Math.random()<.5){u.fx="😵";lg(`😵 ${u.e} ${u.n} est confus et n’attaque pas.`);return true}lg(`😵 ${u.e} ${u.n} se ressaisit.`)}
+ if(u.cnf>0){u.cnf--;if(Math.random()<(u.cnfChance||.5)){u.fx="😵";u.cnfChance=null;lg(`😵 ${u.e} ${u.n} est confus et n’attaque pas.`);return true}u.cnfChance=null;lg(`😵 ${u.e} ${u.n} se ressaisit.`)}
  if(has(u,"ehp")&&u.shd>0&&u.hp<u.mh*.3&&b.round-(u.ehr||-9)>=2){u.ehr=b.round;const g=Math.round(u.mh*.2);u.shd=Math.min(u.mh,Math.round(u.shd+g));u.ch=Math.min(u.need,u.ch+Math.round(u.need*.15));u.fx="🛡️+"+g;
   lg(`🪨 ${u.e} ${u.n} passe son tour pour recharger son bouclier (+${g}) et son ultime (+15 %)`);return true}
  return false}
@@ -398,7 +398,7 @@ stx=function(u){let h=_stx(u);const bo=[],ma=[],t=n=>n+" tour"+(n>1?"s":"");
  if(u.dbl)bo.push("👥 Double de Land");
  if(B&&B.rain>0)bo.push(`🌧️ Terrain : pluie (${t(B.rain)})`);
  if(has(u,"ubl")&&nbMal(u)>0)bo.push(`🦋 Toutes les stats +${Math.round(Math.min(25,5*nbMal(u)))} % (${nbMal(u)} malus)`);
- if(u.cnf>0)ma.push("😵 Confus : 50 % de chances de ne pas attaquer à son prochain tour");
+ if(u.cnf>0)ma.push(`😵 Confus : ${Math.round((u.cnfChance||.5)*100)} % de chances de ne pas attaquer à son prochain tour`);
  if(u.par>0)ma.push("⚡ Paralysé : 50 % de chances de ne pas agir et vitesse −25 % (prochain tour)");
  if(u.slp>0)ma.push(`💤 Endormi : passe ${u.slp} tour${u.slp>1?"s":""}`);
  const H="<h4>⚠️ Malus actuels</h4>",i=h.indexOf(H);if(i<0)return h;

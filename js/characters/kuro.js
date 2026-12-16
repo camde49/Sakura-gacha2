@@ -16,9 +16,9 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:75,atk:75,spa:20,def:45,sdf:40,spd:65},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:85,atk:80,spa:25,def:50,sdf:45,spd:75},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:110,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
- advCd:3,                                             /* recharge de l'attaque avancée */
+ advCd:2,                                             /* recharge de l'attaque avancée */
  dblTurns:2,                                          /* nombre de tours pendant lesquels il attaque 2 fois */
  gain:.10,                                            /* passif : +10 % de vitesse × numéro du tour (tour 2 : +20 %, tour 3 : +30 %…) */
  cumul:true,                                          /* true : les gains s'additionnent (10 + 20 + 30…) · false : vitesse = 10 % × numéro du tour (10, 20, 30…) */
@@ -40,7 +40,7 @@ PS.kur=["Stratège aux cent plans","Chaque tour, il gagne 10 % de vitesse × le 
 KITS[NAME]={...CFG.stats,ps:["kur"],mv:[
  {k:0,t:"p",nm:"Griffes du chat",pw:P(100),vfx:"kuClaw",pre:1,ds:"Fonce sur l’ennemi et le griffe : inflige 100 % de l’attaque sur 1 ennemi"},
  {k:1,t:"p",nm:"Pas du chat noir",cd:CFG.advCd,sup:1,self:1,kf:"kdbl",vfx:"kuDbl",pre:1,ds:"Lui permet d’attaquer 2 fois par tour pendant "+CFG.dblTurns+" tours (une attaque de base supplémentaire après chacune de ses actions)"},
- {k:2,t:"p",nm:"Tempête de lames",pw:P(150),aoe:3,vfx:"kuUlt",pre:1,ds:"Fonce avec ses images rémanentes et tranche 3 ennemis de tous les côtés : inflige 150 % de l’attaque à 3 ennemis"}]};
+ {k:2,t:"p",nm:"Tempête de lames",pw:P(170),aoe:3,vfx:"kuUlt",pre:1,ds:"Fonce avec ses images rémanentes et tranche 3 ennemis de tous les côtés : inflige 150 % de l’attaque à 3 ennemis"}]};
 POOL.forEach(c=>{if(c.n==NAME)c.kit=1});
 
 /* ---------- Création de l'unité : coût de l'ultime, compteurs du passif ---------- */

@@ -124,7 +124,7 @@ const _kzTick=kzTick;
 kzTick=function(){const b=B;_kzTick();if(!b||B!==b)return;
  for(const u of[...b.P,...b.E]){if(!luc(u)||u.hp<=0)continue;
   if(u.luTk&&u.luSk){u.luTk=0;u.luSk=0;lg(`${u.e} ${u.n} quitte la posture Tekai`)}
-  const nx=b.round+1;if(nx%2==0&&u.luR!==nx)evenBuff(u,nx)}};
+  const nx=b.round+1;if(nx%2===0&&u.luR!==nx)evenBuff(u,nx);else if(nx%2===1&&u.luR!==nx&&u.luF){u.luR=nx;u.luF=0;u.artO=null;u.mv[0]={...SH};lg(`${u.e} ${u.n} (tour ${nx}) : retour à sa forme humaine`);rb()}}};
 
 /* ---------- Statuts affichés dans la fiche ---------- */
 const _stx=stx;

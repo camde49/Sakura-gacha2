@@ -16,7 +16,7 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:100,atk:64,spa:25,def:40,sdf:55,spd:50},  /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:100,atk:72,spa:35,def:50,sdf:55,spd:55},  /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:110,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
  advCd:3,                                             /* recharge de l'attaque avancée */
  slip:.7,                                             /* passif : 70 % de chances de nullifier une attaque physique */
@@ -52,7 +52,7 @@ mkU=function(c,side,sh){
 const _hit=hit;
 hit=function(a,d,mv){
  if(alv(d)&&d.hp>0&&a&&a.side!==d.side&&mv&&mv.t=="p"&&mv.pw&&Math.random()<CFG.slip){
-  d.fx="✨ Glisse";hit.dg=0;hit.crit=0;hit.ab=0;
+  d.fx="✨ Glisse";hit.dg=0;hit.crit=0;hit.ab=0;d.fbf=d.fbf||[];if(d.fbf.filter(f=>f.alSlip).length<2)d.fbf.push({k:"atk",m:1.1,t:2,alSlip:1});
   lg(`✨ ${who(d)} : l’attaque de ${a.n} glisse sur son corps, dégâts nullifiés`);
   Q({fn:()=>alSlip(d)});
   return 0}

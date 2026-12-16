@@ -337,7 +337,7 @@ async function libFx(u){const e=uEl(u);if(!e)return;
 function liberate(u){if(!isBy(u)||u.by1||u.hp<=0)return;
  u.by1=1;u.fst=u.fst||{};for(const k of["atk","spa","spd"])u.fst[k]=(u.fst[k]||1)*BUFF;   /* +15 % sauf les deux défenses */
  u.artO=bdSkin(u)?ART2B:tySkin(u)?ART2T:u.sh?ART2S:ART2;u.mv[0]={...LB};u.mv[1]={...LA,cd:u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:LA.cd};
- u.ps=[...(u.ps||[]),...["pby2"].filter(x=>!(u.ps||[]).includes(x))];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
+ u.ps=[...(u.ps||[]).filter(x=>x!=="pby"&&x!=="pby2"),"pby2"];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
  lg(`🌸 ${u.n} libère son épée : Attaque, Att. spé et Vitesse +15 %, nouvelles attaques, 40 % de chances d’annuler une attaque reçue`);rb()}
 
 /* ---------- Bankai ---------- */
@@ -410,19 +410,19 @@ if(typeof btAI=="function"){const _ai=btAI;
 
 /* esquive : +30 % */
 if(typeof dgc=="function"){const _dgc=dgc;
- dgc=function(d){let v=_dgc.apply(this,arguments);if(isBy(d)&&!d._nd)v+=DODGE;return Math.min(.85,v)}}
+ dgc=function(d){let v=_dgc.apply(this,arguments);if(isBy(d)&&!d.by1&&!d._nd)v+=DODGE;return Math.min(.85,v)}}
 
 const _hit=hit;
 hit=function(a,d,mv){
  /* forme libérée : 40 % de chances d'annuler l'attaque (mur de pétales) puis contre */
- if(B&&isBy(d)&&d.by1&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&mv.pw>0&&Math.random()<BLOCK){
+ if(B&&isBy(d)&&d.by1&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&mv.pw>0&&Math.random()<BLOCK){
   hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌸 Annulé";(B.byBlk=B.byBlk||new Set()).add(d);
   lg(`🌸 ${d.n} : un mur de pétales annule l’attaque de ${a.n} !`);
   const dd=d,aa=a;Q({fn:()=>wall(dd,aa)});
   if(!dd.bkOn)Q({u:dd,k:3,t:aa,txt:`${dd.n} contre : ${CTR2.nm}`,mvx:{...CTR2}});
   return 0}
  const r=_hit.apply(this,arguments);
- try{if(B&&hit.dg&&isBy(d)&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
+ try{if(B&&hit.dg&&isBy(d)&&!d.by1&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
   d.byCR=B.round;lg(`💨 ${d.n} esquive et contre !`);
   Q({u:d,k:3,t:a,txt:`${d.n} contre : ${CTR1.nm}`,mvx:{...CTR1}})}}
  catch(e){console.error("[byakuya] contre",e)}
@@ -446,11 +446,11 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
 /* =====================================================================
    BANKAI : Senbonzakura Kageyoshi — nouvelles attaques, terrain Senkei
    ===================================================================== */
-PS.pby3=["Kageyoshi","Bankai : toutes les stats +30 %. Ses attaques changent (vagues de pétales, Gokei, Senkei). Quand le terrain Senkei est actif, il perd son contre (il garde son esquive et son mur de pétales) et ses attaques deviennent offensives (Ikka senjinka, Hakuteiken)"];
+PS.pby3=["Kageyoshi","Bankai : toutes les stats +30 %. Ses attaques changent (vagues de pétales, Gokei, Senkei). Quand le terrain Senkei est actif, il perd son esquive, son contre et son mur de pétales et ses attaques deviennent offensives (Ikka senjinka, Hakuteiken)"];
 const BBw={k:0,t:"s",nm:"Vagues de pétales",pw:P(70),hits:3,so:1,pre:1,vfx:"byWave",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Des vagues de pétales viennent de la gauche, de la droite, puis le percent en ligne droite"};
 const BBs={...BBw,nm:"Lames de sakura",vfx:"byWaveS",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Terrain Senkei : les pétales sont remplacés par des épées de sakura"};
 const BG={k:1,t:"s",nm:"Gokei",pw:P(150),aoe:3,cd:2,so:1,pre:1,vfx:"byGokei",ds:"Inflige 150 % de l’attaque spéciale à 3 ennemis<br>Une sphère de lames les emprisonne puis se referme sur eux<br>Recharge : 2 tours"};
-const BS={k:2,t:"s",nm:"Senkei",pw:0,sup:1,self:1,so:1,pre:1,vfx:"bySenkei",bsk:1,ds:"Active le terrain Senkei pendant 3 tours : au début de chacun de ses tours, tous les ennemis subissent 50 % de l’attaque spéciale<br>Ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken<br>Il perd son contre pendant le terrain<br>La jauge d’ultime est rechargée"};
+const BS={k:2,t:"s",nm:"Senkei",pw:0,sup:1,self:1,so:1,pre:1,vfx:"bySenkei",bsk:1,ds:"Active le terrain Senkei pendant 3 tours : au début de chacun de ses tours, tous les ennemis subissent 50 % de l’attaque spéciale<br>Ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken<br>Il perd son esquive, son contre et son mur de pétales pendant le terrain<br>La jauge d’ultime est rechargée"};
 const IK={k:1,t:"s",nm:"Ikka senjinka",pw:P(350),once:1,so:1,pre:1,vfx:"byIkka",ds:"Inflige 350 % de l’attaque spéciale à 1 ennemi<br>Toutes les épées de Senkei le frappent en même temps<br>1 seule utilisation"};
 const HK={k:2,t:"s",nm:"Hakuteiken",pw:P(500),pen:.6,so:1,pre:1,vfx:"byHaku",ds:"Inflige 500 % de l’attaque spéciale à 1 ennemi et ignore 60 % de sa défense<br>Toutes les lames forment une épée blanche, des ailes et un halo"};
 const TICK={k:3,t:"s",nm:"Senkei",pw:P(50),aoe:9,so:1,pre:1,vfx:"byTick",byC:1,noTwo:1,chn:1,noCl:1};
@@ -461,7 +461,7 @@ function setForm(u,field){
  if(field){u.mv[0]={...BBs};u.mv[1]={...IK,cd:0};u.mv[2]={...HK};u.cd=0}
  else{u.mv[0]={...BBw};u.mv[1]={...BG,cd:BG.cd};u.mv[2]={...BS}}}
 function startField(u){u.bkOn=1;u.bkF=3;u.ikU=0;setForm(u,1);u.ch=u.need;u.fx="⚔️ Senkei";
- lg(`⚔️ ${u.n} déploie le terrain Senkei (3 tours) : il perd son contre, ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken`);rb()}
+ lg(`⚔️ ${u.n} déploie le terrain Senkei (3 tours) : il perd son esquive, son contre et son mur de pétales, ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken`);rb()}
 function endField(u){if(!u.bkOn)return;u.bkOn=0;u.bkF=0;setForm(u,0);hideField();lg(`⚔️ Le terrain Senkei se dissipe`);rb()}
 function fieldAlive(){return!!(B&&!B.over&&[...B.P,...B.E].some(x=>x.hp>0&&x.bkOn))}
 

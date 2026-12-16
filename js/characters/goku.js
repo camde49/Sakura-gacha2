@@ -137,7 +137,7 @@ av=function(u){
  return a};
 
 function kaio(u){
- if(!isGk(u)||u.gkK||u.hp<=0)return;
+ if(!isGk(u)||u.gkK||u.gkSsj||u.hp<=0)return;
  u.gkK=1;u.gkKT=CFG.kaioTurns;permAll(u,CFG.kaioMult);if(!u.gkSsj)u.artO=ART;
  const cd=u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:KA.cd;
  u.mv[0]={...KB};u.mv[1]={...KA,cd};u.fx="Kaioken";
@@ -225,7 +225,7 @@ doAct=function(u,k,t){
    if(mv.gkb&&b&&!b.over)second(u,KB2,"un coup de pied");
    if(mv.gks1&&b&&!b.over)second(u,SB2,"un deuxième coup");
    if(mv.gks3&&b&&!b.over)second(u,SU2,"le Kamehameha");
-   if(mv.gkc&&!u.gkK&&u.hp>0&&Math.random()<CFG.kaioChance)kaio(u);
+   if(mv.gkc&&!u.gkK&&!u.gkSsj&&u.hp>0&&Math.random()<CFG.kaioChance)kaio(u);
    if(mv.gku&&k==2){permAll(u,CFG.ultDebuff);u.fx="Stats −10 %";lg(`${u.n} s’épuise après ${mv.nm} : toutes ses stats −${Math.round((1-CFG.ultDebuff)*100)} %`)}}
  }catch(e){console.error("[goku] doAct",e)}
  return r};

@@ -26,11 +26,11 @@ if(typeof NV=="undefined"||!window.SOLO||typeof mkU0!="function")return;
 /* ---------- Réglages ---------- */
 const NAME="Chopper (PTS)",PID="pcp",
  BASE_PCT=40,                                        /* Coup de sabot */
- HEAVY_PCT=170,HEAVY_ST={atk:1.3,def:1.3},           /* Heavy point : dégâts, stats pendant la forme */
- HORN_PCT=120,HORN_CRIT=.5,HORN_ST={spd:1.2},HORN_DODGE=.1,
+ HEAVY_PCT=185,HEAVY_ST={atk:1.3,def:1.3},           /* Heavy point : dégâts, stats pendant la forme */
+ HORN_PCT=135,HORN_CRIT=.5,HORN_ST={spd:1.2},HORN_DODGE=.1,
  GUARD_RD=.6,GUARD_ST={def:1.3,sdf:1.3},             /* Defense point : −60 % de dégâts reçus 1 tour */
- KUNG_PCT=150,KUNG_PEN=.4,KUNG_ST={spd:1.5},
- MONSTER_PCT=300,                                    /* Monster point : tous les ennemis */
+ KUNG_PCT=165,KUNG_PEN=.4,KUNG_ST={spd:1.5},
+ MONSTER_PCT=320,                                    /* Monster point : tous les ennemis */
  TEAM_HEAL=.05,                                      /* forme de base : soin d'équipe en fin de tour */
  AUTO_HP=.3;                                         /* seuil de PV du lancement automatique de l'ultime */
 /* Stats adaptées au kit (coefficients sur les stats générées, 1 = inchangé) :
@@ -40,7 +40,7 @@ const NAME="Chopper (PTS)",PID="pcp",
    · ATQ SPÉ −50 % : inutilisée (aucune attaque spéciale) ;
    · vitesse +5 % : ses formes Horn (+20 %) et Kung Fu (+50 %) ajoutent déjà de la vitesse ;
    · ULT_COST : coût de l'ultime ×1,15 (300 % sur toute l'équipe adverse, relancé gratuitement sous 30 % de PV). */
-const STAT_MULT={mh:1.25,atk:1.15,spa:.5,def:1.3,sdf:1.1,spd:1.05},ULT_COST=1.15;
+const STAT_MULT={mh:1.30,atk:1.20,spa:.70,def:1.30,sdf:1.15,spd:1.10},ULT_COST=1.15;
 const FORMS={heavy:HEAVY_ST,horn:HORN_ST,guard:GUARD_ST,kung:KUNG_ST,monster:{}};
 const CLS={heavy:"cpHeavy",horn:"cpHorn",guard:"cpGuard",kung:"cpKung",monster:"cpMonster"};
 
