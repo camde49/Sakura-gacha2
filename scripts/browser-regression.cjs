@@ -100,12 +100,37 @@ async function waitForGame(page) {
       throw new Error("Le compte de test n'est pas actif après la connexion.");
     }
 
-    console.log("3/3 — Rechargement et vérification de la reconnexion");
+    console.log("3/4 — Rechargement puis déconnexion contrôlée");
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitForGame(page);
     const reloadedAccount = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (reloadedAccount !== "CI Regression") {
       throw new Error("La session du compte de test n'a pas survécu au rechargement.");
+    }
+
+    await page.evaluate(() => window.SGAccounts.logout());
+    await page.waitForSelector("#sgl");
+    if (await page.locator("#sgl").innerText().then(text => !text.includes("CI Regression"))) {
+      throw new Error("Le compte créé n'apparaît pas dans la liste après déconnexion.");
+    }
+
+    console.log("4/4 — Vérification de la connexion manuelle et des doublons");
+    await page.getByRole("button", { name: /CI Regression/ }).first().click();
+    await page.getByRole("button", { name: /Jouer/ }).click();
+    await waitForGame(page);
+    const manuallyLoggedIn = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
+    if (manuallyLoggedIn !== "CI Regression") {
+      throw new Error("La connexion manuelle à un compte existant a échoué.");
+    }
+
+    await page.evaluate(() => window.SGAccounts.logout());
+    await page.waitForSelector("#sgl");
+    await page.getByRole("button", { name: /Nouveau compte/ }).click();
+    await page.locator("#sgn").fill("ci regression");
+    await page.getByRole("button", { name: /Créer et jouer/ }).click();
+    const duplicateError = await page.locator("#sge").innerText();
+    if (!duplicateError.includes("déjà pris")) {
+      throw new Error("La création d'un compte avec un pseudo déjà utilisé n'a pas été bloquée.");
     }
 
     if (failedScripts.length) {
@@ -117,7 +142,8 @@ async function waitForGame(page) {
 
     console.log("✓ Démarrage du jeu validé.");
     console.log("✓ Chargement de tous les scripts game et postLogin validé.");
-    console.log("✓ Création de compte et reconnexion après actualisation validées.");
+    console.log("✓ Création de compte, reconnexion automatique et connexion manuelle validées.");
+    console.log("✓ Déconnexion et blocage des pseudos en doublon validés.");
     console.log("✓ Aucune erreur JavaScript non interceptée détectée.");
   } catch (error) {
     console.error("✗ Test navigateur de non-régression échoué.");
