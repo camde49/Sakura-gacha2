@@ -137,3 +137,8 @@ Le moteur Gacha est isolé dans `js/core/gacha-engine.js`. Les règles propres �
 ## Séparation de Freezer
 
 Le module Freezer est désormais scindé en deux responsabilités : `freezer.js` porte les mécaniques et `freezer-fx.js` porte les animations. Un pont `FREEZER_FX` relie les appels visuels au moteur sans exposer les helpers internes. L'ordre des deux scripts est contrôlé par les tests d'architecture. Cache version : 22.
+
+
+## Asset de l'invocation Shenron
+
+Le WebP de Shenron est maintenant isolé dans `js/summons/shenron-assets.js`, tandis que le scénario d'animation reste dans `shenron-summon.js`. Cela retire une grosse donnée binaire textuelle du fichier de logique sans changer le déroulement de l'invocation. Cache version : 23.
