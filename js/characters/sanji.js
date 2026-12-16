@@ -110,9 +110,11 @@ hit=function(a,d,mv){
   if(d&&d.hp>0){
    d.hp=Math.max(0,d.hp-1);d.fx="💗 −1";
    if(typeof dfx==="function")dfx(d,1,0,0);
-   if(typeof ko==="function")ko(d);
   }
   if(typeof B!="undefined"&&B){B.ht=B.ht||new Set();B.ht.add(d)}
+  if(a&&!(a.ut>0))a.ch=(a.ch||0)+1;
+  if(d&&!(d.ut>0))d.ch=(d.ch||0)+1;
+  if(typeof ko==="function"&&d&&d.hp<=0)ko(d);
   if(!mv.sanjiLove)Q({fn:()=>heartProjectile(a,d)});
   if(!mv.sanjiLove)lg(a.n+" lance un cœur à "+d.n+" au lieu de l'attaquer.");
   return 1;
