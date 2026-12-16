@@ -278,3 +278,8 @@ Le groupe d'affichage des fiches de combat a été déplacé à l'identique de `
 ## Extraction des effets visuels de combat
 
 L'infrastructure des effets visuels de combat et l'objet `NV` ont été déplacés à l'identique depuis `js/core/game.js` vers `js/ui/battle-effects.js`. Cela comprend le positionnement des effets, les helpers d'animation et les animations associées aux attaques. Les mécaniques de combat, les kits, les passifs et les fonctions de tour restent dans le moteur. Le module est chargé après `combat-detail-ui.js` et avant `ultimate-intro.js`. Cache version : 16.
+
+
+### Complément : effets visuels de personnages
+
+Les animations visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach ont également été déplacées dans `js/ui/battle-effects.js`. Les mécaniques associées (réductions de dégâts, états, passifs, soins, recharge d'ultime et kits) restent dans `game.js` à ce stade. Aucun calcul n'a été changé.
