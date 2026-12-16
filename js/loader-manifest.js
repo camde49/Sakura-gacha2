@@ -14,6 +14,7 @@
   "js/core/game-foundation.js",
   "js/core/catalogs.js",
   "js/core/game.js",
+  "js/ui/ultimate-intro.js",
   "js/modes/towers.js",
   "js/core/hush.js",
   "js/items/booster-permanent.js",
