@@ -239,6 +239,25 @@ for (const declaration of ["function raidHTML()", "function raidShopHTML(", "win
 }
 if (!raidUiSource.includes("const {CFG,DK,cyc,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;")) fail("Le pont RAID_CORE est incomplet.");
 if (!process.exitCode) pass("Mécaniques et interface du raid séparées avec un pont explicite.");
+const dungeonIndex = manifest.game.indexOf("js/modes/dungeon.js");
+const dungeonUiIndex = manifest.game.indexOf("js/modes/dungeon-ui.js");
+const dungeonShopIndex = manifest.game.indexOf("js/modes/dungeon-shop.js");
+if (dungeonUiIndex !== dungeonIndex + 1 || dungeonShopIndex !== dungeonUiIndex + 1) {
+  fail("dungeon-ui.js doit suivre dungeon.js et précéder dungeon-shop.js.");
+} else pass("Ordre de chargement du moteur, de l'interface et de la boutique du donjon valide.");
+const dungeonSource = read("js/modes/dungeon.js");
+const dungeonUiSource = read("js/modes/dungeon-ui.js");
+for (const declaration of ["function fightStart(", "function resolve(", "function newRun(", "const EV={", "window.DJ_CORE=Object.freeze({"]) {
+  if (!dungeonSource.includes(declaration)) fail("Mécanique absente de dungeon.js : " + declaration);
+}
+for (const declaration of ["function djView(", "function viewHub(", "function viewTeam(", "function hudBattle(", "function resPanel(", "function post()", "const _render=render;"]) {
+  if (!dungeonUiSource.includes(declaration)) fail("Interface absente de dungeon-ui.js : " + declaration);
+  if (dungeonSource.includes(declaration)) fail("Interface encore présente dans dungeon.js : " + declaration);
+}
+if (!dungeonUiSource.includes("const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;") || !dungeonUiSource.includes("const V=C.V;") || !dungeonUiSource.includes("C.resolve(b)")) {
+  fail("Le pont DJ_CORE entre le moteur et l'interface est incomplet.");
+}
+if (!process.exitCode) pass("Moteur et interface du Double Donjon séparés avec leurs dépendances explicites.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");

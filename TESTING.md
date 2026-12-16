@@ -173,3 +173,16 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Tester Facile, Normal et Difficile, les copies Spiegel, les passifs du boss, la victoire, la défaite et le retour au raid.
 - Vérifier les tokens, les achats de skins/objets/ressources, les plafonds hebdomadaires et le reset du mercredi à midi.
 - Vérifier les deux succès, l'obtention unique de la carte Spiegel et l'absence des objets réservés dans la boutique normale.
+
+
+## Après séparation de dungeon-ui.js
+
+- Ouvrir Combat → Double Donjon et vérifier l'affichage du portail, des statistiques, des règles et des trophées.
+- Composer une équipe, rechercher/filtrer les personnages, choisir une version shiny et copier l'équipe Team.
+- Démarrer une partie et vérifier la carte des salles, les combats, les événements, les trésors, le repos et le marchand.
+- Vérifier les objets, les bénédictions, les récompenses en attente et leur validation aux paliers.
+- Tester un boss, son bandeau et son introduction, puis une victoire et une défaite.
+- Recharger pendant une partie et vérifier la reprise prévue ; vérifier également l'abandon et le bilan final.
+- Ouvrir la boutique du donjon hors partie et vérifier qu'elle remplace toujours l'écran vide prévu à cet effet.
+
+Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dungeon.js` et `dungeon-shop.js`, et que les responsabilités UI ne sont plus présentes dans le moteur.
