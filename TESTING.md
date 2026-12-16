@@ -77,3 +77,12 @@ La branche `main` reste inchangée pendant cette phase. La fusion est une décis
 - Vérifier les boutons « Formes » et « Transformation » lorsqu'ils sont disponibles.
 - Fermer les fiches en touchant le fond, puis avec le bouton Fermer ; vérifier le retour à l'interface de combat.
 - Depuis la Collection, ouvrir une carte et vérifier que sa fiche, ses statistiques et ses compétences s'affichent toujours.
+
+
+## Après extraction de battle-effects.js
+
+- Lancer plusieurs combats avec des personnages aux animations variées (attaques de base, avancées et ultimes).
+- Vérifier les effets visuels de Luna, Mitsurugi, Beldia, Darkness, Wiz, Kazuma et Wolbach lorsqu'ils sont présents.
+- Tester les animations de coups multiples, les effets de zone et les animations d'ultime.
+- Vérifier qu'aucun effet ne reste bloqué à l'écran après la fin d'une animation ou l'abandon d'un combat.
+- Vérifier le défilement de la page pendant les effets et l'affichage sur petit écran.
