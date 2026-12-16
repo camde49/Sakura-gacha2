@@ -42,9 +42,10 @@ const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
 const hushIndex = manifest.game.indexOf("js/core/hush.js");
 const collectionIndex = manifest.game.indexOf("js/ui/collection-ui.js");
-if (gameIndex < 0 || collectionIndex !== gameIndex + 1 || ultimateIndex !== collectionIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
-  fail("collection-ui.js doit suivre game.js, puis ultimate-intro.js et towers.js doivent conserver leur ordre avant hush.js.");
-} else pass("Ordre du moteur, de la collection, des animations d’ultime et du module Tours valide.");
+const combatDetailIndex = manifest.game.indexOf("js/ui/combat-detail-ui.js");
+if (gameIndex < 0 || collectionIndex !== gameIndex + 1 || combatDetailIndex !== collectionIndex + 1 || ultimateIndex !== combatDetailIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("collection-ui.js puis combat-detail-ui.js doivent suivre game.js dans cet ordre, avant ultimate-intro.js et towers.js.");
+} else pass("Ordre du moteur, de la collection, des fiches de combat, des animations d’ultime et du module Tours valide.");
 
 const collectionSource = read("js/ui/collection-ui.js");
 for (const declaration of ["function itemsHTML(", "function teamHTML(", "function doSell(", "function shopHTML(", "function pm(", "function ipm("]) {
@@ -52,6 +53,13 @@ for (const declaration of ["function itemsHTML(", "function teamHTML(", "functio
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("Collection, boutique et sélection d’équipe séparées du moteur principal.");
+
+const combatDetailSource = read("js/ui/combat-detail-ui.js");
+for (const declaration of ["const ICO=", "function mi(", "function icoRow(", "function dbx(", "function stH(", "function stx(", "function fiche(", "function dt(", "function dc("]) {
+  if (!combatDetailSource.includes(declaration)) fail("Déclaration absente de combat-detail-ui.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Fiches de combat, statistiques, états et détails de compétences séparés du moteur principal.");
 
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
