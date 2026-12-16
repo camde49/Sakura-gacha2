@@ -195,3 +195,12 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 - Affronter les boss et confirmer leurs phases, boucliers, régénérations, ralentissements, invocations de sbires et attaques de zone.
 - Vérifier que les mécaniques spécifiques au donjon ne s'appliquent jamais dans un combat libre ou un autre mode.
 - Contrôler que les effets visuels et les journaux de combat restent cohérents.
+
+
+## Après séparation de tower100-ui.js
+
+- Ouvrir Combat → Tours → Tour du Défi et vérifier l'affichage des 100 étages et des récompenses.
+- Ouvrir le volet de sélection des tours, puis les paliers de 10 étages ; vérifier les flèches et le retour automatique à l'étage en cours.
+- Vérifier les états verrouillé, à combattre et rejouable, ainsi que l'affichage des boss fixes.
+- Lancer un étage normal et un boss, puis vérifier les récompenses de première victoire et de rejeu.
+- Vérifier l'affichage et les contrôles sur téléphone et ordinateur.
