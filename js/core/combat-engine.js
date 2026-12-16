@@ -210,3 +210,7 @@ KITS["Darkness"]={mh:100,atk:45,spa:15,def:100,sdf:85,spd:15,ps:["dkp"],mv:[
  {k:0,t:"p",nm:"Attaque aveugle",blind:1,pw:0,vfx:"dkblind",pre:1,ds:"Inflige 0 dégât, mais réduit de 50 % les dégâts de la prochaine attaque de la cible"},
  {k:1,t:"p",nm:"Je dois encaisser les attaques !",cd:3,sup:1,self:1,dkadv:1,vfx:"dkadv",pre:1,ds:"Pendant 2 tours : réduit de 80 % les dégâts subis et gagne un bouclier de 10 % de ses PV max à la fin de chaque tour"},
  {k:2,t:"p",nm:"Croisé indestructible",sup:1,self:1,dkult:1,vfx:"dkult",pre:1,ds:"Pendant 2 tours, attire toutes les attaques ennemies sur elle. 1er tour : réduit de 80 % les dégâts subis. 2e tour : réduit de seulement 30 % les dégâts subis mais gagne un bouclier de 50 % de ses PV max. À la fin de l’ultime, le bouclier de l’ultime disparaît et, si elle est encore en vie, l’allié ayant la plus haute attaque gagne +10 % d’attaque pendant 2 tours pour chaque attaque reçue pendant l’ultime"}]};
+
+
+/* Ciblage prioritaire : helper partagé par la sélection de cible et l'IA. */
+function tauntOf(u){const F=(u.side=="p"?B.E:B.P).filter(x=>x.hp>0&&(x.tnt>0||x.ut>0));return F[0]||null}
