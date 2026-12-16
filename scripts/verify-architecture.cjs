@@ -332,6 +332,35 @@ if (!(permanentKitsIndex < gokuIndex && soloIndex < gokuIndex && frierenCharacte
   fail("Goku doit être chargé après Permanent, Solo, Frieren, les primitives FX et le moteur audio.");
 } else pass("Prérequis de chargement de Goku valides.");
 
+const soloFxIndex = manifest.game.indexOf("js/characters/solo-fx.js");
+const permanentFxIndex = manifest.game.indexOf("js/items/permanent-fx.js");
+const sasukePunchFxIndex = manifest.game.indexOf("js/characters/sasuke-punch-fx.js");
+const narutoFxIndex = manifest.game.indexOf("js/characters/naruto-fx.js");
+const soloSource = read("js/characters/solo.js");
+const soloFxSource = read("js/characters/solo-fx.js");
+const permanentKitsSource = read("js/items/permanent-kits.js");
+const permanentFxSource = read("js/items/permanent-fx.js");
+const narutoFxSource = read("js/characters/naruto-fx.js");
+if (!(soloFxIndex === soloIndex + 1 && permanentKitsIndex === soloFxIndex + 1 &&
+      sasukePunchFxIndex > soloFxIndex && permanentFxIndex > sasukePunchFxIndex &&
+      permanentFxIndex < narutoFxIndex)) {
+  fail("Ordre des ponts Solo/SXH/Permanent/PFX invalide : vérifier les fournisseurs et consommateurs.");
+} else pass("Ordre des ponts graphiques Solo et Permanent valide.");
+if (!soloSource.includes("window.SOLO={AL,FO,live,rnd,STK}") || !soloSource.includes("window.SOLO.addB=addB")) {
+  fail("Le contrat window.SOLO / addB est incomplet.");
+} else pass("Contrat window.SOLO publié par solo.js.");
+if (!soloFxSource.includes("window.SXH={") || !soloFxSource.includes("render=function()")) {
+  fail("solo-fx.js doit publier SXH et conserver son décorateur render.");
+} else pass("Contrat SXH et décorateur render de Solo présents.");
+if (!permanentKitsSource.includes("window.PERM={P,PB}") || !permanentKitsSource.includes("window.PERM.T=") || !permanentKitsSource.includes("window.PFX&&PFX[n]")) {
+  fail("Le contrat window.PERM / PFX différé est incomplet.");
+} else pass("Contrat PERM et résolution différée de PFX présents.");
+if (!permanentFxSource.includes("!window.SXH||!window.PERM") || !permanentFxSource.includes("window.PFX={") || !permanentFxSource.includes("render=function()")) {
+  fail("permanent-fx.js doit exiger SXH/PERM, publier PFX et conserver son décorateur render.");
+} else pass("Contrat PFX et décorateur render de Permanent présents.");
+if (!narutoFxSource.includes("window.PFX")) fail("naruto-fx.js doit rester consommateur du pont PFX.");
+else pass("Le consommateur Naruto est identifié derrière PFX.");
+
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
