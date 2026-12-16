@@ -22,12 +22,12 @@ for (const file of files) {
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (result.status !== 0) {
     failed++;
-    console.error("\\n✗ " + path.relative(root, file));
+    console.error("\n✗ " + path.relative(root, file));
     process.stderr.write(result.stderr || result.stdout);
   }
 }
 if (failed) {
-  console.error("\\n" + failed + " fichier(s) JavaScript invalide(s) sur " + files.length + ".");
+  console.error("\n" + failed + " fichier(s) JavaScript invalide(s) sur " + files.length + ".");
   process.exit(1);
 }
 console.log("✓ Syntaxe valide pour " + files.length + " fichiers JavaScript.");
