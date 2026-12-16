@@ -37,10 +37,12 @@ if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
 } else pass("Ordre de démarrage HTML valide.");
 
 const gameIndex = manifest.game.indexOf("js/core/game.js");
+const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
-if (gameIndex < 0 || towersIndex !== gameIndex + 1) {
-  fail("Le module towers.js doit être chargé immédiatement après game.js.");
-} else pass("Ordre du module Tours valide.");
+const hushIndex = manifest.game.indexOf("js/core/hush.js");
+if (gameIndex < 0 || ultimateIndex !== gameIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("ultimate-intro.js doit suivre game.js, précéder towers.js et être chargé avant hush.js.");
+} else pass("Ordre des animations d’ultime et du module Tours valide.");
 
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
@@ -58,6 +60,11 @@ for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const 
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("Les catalogues statiques sont centralisés dans catalogs.js.");
+const ultimateSource = read("js/ui/ultimate-intro.js");
+if (gameSource.includes("function ultIntro(") || !ultimateSource.includes("async function ultIntro(") || !ultimateSource.includes("async function duoSeq(")) {
+  fail("Les animations d’ultime et d’attaque jointe doivent être uniquement dans ui/ultimate-intro.js.");
+} else pass("Le module d’animations d’ultime est bien séparé du moteur principal.");
+
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
