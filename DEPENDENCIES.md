@@ -138,3 +138,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/core/audio-engine.js` utilise `AC` et `mute` initialisés dans `game-foundation.js`. Il fournit `ac`, `tone`, `noise`, `stopSnd`, `FXV` et `VOLV`.
 
 `js/ui/gacha-banner-effects.js` utilise le moteur audio, `BN`, `BST` et `window.MEGUMIN_AUDIO` ; il fournit les rendus et effets sonores de Wolbach/Megumin. Il est chargé après `audio-engine.js` et avant les catalogues, le moteur Gacha et `gacha-ui.js`.
+
+
+## Mode Raid
+
+`js/modes/raid.js` fournit `window.RAID_CORE` avec `CFG`, `DK`, `curRaid`, `rById`, `rs`, `kOf`, `used`, `lockedCards`, `nextMs`, `fmt` et `esc`. Il conserve les mécaniques de combat et les données de récompense.
+
+`js/modes/raid-ui.js` consomme ce pont et les fonctions globales de rendu, boutique, objets et sauvegarde. Il doit être chargé juste après `raid.js` afin d'installer les wrappers `btHTML` et `render` avant les interactions.
