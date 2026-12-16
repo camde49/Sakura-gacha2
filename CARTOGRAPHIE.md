@@ -1,6 +1,6 @@
 # Cartographie technique complète — Sakura Gacha 2
 
-> Cartographie statique de la branche `refactor/architecture-preservation`. Elle décrit les responsabilités observées dans les 100 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
+> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 104 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
 
 ## 1. Vue d'ensemble
 
@@ -16,7 +16,7 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 - Vérification locale : `npm test` (architecture + syntaxe).
 - Intégration continue : workflow GitHub Actions `validate.yml`.
 
-## 2. Carte des responsabilités — les 100 fichiers
+## 2. Carte des responsabilités — les 104 fichiers
 
 ### Démarrage, comptes et plateforme
 
@@ -34,9 +34,9 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 
 | Fichier | Responsabilité observée |
 | --- | --- |
-| `game-foundation.js` | Socle historique extrait : fonctions audio, effets d'invocation et utilitaires/passifs présents dans le préfixe original. |
+| `game-foundation.js` | Socle historique extrait : utilitaires et fonctions communes du préfixe original ; le moteur audio partagé est désormais dans `audio-engine.js`. |
 | `catalogs.js` | Données statiques `ART`, `SKINS`, `ITEMS`, `STN`, `IRT`. |
-| `game.js` | Contrôleur principal : état/sauvegarde, gacha, collection, équipe, shop, objets équipés, interface principale et moteur de combat. Il contient encore plusieurs domaines fortement couplés. |
+| `game.js` | Fichier historique réduit aux helpers partagés `VC`, `bacl`, `hb` et `rb`. L'état joueur, le Gacha, le combat et les principales interfaces sont désormais dans leurs modules dédiés. |
 | `towers.js` est dans `js/modes` | Ancien bloc du mode Tours intégré, désormais isolé. |
 | `balance.js` | Ajustements de combat et passifs/valeurs spécifiques. |
 | `buffs.js` | Bonus de création d'unités pour certains kits permanents. |
@@ -179,7 +179,7 @@ Repères observés dans la version actuelle (les numéros de ligne peuvent évol
 | ~800 – ~862 | Effets et animations de Wiz, Vanir et Kazuma. | Marqueurs d'animation, cibles et fonctions du moteur. |
 | ~863 – fin | Passifs, compétences et animations de Wolbach. | Mécaniques de dégâts/KO et animation d'ultime. |
 
-Ce découpage montre que `game.js` n'est pas simplement un fichier trop long : il contient le contrôleur de plusieurs écrans, le cœur de combat et des animations qui communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
+Les extractions ont retiré de `game.js` les domaines Gacha, état joueur, combat et interfaces. Le couplage principal restant se trouve maintenant dans les extensions qui enveloppent le moteur global et communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
 
 ## 3. Flux de chargement observé
 
@@ -234,7 +234,7 @@ La liste des décorateurs est une cartographie de signatures observées dans les
 
 ### Risque très élevé — ne pas déplacer sans tests ciblés
 
-- `game.js` : le moteur de combat partage ses structures et fonctions avec presque tous les personnages, modes et systèmes d'objets.
+- `js/core/combat-engine.js` : le moteur de combat partage ses structures et fonctions avec presque tous les personnages, modes et systèmes d'objets.
 - `frieren.js`, `solo.js`, `freezer.js`, `goku.js`, `permanent-kits.js` : gros modules qui enveloppent de nombreuses fonctions moteur.
 - `raid.js`, `dungeon.js`, `leiheng.js` : modes qui modifient le cycle de combat, les récompenses, le rendu ou les règles.
 - `shenron-summon.js` : gros système d'animation autonome en apparence, mais à conserver dans son ordre de chargement et avec ses ressources DOM/audio.
@@ -246,7 +246,7 @@ La liste des décorateurs est une cartographie de signatures observées dans les
 
 ### Candidats à isoler plus tard, après tests et cartographie des consommateurs
 
-1. Sous-domaines de `game.js` : gacha, collection/vente, shop, équipe et combat. Leurs fonctions peuvent être séparées en fichiers, mais elles partagent aujourd'hui l'état `S`, les variables d'interface et les fonctions globales.
+1. Extensions du moteur de combat : les calculs et l'orchestration sont déjà dans `combat-engine.js`, mais les personnages, objets et modes enveloppent encore les mêmes fonctions globales. La priorité est de clarifier leurs contrats, pas de re-découper `game.js`.
 2. Données statiques déjà regroupées dans `catalogs.js` : conserver ce module de données distinct des fonctions qui les consomment.
 3. Invocations : les modules sont déjà séparés par séquence ; l'amélioration prioritaire est de documenter leurs points d'entrée et dépendances aux fonctions audio/DOM plutôt que de les rediviser.
 4. Effets visuels : séparer progressivement les fonctions purement visuelles des wrappers de gameplay ; ne pas se fier au nom `-fx`.
