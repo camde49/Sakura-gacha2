@@ -233,3 +233,17 @@ Les 18 événements sont : `trap`, `scroll`, `kunaiTrap`, `ropeHit`, `inoBoom`, 
 Le pont commence par `{P, PB}`, puis expose `T`, `SD`, `NAMES`, `SUPERZ` et `mate`. `T` contient `fuse`, `doTransform`, `joint`, `freeOK`, `wishes` et `summonSoldiers`. `freezer.js` consomme `T.summonSoldiers` et `transform-view.js` consomme `SUPERZ`.
 
 **Ordre obligatoire :** `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js` → `naruto-aura-fx.js`. `chopper.js` et `nami.js` consomment `SXH` plus tard dans le manifeste.
+## Chaînes Freezer et Frieren
+
+### Freezer
+
+- `freezer.js` doit suivre `permanent-kits.js` et publie `window.FREEZER_FX_DATA` ; il enveloppe `mkU`, `av`, `btMove`, `btAI`, `render`, `stx`, `stfx`, `hit`, `ko`, `doAct`, `kzInit` et `kzTick`.
+- `freezer-fx.js` doit suivre immédiatement `freezer.js`. Il exige `FREEZER_FX_DATA`, `NV` et `window.SOLO`, récupère `FO` depuis Solo, enregistre 13 `NV.fz*`, enveloppe `bacl` et publie `window.FREEZER_FX` (`flash`, `execAnim`, `counterFx`, `rageAnim`, `scene`).
+- `freezer.js` appelle `PERM.T.summonSoldiers` ; `permanent-kits.js` doit donc être chargé avant Freezer.
+
+### Frieren
+
+- `frieren.js` publie `window.FRIEREN_CORE` (`FX`, `ALLY`, `FOE`, `live`, `rainOn`) et porte les mécaniques ainsi que leurs wrappers de combat.
+- `frieren-animations.js` consomme `FRIEREN_CORE`, enregistre 57 animations `NV.fr*` et publie `window.frShield`, appelé par `frieren.js`.
+- `frieren-fx.js` doit rester après `frieren-animations.js` : il enveloppe `bacl`, `kzTick`, `doAct`, `hit`, `stx`, `ko`, `duoCheck`, redéfinit 9 animations `fr*` et patche `btRun` en remplaçant une séquence source via `eval`.
+- Le patch de `btRun` dépend du motif `kzTick(); chkOver()`. C'est une dépendance fragile au code source du moteur ; tout changement du déroulement des tours doit vérifier ce patch et les actions différées.

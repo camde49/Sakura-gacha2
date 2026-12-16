@@ -193,12 +193,13 @@ if (!shenronAssetSource.includes("window.SHENRON_IMAGE=") || !shenronSummonSourc
 const frierenIndex = manifest.game.indexOf("js/characters/frieren.js");
 const frierenAnimationsIndex = manifest.game.indexOf("js/characters/frieren-animations.js");
 const frierenFxIndex = manifest.game.indexOf("js/characters/frieren-fx.js");
-if (frierenAnimationsIndex !== manifest.game.indexOf("js/core/descriptions.js") + 1 || frierenFxIndex !== frierenAnimationsIndex + 1) {
+if (!(frierenIndex < frierenAnimationsIndex && frierenAnimationsIndex === manifest.game.indexOf("js/core/descriptions.js") + 1 && frierenFxIndex === frierenAnimationsIndex + 1 && frierenFxIndex < manifest.game.indexOf("js/characters/solo.js"))) {
   fail("frieren-animations.js doit suivre les descriptions et précéder frieren-fx.js.");
 } else pass("Ordre de chargement des mécaniques, animations et correctifs Frieren valide.");
 
 const frierenSource = read("js/characters/frieren.js");
 const frierenAnimationsSource = read("js/characters/frieren-animations.js");
+const frierenFxSource = read("js/characters/frieren-fx.js");
 for (const declaration of ["const R_=(a,b)=>a+Math.random()*(b-a)", "const TGT=", "const shakeScreen=", "const flashScreen=", "const dimScreen=", "window.frShield=function(d)"]) {
   if (!frierenAnimationsSource.includes(declaration)) fail("Animation absente de frieren-animations.js : " + declaration);
   if (frierenSource.includes(declaration)) fail("Animation encore présente dans frieren.js : " + declaration);
@@ -207,6 +208,15 @@ if (!frierenSource.includes("window.FRIEREN_CORE={FX,ALLY,FOE,live,rainOn};") ||
   fail("Le pont Frieren entre mécaniques et animations est incomplet.");
 }
 if (!process.exitCode) pass("Mécaniques et animations Frieren séparées avec leurs dépendances explicites.");
+if (!frierenSource.includes("window.frShield") || !frierenAnimationsSource.includes("window.frShield=function(d)")) fail("Le pont frShield doit être publié par les animations et consommé par les mécaniques.");
+for (const key of ["frdenform:async","frzol:async","frzolc:async","frzolb:async","frjudra:async","frvoll:async","frzolu:async","frrain:async","frheight:async"]) {
+  if (!frierenFxSource.includes(key)) fail("Correctif/animation Frieren manquant dans frieren-fx.js : " + key);
+}
+if (!frierenFxSource.includes("const src=String(btRun),re=/kzTick\\(\\);\\s*chkOver\\(\\)/") || !frierenFxSource.includes("src.replace(re,\"kzTick();await kzChain();if(B!==b)return;chkOver()\"")) {
+  fail("Le patch de séquence btRun de Frieren a changé : réévaluer les actions différées de fin de tour.");
+}
+if (!process.exitCode) pass("Correctifs, overrides NV et pont frShield de Frieren présents.");
+
 const freezerIndex = manifest.game.indexOf("js/characters/freezer.js");
 const freezerFxIndex = manifest.game.indexOf("js/characters/freezer-fx.js");
 if (freezerFxIndex !== freezerIndex + 1) fail("freezer-fx.js doit être chargé immédiatement après freezer.js.");
@@ -222,6 +232,7 @@ for (const declaration of ['const sty=document.createElement("style");', "functi
   if (freezerSource.includes(declaration)) fail("Animation encore présente dans freezer.js : " + declaration);
 }
 if (!freezerFxSource.includes("window.FREEZER_FX={flash,execAnim,counterFx,rageAnim,scene};")) fail("Les fonctions visuelles de Freezer ne sont pas exposées au module de mécaniques.");
+if (!freezerSource.includes("window.FREEZER_FX_DATA=") || !freezerFxSource.includes("const D=window.FREEZER_FX_DATA;") || !freezerFxSource.includes("const {FO}=window.SOLO;")) fail("Le pont FREEZER_FX_DATA / SOLO.FO est incomplet.");
 if (!process.exitCode) pass("Mécaniques et animations de Freezer séparées avec un pont explicite.");
 const raidIndex = manifest.game.indexOf("js/modes/raid.js");
 const raidUiIndex = manifest.game.indexOf("js/modes/raid-ui.js");
