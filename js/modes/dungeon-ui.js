@@ -7,7 +7,7 @@
 "use strict";
 const C=window.DJ_CORE;
 if(!C||typeof C.dS!=="function"){console.error("[donjon UI] moteur introuvable : interface désactivée");return}
-const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;
+const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,EV,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;
 const V=C.V;
 
 /* =====================================================================
