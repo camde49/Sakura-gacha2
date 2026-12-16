@@ -107,12 +107,10 @@ for (const declaration of ["const ICO=", "function mi(", "function icoRow(", "fu
 }
 if (!process.exitCode) pass("Fiches de combat, statistiques, états et détails de compétences séparés du moteur principal.");
 
-const battleEffectsIndex = manifest.game.indexOf("js/ui/battle-effects.js");
 if (battleEffectsIndex !== combatDetailIndex + 1 || ultimateIndex !== battleEffectsIndex + 1) {
   fail("battle-effects.js doit suivre combat-detail-ui.js et précéder ultimate-intro.js.");
 } else pass("Ordre du module d'effets de combat valide.");
 
-const combatActionIndex = manifest.game.indexOf("js/ui/combat-action-effects.js");
 if (combatActionIndex !== combatDetailIndex + 1 || battleEffectsIndex !== combatActionIndex + 1) {
   fail("combat-action-effects.js doit suivre combat-detail-ui.js et précéder battle-effects.js.");
 } else pass("Ordre des modules d'animations d'action et d'effets de combat valide.");
