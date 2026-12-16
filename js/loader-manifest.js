@@ -11,6 +11,7 @@
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
+  "js/core/game-foundation.js",
   "js/core/game.js",
   "js/core/hush.js",
   "js/items/booster-permanent.js",
