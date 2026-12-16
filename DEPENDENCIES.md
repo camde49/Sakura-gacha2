@@ -78,3 +78,6 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Effets visuels de combat
 
 `js/ui/battle-effects.js` fournit `NV`, `nEl`, `nA`, `nT` et les helpers visuels. Il dépend des fonctions et de l'état définis par `js/core/game.js` (`B`, `uEl`, `ctr`, `sl`, `sfxSwing`, `sfxThwack`, `tone`, `noise`). Il doit donc rester après le moteur et avant les scripts d'extension qui utilisent `NV`. Les règles et effets mécaniques restent dans `game.js`.
+
+
+Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Vanir, Kazuma et Wolbach. Les animations de Darkness utilisent `dkList` et `dkOff` fournis par `game.js`; garder le moteur chargé avant ce module. Les animations de Wolbach utilisent les helpers visuels déclarés plus haut dans le même module.
