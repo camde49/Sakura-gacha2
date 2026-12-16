@@ -312,3 +312,8 @@ Les règles et l'orchestration du combat ont été déplacées à l'identique ve
 - `js/characters/wolbach.js` contient le kit, les passifs, les soins et les mécaniques d'ultime de Wolbach.
 
 Les blocs sont déplacés sans réécriture. `tauntOf` rejoint le moteur de combat comme helper de ciblage. Cache version : 21.
+
+
+## État final du découpage de game.js
+
+Après extraction du moteur de combat, du moteur Gacha et des mécaniques de Darkness/Wolbach, `js/core/game.js` ne conserve que quatre helpers partagés : `VC`, `bacl`, `hb` et `rb`. Les anciennes mentions indiquant que les mécaniques de Darkness/Wolbach ou les calculs de combat restent dans `game.js` décrivent les étapes intermédiaires et sont remplacées par les modules dédiés documentés plus haut. La branche de réorganisation réduit le fichier de 93 363 à 501 caractères, sans réécriture des blocs extraits.
