@@ -7,23 +7,7 @@ try{for(const o of[S.col,S.sh])if(o["Chibi Ninja"]){o["Luna"]=(o["Luna"]||0)+o["
 try{const RN={"Lapin Lune":"Sena","Renarde Miko":"Grenouille géante","Apprenti Mage":"Keith","Mage Étoilé":"Dust","Golem Gardien":"Mitsurugi","Archère du Vent":"Beldia","Samouraï":"Yunyun","Valkyrie Éclat":"Chris","Oni Écarlate":"Eris","Dragon Sakura":"Vanir","Kitsune Ultime":"Darkness","Déesse Lune":"Wiz","Impératrice Astrale":"Aqua","Dieu du Cosmos":"Satou Kazuma","Roi du Néant":"Megumin","Ange Immaculé":"Wolbach","Petit Diablotin":"Scharf","Salamandre":"Ehre","Braise Vivante":"Richter","Moine Ardent":"Laufen","Forgeron Oni":"Kanne","Chien d’Enfer":"Lawine","Archer Cendré":"Methode","Chevalier Magma":"Land","Phénix Vermeil":"Wirbel","Sorcière Écarlate":"Denken","Dragon Pourpre":"Genau","Seigneur Démon":"Sense","Reine des Cendres":"Edel","Titan Solaire":"Fern","Empereur Volcan":"Ubel","Faucheur d’Enfer":"Frieren","Flamme Originelle":"Serie","Poisson Lune":"Mari Ishida","Petit Poulpe":"Minoru Hoshino","Crabe Sentinelle":"Atsushi Kumamoto","Sirène Timide":"Hanekawa","Harponneur":"Ippei Izawa","Tortue Ancienne":"Kei","Requin Spectral":"Akari Shimizu","Capitaine Fantôme":"Kenzo Tanaka","Prêtresse des Marées":"Tatsumi Fushijima","Kraken Mineur":"Min Byung-Gyu","Léviathan":"Ma Dongwook","Amiral des Glaces":"Choi Jong-in","Reine Corail":"Baek Yoonho","Poséidon Éternel":"Cha Hae-In","Déesse des Abysses":"Goto Ryuji","Gouffre Éternel":"Sung Jin Woo","Perle Divine":"Beru"};for(const o of[S.col,S.sh])for(const k in RN)if(o[k]){o[RN[k]]=(o[RN[k]]||0)+o[k];delete o[k]}S.team=S.team.map(t=>t&&RN[t.n]?{...t,n:RN[t.n]}:t)}catch(e){}
 const skOf=(n,sh)=>{const id=S.eq&&S.eq[sh?n+"|sh":n];return id&&S.sk[id]?SKINS.find(k=>k.id==id):null};
 function acl(n,sh){const k=skOf(n,sh);if(k)return sh&&k.s?k.s:k.n;const a=ART[n];return a?(sh&&a.s?a.s:a.n):""}
-/* Objets : { id, name, e:emoji, s:{stat:+%}, p:prix en émeraudes } — stats : mh (PV), atk, spa, def, sdf, spd */
-const ITEMS=[
-{id:"force",name:"Pierre de force",e:"💪",s:{atk:10},p:150},
-{id:"magie",name:"Orbe de magie",e:"🔮",s:{spa:10},p:150},
-{id:"fer",name:"Bouclier de fer",e:"🛡️",s:{def:10},p:150},
-{id:"rune",name:"Talisman runique",e:"🧿",s:{sdf:10},p:150},
-{id:"vent",name:"Bottes du vent",e:"👟",s:{spd:10},p:150},
-{id:"vie",name:"Cœur de vie",e:"❤️",s:{mh:10},p:150},
-{id:"guerrier",name:"Anneau du guerrier",e:"💍",s:{atk:6,def:6},p:280},
-{id:"mage",name:"Anneau du mage",e:"💠",s:{spa:6,sdf:6},p:280},
-{id:"cape",name:"Cape de l’aventurier",e:"🧣",s:{mh:6,spd:6},p:280},
-{id:"force2",name:"Pierre de force ancestrale",e:"🗿",s:{atk:20},p:500},
-{id:"sakura",name:"Couronne de Sakura",e:"🌸",s:{mh:5,atk:5,spa:5,def:5,sdf:5,spd:5},p:900},
-/* Talismans : r = rareté forcée de l’objet, only = rareté des cartes qui peuvent l’équiper */
-{id:"tal-n",name:"Talisman Normal",e:"N",s:{mh:100,atk:100,spa:100,def:100,sdf:100,spd:100},p:500,r:"UR",only:"N"},
-{id:"tal-r",name:"Talisman Rare",e:"R",s:{mh:50,atk:50,spa:50,def:50,sdf:50,spd:50},p:1000,r:"UR",only:"R"},
-{id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
+
 const itOf=id=>ITEMS.find(x=>x.id==id);
 const itD=it=>{const st=it.only?`Toutes les stats +${it.s.mh} %`:Object.keys(it.s||{}).map(k=>`${STN[k]} +${it.s[k]} %`).join(" · ");return (it.d?(st?st+" · ":"")+it.d:st)+(it.only?` · Cartes ${it.only} uniquement`:"")};   /* it.d = description d'un effet spécial (objets à passif : items2.js, raid.js) */
 const itOk=(it,n)=>{if(!it||!it.only)return true;const c=POOL.find(x=>x.n==n);return !!c&&c.r==it.only};
