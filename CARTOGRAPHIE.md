@@ -288,3 +288,8 @@ Les animations visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach ont égaleme
 ## Extraction des animations d'action génériques
 
 Les helpers DOM de combat (`uEl`, `ctr`), les sons d'impact et les animations génériques staff/bomb/boom/fire/bolt/saber, ainsi que l'affichage des statuts visuels `stfx`, ont été déplacés à l'identique dans `js/ui/combat-action-effects.js`. Le module précède `battle-effects.js` car celui-ci et plusieurs modules de personnages utilisent ces helpers. La résolution des dégâts et la logique des tours restent dans `game.js`. Cache version : 17.
+
+
+## Extraction de l'état joueur
+
+L'initialisation de `S`, les migrations de sauvegarde historiques, les helpers de skins et d'objets, la réparation des équipements et la persistance `save` ont été déplacés à l'identique vers `js/core/player-state.js`. Ce module est chargé après les catalogues (dont il utilise les données) et avant `game.js`. Les règles de gacha et de combat restent dans le moteur. Cache version : 18.
