@@ -177,25 +177,25 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 
 ## Cartographie approfondie — personnages complexes
 
-### Sasuke — `js/characters/sasuke-fx.js`
-- **Position dans le manifeste :** après `permanent-kits.js), avant `sasuke-punch-fx.js). Le module consomme également `NV.chidori` installé plus tôt par `chidori-fx.js`.
-- **Fonctions enveloppées :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`.
-- **Dépendances moteur :** `B`, `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`, `perm`, `has`, `dfx`, `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`.
-- **Ponts et consommateurs :** `window.SOLO`, `NV` (katon, lion, shuriken, armbreak, bchidori, drill, lament, chidori), `window.SGHUSH), `FORMVIEW) consommé par `form-view.js`.
+### Sasuke — \`js/characters/sasuke-fx.js\`
+- **Position dans le manifeste :** après \`permanent-kits.js\`, avant \`sasuke-punch-fx.js\`. Le module consomme également \`NV.chidori\` installé plus tôt par \`chidori-fx.js\`.
+- **Fonctions enveloppées :** \`mkU0\`, \`doAct\`, \`av\`, \`hit\`, \`dgc\`, \`kzTick\`, \`ko\`, \`btMove\`, \`btAI\`.
+- **Dépendances moteur :** \`B\`, \`mkU0\`, \`doAct\`, \`av\`, \`hit\`, \`dgc\`, \`kzTick\`, \`ko\`, \`btMove\`, \`btAI\`, \`perm\`, \`has\`, \`dfx\`, \`rb\`, \`sfx\`, \`ultIntro\`, \`castAnim\`, \`kzChain\`.
+- **Ponts et consommateurs :** \`window.SOLO\), \`NV\` (katon, lion, shuriken, armbreak, bchidori, drill, lament, chidori), \`window.SGHUSH\), \`FORMVIEW\) consommé par \`form-view.js\`.
 - **Attention :** la brûlure, le tour supplémentaire et les réactions d'esquive font partie du même module que les animations. Ne pas traiter le fichier comme une simple couche graphique.
 
-### Byakuya — `js/characters/byakuya.js`
-- **Position :** après `nami.js), avant `goku.js), avec `solo.js`, `NV), `window.MKSKIN) et les moteurs chargés en amont.
-- **Fonctions enveloppées :** `mkU`, `bacl`, `av) (plusieurs enveloppes), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
-- **Dépendances :** `KITS`, `POOL`, `PS`, `SKINS`, `NDM`, `window.SOLO), `NV), `uEl), `SC), `tone), `noise), `window.SGHUSH), `window.MKSKIN), `FORMVIEW).
-- **Dépendance indirecte :** Byakuya écrit `B.bykOst) au Bankai ; `miku.js) lit ce marqueur pour choisir la musique. Il publie également `window.BYK) avec des helpers de libération, Bankai et terrain.
+### Byakuya — \`js/characters/byakuya.js\`
+- **Position :** après \`nami.js\`, avant \`goku.js\), avec \`solo.js\`, \`NV\), \`window.MKSKIN\) et les moteurs chargés en amont.
+- **Fonctions enveloppées :** \`mkU\`, \`bacl\`, \`av\` (plusieurs enveloppes), \`btMove\`, \`btAI\`, \`dgc\`, \`hit\`, \`doAct\`, \`duoCheck\`.
+- **Dépendances :** \`KITS\`, \`POOL\`, \`PS\`, \`SKINS\`, \`NDM\), \`window.SOLO\), \`NV\), \`uEl\), \`SC\), \`tone\), \`noise\), \`window.SGHUSH\), \`window.MKSKIN\), \`FORMVIEW\).
+- **Dépendance indirecte :** Byakuya écrit \`B.bykOst\) au Bankai ; \`miku.js\) lit ce marqueur pour choisir la musique. Il publie également \`window.BYK\) avec des helpers de libération, Bankai et terrain.
 - **Attention :** le terrain Senkei persiste sur plusieurs tours et ajoute des dégâts / effets via des wrappers ; le Bankai combine état, vidéo, musique et formulaire de transformation.
 
-### Goku — `js/characters/goku.js`
-- **Position :** après `byakuya.js) dans le manifeste ; le fichier exige `KITS`, `POOL`, `window.SOLO) et `NV). Il est placé après `miku.js) pour le pont musical.
-- **Fonctions enveloppées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
-- **Dépendances :** `KITS`, `POOL`, `PS`, `NDM), `B`, `window.SOLO) (`AL`, `FO`, `live`, `rnd`, `STK`), `NV), `window.SGHUSH), `FORMVIEW), `rb), `kzQ), `kzChain), `castAnim), `ultIntro), `sfx), `twWin), `frWin`.
-- **Dépendance musicale indirecte :** Goku écrit `B.gkOst) au passage Super Saiyan ; `miku.js) lit ce marqueur pour changer le thème. Il publie `window.GOKU) avec ses helpers de mécanique.
-- **Attention :** `ko) déclenche la transformation à la mort d'un allié ; `kzTick) gère les durées / absorptions ; `btMove) et `av) pilotent l'action libre. La transformation modifie les attaques, passifs, apparence, musique et ordre du tour.
+### Goku — \`js/characters/goku.js\`
+- **Position :** après \`byakuya.js\) dans le manifeste ; le fichier exige \`KITS\`, \`POOL\`, \`window.SOLO\) et \`NV\). Il est placé après \`miku.js\) pour le pont musical.
+- **Fonctions enveloppées :** \`mkU\`, \`bacl\`, \`av\`, \`hit\`, \`doAct\`, \`ko\`, \`kzTick\`, \`btMove\`, \`btAI\`.
+- **Dépendances :** \`KITS\`, \`POOL\`, \`PS\`, \`NDM\), \`B\`, \`window.SOLO\) (\`AL\`, \`FO\`, \`live\`, \`rnd\`, \`STK\`), \`NV\), \`window.SGHUSH\), \`FORMVIEW\), \`rb\), \`kzQ\), \`kzChain\), \`castAnim\), \`ultIntro\), \`sfx\), \`twWin\), \`frWin\`.
+- **Dépendance musicale indirecte :** Goku écrit \`B.gkOst\) au passage Super Saiyan ; \`miku.js\) lit ce marqueur pour changer le thème. Il publie \`window.GOKU\) avec ses helpers de mécanique.
+- **Attention :** \`ko\) déclenche la transformation à la mort d'un allié ; \`kzTick\) gère les durées / absorptions ; \`btMove\) et \`av\) pilotent l'action libre. La transformation modifie les attaques, passifs, apparence, musique et ordre du tour.
 
-Ces trois fiches sont un inventaire ciblé des dépendances visibles dans le code, pas une preuve d'indépendance. Toute extraction doit également vérifier les appels différés, les propriétés ajoutées à `B), les marqueurs `vfx) et la file `B.fr`.
+Ces trois fiches sont un inventaire ciblé des dépendances visibles dans le code, pas une preuve d'indépendance. Toute extraction doit également vérifier les appels différés, les propriétés ajoutées à \`B\), les marqueurs \`vfx\) et la file \`B.fr\`.
