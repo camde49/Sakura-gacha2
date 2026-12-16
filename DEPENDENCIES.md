@@ -121,3 +121,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/characters/freezer.js` dépend des fondations, du moteur Gacha/combat, de `window.SOLO`, des kits permanents et de `NV`. Il publie `window.FREEZER_FX_DATA` avec les constantes de forme et les fonctions d'animation différées.
 
 `js/characters/freezer-fx.js` est chargé immédiatement après. Il consomme `FREEZER_FX_DATA`, `NV`, `uEl`, `ctr`, `tone` et `noise`, puis publie `window.FREEZER_FX` (`flash`, `execAnim`, `counterFx`, `rageAnim`, `scene`). Ne pas inverser ces deux scripts.
+
+
+## Invocation Shenron
+
+`js/summons/shenron-assets.js` fournit `window.SHENRON_IMAGE` (image WebP intégrée). `js/summons/shenron-summon.js` consomme cette valeur pour le rendu de Shenron. Le fichier d'asset doit être chargé juste avant le scénario d'invocation ; ne pas déplacer le chargement après.
