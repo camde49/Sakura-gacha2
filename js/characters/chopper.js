@@ -26,11 +26,11 @@ if(typeof NV=="undefined"||!window.SOLO||typeof mkU0!="function")return;
 /* ---------- Réglages ---------- */
 const NAME="Chopper (PTS)",PID="pcp",
  BASE_PCT=40,                                        /* Coup de sabot */
- HEAVY_PCT=185,HEAVY_ST={atk:1.3,def:1.3},           /* Heavy point : dégâts, stats pendant la forme */
- HORN_PCT=135,HORN_CRIT=.5,HORN_ST={spd:1.2},HORN_DODGE=.1,
+ HEAVY_PCT=170,HEAVY_ST={atk:1.3,def:1.3},           /* Heavy point : dégâts, stats pendant la forme */
+ HORN_PCT=120,HORN_CRIT=.5,HORN_ST={spd:1.2},HORN_DODGE=.1,
  GUARD_RD=.6,GUARD_ST={def:1.3,sdf:1.3},             /* Defense point : −60 % de dégâts reçus 1 tour */
- KUNG_PCT=165,KUNG_PEN=.4,KUNG_ST={spd:1.5},
- MONSTER_PCT=320,                                    /* Monster point : tous les ennemis */
+ KUNG_PCT=150,KUNG_PEN=.4,KUNG_ST={spd:1.5},
+ MONSTER_PCT=300,                                    /* Monster point : tous les ennemis */
  TEAM_HEAL=.05,                                      /* forme de base : soin d'équipe en fin de tour */
  AUTO_HP=.3;                                         /* seuil de PV du lancement automatique de l'ultime */
 /* Stats adaptées au kit (coefficients sur les stats générées, 1 = inchangé) :
