@@ -99,3 +99,6 @@ Les fonctions de présentation des unités et de leurs compétences (`mi`, `icoR
 ## Extraction des effets visuels de combat
 
 Les helpers d'animation et le registre `NV` sont maintenant dans `js/ui/battle-effects.js`. Le bloc est déplacé sans réécriture et chargé après le moteur et les fiches de combat. `game.js` conserve les mécaniques, les données de kits, les passifs et la résolution des tours ; seules les fonctions d'affichage/animation visuelle de ce bloc sont déplacées. Cache version : 16.
+
+
+Le registre `NV` et ses extensions visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach sont regroupés dans `js/ui/battle-effects.js`. Les fonctions qui modifient les PV, les états, les tours, les passifs et les jauges restent dans `game.js` : cette séparation ne déplace que le rendu animé.
