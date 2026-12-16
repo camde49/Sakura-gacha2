@@ -72,3 +72,8 @@ Les frontières seront introduites progressivement. Les fonctions globales et le
 ## Deuxième extraction sûre : tours intégrées au combat
 
 Le bloc du mode Tours qui se trouvait dans `js/core/game.js` a été déplacé sans réécriture vers `js/modes/towers.js` (données des tours, calcul des étages, sélection, démarrage et récompenses). Le nouveau script est chargé immédiatement après `game.js`, à la position nécessaire pour que les fonctions du moteur puissent le résoudre au moment de leur utilisation. Le bloc a été déplacé tel quel : aucune formule, récompense, valeur ou condition n'a été retouchée. Le mode Tours reste distinct du mode Tour de 100 étages déjà présent dans `js/modes/tower100.js`.
+
+
+### Extraction des catalogues du moteur
+
+Les données statiques `ART`, `SKINS`, `ITEMS`, `STN` et `IRT` ont été déplacées sans modification dans `js/core/catalogs.js`. Le manifeste charge ce fichier après `game-foundation.js` et avant `game.js`. Les fonctions qui consomment ces données restent dans `game.js` ; aucun calcul, prix, valeur ou règle n'a été changé. Le contenu extrait a été comparé directement aux segments d'origine avant la mise à jour.
