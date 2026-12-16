@@ -303,3 +303,12 @@ Le rendu de l'écran Gacha, la navigation des onglets, les cartes, le contenu de
 ## Extraction du moteur de combat
 
 Les règles et l'orchestration du combat ont été déplacées à l'identique vers `js/core/combat-engine.js` : création des unités, statistiques, calcul des dégâts, états, résolution des actions, IA, déroulement des tours et duo explosif. Le module est chargé juste après `game.js` ; les vues et extensions le suivent. Les règles particulières de Darkness et Wolbach restent séparées dans `game.js` pour une extraction dédiée. Cache version : 20.
+
+
+## Extraction du moteur Gacha et des mécaniques de personnages
+
+- `js/core/gacha-engine.js` contient les probabilités, pity, tirages et invocations, dont `FCARD` partagé avec les modules de summons.
+- `js/characters/darkness.js` contient les mécaniques de Darkness, ses réductions de dégâts, ses tours de provocation et son positionnement à l'écran.
+- `js/characters/wolbach.js` contient le kit, les passifs, les soins et les mécaniques d'ultime de Wolbach.
+
+Les blocs sont déplacés sans réécriture. `tauntOf` rejoint le moteur de combat comme helper de ciblage. Cache version : 21.
