@@ -131,3 +131,12 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les invocations personnalisées des modules de summons (FCARD) et les invocations forcées réservées au compte admin.
 - Tester Darkness : provocation, réduction de dégâts, bouclier de second tour, bonus d'attaque accordé à un allié et plusieurs Darkness actives.
 - Tester Wolbach : Freeze gust, Inferno, Explosion divine, soins sur élimination, récupération d'ultime et bonus lorsqu'elle est seule.
+
+
+## Après séparation de freezer.js / freezer-fx.js
+
+- Vérifier le chargement du kit Freezer et de ses quatre formes.
+- Tester les transformations 2e, 3e, finale et 100 %, y compris les vidéos et l'aperçu des formes dans la fiche.
+- Tester Death beam, Supernova, Death fork, Death storm, Pluie de Death beams, Psycho blast, Death Wave, Death ball, Sphère de prison, Death saucer et le bouton 100 %.
+- Vérifier les passifs : soldats, enchaînement après ultime allié, hémorragie, réduction après élimination, survie à 1 PV, exécution, prison, auto-attaques sous 50/20 % et rayon final sous 15 %.
+- Vérifier la version shiny, les effets visuels sur petit écran et le retour normal après fermeture de chaque scène/vidéo.
