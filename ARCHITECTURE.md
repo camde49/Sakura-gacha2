@@ -142,3 +142,8 @@ Le module Freezer est désormais scindé en deux responsabilités : `freezer.js`
 ## Asset de l'invocation Shenron
 
 Le WebP de Shenron est maintenant isolé dans `js/summons/shenron-assets.js`, tandis que le scénario d'animation reste dans `shenron-summon.js`. Cela retire une grosse donnée binaire textuelle du fichier de logique sans changer le déroulement de l'invocation. Cache version : 23.
+
+
+## Séparation de Frieren
+
+Le kit et les règles de Frieren restent dans `frieren.js`. Les animations de compétences et effets visuels sont dans `frieren-animations.js`, puis les correctifs complémentaires sont appliqués par `frieren-fx.js`. L'ordre des trois modules est vérifié automatiquement. Cache version : 24.
