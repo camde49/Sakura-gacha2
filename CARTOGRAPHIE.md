@@ -1,6 +1,6 @@
 # Cartographie technique complète — Sakura Gacha 2
 
-> Cartographie statique de la branche `refactor/architecture-preservation`. Elle décrit les responsabilités observées dans les 100 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
+> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 104 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
 
 ## 1. Vue d'ensemble
 
@@ -16,7 +16,7 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 - Vérification locale : `npm test` (architecture + syntaxe).
 - Intégration continue : workflow GitHub Actions `validate.yml`.
 
-## 2. Carte des responsabilités — les 100 fichiers
+## 2. Carte des responsabilités — les 104 fichiers
 
 ### Démarrage, comptes et plateforme
 
@@ -34,9 +34,9 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 
 | Fichier | Responsabilité observée |
 | --- | --- |
-| `game-foundation.js` | Socle historique extrait : fonctions audio, effets d'invocation et utilitaires/passifs présents dans le préfixe original. |
+| `game-foundation.js` | Socle historique extrait : utilitaires et fonctions communes du préfixe original ; le moteur audio partagé est désormais dans `audio-engine.js`. |
 | `catalogs.js` | Données statiques `ART`, `SKINS`, `ITEMS`, `STN`, `IRT`. |
-| `game.js` | Contrôleur principal : état/sauvegarde, gacha, collection, équipe, shop, objets équipés, interface principale et moteur de combat. Il contient encore plusieurs domaines fortement couplés. |
+| `game.js` | Fichier historique réduit aux helpers partagés `VC`, `bacl`, `hb` et `rb`. L'état joueur, le Gacha, le combat et les principales interfaces sont désormais dans leurs modules dédiés. |
 | `towers.js` est dans `js/modes` | Ancien bloc du mode Tours intégré, désormais isolé. |
 | `balance.js` | Ajustements de combat et passifs/valeurs spécifiques. |
 | `buffs.js` | Bonus de création d'unités pour certains kits permanents. |
@@ -179,7 +179,7 @@ Repères observés dans la version actuelle (les numéros de ligne peuvent évol
 | ~800 – ~862 | Effets et animations de Wiz, Vanir et Kazuma. | Marqueurs d'animation, cibles et fonctions du moteur. |
 | ~863 – fin | Passifs, compétences et animations de Wolbach. | Mécaniques de dégâts/KO et animation d'ultime. |
 
-Ce découpage montre que `game.js` n'est pas simplement un fichier trop long : il contient le contrôleur de plusieurs écrans, le cœur de combat et des animations qui communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
+Les extractions ont retiré de `game.js` les domaines Gacha, état joueur, combat et interfaces. Le couplage principal restant se trouve maintenant dans les extensions qui enveloppent le moteur global et communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
 
 ## 3. Flux de chargement observé
 
@@ -234,7 +234,7 @@ La liste des décorateurs est une cartographie de signatures observées dans les
 
 ### Risque très élevé — ne pas déplacer sans tests ciblés
 
-- `game.js` : le moteur de combat partage ses structures et fonctions avec presque tous les personnages, modes et systèmes d'objets.
+- `js/core/combat-engine.js` : le moteur de combat partage ses structures et fonctions avec presque tous les personnages, modes et systèmes d'objets.
 - `frieren.js`, `solo.js`, `freezer.js`, `goku.js`, `permanent-kits.js` : gros modules qui enveloppent de nombreuses fonctions moteur.
 - `raid.js`, `dungeon.js`, `leiheng.js` : modes qui modifient le cycle de combat, les récompenses, le rendu ou les règles.
 - `shenron-summon.js` : gros système d'animation autonome en apparence, mais à conserver dans son ordre de chargement et avec ses ressources DOM/audio.
@@ -246,7 +246,7 @@ La liste des décorateurs est une cartographie de signatures observées dans les
 
 ### Candidats à isoler plus tard, après tests et cartographie des consommateurs
 
-1. Sous-domaines de `game.js` : gacha, collection/vente, shop, équipe et combat. Leurs fonctions peuvent être séparées en fichiers, mais elles partagent aujourd'hui l'état `S`, les variables d'interface et les fonctions globales.
+1. Extensions du moteur de combat : les calculs et l'orchestration sont déjà dans `combat-engine.js`, mais les personnages, objets et modes enveloppent encore les mêmes fonctions globales. La priorité est de clarifier leurs contrats, pas de re-découper `game.js`.
 2. Données statiques déjà regroupées dans `catalogs.js` : conserver ce module de données distinct des fonctions qui les consomment.
 3. Invocations : les modules sont déjà séparés par séquence ; l'amélioration prioritaire est de documenter leurs points d'entrée et dépendances aux fonctions audio/DOM plutôt que de les rediviser.
 4. Effets visuels : séparer progressivement les fonctions purement visuelles des wrappers de gameplay ; ne pas se fier au nom `-fx`.
@@ -407,3 +407,135 @@ Les fichiers ci-dessous restent volumineux après les extractions déjà fusionn
 3. Ne subdiviser `freezer-fx.js` ou `frieren-animations.js` qu'après des tests visuels réels, car leurs animations sont déjà isolées du gameplay et leur taille seule ne justifie pas le risque.
 
 Cette cartographie distingue donc les extractions déjà réalisées des pistes restantes : les modules restants sont documentés, mais ne sont pas déclarés « refactorés » tant qu'une frontière de dépendances sûre et un test fonctionnel n'ont pas été établis.
+
+
+## 7. Analyse approfondie des dépendances de personnages
+
+Cette passe documente les trois modules prioritaires sans déplacer leur code. Les contrats ci-dessous distinguent les prérequis de chargement, les fonctions globales enveloppées, les ponts publiés et les appels croisés entre mécaniques et effets. Un symbole partagé n'est pas automatiquement une dépendance directe entre deux personnages.
+
+### Sasuke — `js/characters/sasuke-fx.js`
+
+**Position actuelle dans le manifeste :** après `solo.js`, `chidori-fx.js` et `permanent-kits.js`, puis juste avant `sasuke-punch-fx.js`. Cet ordre est fonctionnel : le module reprend le marqueur d'animation `NV.chidori`, utilise le kit Permanent et ajoute ses propres enveloppes au moteur déjà installé.
+
+- **Données et état :** `PS`, `B`, `NV`, `window.SOLO.STK`, les équipes `B.P/B.E`, les unités et leurs champs d'état (Sharingan, marque maudite, compteur de tour, marqueurs d'attaque).
+- **Fonctions moteur enveloppées :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`.
+- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, ainsi que les files d'effets `B.fr`.
+- **Effets et interface :** `NV.chidori`, `uEl`, `ctr`, `SC`, `SGHUSH`, DOM/vidéos et `window.FORMVIEW`.
+- **Assets propres :** illustrations de marque maudite et shiny, shuriken, logo, vidéos Sharingan et marque maudite.
+
+**Frontière à risque :** les règles de transformation appellent des scènes visuelles et des callbacks différés ; les scènes écrivent aussi des marqueurs consommés par le moteur d'animation. La mécanique d'attaque, les transformations et les effets Chidori ne forment donc pas encore trois blocs autonomes. Avant extraction, il faudra définir un pont explicite pour les effets appelés par les mécaniques et conserver le remplacement de `NV.chidori` après `chidori-fx.js`.
+
+### Byakuya — `js/characters/byakuya.js`
+
+**Position actuelle dans le manifeste :** après `nami.js`, avec `solo.js`, `battle-effects.js`, `combat-action-effects.js`, les catalogues et les données de skins déjà chargés.
+
+- **Données et état :** `POOL`, `KITS`, `PS`, `SKINS`, `B`, `NV`, `window.SOLO` et `window.MKSKIN`.
+- **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`.
+- **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av` (deux couches), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
+- **Effets et interface :** primitives `uEl`, `ctr`, `tgOf`, `SC`, file `B.fr`, helpers audio/animation, `NV.byTick`, `window.FORMVIEW` et le pont public `window.BYK`.
+- **État propre :** libération, Bankai, skins TYBW/Bandeau, terrain Senkei et marqueurs de durée/activation.
+
+**Frontière à risque :** Bankai et Senkei associent changement de statistiques/attaques, disponibilité des commandes, dégâts de fin de tour et scènes visuelles. Les deux couches de `av` ne doivent pas être fusionnées ou déplacées indépendamment. Le pont `BYK` expose des fonctions de forme utilisées hors du module, ce qui doit être conservé ou remplacé explicitement.
+
+### Goku — `js/characters/goku.js`
+
+**Position actuelle dans le manifeste :** après `permanent-kits.js`, `solo.js`, `frieren.js`, les fondations d'effets de combat et le moteur audio. Il est actuellement chargé après Byakuya, mais aucune dépendance directe de Goku vers Byakuya n'a été identifiée dans cette passe.
+
+- **Données et état :** `KITS`, `POOL`, `PS`, `ART`, `B`, `window.SOLO` et les marqueurs d'état Kaioken/Super Saiyan, jauge, pièges et actions.
+- **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`, `STK`.
+- **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
+- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, et la file d'effets `B.fr`.
+- **Effets et interface :** `uEl`, `ctr`, `tgOf`, `SC`, `tone`, `noise`, `SGHUSH`, DOM, `MutationObserver`, `window.FORMVIEW` et `window.GOKU`.
+- **Assets propres :** illustrations Kaioken/Super Saiyan, auras, musiques et vidéos de transformation/contre.
+
+**Frontière à risque :** les mécaniques appellent directement les effets `kaioFx`, `absorbFx`, `trapPlaceFx`, `ssjFx`, `counterScene` et `ssjScene`. Les effets de pièges, le changement de forme et les attaques en plusieurs temps modifient aussi le déroulement du combat. Une extraction visuelle nécessitera un pont dans les deux sens et devra garder les callbacks de gameplay dans le module mécanique.
+
+### Conclusion de cette passe
+
+- Les trois fichiers sont des **extensions de gameplay**, pas de simples bibliothèques d'animations.
+- Leurs enveloppes s'empilent sur les fonctions globales ; l'ordre de chargement fait partie du comportement.
+- Sasuke et Goku ont des appels directs entre mécaniques et effets ; Byakuya combine également les deux autour de Bankai/Senkei.
+- Aucun de ces trois modules ne doit être déplacé ou découpé avant qu'un contrat de pont et une liste de scénarios de non-régression soient prêts.
+
+## 8. Cartographie approfondie des personnages complexes
+
+Cette section complète la carte générale par les dépendances directes des trois modules examinés après la stabilisation des modes. Elle décrit le code actuellement chargé par `js/loader-manifest.js` sur `main`. Les fonctions globales mentionnées sont des contrats d'exécution : elles ne sont pas des imports isolés.
+
+### Sasuke — `js/characters/sasuke-fx.js` (~87 Ko)
+
+**Responsabilité réelle :** module monolithique mixte, et non simple fichier d'effets. Il contient la personnalisation du kit, la brûlure du Katon, le Sharingan, la marque maudite niveaux 1 et 2, le tour supplémentaire, les contres aux esquives, les boutons de transformation, les transitions vidéo et les animations canvas.
+
+**Ordre observé dans le manifeste :**
+`solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js`.
+Le fichier `chidori-fx.js` est chargé bien avant Sasuke. Ce point est volontaire : Sasuke récupère l'animation `NV.chidori` déjà installée, tandis que `sasuke-punch-fx.js` complète ensuite l'attaque de base. Le commentaire d'en-tête de Sasuke mentionne `permanent-kits.js` et `chidori-fx.js`, mais l'ordre réel complet doit être lu dans le manifeste.
+
+**Dépendances principales :**
+- Moteur / état : `mkU0`, `mkU` indirectement via le cycle de création, `av`, `hit`, `doAct`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`, `act`, `perm`, `has`, `ko`, `dfx`, `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`.
+- État partagé : `B` (équipes, cible touchée, tour, file `B.fr`, animation en attente, verrouillage), `PS`, `SOLO`, `NV`, `FORMVIEW`.
+- Ponts / modules voisins : `window.SOLO` pour `STK` et les helpers d'équipe ; `NV` pour `katon`, `lion`, `shuriken`, `armbreak`, `bchidori`, `drill`, `lament` et `chidori` ; `window.SGHUSH` pour séquencer les transitions ; `form-view.js` consomme les formes enregistrées dans `FORMVIEW`.
+- Ressources : illustrations CM1/CM2 et shuriken, logo de marque maudite, vidéos Sharingan et marque maudite. Les noms de ressources sont documentés dans l'en-tête du fichier.
+
+**Enveloppes installées :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`. Certaines sont conditionnelles à la présence de la fonction globale. Sasuke doit rester après les modules qu'il enveloppe ; déplacer ses animations séparément sans contrat explicite casserait les appels différés et les effets de combat.
+
+**Frontière d'extraction possible, mais non prête :**
+1. données du kit / textes / configuration ;
+2. mécanique de transformation et contres ;
+3. animations de transition ;
+4. animations d'attaques.
+Avant de couper, il faut d'abord remplacer les références croisées par un pont documenté et vérifier les effets de `NV` et la file `B.fr`. Le bloc de transformation et les callbacks d'animation ne peuvent pas être séparés par simple déplacement de lignes.
+
+### Byakuya — `js/characters/byakuya.js` (~61 Ko)
+
+**Responsabilité réelle :** kit, esquive/contre, libération, Bankai, terrain Senkei, skins, musique de Bankai et animations. Il est également responsable d'ajouter deux skins dans `SKINS` et d'enregistrer trois aperçus de forme.
+
+**Ordre observé dans le manifeste :**
+`solo.js` → `solo-fx.js` → `...` → `nami.js` → `byakuya.js` → `goku.js`.
+L'en-tête indique explicitement que Byakuya doit suivre `solo.js` et `nami.js`. Le manifeste actuel le place également après les primitives visuelles et après le moteur de combat.
+
+**Dépendances principales :**
+- Moteur / combat : `mkU`, `av`, `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`, `rb`, `act`, `sfx`, `perm`, `kzTick` et les états `B` / `B.fr`.
+- Données : `KITS`, `POOL`, `PS`, `SKINS`, `NDM`.
+- Helpers partagés : `window.SOLO` (`AL`, `FO`, `live`, `rnd`) ; `NV` pour les animations de Flash, Byakurai, Senbonzakura, Shakkahō, Sōkatsui, mur de pétales, tempêtes, Gokei, Senkei, Ikka Senjinka, Hakuteiken et effets de terrain ; `uEl`, `SC`, `tone`, `noise`, `rb`.
+- Interface / ponts : `window.SGHUSH` pour la vidéo et la séquence de Bankai ; `window.MKSKIN` pour les skins ; `FORMVIEW` pour les aperçus ; `window.BYK` est publié en fin de fichier avec des helpers de libération, Bankai et terrain.
+- Musique : Byakuya pose `B.bykOst` au Bankai ; `miku.js` lit cet état pour choisir le thème correspondant. C'est une dépendance indirecte importante, car elle ne se présente pas comme un appel de fonction direct.
+
+**Enveloppes installées :** `mkU`, `bacl`, `av` (plusieurs couches), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`. Les wrappers `av` et `duoCheck` sont particulièrement sensibles à l'ordre, car le terrain Senkei et le bouton Bankai ajoutent des actions / effets selon l'état courant.
+
+**Frontière d'extraction possible, mais non prête :**
+- kit et données de cartes ;
+- règles de libération / Bankai / Senkei ;
+- effets visuels et vidéos ;
+- pont musique / skins / aperçu de formes.
+Le terrain Senkei maintient un état de combat sur plusieurs tours et des effets DOM persistants : il doit rester attaché au moteur de combat jusqu'à ce que son cycle de vie soit isolé et testé.
+
+### Goku — `js/characters/goku.js` (~56 Ko)
+
+**Responsabilité réelle :** kit Namek, jauge d'ultime spéciale, Kaioken, action libre Énergie de la nature, absorption d'ultime allié, pièges de ki, transformation Super Saiyan, tour supplémentaire, contre vidéo et animations CSS/canvas.
+
+**Ordre observé dans le manifeste :**
+`solo.js` → `solo-fx.js` → `permanent-kits.js` → … → `miku.js` → `teto.js` → … → `byakuya.js` → `goku.js`.
+L'en-tête du fichier exige `permanent-kits.js`, `solo.js` et `frieren.js`. Le module est placé après `miku.js`, car la musique Super Saiyan est pilotée par ce dernier.
+
+**Dépendances principales :**
+- Moteur / combat : `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`, `btRun` indirectement, `rb`, `kzQ`, `kzChain`, `castAnim`, `ultIntro`, `sfx`, `twWin`, `frWin`.
+- Données / état : `KITS`, `POOL`, `PS`, `NDM`, `B`, `TAB`, `mute`.
+- Ponts : `window.SOLO` (`AL`, `FO`, `live`, `rnd`, `STK`) ; `NV` pour les effets d'attaque ; `window.SGHUSH` pour la synchronisation vidéo/audio ; `FORMVIEW` pour les aperçus ; `window.GOKU` expose les helpers `kaio`, `unkaio`, `activate`, `absorb`, `launch`, `applySsj`, `CTRM`, `CFG`.
+- Dépendance musicale indirecte : la transformation définit `B.gkOst`; `miku.js` lit cet état pour sélectionner la musique Super Saiyan. Il ne faut donc pas déplacer Goku avant le contrôleur musical sans préserver ce contrat.
+- Ressources : vidéos Super Saiyan et contre, illustrations/aura Kaioken et Super Saiyan, sons/effets audio.
+
+**Enveloppes installées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`. La mécanique de Super Saiyan dépend de `ko` pour détecter la mort d'un allié ; l'action libre dépend de `btMove` et de `av` ; l'ultime et les pièges réutilisent `hit` et la file `B.fr`.
+
+**Frontière d'extraction possible, mais non prête :**
+1. données / kit / configuration ;
+2. mécanique Kaioken et jauge ;
+3. action active, absorption et pièges ;
+4. transformation Super Saiyan et tour supplémentaire ;
+5. animations et musique.
+Le point le plus sensible est la transformation : elle modifie les attaques, les passifs, l'apparence, le thème musical et le tour courant en une séquence asynchrone. Toute séparation doit préserver l'ordre de cette séquence.
+
+### Priorité de réorganisation après cette cartographie
+
+1. **Ne pas commencer par extraire les animations de ces trois personnages.** Leurs effets sont appelés par les mécaniques et leurs données d'attaque portent les marqueurs `vfx` consommés par `NV`.
+2. Commencer par une cartographie automatisée des lectures/écritures globales et des propriétés `NV.*`, puis documenter les points d'entrée et les états partagés.
+3. Quand une extraction sera décidée, traiter un seul personnage par PR, conserver l'ordre exact dans `js/loader-manifest.js`, et ajouter des tests d'architecture sur les ponts / marqueurs.
+4. Après chaque extraction, vérifier au minimum : création du personnage, attaques de base/avancée/ultime, passifs, transformations, forme alternative, aperçus de fiche et combat sur téléphone.
