@@ -73,3 +73,44 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Interface de détail du combat
 
 `js/ui/combat-detail-ui.js` contient les fonctions globales d'affichage `mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt` et `dc`, ainsi que `ICO` et `PI`. Il doit être chargé après `collection-ui.js` et avant `ultimate-intro.js` puis les modules d'extension. Plusieurs fichiers enveloppent ensuite `stH`, `stx` ou `icoRow` : ne pas déplacer ce module plus bas dans le manifeste sans réexaminer ces wrappers.
+
+
+## Effets visuels de combat
+
+`js/ui/battle-effects.js` fournit `NV`, `nEl`, `nA`, `nT` et les helpers visuels. Il dépend de l'état de combat `B` et des sons `tone`/`noise` des fondations, de `sl` dans `combat-engine.js`, de `uEl`, `ctr`, `sfxSwing` et `sfxThwack` dans `combat-action-effects.js`, ainsi que de `dkList`/`dkOff` dans `characters/darkness.js`. Il contient les animations de Darkness, Wiz, Vanir, Kazuma et Wolbach. Il doit rester chargé après ces modules et avant les scripts qui étendent `NV`.
+
+
+## Animations d'action génériques
+
+`js/ui/combat-action-effects.js` fournit `uEl`, `ctr`, `sfxSwing`, `sfxThwack`, `castAnim`, les animations génériques et `stfx`. Il utilise l'état de combat `B` et les helpers audio des fondations, ainsi que `sl` fourni par `combat-engine.js`. Il doit être chargé après `combat-detail-ui.js` et avant `battle-effects.js`, car ce dernier et les extensions de personnages utilisent ses helpers. Les animations personnalisées étendent ensuite `NV`.
+
+
+## État joueur et sauvegarde
+
+`js/core/player-state.js` initialise `S`, lit et migre la sauvegarde locale, définit les helpers d'objets (`itOf`, `fixIt`, `applyIt`, `ciOf`, etc.) et fournit `save`. Il dépend des catalogues (`ART`, `SKINS`, `ITEMS`, `POOL`, `R`, `IRT`) et doit donc être chargé après `catalogs.js` mais avant `game.js` et les modules d'interface.
+
+
+## Interface Gacha
+
+`js/ui/gacha-ui.js` fournit `render`, `renderTab`, `hdr`, `kard`, `bnr`, `tab` et les handlers visuels associés. Il dépend des données et fonctions du moteur (`S`, `summon`, `BST`, `R`) ainsi que des vues de collection/boutique/équipe définies dans `collection-ui.js`. Il doit donc être chargé juste après `collection-ui.js`. Il exécute le premier `render()` à sa fin.
+
+
+## Moteur de combat
+
+`js/core/combat-engine.js` fournit les fonctions globales du combat (`has`, `av`, `mkU`, `hit`, `doAct`, `btStart`, `btRun`, `btDo`, etc.) ainsi que les réglages `BAL`, `HPM` et `NDM`. Il dépend de l'état joueur, des catalogues, des kits et de l'état global `B` initialisé par les fondations. Il doit être chargé immédiatement après `game.js` et avant les interfaces qui appellent ses fonctions. Les animations sont fournies ensuite par `combat-action-effects.js` et `battle-effects.js`.
+
+
+## Moteur Gacha
+
+`js/core/gacha-engine.js` fournit `pickR`, `roll`, `summon` et `FCARD`. Il dépend de l'état joueur, des catalogues, des probabilités `R`, du booster sélectionné `BST` et des effets sonores/animations définis par les fondations. Il appelle `render` uniquement lors d'une action utilisateur ; `gacha-ui.js` est chargé plus tard avant toute interaction.
+
+## Modules de personnages
+
+`js/characters/darkness.js` fournit `dkRed`, `dkSelf`, `dkTick` et les helpers de positionnement. Il est chargé après `combat-engine.js` car le moteur appelle ces règles pendant la résolution des actions.
+
+`js/characters/wolbach.js` fournit son kit et `wolDs`, `wolKill`, `wolTick`, `wolGrief`, `wolSolo`. Il est chargé après le moteur afin que les callbacks de mécaniques soient disponibles avant le premier combat.
+
+
+## État final des dépendances après la grande extraction
+
+`js/core/game.js` ne contient plus que les helpers visuels `VC`, `bacl`, `hb` et le pont de rafraîchissement `rb`. Le moteur de tirage, le moteur de combat, les règles de Darkness/Wolbach et les interfaces sont maintenant dans leurs modules dédiés. Ordre critique : fondations → catalogues → état joueur → game.js → gacha-engine → combat-engine → Darkness → Wolbach → collection-ui → gacha-ui → fiches → combat-action-effects → battle-effects → ultimate-intro.

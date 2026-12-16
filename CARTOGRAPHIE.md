@@ -273,3 +273,47 @@ Le bloc historique des lignes 96–233 de `game.js` (collection, objets, boutiqu
 ## Extraction de l'interface de détail du combat
 
 Le groupe d'affichage des fiches de combat a été déplacé à l'identique de `js/core/game.js` vers `js/ui/combat-detail-ui.js`: icônes de compétences, helpers de fiche, statistiques, bonus/malus, fiche d'unité et détail d'une attaque/passif. Le module est chargé juste après `collection-ui.js` et avant les extensions qui enveloppent `stH`, `stx` ou `icoRow`. Le premier rendu du moteur reste dans `game.js` et n'utilise pas ces helpers ; ils sont disponibles avant toute interaction de combat ou de fiche. Aucun calcul de combat n'a été modifié. La version de cache passe à 15.
+
+
+## Extraction des effets visuels de combat
+
+L'infrastructure des effets visuels de combat et l'objet `NV` ont été déplacés à l'identique depuis `js/core/game.js` vers `js/ui/battle-effects.js`. Cela comprend le positionnement des effets, les helpers d'animation et les animations associées aux attaques. Les mécaniques de combat, les kits, les passifs et les fonctions de tour restent dans le moteur. Le module est chargé après `combat-detail-ui.js` et avant `ultimate-intro.js`. Cache version : 16.
+
+
+### Complément : effets visuels de personnages
+
+Les animations visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach ont également été déplacées dans `js/ui/battle-effects.js`. Les mécaniques associées (réductions de dégâts, états, passifs, soins, recharge d'ultime et kits) restent dans `game.js` à ce stade. Aucun calcul n'a été changé.
+
+
+## Extraction des animations d'action génériques
+
+Les helpers DOM de combat (`uEl`, `ctr`), les sons d'impact et les animations génériques staff/bomb/boom/fire/bolt/saber, ainsi que l'affichage des statuts visuels `stfx`, ont été déplacés à l'identique dans `js/ui/combat-action-effects.js`. Le module précède `battle-effects.js` car celui-ci et plusieurs modules de personnages utilisent ces helpers. La résolution des dégâts et la logique des tours restent dans `game.js`. Cache version : 17.
+
+
+## Extraction de l'état joueur
+
+L'initialisation de `S`, les migrations de sauvegarde historiques, les helpers de skins et d'objets, la réparation des équipements et la persistance `save` ont été déplacés à l'identique vers `js/core/player-state.js`. Ce module est chargé après les catalogues (dont il utilise les données) et avant `game.js`. Les règles de gacha et de combat restent dans le moteur. Cache version : 18.
+
+
+## Extraction de l'interface Gacha
+
+Le rendu de l'écran Gacha, la navigation des onglets, les cartes, le contenu des boosters, les filtres de collection utilisés par la navigation et les contrôles de test admin ont été déplacés à l'identique vers `js/ui/gacha-ui.js`. Le rendu initial est déclenché à la fin de ce module, chargé après `collection-ui.js` afin que toutes les vues d'onglets soient disponibles. Les probabilités, tirages, coûts et récompenses restent dans `game.js`. Cache version : 19.
+
+
+## Extraction du moteur de combat
+
+Les règles et l'orchestration du combat ont été déplacées à l'identique vers `js/core/combat-engine.js` : création des unités, statistiques, calcul des dégâts, états, résolution des actions, IA, déroulement des tours et duo explosif. Le module est chargé juste après `game.js` ; les vues et extensions le suivent. Les règles particulières de Darkness et Wolbach restent séparées dans `game.js` pour une extraction dédiée. Cache version : 20.
+
+
+## Extraction du moteur Gacha et des mécaniques de personnages
+
+- `js/core/gacha-engine.js` contient les probabilités, pity, tirages et invocations, dont `FCARD` partagé avec les modules de summons.
+- `js/characters/darkness.js` contient les mécaniques de Darkness, ses réductions de dégâts, ses tours de provocation et son positionnement à l'écran.
+- `js/characters/wolbach.js` contient le kit, les passifs, les soins et les mécaniques d'ultime de Wolbach.
+
+Les blocs sont déplacés sans réécriture. `tauntOf` rejoint le moteur de combat comme helper de ciblage. Cache version : 21.
+
+
+## État final du découpage de game.js
+
+Après extraction du moteur de combat, du moteur Gacha et des mécaniques de Darkness/Wolbach, `js/core/game.js` ne conserve que quatre helpers partagés : `VC`, `bacl`, `hb` et `rb`. Les anciennes mentions indiquant que les mécaniques de Darkness/Wolbach ou les calculs de combat restent dans `game.js` décrivent les étapes intermédiaires et sont remplacées par les modules dédiés documentés plus haut. La branche de réorganisation réduit le fichier de 93 363 à 501 caractères, sans réécriture des blocs extraits.

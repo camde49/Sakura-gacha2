@@ -77,3 +77,57 @@ La branche `main` reste inchangée pendant cette phase. La fusion est une décis
 - Vérifier les boutons « Formes » et « Transformation » lorsqu'ils sont disponibles.
 - Fermer les fiches en touchant le fond, puis avec le bouton Fermer ; vérifier le retour à l'interface de combat.
 - Depuis la Collection, ouvrir une carte et vérifier que sa fiche, ses statistiques et ses compétences s'affichent toujours.
+
+
+## Après extraction de battle-effects.js
+
+- Lancer plusieurs combats avec des personnages aux animations variées (attaques de base, avancées et ultimes).
+- Vérifier les effets visuels de Luna, Mitsurugi, Beldia, Darkness, Wiz, Kazuma et Wolbach lorsqu'ils sont présents.
+- Tester les animations de coups multiples, les effets de zone et les animations d'ultime.
+- Vérifier qu'aucun effet ne reste bloqué à l'écran après la fin d'une animation ou l'abandon d'un combat.
+- Vérifier le défilement de la page pendant les effets et l'affichage sur petit écran.
+
+
+Compléments à couvrir pour les effets déplacés : animations de Darkness (attaques et ultimes), les trois attaques de Wiz, les animations de Vanir et Kazuma, ainsi que Freeze gust, Inferno et Explosion divine de Wolbach.
+
+
+## Après extraction de combat-action-effects.js
+
+- Tester les animations staff, bomb, boom, fire, bolt et saber sur les attaques qui les utilisent.
+- Vérifier le retour visuel après l'animation et le bon enchaînement de l'action suivante.
+- Vérifier l'affichage des icônes d'états (gel, brûlure, ralentissement, malédiction, bouclier, etc.) sur les unités concernées.
+- Vérifier les attaques de personnages utilisant directement `uEl`, `ctr`, `sfxSwing` et `sfxThwack`.
+
+
+## Après extraction de player-state.js
+
+- Charger le jeu avec une sauvegarde existante et vérifier que les diamants, la collection, les shiny, l'équipe et les objets sont conservés.
+- Vérifier les migrations de noms historiques et la réparation des équipements invalides/doublons.
+- Recharger la page et confirmer que la progression persiste.
+- Exporter/importer une sauvegarde depuis l'interface et vérifier que les données restent intactes.
+
+
+## Après extraction de gacha-ui.js
+
+- Vérifier le premier affichage du Gacha après connexion et le changement d'onglets.
+- Naviguer entre Gacha, Collection, Team, Shop et Combat.
+- Changer de booster, ouvrir son contenu et vérifier les probabilités affichées.
+- Lancer une invocation x1 et x10, passer/terminer l'animation et vérifier la mise à jour des diamants et de la collection.
+- Vérifier les contrôles de test administrateur et le rendu des cartes normales/shiny.
+
+
+## Après extraction de combat-engine.js
+
+- Lancer un combat libre contre l'IA et vérifier l'enchaînement complet des tours.
+- Tester attaque de base, avancée, ultime, attaques de soutien, auto-ciblage, multi-cibles et résurrection.
+- Vérifier les calculs affichés : PV, attaque, défense, défense spéciale, vitesse, dégâts et boucliers.
+- Vérifier les statuts, bonus/malus, cooldowns et jauges d'ultime.
+- Tester le duo explosif Yunyun + Megumin et la fin du combat (victoire, défaite, abandon).
+
+
+## Après extraction de gacha-engine.js et des modules Darkness/Wolbach
+
+- Tester les invocations x1/x10, pity SSR/UR, carte garantie du 10e tirage, shiny et fakeout.
+- Vérifier les invocations personnalisées des modules de summons (FCARD) et les invocations forcées réservées au compte admin.
+- Tester Darkness : provocation, réduction de dégâts, bouclier de second tour, bonus d'attaque accordé à un allié et plusieurs Darkness actives.
+- Tester Wolbach : Freeze gust, Inferno, Explosion divine, soins sur élimination, récupération d'ultime et bonus lorsqu'elle est seule.

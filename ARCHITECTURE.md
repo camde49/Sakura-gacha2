@@ -94,3 +94,41 @@ Le bloc historique de gestion de collection, vente de doublons, boutique, skins,
 ## Extraction de l'interface de détail du combat
 
 Les fonctions de présentation des unités et de leurs compétences (`mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt`, `dc`) sont maintenant dans `js/ui/combat-detail-ui.js`. Le bloc est déplacé sans réécriture ; il est chargé après `collection-ui.js` et avant les extensions qui décorent ces fonctions. Les règles de combat, les calculs de statistiques et les structures de données restent dans le moteur. Cache version : 15.
+
+
+## Extraction des effets visuels de combat
+
+Les helpers d'animation et le registre `NV` sont maintenant dans `js/ui/battle-effects.js`. Le bloc est déplacé sans réécriture et chargé après le moteur et les fiches de combat. `game.js` conserve les mécaniques, les données de kits, les passifs et la résolution des tours ; seules les fonctions d'affichage/animation visuelle de ce bloc sont déplacées. Cache version : 16.
+
+
+Le registre `NV` et ses extensions visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach sont regroupés dans `js/ui/battle-effects.js`. Les fonctions qui modifient les PV, les états, les tours, les passifs et les jauges restent dans `game.js` : cette séparation ne déplace que le rendu animé.
+
+
+## Extraction des animations d'action génériques
+
+Les animations génériques de combat et leurs helpers DOM/audio sont regroupés dans `js/ui/combat-action-effects.js`. Ce module est chargé avant `battle-effects.js` et avant les extensions de personnages. Les calculs de dégâts, les choix de cible et l'état de tour restent dans le moteur. Cache version : 17.
+
+
+## Extraction de l'état joueur
+
+L'état persistant `S`, sa migration et les helpers d'objets sont maintenant dans `js/core/player-state.js`. Il est chargé après les catalogues et avant le moteur afin que les fonctions de gacha, de collection et de combat partagent toujours la même instance d'état. Le bloc a été déplacé sans réécriture. Cache version : 18.
+
+
+## Extraction de l'interface Gacha
+
+L'interface principale Gacha et le routeur de rendu des onglets sont dans `js/ui/gacha-ui.js`. Les règles de tirage et la modification des ressources restent dans le moteur. Le module est chargé après `collection-ui.js` et déclenche le rendu initial une fois les vues disponibles. Cache version : 19.
+
+
+## Extraction du moteur de combat
+
+Le cœur des mécaniques de combat et l'orchestration des tours sont maintenant dans `js/core/combat-engine.js`. Le fichier principal conserve le tirage Gacha et les règles spécifiques de quelques personnages qui seront isolées séparément. Le module est chargé après `game.js` et avant les interfaces. Aucun calcul n'a été réécrit. Cache version : 20.
+
+
+## Extraction du Gacha et des mécaniques spécifiques
+
+Le moteur Gacha est isolé dans `js/core/gacha-engine.js`. Les règles propres à Darkness et Wolbach sont dans `js/characters/darkness.js` et `js/characters/wolbach.js`. Les fonctions sont chargées après les fondations et le moteur de combat, avant les vues et les interactions utilisateur. Les probabilités, règles de combat et valeurs n'ont pas été réécrites. Cache version : 21.
+
+
+## État final de la grande réorganisation
+
+`js/core/game.js` est désormais un petit pont de compatibilité contenant uniquement `VC`, `bacl`, `hb` et `rb`. Le Gacha, le combat, l'état joueur, les mécaniques de Darkness/Wolbach et les vues/animations sont répartis dans `gacha-engine.js`, `combat-engine.js`, `player-state.js`, `characters/darkness.js`, `characters/wolbach.js` et les modules `ui/` dédiés. Les descriptions antérieures qui situent encore ces responsabilités dans `game.js` correspondent à des étapes intermédiaires de la refactorisation. L'ordre séquentiel du manifeste est contractuel et vérifié par CI.
