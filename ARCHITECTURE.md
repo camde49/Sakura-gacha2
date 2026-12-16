@@ -117,3 +117,8 @@ L'état persistant `S`, sa migration et les helpers d'objets sont maintenant dan
 ## Extraction de l'interface Gacha
 
 L'interface principale Gacha et le routeur de rendu des onglets sont dans `js/ui/gacha-ui.js`. Les règles de tirage et la modification des ressources restent dans le moteur. Le module est chargé après `collection-ui.js` et déclenche le rendu initial une fois les vues disponibles. Cache version : 19.
+
+
+## Extraction du moteur de combat
+
+Le cœur des mécaniques de combat et l'orchestration des tours sont maintenant dans `js/core/combat-engine.js`. Le fichier principal conserve le tirage Gacha et les règles spécifiques de quelques personnages qui seront isolées séparément. Le module est chargé après `game.js` et avant les interfaces. Aucun calcul n'a été réécrit. Cache version : 20.
