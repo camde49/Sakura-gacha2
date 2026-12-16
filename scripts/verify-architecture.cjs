@@ -136,11 +136,11 @@ if (!process.exitCode) pass("Animations de Darkness, Wiz, Vanir, Kazuma et Wolba
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
 const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
-if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || gameIndex !== catalogsIndex + 1) {
-  fail("catalogs.js doit être chargé après game-foundation.js et avant game.js.");
-} else pass("Ordre des catalogues valide.");
-
 const playerStateIndex = manifest.game.indexOf("js/core/player-state.js");
+if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
+  fail("L'ordre doit être game-foundation.js, catalogs.js, player-state.js puis game.js.");
+} else pass("Ordre des fondations, catalogues et état joueur valide.");
+
 if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
   fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
 } else pass("Ordre d'initialisation de l'état joueur valide.");
