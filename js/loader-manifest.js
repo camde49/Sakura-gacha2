@@ -7,11 +7,13 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 24,
+    cacheVersion: 25,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
   "js/core/game-foundation.js",
+  "js/core/audio-engine.js",
+  "js/ui/gacha-banner-effects.js",
   "js/core/catalogs.js",
   "js/core/player-state.js",
   "js/core/game.js",

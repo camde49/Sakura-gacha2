@@ -147,3 +147,8 @@ Le WebP de Shenron est maintenant isolé dans `js/summons/shenron-assets.js`, ta
 ## Séparation de Frieren
 
 Le kit et les règles de Frieren restent dans `frieren.js`. Les animations de compétences et effets visuels sont dans `frieren-animations.js`, puis les correctifs complémentaires sont appliqués par `frieren-fx.js`. L'ordre des trois modules est vérifié automatiquement. Cache version : 24.
+
+
+## Audio et bannières Gacha
+
+Le moteur audio partagé est isolé dans `audio-engine.js`. Les animations et rendus des bannières Wolbach/Megumin sont isolés dans `gacha-banner-effects.js`. Les fondations conservent l'état global et les données de base ; les deux modules sont chargés immédiatement après elles. Cache version : 25.

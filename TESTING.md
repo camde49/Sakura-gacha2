@@ -156,3 +156,11 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les animations de pluie, Height of the magic, forme corps à corps de Denken, ailes et champ de fleur.
 - Vérifier que les wrappers de fin de tour, les stacks de Zoltraak, le champ de fleur de Scharf et la gestion du 1 PV de Frieren fonctionnent toujours.
 - Vérifier les effets de statut et les fiches des personnages Frieren, Fern, Lawine, Kanne et Denken.
+
+
+## Après séparation de l'audio et des bannières
+
+- Vérifier le curseur Effets, le curseur Musique, le bouton muet et la reprise audio après interaction.
+- Tester les sons de base, les impacts, les invocations et les effets audio des bannières.
+- Afficher les bannières Wolbach/Megumin, versions shiny et non-shiny.
+- Vérifier que les animations de bannière ne bloquent pas les sons ou le bouton Skip.
