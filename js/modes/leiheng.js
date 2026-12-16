@@ -300,85 +300,105 @@ function voice(src){try{
 function turnVoice(){let i;do{i=Math.random()*VOICES.length|0}while(i===vLast&&VOICES.length>1);vLast=i;voice(VOICES[i])}
 function preloadVoices(){try{[...VOICES,ULTV].forEach(vEl)}catch(e){}}
 
-/* ---------- Écran de sélection : 12 persos (6 terrain + 6 réserve) ---------- */
+/* ---------- Écran de sélection : 12 persos (6 terrain + 6 réserve) ----------
+   Toucher un EMPLACEMENT le rend actif (cadre jaune) ; toucher une carte de la liste la place dans l'emplacement actif ;
+   retoucher l'emplacement actif le vide ; « Échanger » intervertit l'emplacement actif avec le suivant touché. */
 const NF=6,NR=6,NT=NF+NR;
 const css2=document.createElement("style");css2.textContent=`
-.lh-sel{position:fixed;inset:0;z-index:210;overflow:clip;display:flex;flex-direction:column;gap:6px;padding:10px 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(circle at 50% 0,#3a060cf2,#080203fa);color:#fff;overflow:hidden}
-.lh-sel .lhh{text-align:center}.lh-sel .lhh small{letter-spacing:4px;color:#ffb347}.lh-sel .lhh b{display:block;font-size:22px;text-shadow:0 0 14px #ff3a1a}.lh-sel .lhh em{font-size:12px;opacity:.8;font-style:normal}
-.lh-sel h4{margin:2px 0 0;font-size:13px;color:#ffb347}
-.lh-sel .brow{grid-template-columns:repeat(6,1fr);gap:4px;margin:0}
-.lh-sel .brow .u{min-height:0;padding:3px 2px;font-size:10px;cursor:pointer}
-.lh-sel .brow .u span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
-.lh-sel .lhe{display:flex;align-items:center;justify-content:center;min-height:54px;opacity:.45;border:1px dashed #ffffff66;border-radius:8px;font-size:20px}
-.lh-sel .lhs.lhh{outline:2px solid #ffe27a;box-shadow:0 0 12px #ffe27a}
-.lh-sel .lhb{display:flex;gap:6px}.lh-sel .lhb input{flex:1;min-width:0}
-.lh-sel .lhp{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:0;isolation:isolate}
+.lh-sel{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;gap:7px;padding:10px 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(circle at 50% 0,#3a060cf2,#080203fa);color:#fff;overflow:hidden}
+.lh-sel .lhh{text-align:center;flex:none}.lh-sel .lhh small{letter-spacing:4px;color:#ffb347}.lh-sel .lhh b{display:block;font-size:21px;text-shadow:0 0 14px #ff3a1a}.lh-sel .lhh em{font-size:11.5px;opacity:.8;font-style:normal}
+.lh-sel .lhz{flex:none;display:flex;flex-direction:column;gap:4px}
+.lh-sel .lhz h4{margin:0;font-size:12px;color:#ffb347;display:flex;justify-content:space-between;align-items:center}.lh-sel .lhz h4 i{font-style:normal;opacity:.7;font-weight:600}
+.lh-sel .lhg{display:grid;gap:5px}
+.lh-sel .lhg.f,.lh-sel .lhg.r{grid-template-columns:repeat(6,1fr)}
+@media(min-height:920px) and (max-width:700px){.lh-sel .lhg.f{grid-template-columns:repeat(3,1fr)}}
+.lh-sel .sl{position:relative;aspect-ratio:5/6;border-radius:10px;overflow:hidden;border:2px solid var(--rc,#ffffff44);background:#1a0a10;cursor:pointer;padding:0;color:#fff;font-weight:400}
+.lh-sel .lhg.r .sl{aspect-ratio:4/5;border-radius:8px}
+.lh-sel .sl .ca{position:absolute;inset:0;background-size:cover;background-position:center 18%}
+.lh-sel .sl .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px}
+.lh-sel .sl span.nm{position:absolute;left:0;right:0;bottom:0;padding:10px 3px 2px;font-size:10px;line-height:1.1;text-align:center;background:linear-gradient(transparent,#000c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh-sel .sl b.no{position:absolute;top:2px;left:2px;min-width:16px;padding:0 4px;border-radius:7px;background:#000a;font-size:10px;text-align:center}
+.lh-sel .sl.em0{border:2px dashed #ffffff55;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.55;background:transparent}
+.lh-sel .sl.act{outline:3px solid #ffe27a;box-shadow:0 0 14px #ffb347;opacity:1;z-index:1}
+.lh-sel .sl.sw{outline:3px dashed #5ec8ff}
+.lh-sel .lhb{display:flex;gap:6px;flex:none}.lh-sel .lhb input{flex:1;min-width:0}
+.lh-sel .lhp{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:0;isolation:isolate;border-radius:10px;background:#0006;padding:4px}
 .lh-sel .lhc{position:relative;cursor:pointer}.lh-sel .lhc.on{outline:3px solid #ffe27a;border-radius:10px;box-shadow:0 0 14px #ffb347}.lh-sel .lhc.alt{opacity:.7;outline:2px dashed #ffb347;border-radius:10px}
 .lh-sel .lhn{position:absolute;top:14px;left:2px;font-size:11px;background:#ffe27a;color:#300;border-radius:8px;padding:0 5px;pointer-events:none}.lh-sel .lhn:empty{display:none}
 .lh-sel .lhf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none;position:relative;z-index:3}.lh-sel .lhf button{flex:1 1 auto;padding:8px 6px;font-size:13px}.lh-sel .lhf .go{flex:2 1 100%}
-.lh-sel .lhf .go{font-weight:800;background:#c4161c;color:#fff}.lh-sel .lhf button:disabled{opacity:.4}
+.lh-sel .lhf .go{font-weight:800;background:#c4161c;color:#fff}.lh-sel .lhf button:disabled{opacity:.4}.lh-sel .lhf .swb.on{background:#5ec8ff;color:#012}
 .lh6 .blog+.brow{grid-template-columns:repeat(3,1fr)}
 @media(min-width:640px){.lh6 .blog+.brow{grid-template-columns:repeat(6,1fr)}}
-.lhres{text-align:center;font-size:13px;margin:4px 0;color:#ffb347}.lhres span{font-size:18px;margin:0 2px}
-@media(max-width:560px){.lh-sel .brow .u{font-size:9px}}`;
+.lhres{text-align:center;font-size:13px;margin:4px 0;color:#ffb347}.lhres span{font-size:18px;margin:0 2px}`;
 document.head.appendChild(css2);
 const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const RO=["Special","SEC","LR","UR","SSR","SR","R","N"];
 function ownedCards(){const l=[];
  POOL.filter(c=>S.col[c.n]).forEach(c=>{if(cnt(c.n,0)>0)l.push(c);if(S.sh[c.n])l.push({...c,sh:1})});
  return l.sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r)||a.n.localeCompare(b.n,"fr")||(a.sh?1:0)-(b.sh?1:0))}
-const mkP=t=>applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),ciOf(t.n));   /* objets de la carte (Collection) */
+const mkP=t=>{const u=applyIt(mkU(POOL.find(c=>c.n==t.n),"p",t.sh),ciOf(t.n));u.lhT=1;return u};   /* lhT : membre de l'équipe choisie (les invocations n'en ont pas) */
 /* ouvre l'écran ; résout true (équipe prête dans b.P / b.lhRes) ou false (annulé, test admin seulement) */
 function pickTeam(b,canCancel){return new Promise(res=>{
  const all=ownedCards(),need=Math.min(NT,new Set(all.map(c=>c.n)).size);
- const sel=[];let hold=-1,qq="",rar="",cur=[];
- S.team.filter(Boolean).forEach(t=>{if(sel.length<NT&&POOL.find(c=>c.n==t.n)&&sel.every(x=>x.n!=t.n))sel.push({n:t.n,sh:t.sh?1:0,it:t.it||[null,null]})});
+ const slots=Array(NT).fill(null);let act=0,swap=-1,qq="",rar="",cur=[];
+ const itOf=c=>{const old=S.team.find(t=>t&&t.n==c.n);return old&&old.it?old.it:[null,null]};
+ {let k=0;S.team.filter(Boolean).forEach(t=>{if(k<NT&&POOL.find(c=>c.n==t.n)&&slots.every(x=>!x||x.n!=t.n))slots[k++]={n:t.n,sh:t.sh?1:0,it:t.it||[null,null]}})}
+ act=Math.max(0,slots.findIndex(x=>!x));
  const o=document.createElement("div");o.className="lh-sel";
  const rs=RO.filter(r=>all.some(c=>c.r==r));
- o.innerHTML=`<div class="lhh"><small>[ BOSS ] LEI HENG</small><b>Compose ton équipe</b><em>${need<NT?need+" combattants disponibles":NT+" combattants"} : ${NF} sur le terrain, ${NR} en réserve (un allié remplace chaque K.O.)</em></div>
- <h4>⚔️ Sur le terrain</h4><div class="brow" data-z="f"></div>
- <h4>🔄 En réserve</h4><div class="brow" data-z="r"></div>
- <div class="hint" style="margin:0;font-size:11px">Touche une carte ci-dessous pour l’ajouter / la retirer · touche deux emplacements pour les échanger (terrain ⇄ réserve).</div>
+ o.innerHTML=`<div class="lhh"><small>[ BOSS ] LEI HENG</small><b>Compose ton équipe</b><em>${need<NT?need+" combattants disponibles":NT+" combattants"} · un allié de la réserve remplace chaque K.O.</em></div>
+ <div class="lhz"><h4>⚔️ Sur le terrain <i class="cf"></i></h4><div class="lhg f" data-z="f"></div></div>
+ <div class="lhz"><h4>🔄 En réserve <i class="cr"></i></h4><div class="lhg r" data-z="r"></div></div>
+ <div class="hint" style="margin:0;font-size:11px;flex:none">1) Touche un emplacement · 2) touche une carte ci-dessous pour la placer · retouche l’emplacement pour le vider.</div>
  <div class="lhb"><input type="search" placeholder="🔍 Rechercher une carte…" autocomplete="off"><select><option value="">Toutes raretés</option>${rs.map(r=>`<option>${r}</option>`).join("")}</select></div>
  <div class="lhp"><div class="grid"></div></div>
- <div class="lhf"><button class="lhauto">✨ Compléter</button><button class="cl">Vider</button>${canCancel?`<button class="ca2">Annuler</button>`:""}<button class="go"></button></div>`;
+ <div class="lhf"><button class="lhauto">✨ Compléter</button><button class="swb">⇄ Échanger</button><button class="cl">Vider</button>${canCancel?`<button class="ca2">Annuler</button>`:""}<button class="go"></button></div>`;
  document.body.appendChild(o);
- const F=o.querySelector('[data-z="f"]'),Rr=o.querySelector('[data-z="r"]'),G=o.querySelector(".grid"),go=o.querySelector(".go");
- const chip=(t,i)=>{if(!t)return `<div class="u lhe" data-i="${i}">＋</div>`;const c=POOL.find(x=>x.n==t.n),a=acl(c.n,t.sh);
-  return `<div class="u lhs${hold==i?" lhh":""}" data-i="${i}">${a?`<i class="ca ${a}"></i>`:`<i>${t.sh?(ALT[c.n]||c.s):c.e}</i>`}<span>${c.n}</span></div>`};
- function slots(){F.innerHTML=Array.from({length:NF},(_,i)=>chip(sel[i],i)).join("");Rr.innerHTML=Array.from({length:NR},(_,i)=>chip(sel[NF+i],NF+i)).join("");
-  go.textContent=`⚔️ Lancer le combat (${sel.length}/${need})`;go.disabled=sel.length<need;mark()}
- function mark(){G.querySelectorAll(".lhc").forEach(e=>{const c=cur[e.dataset.k],i=sel.findIndex(x=>x.n==c.n),on=i>=0&&!!sel[i].sh==!!c.sh;
+ const F=o.querySelector('[data-z="f"]'),Rr=o.querySelector('[data-z="r"]'),G=o.querySelector(".grid"),go=o.querySelector(".go"),swb=o.querySelector(".swb");
+ const col=c=>{try{return R[c.r].c}catch(e){return"#ffffff66"}};
+ const chip=i=>{const t=slots[i],cls=(i==act?" act":"")+(i==swap?" sw":"");
+  if(!t)return `<button class="sl em0${cls}" data-i="${i}">＋</button>`;
+  const c=POOL.find(x=>x.n==t.n),a=acl(c.n,t.sh);
+  return `<button class="sl${cls}" data-i="${i}" style="--rc:${col(c)}">${a?`<i class="ca ${a}"></i>`:`<i class="em">${t.sh?(ALT[c.n]||c.s):c.e}</i>`}<b class="no">${i<NF?i+1:"R"+(i-NF+1)}</b><span class="nm">${c.n}</span></button>`};
+ const n=()=>slots.filter(Boolean).length;
+ function draw(){F.innerHTML=Array.from({length:NF},(_,i)=>chip(i)).join("");Rr.innerHTML=Array.from({length:NR},(_,i)=>chip(NF+i)).join("");
+  o.querySelector(".cf").textContent=slots.slice(0,NF).filter(Boolean).length+"/"+NF;o.querySelector(".cr").textContent=slots.slice(NF).filter(Boolean).length+"/"+NR;
+  go.textContent=`⚔️ Lancer le combat (${n()}/${need})`;go.disabled=n()<need;swb.classList.toggle("on",swap>=0);swb.textContent=swap>=0?"⇄ Touche l’autre emplacement…":"⇄ Échanger";mark()}
+ function mark(){G.querySelectorAll(".lhc").forEach(e=>{const c=cur[e.dataset.k],i=slots.findIndex(x=>x&&x.n==c.n),on=i>=0&&!!slots[i].sh==!!c.sh;
   e.classList.toggle("on",on);e.classList.toggle("alt",i>=0&&!on);e.querySelector(".lhn").textContent=on?(i<NF?"T"+(i+1):"R"+(i-NF+1)):""})}
  function pool(){cur=all.filter(c=>(!rar||c.r==rar)&&(!qq||nrm(c.n).includes(qq)));
   G.innerHTML=cur.length?cur.map((c,k)=>`<div class="lhc" data-k="${k}">${kard(c,0,"")}<b class="lhn"></b></div>`).join(""):`<p class="hint">Aucune carte ne correspond.</p>`;mark()}
+ const nextEmpty=from=>{for(let d=0;d<NT;d++){const j=(from+d)%NT;if(!slots[j])return j}return from};
  G.onclick=e=>{const el=e.target.closest(".lhc");if(!el)return;const c=cur[el.dataset.k];if(!c)return;sfx("click");
-  const i=sel.findIndex(x=>x.n==c.n);
-  if(i>=0){if(!!sel[i].sh==!!c.sh){sel.splice(i,1);hold=-1}else{const old=S.team.find(t=>t&&t.n==c.n);sel[i]={n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]}}}
-  else if(sel.length<NT){const old=S.team.find(t=>t&&t.n==c.n);sel.push({n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]})}
-  else sfx("no");
-  hold=-1;slots()};
- const tap=e=>{const el=e.target.closest(".u");if(!el)return;const i=+el.dataset.i;sfx("click");
-  if(!sel[i]){hold=-1}else if(hold<0)hold=i;else if(hold==i)hold=-1;else{const t=sel[hold];sel[hold]=sel[i];sel[i]=t;hold=-1}
-  slots()};
+  const i=slots.findIndex(x=>x&&x.n==c.n);
+  if(i>=0){if(!!slots[i].sh==!!c.sh){slots[i]=null;act=i}else slots[i]={n:c.n,sh:c.sh?1:0,it:itOf(c)}}   /* même carte : retirée ; autre version (shiny) : remplacée */
+  else{const j=slots[act]?(slots.some(x=>!x)?nextEmpty(act):act):act;slots[j]={n:c.n,sh:c.sh?1:0,it:itOf(c)};act=slots.some(x=>!x)?nextEmpty(j):j}
+  swap=-1;draw()};
+ const tap=e=>{const el=e.target.closest(".sl");if(!el)return;const i=+el.dataset.i;sfx("click");
+  if(swap>=0){if(swap!=i){const t=slots[swap];slots[swap]=slots[i];slots[i]=t}swap=-1;act=i}
+  else if(i==act&&slots[i])slots[i]=null;
+  else act=i;
+  draw()};
  F.onclick=tap;Rr.onclick=tap;
+ swb.onclick=()=>{sfx("click");swap=swap>=0?-1:(slots[act]?act:-1);draw()};
  o.querySelector("input").oninput=e=>{qq=nrm(e.target.value.trim());pool()};
  o.querySelector("select").onchange=e=>{rar=e.target.value;pool()};
- o.querySelector(".lhauto").onclick=()=>{sfx("click");for(const c of all){if(sel.length>=NT)break;if(sel.every(x=>x.n!=c.n)){const old=S.team.find(t=>t&&t.n==c.n);sel.push({n:c.n,sh:c.sh?1:0,it:old&&old.it?old.it:[null,null]})}}hold=-1;slots()};
- o.querySelector(".cl").onclick=()=>{sfx("click");sel.length=0;hold=-1;slots()};
+ o.querySelector(".lhauto").onclick=()=>{sfx("click");for(const c of all){if(!slots.some(x=>!x))break;if(slots.every(x=>!x||x.n!=c.n)){slots[slots.findIndex(x=>!x)]={n:c.n,sh:c.sh?1:0,it:itOf(c)}}}swap=-1;act=nextEmpty(0);draw()};
+ o.querySelector(".cl").onclick=()=>{sfx("click");slots.fill(null);act=0;swap=-1;draw()};
  const ca=o.querySelector(".ca2");if(ca)ca.onclick=()=>{o.remove();res(false)};
- go.onclick=()=>{if(sel.length<need)return;
+ go.onclick=()=>{if(n()<need)return;
+  const sel=slots.filter(Boolean);                       /* les trous du terrain sont comblés par la réserve */
   b.P=sel.slice(0,NF).map(mkP);b.lhRes=sel.slice(NF).map(mkP);
   b.E=[mkBoss(b.P)];
   b.log.push(`👥 Équipe : ${b.P.length} sur le terrain, ${b.lhRes.length} en réserve`);
   o.remove();res(true)};
- pool();slots()})}
+ pool();draw()})}
 
 /* Réserve : dès qu'un allié tombe, le suivant de la réserve prend sa place (même emplacement, il agit dès le tour suivant) */
 const _ko=ko;
 ko=function(u){const r=_ko.apply(this,arguments);
  try{const b=B;
-  if(b&&b.lh6&&u&&u.dead&&u.side=="p"&&b.lhRes&&b.lhRes.length){
+  if(b&&b.lh6&&u&&u.dead&&u.side=="p"&&u.lhT&&b.lhRes&&b.lhRes.length){   /* seulement les membres choisis : une invocation qui meurt ne fait pas entrer la réserve */
    const i=b.P.indexOf(u);
    if(i>=0){const n=b.lhRes.shift();
     if(has(n,"kzm")||has(n,"kzs"))kzInit({P:[n,...b.P.filter(z=>z!==u&&z.hp>0).map(z=>({n:z.n,ps:[]}))],E:[],log:b.log});
@@ -465,5 +485,5 @@ Object.assign(NV,{
  async lh_rl(u,v){const c=ctx(u,v);if(!c)return;tone(500,0,.15,"square",.08,200);c.a.animate([{transform:"none"},{transform:"scale(.9) rotate(-8deg)",offset:.5},{transform:"none"}],{duration:500});blade(c.S,150,600);await sl(420);
   dash(c.a,c.S,c.T[0],.7,550);await sl(180);nFlash("#ff9a1a",.3);slashAll(c,-25,240,44,"#ff6a1a");c.T.forEach(T=>bits(T,"#e0101c",12,90));sfxThwack();await sl(420);for(let i=0;i<3;i++){tone(900+i*100,i*.08,.05,"square",.07,500)}await sl(200)}
 });
-window.LEITEST={mkBoss,CFG,A};
+window.LEITEST={mkBoss,CFG,A,pickTeam};
 })();
