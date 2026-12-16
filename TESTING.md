@@ -86,3 +86,6 @@ La branche `main` reste inchangée pendant cette phase. La fusion est une décis
 - Tester les animations de coups multiples, les effets de zone et les animations d'ultime.
 - Vérifier qu'aucun effet ne reste bloqué à l'écran après la fin d'une animation ou l'abandon d'un combat.
 - Vérifier le défilement de la page pendant les effets et l'affichage sur petit écran.
+
+
+Compléments à couvrir pour les effets déplacés : animations de Darkness (attaques et ultimes), les trois attaques de Wiz, les animations de Vanir et Kazuma, ainsi que Freeze gust, Inferno et Explosion divine de Wolbach.
