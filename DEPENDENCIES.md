@@ -86,3 +86,8 @@ Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Va
 ## Animations d'action génériques
 
 `js/ui/combat-action-effects.js` fournit `uEl`, `ctr`, `sfxSwing`, `sfxThwack`, `castAnim`, les animations génériques et `stfx`. Il dépend de l'état de combat créé par `game.js` et expose les helpers requis par `battle-effects.js` ainsi que les extensions de personnages. Il doit être chargé après `combat-detail-ui.js` et avant `battle-effects.js`. Les animations personnalisées continuent ensuite d'étendre `NV`.
+
+
+## État joueur et sauvegarde
+
+`js/core/player-state.js` initialise `S`, lit et migre la sauvegarde locale, définit les helpers d'objets (`itOf`, `fixIt`, `applyIt`, `ciOf`, etc.) et fournit `save`. Il dépend des catalogues (`ART`, `SKINS`, `ITEMS`, `POOL`, `R`, `IRT`) et doit donc être chargé après `catalogs.js` mais avant `game.js` et les modules d'interface.
