@@ -9,7 +9,7 @@ const P=p=>Math.round(p*.6), DIR="assets/audio/", TQ="#39e6d4";
 /* Volumes (0 à 1) : sons « one/two/three/beam » et musiques de Miku / Teto */
 /* Volumes : alignés sur la musique du jeu (curseur Musique × 0,3, voir music.js) puis corrigés selon la puissance de chaque mp3
    (mesurée : musiques du jeu ≈ −11,7 dB) et légèrement plus fort (×1,15). K > 1 = fichier plus faible à remonter. */
-const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22,tak:.85,rinne:.78,bird:1.29,fz:.74};
+const K={one:.83,two:.83,three:.83,beam:2.4,world:1.15,mesm:.81,teto:1.22,tak:.85,rinne:.78,bird:1.29,fz:.74,gk:.65};
 const lvl=k=>{let m=.5;try{if(window.MUV)m=MUV()}catch(e){}return Math.min(1,m*.3*(K[k]||1))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)};
@@ -40,9 +40,9 @@ mkU=function(c,side,sh){const u=_mkU(c,side,sh);
 /* ---------- Sons et musique ---------- */
 /* Les mp3 sont dans assets/audio/ : freezer-final (musique de combat de Freezer en forme finale, b.fzOst), retry-now (skin Retry Now de Miku), birdbrain (skin BirdBrain de Teto), one, two, three, beam (sons de Miku), world-is-mine, mesmerizer (musiques de Miku), ochame (musique de Teto), tak-pppp (duo shiny Miku + Teto) */
 const sounds={};["one","two","three","beam"].forEach(n=>{sounds[n]=new Audio(DIR+n+".mp3");sounds[n].preload="auto"});
-const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3"),rinne:new Audio(DIR+"retry-now.mp3"),bird:new Audio(DIR+"birdbrain.mp3"),fz:new Audio(DIR+"freezer-final.mp3"),byk:new Audio(DIR+"byakuya-bankai.mp3")};
+const theme={world:new Audio(DIR+"world-is-mine.mp3"),mesm:new Audio(DIR+"mesmerizer.mp3"),teto:new Audio(DIR+"ochame.mp3"),tak:new Audio(DIR+"tak-pppp.mp3"),rinne:new Audio(DIR+"retry-now.mp3"),bird:new Audio(DIR+"birdbrain.mp3"),fz:new Audio(DIR+"freezer-final.mp3"),gk:new Audio(DIR+"goku-ssj.mp3")};
 Object.values(theme).forEach(a=>{a.loop=true;a.preload="auto"});
-["tak","rinne","bird","fz","byk"].forEach(k=>{theme[k].preload="none"});   /* musiques optionnelles : chargées seulement quand elles servent */
+["tak","rinne","bird","fz","gk"].forEach(k=>{theme[k].preload="none"});   /* musiques optionnelles : chargées seulement quand elles servent */
 [...Object.values(sounds),...Object.values(theme)].forEach(a=>a.addEventListener("error",()=>console.warn("[miku] fichier audio introuvable :",a.src)));
 const game=new Set(),_play=HTMLMediaElement.prototype.play;
 let cur=null,quiet=null;   /* quiet : son qui coupe la musique tant qu'il joue */
@@ -51,7 +51,7 @@ function music(){const b=B;let w=null;
  /* musique du duo : coupée pour le reste du combat dès que Miku ou Teto meurt */
  if(b&&b.mkT>0&&!b.mkMort&&b.mkDuo&&b.mkDuo.every(d=>d.some(z=>z.hp<=0)))b.mkMort=1;
  const lei=!!(b&&b.lhMusic);                     /* boss Lei Heng : sa musique a la priorité, aucun thème ni coupure */
- if(b&&!b.over&&!mute&&TAB=="bt"&&!lei)w=b.fzOst?"fz":b.bykOst&&b.bykOst.hp>0?"byk":(b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null);   /* Freezer en forme finale : sa musique prime */
+ if(b&&!b.over&&!mute&&TAB=="bt"&&!lei)w=b.fzOst?"fz":b.gkOst?"gk":(b.mkT>0&&!b.mkMort?(b.mkTak?"tak":"mesm"):b.mkTheme||null);   /* Freezer en forme finale : sa musique prime */
  if(quiet&&(quiet.ended||mute||!b||b.over))quiet=null;
  if(w!=cur){if(cur)theme[cur].pause();cur=w;if(w){theme[w].currentTime=0}}
  if(w)theme[w].volume=lvl(w)
