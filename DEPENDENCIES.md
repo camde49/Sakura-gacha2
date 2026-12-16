@@ -173,3 +173,34 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ### Correctif du pont des événements
 
 Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_CORE` et importé par `dungeon-ui.js`. L'interface l'utilise pour construire les choix d'événement ; toute nouvelle donnée partagée entre ces modules doit être ajoutée explicitement au pont et contrôlée par le test d'architecture.
+
+
+## Analyse détaillée : Sasuke, Byakuya et Goku
+
+### Sasuke — `js/characters/sasuke-fx.js`
+
+- **Prérequis de chargement :** `NV` et les primitives d'effets doivent exister ; `solo.js`, `chidori-fx.js` et `permanent-kits.js` doivent précéder ce module. `sasuke-punch-fx.js` vient immédiatement après.
+- **État/données lus ou modifiés :** `PS`, `B`, `NV`, `window.SOLO.STK), unités et marqueurs Sharingan/marque maudite.
+- **Enveloppes globales :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`.
+- **Extension non globale :** enveloppe `NV.chidori) si elle existe.
+- **Consommateurs/effets :** callbacks `B.fr), `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain), `SGHUSH), DOM et vidéos. Le module écrit également son aperçu dans `window.FORMVIEW`.
+- **Risque :** les wrappers appellent des scènes de transformation et des animations définies dans le même IIFE ; extraire l'un sans pont explicite casserait les appels différés.
+
+### Byakuya — `js/characters/byakuya.js`
+
+- **Prérequis de chargement :** `catalogs.js` (`SKINS)), `solo.js` (`AL`, `FO`, `live`, `rnd)), `nami.js), `battle-effects.js` (`NV)) et `combat-action-effects.js` (`uEl`, `ctr)) doivent précéder ce module ; `MKSKIN` doit aussi être disponible.
+- **État/données lus ou modifiés :** `POOL`, `KITS`, `PS`, `SKINS`, `B`, `NV), état de forme/terrain et skins.
+- **Enveloppes globales :** `mkU`, `bacl`, deux couches de `av`, `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
+- **Exports :** `window.BYK` (helpers de Bankai/Senkei) et `window.FORMVIEW["Byakuya Kuchiki"]`.
+- **Risque :** Bankai/Senkei associent les règles, les attaques et les animations ; conserver les deux couches de `av` et le comportement de fin de tour.
+
+### Goku — `js/characters/goku.js`
+
+- **Prérequis de chargement :** `catalogs.js), `permanent-kits.js), `solo.js), `frieren.js), `audio-engine.js), `battle-effects.js) et `combat-action-effects.js) doivent précéder le module.
+- **État/données lus ou modifiés :** `KITS`, `POOL`, `PS`, `ART`, `B), jauge d'ultime et marqueurs Kaioken/Super Saiyan/pièges.
+- **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`, `STK`.
+- **Enveloppes globales :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
+- **Exports :** `window.GOKU) et `window.FORMVIEW[NAME]`.
+- **Risque :** les mécaniques appellent directement les effets de transformation, absorption et pièges. Le DOM persistant/aura utilise aussi `MutationObserver`. Toute extraction devra séparer les callbacks gameplay des rendus, sans modifier la séquence des attaques multi-coups.
+
+**Règle de lecture :** le fait que Goku soit placé après Byakuya dans le manifeste ne prouve pas une dépendance directe entre ces deux personnages. Les prérequis listés ici sont les symboles et modules effectivement identifiés dans leurs propres fichiers.
