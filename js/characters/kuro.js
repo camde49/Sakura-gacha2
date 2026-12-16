@@ -40,7 +40,7 @@ PS.kur=["Stratège aux cent plans","Chaque tour, il gagne 10 % de vitesse × le 
 KITS[NAME]={...CFG.stats,ps:["kur"],mv:[
  {k:0,t:"p",nm:"Griffes du chat",pw:P(100),vfx:"kuClaw",pre:1,ds:"Fonce sur l’ennemi et le griffe : inflige 100 % de l’attaque sur 1 ennemi"},
  {k:1,t:"p",nm:"Pas du chat noir",cd:CFG.advCd,sup:1,self:1,kf:"kdbl",vfx:"kuDbl",pre:1,ds:"Lui permet d’attaquer 2 fois par tour pendant "+CFG.dblTurns+" tours (une attaque de base supplémentaire après chacune de ses actions)"},
- {k:2,t:"p",nm:"Tempête de lames",pw:P(170),aoe:3,vfx:"kuUlt",pre:1,ds:"Fonce avec ses images rémanentes et tranche 3 ennemis de tous les côtés : inflige 150 % de l’attaque à 3 ennemis"}]};
+ {k:2,t:"p",nm:"Tempête de lames",pw:P(170),aoe:3,vfx:"kuUlt",pre:1,ds:"Fonce avec ses images rémanentes et tranche 3 ennemis de tous les côtés : inflige 170 % de l’attaque à 3 ennemis"}]};
 POOL.forEach(c=>{if(c.n==NAME)c.kit=1});
 
 /* ---------- Création de l'unité : coût de l'ultime, compteurs du passif ---------- */
