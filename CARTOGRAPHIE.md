@@ -156,6 +156,27 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `transform-view.js` | Présentation des transformations et de leurs attaques/passifs. |
 | `ultimate-intro.js` | Intro d'ultime et d'attaque jointe, séparée du contrôleur principal. |
 
+### Découpage interne du contrôleur `js/core/game.js`
+
+Repères observés dans la version actuelle (les numéros de ligne peuvent évoluer lors d'une future extraction) :
+
+| Zone approximative | Contenu | Couplage principal |
+| --- | --- | --- |
+| Début – ~180 | État `S`, migration des anciennes données, objets équipés, gacha, rendu gacha, collection, vente, shop, skins, export/import de sauvegarde. | `S`, `POOL`, `R`, `BN`, `ART`, `SKINS`, `ITEMS`, fonctions audio et rendu. |
+| ~181 – ~234 | Sélection de l'équipe, filtres, choix de carte, équipement d'objets. | `S.team`, collection, niveaux/étoiles, `mkU`, `POOL`. |
+| ~234 – ~305 | Helpers d'interface de combat, fiches, états, statuts et calculs de disponibilité. | `B`, `mkU`, `spd`, `av`, fonctions d'affichage et DOM. |
+| ~306 – ~422 | Équilibrage local, création des unités, dégâts, K.O., actions, ciblage et résolution des attaques. | Cœur du moteur ; consommé et enveloppé par personnages, objets et modes. |
+| ~423 – ~455 | Démarrage, boucle et interactions du combat de base. | Équipe sauvegardée, moteur, IA, rendu et événements. |
+| ~456 – ~487 | Duo explosif Yunyun + Megumin : disponibilité, séquence, vidéo et action jointe. | État de combat, animations, fonctions d'ultime et audio. |
+| ~488 – ~573 | Animations d'attaque (Megumin/Yunyun), effets, sons et transitions. | DOM, positions des cartes, état `B`, fonctions de combat. |
+| ~574 – ~635 | Tours de combat, gestion de l'ordre, contrôles et infrastructure d'effets/animations. | Moteur et rendu ; plusieurs fonctions appelées par les extensions. |
+| ~636 – ~750 | Attaques et effets de cartes Konosuba (Mitsurugi, Beldia, Dust, Chris, Eris, Aqua). | Les attaques écrivent des marqueurs consommés par les animations et le moteur. |
+| ~751 – ~799 | Passif, provocation, tour et affichage de Darkness. | Cycle de tour, statut, rendu, effets visuels. |
+| ~800 – ~862 | Effets et animations de Wiz, Vanir et Kazuma. | Marqueurs d'animation, cibles et fonctions du moteur. |
+| ~863 – fin | Passifs, compétences et animations de Wolbach. | Mécaniques de dégâts/KO et animation d'ultime. |
+
+Ce découpage montre que `game.js` n'est pas simplement un fichier trop long : il contient le contrôleur de plusieurs écrans, le cœur de combat et des animations qui communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
+
 ## 3. Flux de chargement observé
 
 1. `index.html` charge le manifeste avant le système de comptes.
