@@ -127,6 +127,9 @@ async function waitForGame(page) {
     const nextRoom = await page.evaluate(() => DJ_CORE.run() && DJ_CORE.run().room);
     if (nextRoom !== 2) throw new Error("Le donjon n'est pas passé à la salle 2 (salle actuelle : " + nextRoom + ").");
     await page.evaluate(() => { window.confirm = () => true; djAbandon(); });
+    const abandoned = await page.evaluate(() => DJ_CORE.run() && DJ_CORE.run().ph === "end");
+    if (!abandoned) throw new Error("L'abandon du donjon n'a pas été enregistré.");
+    await page.evaluate(() => djEnd());
     const cleaned = await page.evaluate(() => DJ_CORE.run() === null);
     if (!cleaned) throw new Error("Le donjon de test n'a pas été nettoyé correctement.");
 
