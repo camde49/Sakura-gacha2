@@ -154,3 +154,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/modes/dungeon-combat.js` consomme ce pont pour installer les enveloppes `hit`, `ko`, `kzInit` et `kzTick`, et gérer les phases/mécaniques de boss. Il ne s'active que lorsque `B.dj` identifie un combat du donjon.
 
 `js/modes/dungeon-ui.js` consomme ce pont et enveloppe `render`, `btHTML` et `btSub`. Il doit être chargé après `dungeon-combat.js`. Ordre complet : `dungeon.js` → `dungeon-combat.js` → `dungeon-ui.js` → `dungeon-shop.js`. `js/modes/dungeon-shop.js` reste juste après l'interface car il enveloppe à son tour `btHTML` pour afficher la boutique dédiée.
+
+
+## Tour du Défi — 100 étages
+
+`js/modes/tower100.js` conserve les règles, les boss, les récompenses, le lancement et les succès. Il expose `window.TOWER100_CORE` pour les constantes `RW`, `RWB` et `REPLAY`.
+
+`js/modes/tower100-ui.js` consomme ce pont et remplace `towerHTML`, surcharge `twSel` et expose les contrôles de navigation des paliers. Il doit être chargé immédiatement après `tower100.js` afin de préserver l'ordre des extensions qui suivent.
