@@ -174,6 +174,23 @@ const shenronSummonSource = read("js/summons/shenron-summon.js");
 if (!shenronAssetSource.includes("window.SHENRON_IMAGE=") || !shenronSummonSource.includes("SHEN=window.SHENRON_IMAGE") || shenronSummonSource.includes("data:image/webp;base64,")) {
   fail("L'image Shenron doit être dans shenron-assets.js et référencée par shenron-summon.js.");
 } else pass("Image Shenron isolée du scénario d'invocation.");
+const frierenIndex = manifest.game.indexOf("js/characters/frieren.js");
+const frierenAnimationsIndex = manifest.game.indexOf("js/characters/frieren-animations.js");
+const frierenFxIndex = manifest.game.indexOf("js/characters/frieren-fx.js");
+if (frierenAnimationsIndex !== manifest.game.indexOf("js/core/descriptions.js") + 1 || frierenFxIndex !== frierenAnimationsIndex + 1) {
+  fail("frieren-animations.js doit suivre les descriptions et précéder frieren-fx.js.");
+} else pass("Ordre de chargement des mécaniques, animations et correctifs Frieren valide.");
+
+const frierenSource = read("js/characters/frieren.js");
+const frierenAnimationsSource = read("js/characters/frieren-animations.js");
+for (const declaration of ["const R_=(a,b)=>a+Math.random()*(b-a)", "const TGT=", "const shakeScreen=", "const flashScreen=", "const dimScreen=", "window.frShield=function(d)"]) {
+  if (!frierenAnimationsSource.includes(declaration)) fail("Animation absente de frieren-animations.js : " + declaration);
+  if (frierenSource.includes(declaration)) fail("Animation encore présente dans frieren.js : " + declaration);
+}
+if (!frierenSource.includes("window.FRIEREN_CORE={FX,ALLY,FOE,live,rainOn};") || !frierenAnimationsSource.includes("const {FX,ALLY,FOE,live,rainOn}=D;")) {
+  fail("Le pont Frieren entre mécaniques et animations est incomplet.");
+}
+if (!process.exitCode) pass("Mécaniques et animations Frieren séparées avec leurs dépendances explicites.");
 const freezerIndex = manifest.game.indexOf("js/characters/freezer.js");
 const freezerFxIndex = manifest.game.indexOf("js/characters/freezer-fx.js");
 if (freezerFxIndex !== freezerIndex + 1) fail("freezer-fx.js doit être chargé immédiatement après freezer.js.");
