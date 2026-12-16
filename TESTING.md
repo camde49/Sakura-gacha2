@@ -123,3 +123,11 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les calculs affichés : PV, attaque, défense, défense spéciale, vitesse, dégâts et boucliers.
 - Vérifier les statuts, bonus/malus, cooldowns et jauges d'ultime.
 - Tester le duo explosif Yunyun + Megumin et la fin du combat (victoire, défaite, abandon).
+
+
+## Après extraction de gacha-engine.js et des modules Darkness/Wolbach
+
+- Tester les invocations x1/x10, pity SSR/UR, carte garantie du 10e tirage, shiny et fakeout.
+- Vérifier les invocations personnalisées des modules de summons (FCARD) et les invocations forcées réservées au compte admin.
+- Tester Darkness : provocation, réduction de dégâts, bouclier de second tour, bonus d'attaque accordé à un allié et plusieurs Darkness actives.
+- Tester Wolbach : Freeze gust, Inferno, Explosion divine, soins sur élimination, récupération d'ultime et bonus lorsqu'elle est seule.
