@@ -131,3 +131,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Frieren
 
 `js/characters/frieren.js` publie `window.FRIEREN_CORE` avec les helpers partagés nécessaires aux effets. `js/characters/frieren-animations.js` consomme ce pont et les primitives `NV`, `nEl`, `nA`, `nT`, `uEl`, `ctr`, `tone`, `noise` et `sl`. `js/characters/frieren-fx.js` doit rester chargé après les animations car il enveloppe plusieurs fonctions de `NV` et ajoute les correctifs de fin de tour.
+
+
+## Audio partagé et bannières Gacha
+
+`js/core/audio-engine.js` utilise `AC` et `mute` initialisés dans `game-foundation.js`. Il fournit `ac`, `tone`, `noise`, `stopSnd`, `FXV` et `VOLV`.
+
+`js/ui/gacha-banner-effects.js` utilise le moteur audio, `BN`, `BST` et `window.MEGUMIN_AUDIO` ; il fournit les rendus et effets sonores de Wolbach/Megumin. Il est chargé après `audio-engine.js` et avant les catalogues, le moteur Gacha et `gacha-ui.js`.
