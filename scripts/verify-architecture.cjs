@@ -40,9 +40,17 @@ const gameIndex = manifest.game.indexOf("js/core/game.js");
 const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
 const hushIndex = manifest.game.indexOf("js/core/hush.js");
-if (gameIndex < 0 || ultimateIndex !== gameIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
-  fail("ultimate-intro.js doit suivre game.js, précéder towers.js et être chargé avant hush.js.");
-} else pass("Ordre des animations d’ultime et du module Tours valide.");
+const collectionIndex = manifest.game.indexOf("js/ui/collection-ui.js");
+if (gameIndex < 0 || collectionIndex !== gameIndex + 1 || ultimateIndex !== collectionIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("collection-ui.js doit suivre game.js, puis ultimate-intro.js et towers.js doivent conserver leur ordre avant hush.js.");
+} else pass("Ordre du moteur, de la collection, des animations d’ultime et du module Tours valide.");
+
+const collectionSource = read("js/ui/collection-ui.js");
+for (const declaration of ["function itemsHTML(", "function teamHTML(", "function doSell(", "function shopHTML(", "function pm(", "function ipm("]) {
+  if (!collectionSource.includes(declaration)) fail("Déclaration absente de collection-ui.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Collection, boutique et sélection d’équipe séparées du moteur principal.");
 
 
 const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
