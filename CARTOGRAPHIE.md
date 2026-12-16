@@ -273,3 +273,8 @@ Le bloc historique des lignes 96–233 de `game.js` (collection, objets, boutiqu
 ## Extraction de l'interface de détail du combat
 
 Le groupe d'affichage des fiches de combat a été déplacé à l'identique de `js/core/game.js` vers `js/ui/combat-detail-ui.js`: icônes de compétences, helpers de fiche, statistiques, bonus/malus, fiche d'unité et détail d'une attaque/passif. Le module est chargé juste après `collection-ui.js` et avant les extensions qui enveloppent `stH`, `stx` ou `icoRow`. Le premier rendu du moteur reste dans `game.js` et n'utilise pas ces helpers ; ils sont disponibles avant toute interaction de combat ou de fiche. Aucun calcul de combat n'a été modifié. La version de cache passe à 15.
+
+
+## Extraction des effets visuels de combat
+
+L'infrastructure des effets visuels de combat et l'objet `NV` ont été déplacés à l'identique depuis `js/core/game.js` vers `js/ui/battle-effects.js`. Cela comprend le positionnement des effets, les helpers d'animation et les animations associées aux attaques. Les mécaniques de combat, les kits, les passifs et les fonctions de tour restent dans le moteur. Le module est chargé après `combat-detail-ui.js` et avant `ultimate-intro.js`. Cache version : 16.
