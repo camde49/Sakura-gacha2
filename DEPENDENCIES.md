@@ -189,15 +189,16 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 
 ### Byakuya — `js/characters/byakuya.js`
 
-- **Prérequis de chargement :** `catalogs.js` (`SKINS`), `solo.js` (`AL`, `FO`, `live`, `rnd`), `nami.js`, `battle-effects.js` (`NV`) et `combat-action-effects.js` (`uEl`, `ctr`) doivent précéder ce module ; `MKSKIN` doit aussi être disponible.
+- **Prérequis de chargement :** `catalogs.js` (`SKINS`), `solo.js` (`AL`, `FO`, `live`, `rnd`), `nami.js`, `miku.js` (`MKSKIN`), `battle-effects.js` (`NV`) et `combat-action-effects.js` (`uEl`, `ctr`) doivent précéder ce module.
 - **État/données lus ou modifiés :** `POOL`, `KITS`, `PS`, `SKINS`, `B`, `NV`, état de forme/terrain et skins.
 - **Enveloppes globales :** `mkU`, `bacl`, deux couches de `av`, `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
 - **Exports :** `window.BYK` (helpers de Bankai/Senkei) et `window.FORMVIEW["Byakuya Kuchiki"]`.
+- **Point à vérifier :** Byakuya écrit `B.bykOst` au Bankai, mais la fonction `music()` de `miku.js` ne lit actuellement pas ce marqueur. Aucun consommateur n'a été trouvé ; ne pas documenter une musique Bankai comme fonctionnelle sans corriger ce contrat séparément.
 - **Risque :** Bankai/Senkei associent les règles, les attaques et les animations ; conserver les deux couches de `av` et le comportement de fin de tour.
 
 ### Goku — `js/characters/goku.js`
 
-- **Prérequis de chargement :** `catalogs.js`, `permanent-kits.js`, `solo.js`, `frieren.js`, `audio-engine.js`, `battle-effects.js` et `combat-action-effects.js` doivent précéder le module.
+- **Prérequis de chargement :** `catalogs.js`, `permanent-kits.js`, `solo.js`, `frieren.js`, `miku.js` (contrôleur musical qui lit `B.gkOst`), `audio-engine.js`, `battle-effects.js` et `combat-action-effects.js` doivent précéder le module.
 - **État/données lus ou modifiés :** `KITS`, `POOL`, `PS`, `ART`, `B`, jauge d'ultime et marqueurs Kaioken/Super Saiyan/pièges.
 - **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`, `STK`.
 - **Enveloppes globales :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.

@@ -402,62 +402,14 @@ Les fichiers ci-dessous restent volumineux après les extractions déjà fusionn
 
 ### Ordre de priorité recommandé
 
-1. Cartographier les dépendances de `sasuke-fx.js`, `byakuya.js` et `goku.js` avant de toucher à leurs wrappers de combat.
+1. Cartographie approfondie de `sasuke-fx.js`, `byakuya.js` et `goku.js` : réalisée en section 7. Aucune extraction ne doit commencer avant que les contrats de pont soient définis.
 2. Stabiliser les primitives partagées de `solo-fx.js` et `permanent-fx.js` avant de les subdiviser.
 3. Ne subdiviser `freezer-fx.js` ou `frieren-animations.js` qu'après des tests visuels réels, car leurs animations sont déjà isolées du gameplay et leur taille seule ne justifie pas le risque.
 
 Cette cartographie distingue donc les extractions déjà réalisées des pistes restantes : les modules restants sont documentés, mais ne sont pas déclarés « refactorés » tant qu'une frontière de dépendances sûre et un test fonctionnel n'ont pas été établis.
 
 
-## 7. Analyse approfondie des dépendances de personnages
-
-Cette passe documente les trois modules prioritaires sans déplacer leur code. Les contrats ci-dessous distinguent les prérequis de chargement, les fonctions globales enveloppées, les ponts publiés et les appels croisés entre mécaniques et effets. Un symbole partagé n'est pas automatiquement une dépendance directe entre deux personnages.
-
-### Sasuke — `js/characters/sasuke-fx.js`
-
-**Position actuelle dans le manifeste :** après `solo.js`, `chidori-fx.js` et `permanent-kits.js`, puis juste avant `sasuke-punch-fx.js`. Cet ordre est fonctionnel : le module reprend le marqueur d'animation `NV.chidori`, utilise le kit Permanent et ajoute ses propres enveloppes au moteur déjà installé.
-
-- **Données et état :** `PS`, `B`, `NV`, `window.SOLO.STK`, les équipes `B.P/B.E`, les unités et leurs champs d'état (Sharingan, marque maudite, compteur de tour, marqueurs d'attaque).
-- **Fonctions moteur enveloppées :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`.
-- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, ainsi que les files d'effets `B.fr`.
-- **Effets et interface :** `NV.chidori`, `uEl`, `ctr`, `SC`, `SGHUSH`, DOM/vidéos et `window.FORMVIEW`.
-- **Assets propres :** illustrations de marque maudite et shiny, shuriken, logo, vidéos Sharingan et marque maudite.
-
-**Frontière à risque :** les règles de transformation appellent des scènes visuelles et des callbacks différés ; les scènes écrivent aussi des marqueurs consommés par le moteur d'animation. La mécanique d'attaque, les transformations et les effets Chidori ne forment donc pas encore trois blocs autonomes. Avant extraction, il faudra définir un pont explicite pour les effets appelés par les mécaniques et conserver le remplacement de `NV.chidori` après `chidori-fx.js`.
-
-### Byakuya — `js/characters/byakuya.js`
-
-**Position actuelle dans le manifeste :** après `nami.js`, avec `solo.js`, `battle-effects.js`, `combat-action-effects.js`, les catalogues et les données de skins déjà chargés.
-
-- **Données et état :** `POOL`, `KITS`, `PS`, `SKINS`, `B`, `NV`, `window.SOLO` et `window.MKSKIN`.
-- **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`.
-- **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av` (deux couches), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
-- **Effets et interface :** primitives `uEl`, `ctr`, `tgOf`, `SC`, file `B.fr`, helpers audio/animation, `NV.byTick`, `window.FORMVIEW` et le pont public `window.BYK`.
-- **État propre :** libération, Bankai, skins TYBW/Bandeau, terrain Senkei et marqueurs de durée/activation.
-
-**Frontière à risque :** Bankai et Senkei associent changement de statistiques/attaques, disponibilité des commandes, dégâts de fin de tour et scènes visuelles. Les deux couches de `av` ne doivent pas être fusionnées ou déplacées indépendamment. Le pont `BYK` expose des fonctions de forme utilisées hors du module, ce qui doit être conservé ou remplacé explicitement.
-
-### Goku — `js/characters/goku.js`
-
-**Position actuelle dans le manifeste :** après `permanent-kits.js`, `solo.js`, `frieren.js`, les fondations d'effets de combat et le moteur audio. Il est actuellement chargé après Byakuya, mais aucune dépendance directe de Goku vers Byakuya n'a été identifiée dans cette passe.
-
-- **Données et état :** `KITS`, `POOL`, `PS`, `ART`, `B`, `window.SOLO` et les marqueurs d'état Kaioken/Super Saiyan, jauge, pièges et actions.
-- **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`, `STK`.
-- **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
-- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, et la file d'effets `B.fr`.
-- **Effets et interface :** `uEl`, `ctr`, `tgOf`, `SC`, `tone`, `noise`, `SGHUSH`, DOM, `MutationObserver`, `window.FORMVIEW` et `window.GOKU`.
-- **Assets propres :** illustrations Kaioken/Super Saiyan, auras, musiques et vidéos de transformation/contre.
-
-**Frontière à risque :** les mécaniques appellent directement les effets `kaioFx`, `absorbFx`, `trapPlaceFx`, `ssjFx`, `counterScene` et `ssjScene`. Les effets de pièges, le changement de forme et les attaques en plusieurs temps modifient aussi le déroulement du combat. Une extraction visuelle nécessitera un pont dans les deux sens et devra garder les callbacks de gameplay dans le module mécanique.
-
-### Conclusion de cette passe
-
-- Les trois fichiers sont des **extensions de gameplay**, pas de simples bibliothèques d'animations.
-- Leurs enveloppes s'empilent sur les fonctions globales ; l'ordre de chargement fait partie du comportement.
-- Sasuke et Goku ont des appels directs entre mécaniques et effets ; Byakuya combine également les deux autour de Bankai/Senkei.
-- Aucun de ces trois modules ne doit être déplacé ou découpé avant qu'un contrat de pont et une liste de scénarios de non-régression soient prêts.
-
-## 8. Cartographie approfondie des personnages complexes
+## 7. Cartographie approfondie des personnages complexes
 
 Cette section complète la carte générale par les dépendances directes des trois modules examinés après la stabilisation des modes. Elle décrit le code actuellement chargé par `js/loader-manifest.js` sur `main`. Les fonctions globales mentionnées sont des contrats d'exécution : elles ne sont pas des imports isolés.
 
@@ -497,7 +449,7 @@ L'en-tête indique explicitement que Byakuya doit suivre `solo.js` et `nami.js`.
 - Données : `KITS`, `POOL`, `PS`, `SKINS`, `NDM`.
 - Helpers partagés : `window.SOLO` (`AL`, `FO`, `live`, `rnd`) ; `NV` pour les animations de Flash, Byakurai, Senbonzakura, Shakkahō, Sōkatsui, mur de pétales, tempêtes, Gokei, Senkei, Ikka Senjinka, Hakuteiken et effets de terrain ; `uEl`, `SC`, `tone`, `noise`, `rb`.
 - Interface / ponts : `window.SGHUSH` pour la vidéo et la séquence de Bankai ; `window.MKSKIN` pour les skins ; `FORMVIEW` pour les aperçus ; `window.BYK` est publié en fin de fichier avec des helpers de libération, Bankai et terrain.
-- Musique : Byakuya pose `B.bykOst` au Bankai ; `miku.js` lit cet état pour choisir le thème correspondant. C'est une dépendance indirecte importante, car elle ne se présente pas comme un appel de fonction direct.
+- Marqueur musical à vérifier : Byakuya écrit `B.bykOst` au Bankai, avec un commentaire qui renvoie à `miku.js`. Toutefois, la fonction `music()` actuelle de `miku.js` ne lit pas `bykOst` (elle traite notamment `fzOst`, `gkOst` et les thèmes Miku/Teto). Aucun consommateur de `bykOst` n'a été repéré : documenter ce point comme un hook potentiellement orphelin, pas comme une musique Bankai fonctionnelle.
 
 **Enveloppes installées :** `mkU`, `bacl`, `av` (plusieurs couches), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`. Les wrappers `av` et `duoCheck` sont particulièrement sensibles à l'ordre, car le terrain Senkei et le bouton Bankai ajoutent des actions / effets selon l'état courant.
 
@@ -518,9 +470,9 @@ L'en-tête du fichier exige `permanent-kits.js`, `solo.js` et `frieren.js`. Le m
 
 **Dépendances principales :**
 - Moteur / combat : `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`, `btRun` indirectement, `rb`, `kzQ`, `kzChain`, `castAnim`, `ultIntro`, `sfx`, `twWin`, `frWin`.
-- Données / état : `KITS`, `POOL`, `PS`, `NDM`, `B`, `TAB`, `mute`.
+- Données / état : `KITS`, `POOL`, `PS`, `NDM`, `B` et les marqueurs Kaioken/Super Saiyan/pièges.
 - Ponts : `window.SOLO` (`AL`, `FO`, `live`, `rnd`, `STK`) ; `NV` pour les effets d'attaque ; `window.SGHUSH` pour la synchronisation vidéo/audio ; `FORMVIEW` pour les aperçus ; `window.GOKU` expose les helpers `kaio`, `unkaio`, `activate`, `absorb`, `launch`, `applySsj`, `CTRM`, `CFG`.
-- Dépendance musicale indirecte : la transformation définit `B.gkOst`; `miku.js` lit cet état pour sélectionner la musique Super Saiyan. Il ne faut donc pas déplacer Goku avant le contrôleur musical sans préserver ce contrat.
+- Dépendance musicale indirecte : la transformation définit `B.gkOst`; la fonction `music()` de `miku.js`, chargé avant Goku, lit cet état pour sélectionner la musique Super Saiyan. Il faut préserver ce contrat si l'ordre de chargement est modifié.
 - Ressources : vidéos Super Saiyan et contre, illustrations/aura Kaioken et Super Saiyan, sons/effets audio.
 
 **Enveloppes installées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`. La mécanique de Super Saiyan dépend de `ko` pour détecter la mort d'un allié ; l'action libre dépend de `btMove` et de `av` ; l'ultime et les pièges réutilisent `hit` et la file `B.fr`.
