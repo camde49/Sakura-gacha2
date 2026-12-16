@@ -102,3 +102,8 @@ Les helpers d'animation et le registre `NV` sont maintenant dans `js/ui/battle-e
 
 
 Le registre `NV` et ses extensions visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach sont regroupés dans `js/ui/battle-effects.js`. Les fonctions qui modifient les PV, les états, les tours, les passifs et les jauges restent dans `game.js` : cette séparation ne déplace que le rendu animé.
+
+
+## Extraction des animations d'action génériques
+
+Les animations génériques de combat et leurs helpers DOM/audio sont regroupés dans `js/ui/combat-action-effects.js`. Ce module est chargé avant `battle-effects.js` et avant les extensions de personnages. Les calculs de dégâts, les choix de cible et l'état de tour restent dans le moteur. Cache version : 17.
