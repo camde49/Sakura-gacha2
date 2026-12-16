@@ -1,5 +1,7 @@
 # Architecture technique — Sakura Gacha 2
 
+Pour l'inventaire détaillé des 100 scripts, le découpage interne de `game.js`, les wrappers globaux et les risques de déplacement, consulter [CARTOGRAPHIE.md](CARTOGRAPHIE.md) et [DEPENDENCIES.md](DEPENDENCIES.md).
+
 ## État actuel (audit initial)
 
 Sakura Gacha 2 est une application navigateur sans étape de compilation. `index.html` initialise l'écran de chargement, charge la version, puis le système de comptes. Après connexion, `js/accounts/accounts.js` injecte les scripts du jeu dans un ordre défini.
