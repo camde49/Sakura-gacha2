@@ -8,7 +8,7 @@ Le projet est une application navigateur sans bundler ni système de modules ES.
 
 Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
 
-- JavaScript recensé : **102 fichiers**.
+- JavaScript recensé : **103 fichiers**.
 - Manifeste : `js/loader-manifest.js`.
 - Point d'entrée HTML : `index.html`.
 - Chargement après connexion : `js/accounts/accounts.js`.
@@ -102,7 +102,8 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `leiheng.js` | Boss Lei Heng : équipe, phases, mécaniques, IA, affichage et animations. |
 | `quests.js` | Quêtes, objectifs et succès. |
 | `raid.js` | Raid, boss Spiegel, règles spéciales, récompenses et boutique. |
-| `tower100.js` | Tour de 100 étages, génération, progression, récompenses et interface. |
+| `tower100.js` | Moteur de la Tour du Défi : difficulté, équipes de boss, lancement des combats, récompenses et succès. Publie `TOWER100_CORE`. |
+| `tower100-ui.js` | Navigation mobile entre tours et paliers de 10 étages, rendu de la liste des combats et styles. |
 | `towers.js` | Mode Tours historique : données, sélection, démarrage, victoire et récompenses. |
 
 ### Objets et systèmes permanents — `js/items`
@@ -360,3 +361,10 @@ Cette extraction ne modifie ni les règles de génération, ni les calculs, ni l
 `js/modes/dungeon-combat.js` regroupe les enveloppes `hit`, `ko`, `kzInit` et `kzTick`, ainsi que les mécaniques de boss (phases, régénération, boucliers, ralentissements, invocations et attaques de zone). Il consomme `cardOf` via `window.DJ_CORE` et conserve les mêmes conditions d'activation : les modifications ne s'appliquent que lorsqu'un combat du Double Donjon est actif.
 
 Ordre requis : `dungeon.js` → `dungeon-combat.js` → `dungeon-ui.js` → `dungeon-shop.js`. Le moteur de progression ne contient plus les wrappers de combat ; l'interface reste indépendante de ces règles.
+
+
+## Séparation de l'interface de la Tour du Défi
+
+`js/modes/tower100.js` conserve les règles du mode : difficulté des 100 étages, raretés, compositions fixes des boss, lancement des combats, récompenses et succès. Il publie `window.TOWER100_CORE` pour partager les trois constantes de récompense avec la vue.
+
+`js/modes/tower100-ui.js` contient les volets de navigation entre les tours et les paliers, le rendu des étages et les styles mobiles. Il est chargé immédiatement après `tower100.js`, avant les extensions de combat suivantes.
