@@ -94,3 +94,8 @@ Le bloc historique de gestion de collection, vente de doublons, boutique, skins,
 ## Extraction de l'interface de détail du combat
 
 Les fonctions de présentation des unités et de leurs compétences (`mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt`, `dc`) sont maintenant dans `js/ui/combat-detail-ui.js`. Le bloc est déplacé sans réécriture ; il est chargé après `collection-ui.js` et avant les extensions qui décorent ces fonctions. Les règles de combat, les calculs de statistiques et les structures de données restent dans le moteur. Cache version : 15.
+
+
+## Extraction des effets visuels de combat
+
+Les helpers d'animation et le registre `NV` sont maintenant dans `js/ui/battle-effects.js`. Le bloc est déplacé sans réécriture et chargé après le moteur et les fiches de combat. `game.js` conserve les mécaniques, les données de kits, les passifs et la résolution des tours ; seules les fonctions d'affichage/animation visuelle de ce bloc sont déplacées. Cache version : 16.
