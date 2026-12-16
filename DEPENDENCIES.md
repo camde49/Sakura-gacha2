@@ -13,7 +13,9 @@ Le chargeur principal exécute les fichiers de `SG_LOAD_MANIFEST.game` **séquen
 | `js/core/balance.js` | `hit`, `stx`, `doAct`, `kzTick`, `ko` ; redéfinit aussi `dkRed` | Équilibrage et passifs de combat |
 | `js/characters/frieren.js` | `mkU`, `eatk`, `edef`, `esdf`, `spd`, `dgc`, `av`, `duoCheck`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`, `kzChain`, `stx`, `stfx`, `render`, `btReset`, `btAb` | Formes, passifs, effets et règles propres à Frieren |
 | `js/characters/solo.js` | `bacl`, `mkU`, `spd`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `stx` | Sung Jin Woo, ombres et effets associés |
-| `js/items/permanent-kits.js` | `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick` | Passifs et mécaniques des kits permanents |
+| `js/characters/solo-fx.js` | `render` | Bibliothèque visuelle Solo Leveling ; publie `window.SXH` et ajoute les `NV.s*` |
+| `js/items/permanent-kits.js` | `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `duoCheck`, `btMove`, `btAI`, `render`, `stx` | Passifs, mécaniques, états et actions libres des kits permanents ; publie `window.PERM` |
+| `js/items/permanent-fx.js` | `render` (2 couches), `PFX.transform`, `PFX.fuse` | Bibliothèque visuelle Permanent ; publie `window.PFX` et ajoute les `NV.p*` |
 | `js/core/rules.js` | `mkU0`, `kzInit`, `doAct`, `kzTick`, `duoCheck` | Plafond de bouclier et règles persistantes de raid |
 | `js/core/patches.js` | `av`, `hit`, `kzTick` | Correctifs tardifs de passifs |
 | `js/core/control-fix.js` | `doAct`, parfois `tauntOf` | Correctif du contrôle d'une unité |
@@ -216,3 +218,27 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 - `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent tous `render`. L'ordre des wrappers doit être conservé.
 
 Ordre critique du noyau partagé : `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`. Le manifeste complet reste la référence ; cette chaîne documente uniquement les dépendances entre ces modules.
+## Bibliothèques partagées : `SXH`, `PFX` et `PERM`
+
+### `window.SXH` — fourni par `js/characters/solo-fx.js`
+
+`SXH` est une API de 40 primitives d'animation et de positionnement (SVG/DOM, trajectoires, impacts, particules, lumière, sons, ciblage et helpers d'équipe). Elle est consommée par `permanent-fx.js`, `sasuke-punch-fx.js`, `naruto-fx.js`, `naruto-aura-fx.js`, `nami.js` et `chopper.js`. Le fournisseur doit donc être chargé avant chacun de ces fichiers.
+
+Le module Solo FX ajoute aussi 80 animations `NV.s*`, réapplique les états visuels persistants via `render` et écoute `resize`. Il ne doit pas être traité comme un fichier de kits ni déplacé après ses consommateurs.
+
+### `window.PFX` — fourni par `js/items/permanent-fx.js`
+
+Les 18 événements sont : `trap`, `scroll`, `kunaiTrap`, `ropeHit`, `inoBoom`, `spawn`, `cloneIn`, `intercept`, `fuse`, `transform`, `joint`, `wish`, `shenronEnd`, `possess`, `absorb`, `ctl1`, `ball`, `radar`.
+
+- `permanent-kits.js` appelle ces événements via `fxp()` ; `scroll` et `kunaiTrap` sont sélectionnés dynamiquement pour les pièges.
+- `naruto-fx.js` réutilise `PFX.intercept` pour les clones.
+- `PFX.transform` et `PFX.fuse` sont enveloppés à la fin de `permanent-fx.js` par `SGHUSH`.
+- Le `fxp()` des kits retourne une promesse vide si `PFX` ou une clé manque : la mécanique peut continuer, mais l'animation peut disparaître sans erreur bloquante.
+
+`permanent-fx.js` ajoute également 52 animations `NV.p*` et deux couches d'enveloppement de `render`.
+
+### `window.PERM` — fourni par `js/items/permanent-kits.js`
+
+Le pont commence par `{P, PB}`, puis expose `T`, `SD`, `NAMES`, `SUPERZ` et `mate`. `T` contient `fuse`, `doTransform`, `joint`, `freeOK`, `wishes` et `summonSoldiers`. `freezer.js` consomme `T.summonSoldiers` et `transform-view.js` consomme `SUPERZ`.
+
+**Ordre obligatoire :** `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js` → `naruto-aura-fx.js`. `chopper.js` et `nami.js` consomment `SXH` plus tard dans le manifeste.
