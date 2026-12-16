@@ -283,3 +283,8 @@ L'infrastructure des effets visuels de combat et l'objet `NV` ont été déplac�
 ### Complément : effets visuels de personnages
 
 Les animations visuelles de Darkness, Wiz, Vanir, Kazuma et Wolbach ont également été déplacées dans `js/ui/battle-effects.js`. Les mécaniques associées (réductions de dégâts, états, passifs, soins, recharge d'ultime et kits) restent dans `game.js` à ce stade. Aucun calcul n'a été changé.
+
+
+## Extraction des animations d'action génériques
+
+Les helpers DOM de combat (`uEl`, `ctr`), les sons d'impact et les animations génériques staff/bomb/boom/fire/bolt/saber, ainsi que l'affichage des statuts visuels `stfx`, ont été déplacés à l'identique dans `js/ui/combat-action-effects.js`. Le module précède `battle-effects.js` car celui-ci et plusieurs modules de personnages utilisent ces helpers. La résolution des dégâts et la logique des tours restent dans `game.js`. Cache version : 17.
