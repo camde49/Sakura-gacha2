@@ -51,7 +51,7 @@ L'**ordre de chargement compte** : certains fichiers étendent ou remplacent vol
 ## Vérifications automatiques
 
 - `npm test` vérifie le manifeste, l'ordre des modules et la syntaxe JavaScript.
-- `npm run test:browser` lance Chromium avec un compte jetable et teste le démarrage, une tour et un parcours d'événement du Double Donjon.
+- `npm run test:browser` lance Chromium avec un compte jetable et teste le démarrage, le calcul de dégâts, une tour et un parcours d'événement du Double Donjon.
 - GitHub Actions exécute automatiquement les deux niveaux de tests sur la branche de test et les pull requests vers `main`.
 
 Voir [TESTING.md](TESTING.md) pour le protocole détaillé et les limites des tests.
