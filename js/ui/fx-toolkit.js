@@ -85,7 +85,6 @@ async function closeUp(u,col,ms){const art=bacl(u),r=full("");r.innerHTML=`<div 
  im.animate([{transform:"skewX(12deg) scale(1.05)"},{transform:"skewX(12deg) scale(1.4)"}],{duration:ms,fill:"both",easing:"linear"});
  sp.animate([{backgroundPosition:"0 0"},{backgroundPosition:"-1200px 0"}],{duration:ms,fill:"both",easing:"linear"});
  flash(col,.3);swS();await wait(ms);r.animate([{opacity:1},{opacity:0}],{duration:180,fill:"forwards"});await wait(190);r.remove()}
-/* silhouette sombre d'un personnage (images rémanentes) */
 const vanish=(a,ms)=>a&&a.animate([{opacity:1},{opacity:0,offset:.2},{opacity:0,offset:.8},{opacity:1}],{duration:ms,easing:"linear"});
 
 const STAR4=(col)=>`<svg viewBox="0 0 20 20" width="100%" height="100%"><polygon points="10,0 12.5,7.5 20,10 12.5,12.5 10,20 7.5,12.5 0,10 7.5,7.5" fill="${col}"/></svg>`;
