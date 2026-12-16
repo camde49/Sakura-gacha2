@@ -322,3 +322,8 @@ Après extraction du moteur de combat, du moteur Gacha et des mécaniques de Dar
 ## Séparation du module Freezer
 
 `js/characters/freezer.js` conserve le kit, les passifs, les transformations et les règles de combat propres à Freezer. Le nouveau `js/characters/freezer-fx.js` contient les styles, aides graphiques, effets d'attaque, vidéos de transformation et scènes animées. Le module visuel est chargé immédiatement après le module mécanique et expose un petit pont `window.FREEZER_FX` pour les appels d'animation. Les deux parties restent dans leur IIFE et n'exposent pas leurs helpers internes.
+
+
+## Séparation de l'asset Shenron
+
+L'image WebP intégrée en base64 dans `shenron-summon.js` a été déplacée à l'identique vers `js/summons/shenron-assets.js` sous `window.SHENRON_IMAGE`. Le scénario, les probabilités de fakeout et toutes les animations restent dans `shenron-summon.js`, qui consomme maintenant l'asset par référence. Le manifeste charge l'asset juste avant le scénario.
