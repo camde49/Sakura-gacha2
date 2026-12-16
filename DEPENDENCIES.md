@@ -1,6 +1,6 @@
 # Carte des dépendances d'exécution
 
-> Audit statique ciblé — ce document recense les redéfinitions et enveloppements de fonctions repérés dans les modules centraux et les principaux modules de personnages. Ce n'est pas encore une cartographie exhaustive de tous les scripts du dépôt.
+> Index de suivi des décorateurs globaux. Pour la cartographie fonctionnelle complète des 100 scripts, les familles de dépendances, les zones de risque et les frontières de refactorisation, voir [CARTOGRAPHIE.md](CARTOGRAPHIE.md). Les signatures ci-dessous sont les principaux wrappers directement repérés ; elles ne prétendent pas recenser chaque accès global.
 
 ## Pourquoi l'ordre de chargement est critique
 
@@ -37,3 +37,29 @@ Les premières extractions ont été limitées aux blocs dont les frontières et
 - `modes/towers.js` : bloc de données du mode Tours, placé immédiatement après `game.js`.
 
 Les grandes chaînes de combat et les modules de personnages restent volontairement en place tant que leurs dépendances ne sont pas isolées avec suffisamment de certitude.
+
+
+## Autres extensions repérées pendant la cartographie
+
+Les modules suivants ont également été repérés comme enveloppant ou remplaçant des fonctions globales (les signatures exactes et leur contexte sont détaillés dans [CARTOGRAPHIE.md](CARTOGRAPHIE.md)) :
+
+- **Freezer** : `mkU`, `av`, `btMove`, `btAI`, `render`, `stx`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`.
+- **Goku** : `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
+- **Miku / Teto** : `render`, `mkU`, `hit`, `doAct`, `duoCheck`, `kzInit`, `kzTick`.
+- **Baggy** : `doAct`, `hit`.
+- **Byakuya** : `mkU`, `hit`, `doAct`.
+- **Lucci** : `mkU`, `dgc`, `hit`, `av`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Zoro** : `mkU0`, `av`, `doAct`, `hit`.
+- **Alvida** : `mkU`, `hit`, `doAct`.
+- **Octy** : `mkU`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Nami** : `mkU0`, `hit`, `ko`, `doAct`, `duoCheck`, `kzTick`, `render`, `stfx`, `stx`.
+- **Usopp** : `mkU0`, `hit`, `duoCheck`, `doAct`.
+- **Krieg** : `mkU`, `hit`, `doAct`, `stx`.
+- **Kuro** : `mkU`, `spd`, `hit`, `kzInit`, `kzTick`, `doAct`, `stx`.
+- **Wapol** : `mkU`, `av`, `hit`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Ginyu** : `mkU`, `hit`, `doAct`, `av`, `kzInit`.
+- **Chopper** : `mkU0`.
+- **Franky** : `mkU0`, `kzInit`.
+- **SFX / UI** : `sfx-combat.js` enveloppe `hit`, `castAnim`, `doAct`, `ko`, `sfx`; `combat-ui.js` enveloppe `btHTML` et `render`; `combatmenu.js` enveloppe `btHTML`; `battle-result.js` enveloppe `btHTML`; `cardmenu.js` enveloppe `md`; `camera.js` enveloppe `castAnim`; `form-view.js` et `transform-view.js` enveloppent `icoRow`.
+
+Ces éléments confirment qu'un fichier de personnage ou d'interface peut participer au calcul du combat. Le suffixe `-fx` ou un dossier `ui` ne garantit pas une séparation purement visuelle.
