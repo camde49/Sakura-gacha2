@@ -91,3 +91,8 @@ Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Va
 ## État joueur et sauvegarde
 
 `js/core/player-state.js` initialise `S`, lit et migre la sauvegarde locale, définit les helpers d'objets (`itOf`, `fixIt`, `applyIt`, `ciOf`, etc.) et fournit `save`. Il dépend des catalogues (`ART`, `SKINS`, `ITEMS`, `POOL`, `R`, `IRT`) et doit donc être chargé après `catalogs.js` mais avant `game.js` et les modules d'interface.
+
+
+## Interface Gacha
+
+`js/ui/gacha-ui.js` fournit `render`, `renderTab`, `hdr`, `kard`, `bnr`, `tab` et les handlers visuels associés. Il dépend des données et fonctions du moteur (`S`, `summon`, `BST`, `R`) ainsi que des vues de collection/boutique/équipe définies dans `collection-ui.js`. Il doit donc être chargé juste après `collection-ui.js`. Il exécute le premier `render()` à sa fin.
