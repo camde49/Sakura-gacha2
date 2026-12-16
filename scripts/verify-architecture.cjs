@@ -72,6 +72,9 @@ const darknessIndex = manifest.game.indexOf("js/characters/darkness.js");
 const wolbachIndex = manifest.game.indexOf("js/characters/wolbach.js");
 const collectionIndex = manifest.game.indexOf("js/ui/collection-ui.js");
 const combatDetailIndex = manifest.game.indexOf("js/ui/combat-detail-ui.js");
+const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
+const combatActionIndex = manifest.game.indexOf("js/ui/combat-action-effects.js");
+const battleEffectsIndex = manifest.game.indexOf("js/ui/battle-effects.js");
 const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
 const hushIndex = manifest.game.indexOf("js/core/hush.js");
@@ -79,7 +82,6 @@ if (gameIndex < 0 || gachaEngineIndex !== gameIndex + 1 || combatEngineIndex !==
   fail("L'ordre des modules core, personnages, interfaces et effets de combat n'est pas respecté.");
 } else pass("Ordre du moteur Gacha/combat, des personnages, des vues et des effets valide.");
 
-const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
 if (gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1) {
   fail("gacha-ui.js doit suivre collection-ui.js et précéder combat-detail-ui.js.");
 } else pass("Ordre de chargement de l'interface Gacha valide.");
