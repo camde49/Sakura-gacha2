@@ -97,3 +97,11 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier le retour visuel après l'animation et le bon enchaînement de l'action suivante.
 - Vérifier l'affichage des icônes d'états (gel, brûlure, ralentissement, malédiction, bouclier, etc.) sur les unités concernées.
 - Vérifier les attaques de personnages utilisant directement `uEl`, `ctr`, `sfxSwing` et `sfxThwack`.
+
+
+## Après extraction de player-state.js
+
+- Charger le jeu avec une sauvegarde existante et vérifier que les diamants, la collection, les shiny, l'équipe et les objets sont conservés.
+- Vérifier les migrations de noms historiques et la réparation des équipements invalides/doublons.
+- Recharger la page et confirmer que la progression persiste.
+- Exporter/importer une sauvegarde depuis l'interface et vérifier que les données restent intactes.
