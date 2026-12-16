@@ -332,3 +332,8 @@ L'image WebP intégrée en base64 dans `shenron-summon.js` a été déplacée à
 ## Séparation des animations Frieren
 
 Le cœur `js/characters/frieren.js` conserve les passifs, les mécaniques et les enveloppes de combat. Les animations de compétences, effets d'écran et aides graphiques ont été déplacés à l'identique vers `js/characters/frieren-animations.js`. Un pont `window.FRIEREN_CORE` fournit uniquement les dépendances partagées (`FX`, `ALLY`, `FOE`, `live`, `rainOn`). Les correctifs et wrappers complémentaires de `frieren-fx.js` restent chargés ensuite.
+
+
+## Séparation des fondations audio et bannières
+
+Le moteur audio (`ac`, `tone`, `noise`, `stopSnd`, curseur d'effets) est maintenant dans `js/core/audio-engine.js`. Les animations de bannières Wolbach/Megumin (`wolHTML`, `megHTML`, `wsfx`, `msfx`) sont dans `js/ui/gacha-banner-effects.js`. Les deux modules sont chargés juste après `game-foundation.js`, avant les catalogues et l'interface Gacha.
