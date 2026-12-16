@@ -42,8 +42,8 @@ const STRIKE={k:0,t:"p",nm:"Surgissement",pw:P(150),wstr:1,vfx:"wpStrike",pre:1,
  ds:"Surgit du sol sous un ennemi et le frappe : inflige 150 % de l’attaque"};
 KITS[NAME]={...CFG.stats,ps:["wpl"],mv:[
  {...DIVE},
- {k:1,t:"p",nm:"Boulets de canon",pw:P(145),aoe:2,cd:CFG.advCd,vfx:"wpCannon",pre:1,ds:"Jette un boulet de canon sur 2 ennemis : inflige 130 % de l’attaque"},
- {k:2,t:"p",nm:"Festin protecteur",sup:1,wult:1,vfx:"wpEat",pre:1,ds:"Gagne un bouclier égal à 55 % de ses PV (1 tour) et avale un allié : celui-ci est invulnérable mais ne peut pas agir. À la fin du tour, il le relâche"}]};
+ {k:1,t:"p",nm:"Boulets de canon",pw:P(145),aoe:2,cd:CFG.advCd,vfx:"wpCannon",pre:1,ds:"Jette un boulet de canon sur 2 ennemis : inflige 145 % de l’attaque"},
+ {k:2,t:"p",nm:"Festin protecteur",sup:1,wult:1,vfx:"wpEat",pre:1,ds:"Gagne un bouclier égal à 55 % de ses PV max (1 tour) et avale un allié : celui-ci est invulnérable mais ne peut pas agir. À la fin du tour, il le relâche"}]};
 POOL.forEach(c=>{if(c.n==NAME)c.kit=1});
 
 /* La case de base alterne entre « Plongée » et « Surgissement » selon l'état */
