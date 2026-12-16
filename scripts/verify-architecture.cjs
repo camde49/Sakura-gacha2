@@ -271,7 +271,7 @@ if (tower100UiIndex !== tower100Index + 1) {
 } else pass("Ordre de chargement du moteur et de l'interface de la Tour du Défi valide.");
 const tower100Source = read("js/modes/tower100.js");
 const tower100UiSource = read("js/modes/tower100-ui.js");
-for (const declaration of ["function btStartTw(", "twWin=function(", "const ACH=[", "window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY});"]) {
+for (const declaration of ["btStartTw=function(", "twWin=function(", "const ACH=[", "window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY});"]) {
   if (!tower100Source.includes(declaration)) fail("Mécanique absente de tower100.js : " + declaration);
 }
 for (const declaration of ["window.twMenu=function(", "window.twStep=function(", "towerHTML=function(){", "const css=document.createElement(\"style\");"]) {
