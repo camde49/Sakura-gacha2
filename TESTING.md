@@ -56,3 +56,14 @@ Ne fusionner que lorsque :
 - les éventuelles erreurs de console et régressions sont corrigées.
 
 La branche `main` reste inchangée pendant cette phase. La fusion est une décision séparée et nécessite une validation explicite.
+
+
+## Après extraction de collection-ui.js
+
+- Ouvrir Collection et vérifier les filtres cartes/shiny et l'affichage des objets.
+- Ouvrir une carte, basculer normale/shiny, afficher les skins et la fiche détaillée.
+- Tester vente unitaire, vente de doublons avec confirmation et vente groupée.
+- Ouvrir la boutique, vérifier les onglets cartes/objets/skins, les achats et le compte à rebours.
+- Modifier l'équipe, rechercher/filtrer/trier les cartes et retirer une carte.
+- Équiper/retirer les deux emplacements d'objets et vérifier les restrictions de rareté.
+- Exporter puis réimporter une sauvegarde de test et vérifier que les données persistent.
