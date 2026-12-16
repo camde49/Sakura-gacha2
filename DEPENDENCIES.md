@@ -73,3 +73,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Interface de détail du combat
 
 `js/ui/combat-detail-ui.js` contient les fonctions globales d'affichage `mi`, `icoRow`, `dbx`, `stH`, `stx`, `fiche`, `dt` et `dc`, ainsi que `ICO` et `PI`. Il doit être chargé après `collection-ui.js` et avant `ultimate-intro.js` puis les modules d'extension. Plusieurs fichiers enveloppent ensuite `stH`, `stx` ou `icoRow` : ne pas déplacer ce module plus bas dans le manifeste sans réexaminer ces wrappers.
+
+
+## Effets visuels de combat
+
+`js/ui/battle-effects.js` fournit `NV`, `nEl`, `nA`, `nT` et les helpers visuels. Il dépend des fonctions et de l'état définis par `js/core/game.js` (`B`, `uEl`, `ctr`, `sl`, `sfxSwing`, `sfxThwack`, `tone`, `noise`). Il doit donc rester après le moteur et avant les scripts d'extension qui utilisent `NV`. Les règles et effets mécaniques restent dans `game.js`.
