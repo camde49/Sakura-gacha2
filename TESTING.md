@@ -140,3 +140,11 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Tester Death beam, Supernova, Death fork, Death storm, Pluie de Death beams, Psycho blast, Death Wave, Death ball, Sphère de prison, Death saucer et le bouton 100 %.
 - Vérifier les passifs : soldats, enchaînement après ultime allié, hémorragie, réduction après élimination, survie à 1 PV, exécution, prison, auto-attaques sous 50/20 % et rayon final sous 15 %.
 - Vérifier la version shiny, les effets visuels sur petit écran et le retour normal après fermeture de chaque scène/vidéo.
+
+
+## Après séparation de l'asset Shenron
+
+- Déclencher une invocation qui contient une carte LR ou supérieure et vérifier l'apparition de Shenron.
+- Vérifier les sept Dragon Balls, les éclairs, le rayon et le retour du booster à l'écran.
+- Vérifier aussi les invocations ordinaires sans fakeout et les autres animations de rareté.
+- Confirmer qu'aucune image ne manque sur ordinateur et téléphone.
