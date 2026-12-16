@@ -1,8 +1,10 @@
 # Plan de test avant fusion
 
-Ce document décrit comment vérifier la branche `refactor/architecture-preservation` avant de la fusionner dans `main`.
+Ce document décrit les vérifications à effectuer avant de fusionner une branche de développement dans `main`.
 
-## Ce que les tests automatiques garantissent
+## Tests automatiques
+
+### 1. Contrôles statiques
 
 Lancer :
 
@@ -14,12 +16,33 @@ Cela vérifie :
 - que les fichiers du manifeste existent et ne sont pas déclarés deux fois dans une même liste ;
 - que le manifeste est chargé avant le chargeur de comptes ;
 - que les scripts complémentaires et les ressources utilisent les bonnes listes ;
-- que le module `js/modes/towers.js` est placé juste après le moteur et que son bloc n'est plus dupliqué dans `game.js` ;
+- que les modules extraits restent aux positions attendues ;
 - que tous les fichiers JavaScript passent `node --check`.
 
-GitHub Actions exécute automatiquement ces contrôles sur la branche de refactorisation.
+### 2. Test navigateur de démarrage et de session
 
-**Limite :** ces contrôles statiques ne lancent pas le jeu dans un navigateur et ne prouvent pas que les animations, combats ou sauvegardes fonctionnent à l'exécution.
+Installer Playwright et Chromium une première fois :
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+```
+
+Puis lancer :
+
+```bash
+npm run test:browser
+```
+
+Le test ouvre le vrai `index.html` dans Chromium avec un stockage de navigateur neuf, crée un compte jetable, attend le chargement de tous les scripts `game` et `postLogin`, vérifie que l'interface du jeu apparaît, recharge la page et vérifie que la reconnexion automatique fonctionne.
+
+Il échoue si un script local ne se charge pas ou si une erreur JavaScript non interceptée survient pendant le parcours.
+
+Le test utilise un profil Chromium temporaire : il ne touche pas aux comptes ni aux sauvegardes de ton navigateur habituel.
+
+GitHub Actions exécute automatiquement les contrôles statiques et le test navigateur sur les pushes de la branche de test et lors des pull requests vers `main`.
+
+**Limite importante :** ce test est un smoke test de démarrage. Il ne simule pas encore les clics et les combats dans chaque mode. Une page qui démarre correctement peut encore contenir un bug dans une attaque, un donjon ou une récompense.
 
 ## Données et comptes
 
@@ -29,7 +52,7 @@ Conséquences :
 - un navigateur de test séparé (ou un profil de navigateur distinct) dispose de son propre stockage local ;
 - ne supprime pas les données du navigateur habituel pour tester ;
 - ne teste pas avec ton profil habituel si tu veux éviter tout risque sur tes sauvegardes ;
-- le code de sauvegarde 💾 reste le moyen de transfert prévu par le jeu.
+- le code de sauvegarde reste le moyen de transfert prévu par le jeu.
 
 ## Parcours manuel de non-régression
 
@@ -46,13 +69,14 @@ Effectuer les étapes dans un profil de navigateur séparé, avec un compte de t
 9. Vérifier objets, équipements, récompenses et quêtes.
 10. Exporter puis réimporter un code de sauvegarde sur le compte de test.
 
-Noter toute différence par rapport à `main` avec le navigateur, l'étape, le résultat attendu et le résultat observé.
+Noter toute différence par rapport à la version de référence avec le navigateur, l'étape, le résultat attendu et le résultat observé.
 
 ## Règle de fusion
 
 Ne fusionner que lorsque :
 - `npm test` réussit sur le dernier commit ;
-- le parcours manuel est validé ;
+- `npm run test:browser` réussit ;
+- le parcours manuel des fonctionnalités touchées est validé ;
 - les éventuelles erreurs de console et régressions sont corrigées.
 
 La branche `main` reste inchangée pendant cette phase. La fusion est une décision séparée et nécessite une validation explicite.
