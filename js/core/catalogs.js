@@ -11,10 +11,6 @@ const SKINS=[
 {id:"kazuma-pensif",name:"Regard Pensif",c:"Satou Kazuma",n:"skKa3",p:10000,a:1},
 {id:"yunyun-trio",name:"Trio de l’Académie",c:"Yunyun",n:"skYun",p:2000}];
 
-const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
-
-const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
-
 /* Objets : { id, name, e:emoji, s:{stat:+%}, p:prix en émeraudes } — stats : mh (PV), atk, spa, def, sdf, spd */
 const ITEMS=[
 {id:"force",name:"Pierre de force",e:"💪",s:{atk:10},p:150},
@@ -32,3 +28,7 @@ const ITEMS=[
 {id:"tal-n",name:"Talisman Normal",e:"N",s:{mh:100,atk:100,spa:100,def:100,sdf:100,spd:100},p:500,r:"UR",only:"N"},
 {id:"tal-r",name:"Talisman Rare",e:"R",s:{mh:50,atk:50,spa:50,def:50,sdf:50,spd:50},p:1000,r:"UR",only:"R"},
 {id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
+
+const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
+
+const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
