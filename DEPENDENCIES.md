@@ -81,3 +81,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 
 
 Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Vanir, Kazuma et Wolbach. Les animations de Darkness utilisent `dkList` et `dkOff` fournis par `game.js`; garder le moteur chargé avant ce module. Les animations de Wolbach utilisent les helpers visuels déclarés plus haut dans le même module.
+
+
+## Animations d'action génériques
+
+`js/ui/combat-action-effects.js` fournit `uEl`, `ctr`, `sfxSwing`, `sfxThwack`, `castAnim`, les animations génériques et `stfx`. Il dépend de l'état de combat créé par `game.js` et expose les helpers requis par `battle-effects.js` ainsi que les extensions de personnages. Il doit être chargé après `combat-detail-ui.js` et avant `battle-effects.js`. Les animations personnalisées continuent ensuite d'étendre `NV`.
