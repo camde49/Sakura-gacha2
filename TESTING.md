@@ -164,3 +164,12 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Tester les sons de base, les impacts, les invocations et les effets audio des bannières.
 - Afficher les bannières Wolbach/Megumin, versions shiny et non-shiny.
 - Vérifier que les animations de bannière ne bloquent pas les sons ou le bouton Skip.
+
+
+## Après séparation de raid.js / raid-ui.js
+
+- Ouvrir l'onglet Combat puis Raid, vérifier les trois difficultés et le compte à rebours.
+- Vérifier les essais restants, le verrouillage des cartes déjà utilisées et le changement de raid à l'heure prévue.
+- Tester Facile, Normal et Difficile, les copies Spiegel, les passifs du boss, la victoire, la défaite et le retour au raid.
+- Vérifier les tokens, les achats de skins/objets/ressources, les plafonds hebdomadaires et le reset du mercredi à midi.
+- Vérifier les deux succès, l'obtention unique de la carte Spiegel et l'absence des objets réservés dans la boutique normale.

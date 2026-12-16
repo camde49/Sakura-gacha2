@@ -223,6 +223,22 @@ for (const declaration of ['const sty=document.createElement("style");', "functi
 }
 if (!freezerFxSource.includes("window.FREEZER_FX={flash,execAnim,counterFx,rageAnim,scene};")) fail("Les fonctions visuelles de Freezer ne sont pas exposées au module de mécaniques.");
 if (!process.exitCode) pass("Mécaniques et animations de Freezer séparées avec un pont explicite.");
+const raidIndex = manifest.game.indexOf("js/modes/raid.js");
+const raidUiIndex = manifest.game.indexOf("js/modes/raid-ui.js");
+if (raidUiIndex !== raidIndex + 1) fail("raid-ui.js doit être chargé immédiatement après raid.js.");
+else pass("Ordre de chargement du moteur et de l'interface Raid valide.");
+
+const raidSource = read("js/modes/raid.js");
+const raidUiSource = read("js/modes/raid-ui.js");
+for (const declaration of ["const CFG=", "function raidStart(", "function mkBoss(", "function purge(", "function fixDesc(", "window.RAID_CORE={"]) {
+  if (!raidSource.includes(declaration)) fail("Mécanique absente de raid.js : " + declaration);
+}
+for (const declaration of ["function raidHTML()", "function raidShopHTML(", "window.raidView=function", "window.raidBack=function", "window.raidBuy=function", "const _render=render;", "let RDV="]) {
+  if (!raidUiSource.includes(declaration)) fail("Interface absente de raid-ui.js : " + declaration);
+  if (raidSource.includes(declaration)) fail("Interface encore présente dans raid.js : " + declaration);
+}
+if (!raidUiSource.includes("const {CFG,DK,cyc,curRaid,rById,rs,kOf,used,lockedCards,nextMs,fmt,esc}=C;")) fail("Le pont RAID_CORE est incomplet.");
+if (!process.exitCode) pass("Mécaniques et interface du raid séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");

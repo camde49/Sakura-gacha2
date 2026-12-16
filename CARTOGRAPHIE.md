@@ -337,3 +337,8 @@ Le cœur `js/characters/frieren.js` conserve les passifs, les mécaniques et les
 ## Séparation des fondations audio et bannières
 
 Le moteur audio (`ac`, `tone`, `noise`, `stopSnd`, curseur d'effets) est maintenant dans `js/core/audio-engine.js`. Les animations de bannières Wolbach/Megumin (`wolHTML`, `megHTML`, `wsfx`, `msfx`) sont dans `js/ui/gacha-banner-effects.js`. Les deux modules sont chargés juste après `game-foundation.js`, avant les catalogues et l'interface Gacha.
+
+
+## Séparation du mode Raid
+
+`js/modes/raid.js` conserve la configuration, les règles du boss Spiegel, les combats, les récompenses, les objets, les skins et les succès. `js/modes/raid-ui.js` gère l'onglet Raid, les cartes de difficulté, le compte à rebours, le panneau de résultat et la boutique hebdomadaire. Le moteur expose ses helpers d'état via `window.RAID_CORE`. L'interface est chargée immédiatement après le moteur.
