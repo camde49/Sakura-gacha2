@@ -122,3 +122,8 @@ L'interface principale Gacha et le routeur de rendu des onglets sont dans `js/ui
 ## Extraction du moteur de combat
 
 Le cœur des mécaniques de combat et l'orchestration des tours sont maintenant dans `js/core/combat-engine.js`. Le fichier principal conserve le tirage Gacha et les règles spécifiques de quelques personnages qui seront isolées séparément. Le module est chargé après `game.js` et avant les interfaces. Aucun calcul n'a été réécrit. Cache version : 20.
+
+
+## Extraction du Gacha et des mécaniques spécifiques
+
+Le moteur Gacha est isolé dans `js/core/gacha-engine.js`. Les règles propres à Darkness et Wolbach sont dans `js/characters/darkness.js` et `js/characters/wolbach.js`. Les fonctions sont chargées après les fondations et le moteur de combat, avant les vues et les interactions utilisateur. Les probabilités, règles de combat et valeurs n'ont pas été réécrites. Cache version : 21.
