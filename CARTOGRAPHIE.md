@@ -541,3 +541,33 @@ Cette passe examine les deux bibliothèques visuelles déjà séparées de leurs
 `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js` → `naruto-aura-fx.js`.
 
 `chopper.js` et `nami.js` sont chargés plus tard mais consomment toujours `SXH`. `transform-view.js` et `freezer.js` consomment `PERM` après sa création. L'ordre des fichiers tardifs doit donc rester couvert par les tests d'architecture.
+## 9. Cartographie approfondie des chaînes Freezer et Frieren
+
+### Freezer — mécanique et FX en deux fichiers
+
+**Ordre :** `permanent-kits.js` → `freezer.js` → `freezer-fx.js`. `freezer.js` doit aussi être après `solo.js`, car `freezer-fx.js` récupère `FO` depuis `window.SOLO`.
+
+- `freezer.js` porte les règles, transformations, passifs, statistiques et hooks de combat. Il enveloppe `mkU`, `av`, `btMove`, `btAI`, `render`, `stx`, `stfx`, `hit`, `ko`, `doAct`, `kzInit` et `kzTick`.
+- Il publie `window.FREEZER_FX_DATA` (constantes de formes, classes d'illustration et `wait`) puis appelle les fonctions visuelles par des wrappers différés vers `window.FREEZER_FX`.
+- `freezer-fx.js` exige `window.FREEZER_FX_DATA`, `NV` et `window.SOLO`; il récupère `FO` depuis Solo, installe les styles/illustrations et enregistre 13 animations `NV.fz*`.
+- Il publie `window.FREEZER_FX` avec `flash`, `execAnim`, `counterFx`, `rageAnim` et `scene`. Il enveloppe aussi `bacl` pour appliquer l'illustration `artO` des formes alternatives.
+- `freezer.js` consomme `PERM.T.summonSoldiers` pour les soldats invoqués. Le contrat `PERM` vient de `permanent-kits.js` et doit être disponible avant le combat.
+
+**Risque :** les mécaniques appellent les FX à travers le pont différé, mais les wrappers de combat restent dans `freezer.js`. Le correctif historique `const {FO}=window.SOLO` est indispensable à la sélection des cibles ; ne pas retirer ce lien en subdivisant les animations.
+
+### Frieren — trois couches, pas deux
+
+**Ordre actuel :** `frieren.js` → `frieren-animations.js` → `frieren-fx.js` (les deux derniers scripts suivent aussi les descriptions dans le manifeste). La chaîne entière est chargée avant `solo.js`.
+
+- `frieren.js` porte les kits/passifs, les règles de combat et les wrappers principaux (`mkU`, `spd`, `dgc`, `av`, `duoCheck`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`, `kzChain`, `stx`, `stfx`, `render`). Il publie `window.FRIEREN_CORE` avec `FX`, `ALLY`, `FOE`, `live` et `rainOn`.
+- `frieren-animations.js` consomme `FRIEREN_CORE` et `NV`, puis enregistre 57 animations `NV.fr*`. Il publie aussi `window.frShield`, appelé par le passif Barrière magique dans `frieren.js`. Les attaques ultimes sélectionnées sont enveloppées pour ajouter un assombrissement d'écran.
+- `frieren-fx.js` est une troisième couche corrective/hybride : elle enveloppe `bacl`, `kzTick`, `doAct`, `hit`, `stx`, `ko` et `duoCheck`, et réécrit la fonction `btRun` en remplaçant une séquence de code source via `eval`.
+- `frieren-fx.js` redéfinit ensuite 9 animations déjà présentes dans `frieren-animations.js` : `frdenform`, `frzol`, `frzolc`, `frzolb`, `frjudra`, `frvoll`, `frzolu`, `frrain` et `frheight`. Son ordre après `frieren-animations.js` est donc essentiel.
+
+**Risque élevé :** le patch de `btRun` dépend d'un motif textuel exact (`kzTick(); chkOver()`). Une modification de `btRun` dans le moteur peut rendre ce patch inopérant sans erreur bloquante, auquel cas les actions différées de fin de tour ne sont plus jouées au bon moment. Ne pas déplacer ni réécrire cette couche sans remplacer le patch textuel par un point d'extension explicite et tester les passifs de fin de tour, la pluie et Height of the Magic.
+
+### Conclusion
+
+- Freezer possède un pont mécanique → FX clair, mais conserve un wrapper de présentation dans `freezer-fx.js`.
+- Frieren possède un pont de données (`FRIEREN_CORE`), un registre d'animations (`NV.fr*`) et une couche corrective qui modifie aussi les mécaniques et l'orchestration du tour.
+- Les deux chaînes sont déjà séparées ; leur prochaine étape n'est pas un découpage supplémentaire, mais la validation navigateur de leurs transformations, attaques multi-coups, animations et effets de fin de tour.
