@@ -492,28 +492,52 @@ Le point le plus sensible est la transformation : elle modifie les attaques, les
 3. Quand une extraction sera décidée, traiter un seul personnage par PR, conserver l'ordre exact dans `js/loader-manifest.js`, et ajouter des tests d'architecture sur les ponts / marqueurs.
 4. Après chaque extraction, vérifier au minimum : création du personnage, attaques de base/avancée/ultime, passifs, transformations, forme alternative, aperçus de fiche et combat sur téléphone.
 
-## 9. Ponts graphiques partagés — Solo et Permanent
+## 8. Bibliothèques d'effets partagées : Solo Leveling et Permanent
 
-Les boosters Solo Leveling et Permanent partagent des primitives visuelles, mais leurs responsabilités sont séparées en quatre contrats. Ce découpage est important pour les extensions qui consomment les effets sans importer de module.
+Cette passe examine les deux bibliothèques visuelles déjà séparées de leurs kits. Elles ne sont pas indépendantes : `solo-fx.js` publie une API commune utilisée par plusieurs personnages et par `permanent-fx.js`, tandis que `permanent-kits.js` appelle les événements de `permanent-fx.js` à l'exécution.
 
-| Module | Contrat publié / consommé | Responsabilité |
-| --- | --- | --- |
-| `js/characters/solo.js` | Publie `window.SOLO` (`AL`, `FO`, `live`, `rnd`, `STK`), puis `SD`, `SCOST`, `SOLO_NAMES` et `addB`. | Mécaniques Solo : kits, passifs, statuts, buffs et wrappers de combat. |
-| `js/characters/solo-fx.js` | Consomme `NV` et les primitives de rendu ; publie `window.SXH` (dessin, positions, particules, sons, transitions). | Animations Solo et décorations persistantes ; enveloppe aussi `render` pour rafraîchir les états visuels. |
-| `js/items/permanent-kits.js` | Consomme `window.SOLO`, publie `window.PERM` puis `window.PERM.T` ; appelle `PFX` au moment des actions. | Mécaniques du booster Permanent, transformations, clones, attaques jointes et wrappers de combat. |
-| `js/items/permanent-fx.js` | Exige `NV`, `window.SXH` et `window.PERM` ; publie `window.PFX` et complète `NV`. | Animations des attaques et événements Permanent ; enveloppe `render` pour les badges et le bouton d'attaque jointe. |
+### Solo Leveling — `js/characters/solo-fx.js` (~82 Ko)
 
-### Ordre d'exécution et chaîne de rendu
+**Rôle :** bibliothèque de dessin CSS/SVG/DOM pour les attaques Solo Leveling, plus les effets persistants des cartes (ombre, rage, transformation, blessures). Elle ne calcule pas les dégâts ni les règles de combat, mais enveloppe `render` pour réappliquer les états visuels et écoute `resize`.
 
-Ordre actuel : `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`.
+**Prérequis et ordre :** le module vérifie `NV` et `nEl`, utilise les primitives de rendu/audio partagées, et doit suivre `solo.js`. Ordre actuel : `solo.js` → `solo-fx.js` → `permanent-kits.js`. Il doit rester avant tous les consommateurs de `window.SXH`.
 
-- `solo.js` doit créer `window.SOLO` avant les mécaniques Permanent ; `solo-fx.js` doit ensuite publier `window.SXH`.
-- `permanent-kits.js` est évalué avant `permanent-fx.js`, mais ses fonctions d'animation résolvent `PFX` au moment de l'action. Cette résolution différée est volontaire : le catalogue visuel est installé avant le premier combat.
-- `permanent-fx.js` dépend de `window.PERM` et de `window.SXH`. Il doit rester après ces deux fournisseurs.
-- Les trois modules `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent `render`. Leur ordre forme une chaîne de décorateurs ; ne pas trier ni paralléliser ces scripts.
-- `naruto-fx.js` consomme `window.PFX`, donc il doit être chargé après `permanent-fx.js`.
-- `sasuke-punch-fx.js` consomme `window.SXH`, donc il doit rester après `solo-fx.js`.
+**Dépendances directes :** `NV`, `nEl`, `nA`, `uEl`, `ctr`, `nFlash`, `nGlow`, `nRing`, `sfxThwack`, `sfxSwing`, `tone`, `noise`, `render`, DOM et Web Animations API. Le rendu persistant lit l'état de combat (`B`) et les marqueurs posés par les mécaniques.
 
-### Risque et frontière d'extraction
+**Registre d'animations :** 80 entrées `NV.s*`, réparties en familles d'attaques par personnage (`sMa*`, `sMi*`, `sAt*`, `sHa*`, `sIp*`, `sKe*`, `sAk*`, `sKz*`, `sTa*`, `sMb*`, `sMd*`, `sCj*`, `sBy*`, `sCh*`, `sGr*`, `sSj*`, `sBe*`, `sIg*`, `sIr*`, `sTk*`, `sTu*`, `sKa*`, `sFo*`) et fonctions d'événement (`sSummon`, `sLvl`, `sRez`, `sDomain`, `sBlood`, `sRage`, `sHeal`, `sGuard`). Les variantes `*b` sont des animations alternatives et font partie du contrat.
 
-`SXH` est un petit kit d'outils graphiques partagé par plusieurs personnages ; `PFX` est le catalogue d'événements visuels du booster Permanent. Les extraire vers un module commun pourrait réduire les dépendances, mais ne doit pas déplacer les animations spécifiques aux personnages ni modifier les wrappers `render`. Avant une extraction, inventorier tous les consommateurs de `SXH` et `PFX`, puis vérifier les animations de Solo, Permanent, Sasuke, Naruto et les cartes qui réutilisent les effets.
+**API partagée publiée :** `window.SXH` expose 40 helpers : `E`, `go`, `gone`, `full`, `wait`, `who`, `els`, `foesOf`, `alliesOf`, `shakeScr`, `hitS`, `swS`, `snd`, `nz`, `flash`, `rot`, `dist`, `glow`, `bump`, `slash`, `orb`, `beam`, `burst`, `sparks`, `smoke`, `shock`, `ring`, `circle`, `pillar`, `plus`, `gather`, `glowDisc`, `dim`, `bars`, `closeUp`, `vanish`, `N`, `R`, `ctrs`, `STAR4`.
+
+**Consommateurs repérés de `SXH` :** `permanent-fx.js`, `sasuke-punch-fx.js`, `naruto-fx.js`, `naruto-aura-fx.js`, `nami.js` et `chopper.js`. Certains récupèrent plusieurs helpers par destructuration, d'autres via un petit adaptateur (`h` / `hh`) ou par appel direct à `SXH.flash`.
+
+**Frontière à risque :** `SXH` est devenu une bibliothèque partagée par des personnages de plusieurs univers. Déplacer ou renommer un helper peut casser une animation éloignée de Solo Leveling. Le module installe aussi un wrapper `render` et un listener `resize` : ce sont des effets globaux qui doivent être conservés même si les animations `NV.s*` sont subdivisées.
+
+### Kits Permanent — `js/items/permanent-kits.js` (~40 Ko)
+
+**Rôle :** mécaniques des kits permanents (passifs, transformations, pièges, clones, attaques jointes, Dragon Balls et vœux), avec affichage des états. Il nécessite `KITS`, `POOL`, `window.SOLO` et la carte Dende dans `POOL` ; il récupère `AL`, `FO`, `live`, `rnd` et `STK` depuis `window.SOLO`.
+
+**Enveloppes installées :** `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `duoCheck`, `btMove`, `btAI`, `render` et `stx`. Le commentaire d'en-tête n'énumère pas tous les wrappers réellement présents : `mkU` et `stx` sont notamment à conserver dans l'inventaire.
+
+**Pont public :** `window.PERM` est créé avec `P` et `PB`, puis enrichi en fin de fichier avec `T`, `SD`, `NAMES`, `SUPERZ` et `mate`. `PERM.T` expose `fuse`, `doTransform`, `joint`, `freeOK`, `wishes` et `summonSoldiers`.
+
+**Consommateurs de `PERM` :** `freezer.js` appelle `PERM.T.summonSoldiers` ; `transform-view.js` lit `PERM.SUPERZ` ; `permanent-fx.js` vérifie la présence de `window.PERM` avant de s'initialiser. Ne pas déplacer la création de `PERM.T` après ces consommateurs.
+
+### Effets Permanent — `js/items/permanent-fx.js` (~54 Ko)
+
+**Prérequis :** `NV`, `window.SXH` et `window.PERM` doivent exister. Le fichier est donc chargé après `solo-fx.js` et `permanent-kits.js`. Dans le manifeste actuel, il vient aussi après `sasuke-punch-fx.js`, qui consomme déjà `SXH`.
+
+**Registre d'attaques :** 52 entrées `NV.p*` réparties entre Dende (`pDe*`), Nail (`pNa*`), Cui (`pCu*`), Dodoria (`pDo*`), Zarbon / Super Zarbon (`pZa*`, `pSz*`), Dodoria et Zarbon (`pDz*`), Bulma (`pBu*`), Soldat de Freezer (`pSo*`), Sakura (`pSa*`), Chaozu (`pCh*`), Yajirobe (`pYa*`), Fishbone (`pFi*`), Sasuke (`pSk*`), Ino (`pIn*`) et Tenten (`pTe*`). Les variantes `*b` font aussi partie du registre.
+
+**API d'événements publiée :** `window.PFX` expose 18 événements : `trap`, `scroll`, `kunaiTrap`, `ropeHit`, `inoBoom`, `spawn`, `cloneIn`, `intercept`, `fuse`, `transform`, `joint`, `wish`, `shenronEnd`, `possess`, `absorb`, `ctl1`, `ball` et `radar`.
+
+**Consommateurs de `PFX` :** `permanent-kits.js` les appelle via `fxp()` (avec `scroll` et `kunaiTrap` choisis dynamiquement) ; `naruto-fx.js` réutilise `PFX.intercept` pour l'interception d'un coup par un clone. `fxp()` vérifie la présence de `PFX` au moment de l'action et retourne une promesse vide si l'événement manque : une régression peut donc supprimer une animation sans nécessairement interrompre la mécanique.
+
+**Effets globaux supplémentaires :** le module enveloppe `render` à deux endroits (états visuels persistants / bouton d'attaque jointe) et enveloppe `PFX.transform` et `PFX.fuse` avec `SGHUSH` pour synchroniser le son. `PFX.joint` utilise `assets/video/attaque-jointe.mp4` ; `PFX.shenronEnd` utilise `assets/images/fx-shenron.webp`.
+
+**Frontière à risque :** ne pas subdiviser ce fichier uniquement par personnage avant d'avoir défini comment partager `SXH`, `NV` et `PFX`. Les événements peuvent être déclenchés depuis les mécaniques après plusieurs tours, et leurs promesses sont attendues par `permanent-kits.js`.
+
+### Ordre de chargement à préserver
+
+`solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js` → `naruto-aura-fx.js`.
+
+`chopper.js` et `nami.js` sont chargés plus tard mais consomment toujours `SXH`. `transform-view.js` et `freezer.js` consomment `PERM` après sa création. L'ordre des fichiers tardifs doit donc rester couvert par les tests d'architecture.
