@@ -376,3 +376,34 @@ Ordre requis : `dungeon.js` → `dungeon-combat.js` → `dungeon-ui.js` → `dun
 `js/modes/leiheng.js` conserve le kit du boss, ses phases, les attaques, les wrappers du moteur, la sélection de l'équipe de 12 personnages, la réserve et le déclenchement dans le combat libre. Il publie `window.LEI_CORE` avec le chemin de l'arme utilisé par les effets.
 
 `js/modes/leiheng-fx.js` regroupe les primitives visuelles et les animations `lh_ds`, `lh_ts`, `lh_dsb`, `lh_tsb`, `lh_tc`, `lh_st`, `lh_bs` et `lh_rl`. Il étend `NV` et doit être chargé immédiatement après `leiheng.js`, une fois les primitives génériques de combat disponibles.
+
+
+## Cartographie des gros modules restants
+
+Les fichiers ci-dessous restent volumineux après les extractions déjà fusionnées. Ils ne doivent pas être découpés uniquement sur leur taille : plusieurs mêlent des hooks du moteur de combat, des états de transformation et des animations qui s'appellent mutuellement.
+
+| Fichier | Responsabilités repérées | Frontière possible / précaution |
+|---|---|---|
+| `js/characters/sasuke-fx.js` (~87 Ko) | Kit et passifs de Sasuke, Sharingan, marque maudite, tours supplémentaires, scènes de transformation et animations de Katon/Chidori. | Séparer d'abord les wrappers mécaniques des scènes visuelles. Les animations utilisent des états de forme et des callbacks du kit : cartographier chaque liaison avant extraction. |
+| `js/characters/solo-fx.js` (~82 Ko) | Primitives graphiques communes, animations de plusieurs ombres/commandants, états persistants et aides partagées. | Garder les primitives communes dans un noyau FX stable, puis envisager des modules par groupe de personnages. Vérifier les helpers consommés par `permanent-fx.js`. |
+| `js/characters/freezer-fx.js` (~90 Ko) | Styles, helpers, attaques et scènes visuelles des différentes formes de Freezer. | Déjà séparé de `freezer.js`. Un découpage par forme est envisageable, mais seulement après validation navigateur du correctif `FO` et avec un pont explicite pour les helpers partagés. |
+| `js/characters/frieren-animations.js` (~67 Ko) | Primitives d'impact, projectiles, SVG/GIF et animations pour plusieurs personnages de l'univers Frieren. | Les blocs par personnage sont visibles, mais les primitives sont communes. Préserver le chargement après `frieren.js` et les dépendances de `FRIEREN_CORE`. |
+| `js/characters/byakuya.js` (~61 Ko) | Kit normal/libéré, passifs, Bankai, terrain Senkei, animations et hooks de combat. | Le bloc Bankai mélange changements de kit et effets visuels ; les wrappers `av` et `duoCheck` doivent rester synchronisés avec les effets. Ne pas déplacer le Bankai comme un simple bloc FX. |
+| `js/characters/goku.js` (~56 Ko) | Kit, jauge et formes Kaioken/Super Saiyan, passifs, animations d'attaques et effets de passif. | Une extraction des scènes visuelles est possible, mais les aides de forme et les effets persistants sont utilisés par les mécaniques : établir la liste des symboles partagés avant séparation. |
+| `js/items/permanent-fx.js` (~54 Ko) | Bibliothèque d'animations des kits permanents, exposée via `PFX`. | Déjà séparé de `permanent-kits.js`. Cartographier les clés exportées et les dépendances des kits avant de le subdiviser. |
+| `js/modes/leiheng.js` (~33 Ko après extraction) | Mécaniques du boss, sélection des 12 personnages, réserve, déclenchement dans le combat libre et voix. | Les animations sont maintenant dans `leiheng-fx.js`. Une extraction ultérieure de l'écran de sélection/audio demanderait un pont séparé pour l'équipe et l'état du boss. |
+| `js/modes/dungeon.js` (~32 Ko après extractions) | Progression du Double Donjon : salles, événements, économie, bénédictions et récompenses. | Combat et vues sont déjà séparés. Les événements peuvent être isolés ensuite, mais leurs callbacks modifient directement le run ; préserver l'ordre et les helpers de progression. |
+
+### Modules déjà séparés qu'il ne faut pas re-mélanger
+
+- `shenron-assets.js`, `megumin-audio.js` et `frieren-audio.js` sont des ressources/assets : les garder distincts des règles de jeu.
+- `freezer.js` / `freezer-fx.js`, `frieren.js` / `frieren-animations.js`, `permanent-kits.js` / `permanent-fx.js` ont déjà une séparation mécanique/visuelle ; les prochaines modifications doivent conserver leurs ponts explicites.
+- Les modes `raid`, Double Donjon, Tour du Défi et Lei Heng ont désormais des responsabilités réparties entre moteur, combat et/ou interface. Toujours contrôler leur ordre dans `loader-manifest.js` avant toute extraction supplémentaire.
+
+### Ordre de priorité recommandé
+
+1. Cartographier les dépendances de `sasuke-fx.js`, `byakuya.js` et `goku.js` avant de toucher à leurs wrappers de combat.
+2. Stabiliser les primitives partagées de `solo-fx.js` et `permanent-fx.js` avant de les subdiviser.
+3. Ne subdiviser `freezer-fx.js` ou `frieren-animations.js` qu'après des tests visuels réels, car leurs animations sont déjà isolées du gameplay et leur taille seule ne justifie pas le risque.
+
+Cette cartographie distingue donc les extractions déjà réalisées des pistes restantes : les modules restants sont documentés, mais ne sont pas déclarés « refactorés » tant qu'une frontière de dépendances sûre et un test fonctionnel n'ont pas été établis.
