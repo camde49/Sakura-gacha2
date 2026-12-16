@@ -31,7 +31,7 @@ const who=x=>x.e+" "+x.n;
 const alv=u=>u&&u.n==NAME;
 
 /* ---------- Passif ---------- */
-PS.alv=["Sube Sube no Mi","Son corps est extrêmement glissant : 70 % de chances de nullifier une attaque physique"];
+PS.alv=["Sube Sube no Mi","Son corps est extrêmement glissant : 70 % de chances de nullifier une attaque physique. Chaque esquive lui donne aussi +10 % d’attaque pendant 2 tours (cumulable 2 fois)."];
 
 /* ---------- Kit ---------- */
 KITS[NAME]={...CFG.stats,ps:["alv"],mv:[
