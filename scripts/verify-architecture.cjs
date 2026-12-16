@@ -66,6 +66,17 @@ if (battleEffectsIndex !== combatDetailIndex + 1 || ultimateIndex !== battleEffe
   fail("battle-effects.js doit suivre combat-detail-ui.js et précéder ultimate-intro.js.");
 } else pass("Ordre du module d'effets de combat valide.");
 
+const combatActionIndex = manifest.game.indexOf("js/ui/combat-action-effects.js");
+if (combatActionIndex !== combatDetailIndex + 1 || battleEffectsIndex !== combatActionIndex + 1) {
+  fail("combat-action-effects.js doit suivre combat-detail-ui.js et précéder battle-effects.js.");
+} else pass("Ordre des modules d'animations d'action et d'effets de combat valide.");
+
+const combatActionSource = read("js/ui/combat-action-effects.js");
+for (const declaration of ["const uEl=x=>", "const ctr=e=>", "function sfxSwing()", "function sfxThwack()", "async function castAnim()", "async function staffAnim(", "async function bombAnim(", "function megCastHTML()", "async function boomAnim(", "function stfx(", "const P2=", "async function fireAnim(", "function zig(", "async function boltAnim(", "async function saberAnim("]) {
+  if (!combatActionSource.includes(declaration)) fail("Fonction d'animation absente de combat-action-effects.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Fonction d'animation encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Animations d'action, helpers DOM et effets de statut séparés du moteur.");
 const battleEffectsSource = read("js/ui/battle-effects.js");
 for (const declaration of ["const nAncS=new Set();", "const nEl=", "const nA=", "const nT=", "const FAN=", "const NV={"]) {
   if (!battleEffectsSource.includes(declaration)) fail("Déclaration absente de battle-effects.js : " + declaration);
