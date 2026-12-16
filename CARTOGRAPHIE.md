@@ -384,29 +384,29 @@ Les fichiers ci-dessous restent volumineux après les extractions déjà fusionn
 
 | Fichier | Responsabilités repérées | Frontière possible / précaution |
 |---|---|---|
-| `js/characters/sasuke-fx.js` (~87 Ko) | Kit et passifs de Sasuke, Sharingan, marque maudite, tours supplémentaires, scènes de transformation et animations de Katon/Chidori. | Séparer d'abord les wrappers mécaniques des scènes visuelles. Les animations utilisent des états de forme et des callbacks du kit : cartographier chaque liaison avant extraction. |
-| `js/characters/solo-fx.js` (~82 Ko) | Primitives graphiques communes, animations de plusieurs ombres/commandants, états persistants et aides partagées. | Garder les primitives communes dans un noyau FX stable, puis envisager des modules par groupe de personnages. Vérifier les helpers consommés par `permanent-fx.js`. |
-| `js/characters/freezer-fx.js` (~90 Ko) | Styles, helpers, attaques et scènes visuelles des différentes formes de Freezer. | Déjà séparé de `freezer.js`. Un découpage par forme est envisageable, mais seulement après validation navigateur du correctif `FO` et avec un pont explicite pour les helpers partagés. |
-| `js/characters/frieren-animations.js` (~67 Ko) | Primitives d'impact, projectiles, SVG/GIF et animations pour plusieurs personnages de l'univers Frieren. | Les blocs par personnage sont visibles, mais les primitives sont communes. Préserver le chargement après `frieren.js` et les dépendances de `FRIEREN_CORE`. |
-| `js/characters/byakuya.js` (~61 Ko) | Kit normal/libéré, passifs, Bankai, terrain Senkei, animations et hooks de combat. | Le bloc Bankai mélange changements de kit et effets visuels ; les wrappers `av` et `duoCheck` doivent rester synchronisés avec les effets. Ne pas déplacer le Bankai comme un simple bloc FX. |
-| `js/characters/goku.js` (~56 Ko) | Kit, jauge et formes Kaioken/Super Saiyan, passifs, animations d'attaques et effets de passif. | Une extraction des scènes visuelles est possible, mais les aides de forme et les effets persistants sont utilisés par les mécaniques : établir la liste des symboles partagés avant séparation. |
-| `js/items/permanent-fx.js` (~54 Ko) | Bibliothèque d'animations des kits permanents, exposée via `PFX`. | Déjà séparé de `permanent-kits.js`. Cartographier les clés exportées et les dépendances des kits avant de le subdiviser. |
+| `js/characters/sasuke-fx.js` (~87 Ko) | Kit, passifs, transformations, attaques et effets de Sasuke. | Dépendances et wrappers détaillés en section 7. Le module reste mixte : aucun déplacement simple des animations sans pont explicite. |
+| `js/characters/solo-fx.js` (~82 Ko) | 80 animations `NV.s*`, effets persistants et fournisseur de `window.SXH` (40 helpers partagés). | Contrat et consommateurs détaillés en section 8. Ne pas subdiviser avant validation des animations Solo et des consommateurs externes. |
+| `js/characters/freezer-fx.js` (~90 Ko) | Styles, 13 animations `NV.fz*`, attaques et scènes visuelles des formes de Freezer. | Pont `FREEZER_FX_DATA` / `FREEZER_FX` cartographié en section 9. Déjà séparé ; aucune subdivision avant tests visuels réels. |
+| `js/characters/frieren-animations.js` (~67 Ko) | 57 animations `NV.fr*` et effets d'écran ; complété par `frieren-fx.js` qui en remplace 9 et ajoute des correctifs mécaniques. | Chaîne à trois couches cartographiée en section 9. Le patch textuel de `btRun` rend toute extraction risquée avant tests de fin de tour. |
+| `js/characters/byakuya.js` (~61 Ko) | Kit, libération, Bankai, Senkei, skins, musique et animations. | Dépendances et wrappers détaillés en section 7 ; Bankai/Senkei mélangent règles, commandes et effets sur plusieurs tours. |
+| `js/characters/goku.js` (~56 Ko) | Kit, jauge, Kaioken, Super Saiyan, passifs, pièges, absorption et animations. | Dépendances et wrappers détaillés en section 7 ; la transformation et ses callbacks audio/visuels doivent rester séquencés. |
+| `js/items/permanent-fx.js` (~54 Ko) | 52 animations `NV.p*` et 18 événements `PFX`, consommés par les kits Permanent et Naruto. | Contrats `SXH` / `PFX` / `PERM` détaillés en section 8. Ne pas déplacer les événements ni les wrappers `render` sans tests. |
 | `js/modes/leiheng.js` (~33 Ko après extraction) | Mécaniques du boss, sélection des 12 personnages, réserve, déclenchement dans le combat libre et voix. | Les animations sont maintenant dans `leiheng-fx.js`. Une extraction ultérieure de l'écran de sélection/audio demanderait un pont séparé pour l'équipe et l'état du boss. |
 | `js/modes/dungeon.js` (~32 Ko après extractions) | Progression du Double Donjon : salles, événements, économie, bénédictions et récompenses. | Combat et vues sont déjà séparés. Les événements peuvent être isolés ensuite, mais leurs callbacks modifient directement le run ; préserver l'ordre et les helpers de progression. |
 
 ### Modules déjà séparés qu'il ne faut pas re-mélanger
 
 - `shenron-assets.js`, `megumin-audio.js` et `frieren-audio.js` sont des ressources/assets : les garder distincts des règles de jeu.
-- `freezer.js` / `freezer-fx.js`, `frieren.js` / `frieren-animations.js`, `permanent-kits.js` / `permanent-fx.js` ont déjà une séparation mécanique/visuelle ; les prochaines modifications doivent conserver leurs ponts explicites.
+- `freezer.js` / `freezer-fx.js`, la chaîne `frieren.js` / `frieren-animations.js` / `frieren-fx.js`, et `permanent-kits.js` / `permanent-fx.js` ont déjà des responsabilités réparties ; les prochaines modifications doivent conserver leurs ponts explicites.
 - Les modes `raid`, Double Donjon, Tour du Défi et Lei Heng ont désormais des responsabilités réparties entre moteur, combat et/ou interface. Toujours contrôler leur ordre dans `loader-manifest.js` avant toute extraction supplémentaire.
 
 ### Ordre de priorité recommandé
 
 1. Cartographie approfondie de `sasuke-fx.js`, `byakuya.js` et `goku.js` : réalisée en section 7. Aucune extraction ne doit commencer avant que les contrats de pont soient définis.
-2. Stabiliser les primitives partagées de `solo-fx.js` et `permanent-fx.js` avant de les subdiviser.
-3. Ne subdiviser `freezer-fx.js` ou `frieren-animations.js` qu'après des tests visuels réels, car leurs animations sont déjà isolées du gameplay et leur taille seule ne justifie pas le risque.
+2. Contrats `SXH`, `PFX` et `PERM` cartographiés en section 8 : ne pas extraire ni renommer leurs helpers avant validation des animations Solo, Permanent, Sasuke, Naruto, Nami et Chopper.
+3. Chaînes Freezer/Frieren cartographiées en section 9 : ne pas subdiviser `freezer-fx.js` ou `frieren-animations.js` avant les tests visuels et de fin de tour sur ordinateur et téléphone.
 
-Cette cartographie distingue donc les extractions déjà réalisées des pistes restantes : les modules restants sont documentés, mais ne sont pas déclarés « refactorés » tant qu'une frontière de dépendances sûre et un test fonctionnel n'ont pas été établis.
+La cartographie détaillée des gros modules listés est maintenant complétée dans les sections 7 à 9. Cela ne signifie pas que ces fichiers sont refactorés : la prochaine étape est la validation fonctionnelle par navigateur, puis une seule extraction ciblée à la fois.
 
 
 ## 7. Cartographie approfondie des personnages complexes
@@ -487,9 +487,9 @@ Le point le plus sensible est la transformation : elle modifie les attaques, les
 
 ### Priorité de réorganisation après cette cartographie
 
-1. **Ne pas commencer par extraire les animations de ces trois personnages.** Leurs effets sont appelés par les mécaniques et leurs données d'attaque portent les marqueurs `vfx` consommés par `NV`.
-2. Commencer par une cartographie automatisée des lectures/écritures globales et des propriétés `NV.*`, puis documenter les points d'entrée et les états partagés.
-3. Quand une extraction sera décidée, traiter un seul personnage par PR, conserver l'ordre exact dans `js/loader-manifest.js`, et ajouter des tests d'architecture sur les ponts / marqueurs.
+1. **Ne pas lancer une nouvelle extraction avant le parcours de test manuel** des modules cartographiés, en particulier les animations Solo/Permanent, Sasuke, Byakuya, Goku et les chaînes Freezer/Frieren.
+2. Si les tests sont verts, choisir une seule frontière limitée. Pour un éventuel noyau FX partagé, conserver à l'identique les 40 méthodes de `window.SXH`, leurs consommateurs et l'ordre des scripts ; ne pas déplacer les wrappers `render` de `solo-fx.js` ou `permanent-fx.js`.
+3. Traiter un seul changement par PR, conserver l'ordre exact dans `js/loader-manifest.js` et ajouter des tests d'architecture sur les ponts / marqueurs.
 4. Après chaque extraction, vérifier au minimum : création du personnage, attaques de base/avancée/ultime, passifs, transformations, forme alternative, aperçus de fiche et combat sur téléphone.
 
 ## 8. Bibliothèques d'effets partagées : Solo Leveling et Permanent
