@@ -1,6 +1,6 @@
 # Cartographie technique complète — Sakura Gacha 2
 
-> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 104 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
+> Cartographie statique de l'état actuel de `main`. Elle décrit les responsabilités observées dans les 105 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
 
 ## 1. Vue d'ensemble
 
@@ -8,7 +8,7 @@ Le projet est une application navigateur sans bundler ni système de modules ES.
 
 Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
 
-- JavaScript recensé : **104 fichiers**.
+- JavaScript recensé : **105 fichiers**.
 - Manifeste : `js/loader-manifest.js`.
 - Point d'entrée HTML : `index.html`.
 - Chargement après connexion : `js/accounts/accounts.js`.
@@ -499,21 +499,22 @@ Les boosters Solo Leveling et Permanent partagent des primitives visuelles, mais
 | Module | Contrat publié / consommé | Responsabilité |
 | --- | --- | --- |
 | `js/characters/solo.js` | Publie `window.SOLO` (`AL`, `FO`, `live`, `rnd`, `STK`), puis `SD`, `SCOST`, `SOLO_NAMES` et `addB`. | Mécaniques Solo : kits, passifs, statuts, buffs et wrappers de combat. |
-| `js/characters/solo-fx.js` | Consomme `NV` et les primitives de rendu ; publie `window.SXH` (dessin, positions, particules, sons, transitions). | Animations Solo et décorations persistantes ; enveloppe aussi `render` pour rafraîchir les états visuels. |
+| `js/ui/fx-toolkit.js` | Publie `window.SXH`, un ensemble de primitives graphiques partagées (DOM, particules, transitions, sons). | Outils visuels communs ; aucune règle de combat. |
+| `js/characters/solo-fx.js` | Consomme `window.SXH` et `NV`. | Animations Solo et décorations persistantes ; enveloppe aussi `render` pour rafraîchir les états visuels. |
 | `js/items/permanent-kits.js` | Consomme `window.SOLO`, publie `window.PERM` puis `window.PERM.T` ; appelle `PFX` au moment des actions. | Mécaniques du booster Permanent, transformations, clones, attaques jointes et wrappers de combat. |
 | `js/items/permanent-fx.js` | Exige `NV`, `window.SXH` et `window.PERM` ; publie `window.PFX` et complète `NV`. | Animations des attaques et événements Permanent ; enveloppe `render` pour les badges et le bouton d'attaque jointe. |
 
 ### Ordre d'exécution et chaîne de rendu
 
-Ordre actuel : `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`.
+Ordre actuel : `solo.js` → `fx-toolkit.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`.
 
-- `solo.js` doit créer `window.SOLO` avant les mécaniques Permanent ; `solo-fx.js` doit ensuite publier `window.SXH`.
+- `solo.js` doit créer `window.SOLO` avant les mécaniques Permanent ; `fx-toolkit.js` publie `window.SXH` après le chargement des primitives UI/audio ; `solo-fx.js` consomme ensuite ce pont pour enregistrer les animations Solo.
 - `permanent-kits.js` est évalué avant `permanent-fx.js`, mais ses fonctions d'animation résolvent `PFX` au moment de l'action. Cette résolution différée est volontaire : le catalogue visuel est installé avant le premier combat.
 - `permanent-fx.js` dépend de `window.PERM` et de `window.SXH`. Il doit rester après ces deux fournisseurs.
 - Les trois modules `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent `render`. Leur ordre forme une chaîne de décorateurs ; ne pas trier ni paralléliser ces scripts.
 - `naruto-fx.js` consomme `window.PFX`, donc il doit être chargé après `permanent-fx.js`.
-- `sasuke-punch-fx.js` consomme `window.SXH`, donc il doit rester après `solo-fx.js`.
+- `sasuke-punch-fx.js` consomme `window.SXH`, donc il doit rester après `fx-toolkit.js` et `solo-fx.js`.
 
 ### Risque et frontière d'extraction
 
-`SXH` est un petit kit d'outils graphiques partagé par plusieurs personnages ; `PFX` est le catalogue d'événements visuels du booster Permanent. Les extraire vers un module commun pourrait réduire les dépendances, mais ne doit pas déplacer les animations spécifiques aux personnages ni modifier les wrappers `render`. Avant une extraction, inventorier tous les consommateurs de `SXH` et `PFX`, puis vérifier les animations de Solo, Permanent, Sasuke, Naruto et les cartes qui réutilisent les effets.
+`SXH` est maintenant isolé dans `js/ui/fx-toolkit.js` ; `PFX` reste le catalogue d'événements visuels du booster Permanent. Les animations propres à Solo restent dans `solo-fx.js`. Ne pas déplacer les wrappers `render` ni modifier l'ordre des fournisseurs et consommateurs sans scénarios de non-régression.
