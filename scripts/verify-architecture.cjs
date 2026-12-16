@@ -42,6 +42,22 @@ if (gameIndex < 0 || towersIndex !== gameIndex + 1) {
   fail("Le module towers.js doit être chargé immédiatement après game.js.");
 } else pass("Ordre du module Tours valide.");
 
+
+const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
+const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
+if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || gameIndex !== catalogsIndex + 1) {
+  fail("catalogs.js doit être chargé après game-foundation.js et avant game.js.");
+} else pass("Ordre des catalogues valide.");
+
+const catalogsSource = read("js/core/catalogs.js");
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT["]) {
+  if (!catalogsSource.includes(declaration)) fail("Déclaration absente de catalogs.js : " + declaration);
+}
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT["]) {
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Les catalogues statiques sont centralisés dans catalogs.js.");
+
 const gameSource = read("js/core/game.js");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
