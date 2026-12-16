@@ -639,5 +639,9 @@ NV[VFXG2]=async function(u,v){
  catch(e){console.error("[naruto-fx] slash rapide",e)}
  finally{S.clear();an.forEach(x=>{try{x&&x.cancel()}catch(e){}});a.style.zIndex=prevZ}};
 
+/* aperçu des formes dans la fiche (js/ui/form-view.js) */
+(window.FORMVIEW=window.FORMVIEW||{})["Naruto Uzumaki"]=[
+ {n:"Forme rouge",apply:X=>{permAll(X,FORM_STATS);X.artO=ART1;X.mv[0]={...X.mv[0],nm:FIST_NAME,t:"p",pw:P(FIST_PCT),aoe:0,fist:1,ds:DSF,...(ANIM?{vfx:VFXF,pre:1}:{})};delete X.mv[0].hits;delete X.mv[0].two}},
+ {n:"Transformation Kyūbi",apply:X=>{doKy(X);X.artO=ART2}}];
 }/* fin ANIM */
 })();

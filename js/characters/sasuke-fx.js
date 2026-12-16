@@ -910,4 +910,10 @@ NV.lament=async function(u,v){
  try{await done}catch(e){console.error("[sasuke-fx] lament",e)}
  finally{try{mvA.cancel();mvT.cancel();fkA.cancel()}catch(e){}root.remove();a.style.zIndex=prevZ}};
 
+/* aperçu des formes dans la fiche (js/ui/form-view.js) */
+(window.FORMVIEW=window.FORMVIEW||{})[NAME]=[
+ {n:"Sharingan",apply:P=>doShg(P)},
+ {n:"Marque maudite",apply:P=>{P.cmk=1;permAll(P,CM_STATS);P.artO=P.sh?ART1S:ART1}},
+ {n:"Marque maudite niv. 2",apply:P=>doCm2(P)}];
+
 })();

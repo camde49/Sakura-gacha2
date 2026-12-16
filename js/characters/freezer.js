@@ -807,6 +807,10 @@ async function scene(f){const root=openStage(f),q=s=>root.querySelector(s),bg=q(
 function boost(u,m){u.fst=u.fst||{};for(const k of STK)u.fst[k]=(u.fst[k]||1)*(m||1.1)}
 async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
  await (window.SGHUSH||(f=>f()))(()=>scene(f));if(B!==b)return;
+ applyForm(u,f);
+ rb();try{flash(500,"#e8c0ff",.7)}catch(e){}}
+/* applique une forme (sans animation) : utilisée par transform() et par l'aperçu des formes de la fiche */
+function applyForm(u,f){
  boost(u);const ps=u.ps||[];
  if(f==2){u.artO=u.sh?ART2S:ART2;
   u.mv=u.mv.map((m,i)=>i==1?{...DF}:i==2?{...DS}:m);   /* Death fork + Death storm, la base ne change pas */
@@ -819,9 +823,9 @@ async function transform(u,f){const b=B;if(!b||u.hp<=0)return;
  else{u.artO=u.sh?ART4S:ART4;
   const kit=[{...PB},{...DW},{...DB}];kit[4]={...BTN};u.mv=kit;                      /* Psycho blast, Death Wave, Death ball + bouton « 100 % » */
   u.ps=[...ps.filter(x=>x!="pfz5"&&x!="pfz6"),...["pfz11","pfz7","pfz8","pfz9","pfz10"].filter(x=>!ps.includes(x))];u.k4=1;u.prs=0;
-  b.fzOst=1;                                                                             /* musique de combat de la forme finale (voir miku.js) */
-  u.fx="👹 Forme finale";lg(`👹 ${u.n} atteint sa forme finale (toutes les stats +10 %) : Psycho blast, Death Wave, Death ball, bouton « 100 % »`)}
- rb();try{flash(500,"#e8c0ff",.7)}catch(e){}}
+  if(B)B.fzOst=1;                                                                             /* musique de combat de la forme finale (voir miku.js) */
+  u.fx="👹 Forme finale";lg(`👹 ${u.n} atteint sa forme finale (toutes les stats +10 %) : Psycho blast, Death Wave, Death ball, bouton « 100 % »`)}}
+
 
 /* ---------- bouton « 100 % » (action libre, mv[4]) : seulement en 1 contre 1 ---------- */
 const fz100OK=u=>{const b=B;return!!(b&&u&&isFz(u)&&u.k4&&!u.p100&&u.hp>0&&!(u.imm>0)&&live(AL(u)).length===1&&live(FO(u)).length===1)};
@@ -997,4 +1001,7 @@ kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b||b.over)retur
    if(!u.fzLock||!others.length){u.f2=1;u.f2R=b.round;Q({fn:()=>transform(u,2)})}}
   else if(!u.f3&&u.f2R!=null&&b.round>u.f2R){u.f3=1;u.f3R=b.round;Q({fn:()=>transform(u,3)})}
   else if(u.f3&&!u.f4&&u.f3R!=null&&b.round>u.f3R){u.f4=1;Q({fn:()=>transform(u,4)})}}};
+/* aperçu des formes dans la fiche (js/ui/form-view.js) : chaque forme est appliquée à la suite sur une copie */
+(window.FORMVIEW=window.FORMVIEW||{})["Freezer"]=[
+ {n:"2e forme",apply:P=>applyForm(P,2)},{n:"3e forme",apply:P=>applyForm(P,3)},{n:"Forme finale",apply:P=>applyForm(P,4)},{n:"100 %",apply:P=>apply100(P)}];
 })();

@@ -579,5 +579,8 @@ if(typeof duoCheck=="function"){const _dc=duoCheck;
   catch(e){console.error("[byakuya] terrain",e)}
   return r}}
 
+/* aperçu des formes dans la fiche (js/ui/form-view.js) : chaque forme est appliquée à la suite sur une copie */
+(window.FORMVIEW=window.FORMVIEW||{})["Byakuya Kuchiki"]=[
+ {n:"Libération",apply:P=>liberate(P)},{n:"Bankai",apply:P=>{P.libR=-9;bankai(P)}},{n:"Terrain Senkei",apply:P=>startField(P)}];
 window.BYK={wall,libFx,liberate,bankai,bkReady,scene,openStage,startField,endField,showField,hideField,BK_MV};
 })();

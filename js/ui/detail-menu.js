@@ -100,7 +100,7 @@ fiche=function(u){
   return`<button class="dmk" style="--tc:${t=="u"?TCOL.u:t=="p"?TCOL.p:TCOL.s}${k==2?";--tc:"+TCOL.x:""}" onclick="dt('f',${k})"><i>${mi(m,k)}</i><span><b>${m.nm}</b><small>${isFree(k)?"Action libre · sans perdre son tour":KIND[k]+" · "+tname[t]}</small><em>${strip(e)}</em></span>${s?`<u class="${s.c}">${s.t}</u>`:""}<s>›</s></button>`}).join("");
  const pn=(u.ps||[]).map(p=>PS[p]?PS[p][0]:p);
  const pas=`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dt('f','p')"><i>${PI}</i><span><b>Passif${pn.length>1?"s":""}</b><small>${pn.length?pn.join(" · "):"Aucun passif"}</small></span><s>›</s></button>`;
- const trf=safe(()=>window.trfInfo&&window.trfInfo(u),null)?`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dtr('f')"><i>🔄</i><span><b>Transformation</b><small>Voir la forme transformée</small></span><s>›</s></button>`:"";
+ const trf=safe(()=>window.trfInfo&&window.trfInfo(u),null)?`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dtr('f')"><i>🔄</i><span><b>Formes</b><small>Illustration, attaques et passifs de chaque forme</small></span><s>›</s></button>`:"";
  dbx(`<div class="dmh" style="--rc:${rc}"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button>
    <div class="dmp${u.sh?" sh":""}">${art?`<div class="ca ${art}"></div>`:`<div class="em">${u.e}</div>`}</div>
    <div class="dmi"><h3>${u.n}</h3><div class="chips">${chips}</div></div></div>
