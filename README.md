@@ -33,7 +33,21 @@ L'**ordre de chargement compte** (certains fichiers redéfinissent des fonctions
 - Icônes d'objets, boosters, quêtes : l'ajouter dans `skinAssets` de `js/loader-manifest.js`.
 - La valeur `cacheVersion` de ce manifeste remplace l'ancienne constante `V` de `skins.js`.
 - **Ne jamais réordonner `game` sans analyser les dépendances** : plusieurs scripts remplacent volontairement des fonctions globales. La liste est chargée séquentiellement.
-- Chemins relatifs à `index.html) (donc `assets/...` et `js/...`), sauf dans les CSS où il faut `../assets/...`.
+- Chemins relatifs à `index.html` (donc `assets/...` et `js/...`), sauf dans les CSS où il faut `../assets/...`.
+
+## Où corriger quoi ?
+
+| Sujet | Fichier |
+| --- | --- |
+| Socle historique, catalogues et helpers de combat | `js/core/game-foundation.js` |
+| État du jeu, sauvegarde, gacha et interface principale | `js/core/game.js` |
+| Calculs étendus des dégâts, `hit`, `doAct`, `ko` | `js/core/game.js` et `js/core/balance.js` |
+| Valeurs d'équilibrage, passifs modifiés (Darkness, Megumin…) | `js/core/balance.js` |
+| Textes des capacités | `js/core/descriptions.js` |
+| Charge d'ultime des attaques de soutien | `js/core/ultcharge.js` |
+| Frieren et ses effets | `js/characters/frieren.js`, `frieren-fx.js` |
+| Sung Jin Woo, Cha Hae-In, ombres | `js/characters/solo.js`, `solo-fx.js` |
+| Booster Permanent (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Sakura PTS, Ino, Tenten…) | `js/items/permanent-kits.js` (kits, passifs, mécaniques), `permanent-fx.js` (animations) |
 
 ## Vérifications automatiques
 
