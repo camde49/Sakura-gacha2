@@ -11,6 +11,7 @@ const manifestSource = read("js/loader-manifest.js");
 const context = { window: {} };
 vm.runInNewContext(manifestSource, context, { filename: "js/loader-manifest.js" });
 const manifest = context.window.SG_LOAD_MANIFEST;
+const gameSource = read("js/core/game.js");
 
 if (!manifest || !Array.isArray(manifest.game) || !Array.isArray(manifest.postLogin) || !Array.isArray(manifest.skinAssets)) {
   fail("Le manifeste de chargement est absent ou incomplet.");
@@ -63,7 +64,6 @@ const catalogsSource = read("js/core/catalogs.js");
 for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
   if (!catalogsSource.includes(declaration)) fail("Déclaration absente de catalogs.js : " + declaration);
 }
-const gameSource = read("js/core/game.js");
 for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
