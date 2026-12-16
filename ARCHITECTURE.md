@@ -77,3 +77,8 @@ Le bloc du mode Tours qui se trouvait dans `js/core/game.js` a été déplacé s
 ### Extraction des catalogues du moteur
 
 Les données statiques `ART`, `SKINS`, `ITEMS`, `STN` et `IRT` ont été déplacées sans modification dans `js/core/catalogs.js`. Le manifeste charge ce fichier après `game-foundation.js` et avant `game.js`. Les fonctions qui consomment ces données restent dans `game.js` ; aucun calcul, prix, valeur ou règle n'a été changé. Le contenu extrait a été comparé directement aux segments d'origine avant la mise à jour.
+
+
+### Extraction des animations d'ultime
+
+Le bloc d'animations d'ultime et d'attaque jointe a été déplacé sans modification dans `js/ui/ultimate-intro.js`. Il est chargé immédiatement après `game.js` et avant `hush.js`, qui enveloppe notamment `ultIntro` pour synchroniser le son. Les appels du moteur restent dans `game.js` et ne sont déclenchés qu'en jeu, après le chargement complet des scripts.
