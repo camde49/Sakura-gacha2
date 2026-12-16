@@ -92,6 +92,7 @@ sty.textContent=`.${ART}{background-image:url(assets/images/goku-kaioken.jpg);ba
 .gkssj{background-image:url(assets/images/goku-ssj.webp);background-size:cover;background-position:center 10%}
 .gkfx{position:fixed;pointer-events:none;z-index:9000;left:0;top:0;will-change:transform,opacity}
 .cbt .u.gkk-on{overflow:visible}.cbt .u.gkk-on>i.ca{border-radius:inherit}
+.gkaura.ssj{background-image:url(assets/images/goku-aura-ssj.webp);filter:drop-shadow(0 0 12px #ffc933);opacity:.95}
 .gkaura{position:absolute;left:-30%;bottom:-14%;width:160%;height:150%;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:.85;
  background:url(assets/images/goku-aura.webp) 0 0/400% 100% no-repeat;filter:drop-shadow(0 0 10px #ff2a2a);animation:gkaf .24s step-end infinite}
 @keyframes gkaf{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.666% 0}75%{background-position:100% 0}}
@@ -107,9 +108,10 @@ if(typeof bacl=="function"&&!bacl.__artO){const _b=bacl;bacl=function(x){return(
 function decor(){
  if(typeof B=="undefined"||!B||!B.P||!B.E)return;
  for(const u of[...B.P,...B.E]){if(!isGk(u))continue;const e=uEl(u);if(!e)continue;
-  const kk=!!(u.gkK&&u.hp>0);e.classList.toggle("gkk-on",kk);e.classList.toggle("gk-on",!!(u.gkOn&&u.hp>0));
+  const kk=!!((u.gkK||u.gkSsj)&&u.hp>0),cls="gkaura"+(u.gkSsj?" ssj":"");e.classList.toggle("gkk-on",kk);e.classList.toggle("gk-on",!!(u.gkOn&&u.hp>0));
   let au=e.querySelector(":scope>.gkaura");
-  if(kk&&!au){au=document.createElement("div");au.className="gkaura";e.appendChild(au)}else if(!kk&&au)au.remove();
+  if(kk&&!au){au=document.createElement("div");au.className=cls;e.appendChild(au)}else if(!kk&&au)au.remove();
+  if(au&&au.className!==cls)au.className=cls;
   const n=u.hp>0?(u.gkTr||0):0;let tr=e.querySelector(":scope>.gktr");
   if(n&&(!tr||tr.children.length!=n)){if(tr)tr.remove();tr=document.createElement("div");tr.className="gktr";tr.innerHTML="<i></i>".repeat(n);e.appendChild(tr)}
   else if(!n&&tr)tr.remove()}}
@@ -407,9 +409,9 @@ NV.gkKaioB=async(u,v)=>{const a=uEl(u),T=tgOf(u,v)[0];if(!a||!T)return;
  try{await m.finished}catch(e){}a.style.zIndex=prev};
 
 /* ---------- Super Saiyan ---------- */
-/* aura dorée qui jaillit (l'aura animée, passée du rouge au jaune) */
+/* aura dorée qui jaillit (aura animée Super Saiyan : assets/images/goku-aura-ssj.webp) */
 function aura(A,s,dur){
- const e=fx(A.x,A.y+A.h*.12,`width:${A.w*1.9}px;height:${A.h*1.7}px;background:url(assets/images/goku-aura.webp) 0 0/400% 100% no-repeat;mix-blend-mode:screen;filter:hue-rotate(52deg) saturate(1.5) brightness(1.25) drop-shadow(0 0 16px #ffc933)`,
+ const e=fx(A.x,A.y+A.h*.12,`width:${A.w*1.9}px;height:${A.h*1.7}px;background:url(assets/images/goku-aura-ssj.webp) 0 0/400% 100% no-repeat;mix-blend-mode:screen;filter:brightness(1.2) drop-shadow(0 0 16px #ffc933)`,
   [{transform:at(0,0,.4),opacity:0},{transform:at(0,0,1.05),opacity:1,offset:.2},{transform:at(0,0,1.15),opacity:.95,offset:.75},{transform:at(0,0,1.4),opacity:0}],{duration:dur});
  e.animate([{backgroundPosition:"0 0"},{backgroundPosition:"33.333% 0"},{backgroundPosition:"66.666% 0"},{backgroundPosition:"100% 0"}],{duration:240,iterations:Math.ceil(dur/240),easing:"steps(1,end)"});return e}
 
@@ -586,7 +588,7 @@ async function kaioFx(g){const a=uEl(g);if(!a)return;const s=SC(),A=ctr(a);
  quake(6*s,500);await wait(1000)}
 async function ssjFx(g){const a=uEl(g);if(!a)return;const s=SC(),A=ctr(a),GD="#ffd23a";
  flash(600,"#fff2b0",.85);tn(90,0,1.2,"sawtooth",.1,420);nz(0,.7,.35);
- glow(A,520*s,GD,1100);glow(A,300*s,"#fff",800);ring(A,"#fff",180*s,900,0,6,4.5);ring(A,GD,150*s,1000,160,5,6);
+ aura(A,s,1300);glow(A,520*s,GD,1100);glow(A,300*s,"#fff",800);ring(A,"#fff",180*s,900,0,6,4.5);ring(A,GD,150*s,1000,160,5,6);
  sparks(A,26,180*s,1000,["#fff","#ffe680",GD]);
  a.animate([{filter:"none"},{filter:"brightness(2.2) drop-shadow(0 0 28px #ffd23a)",offset:.35},{filter:"none"}],{duration:1100});
  quake(8*s,700);await wait(1200)}
