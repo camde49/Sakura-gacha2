@@ -303,6 +303,35 @@ for (const declaration of ["const R_=", "const fx=", "const ctx=", "Object.assig
 }
 if (!leihengFxSource.includes("const {ARM}=C;")) fail("Le pont LEI_CORE entre les mécaniques et les animations est incomplet.");
 if (!process.exitCode) pass("Mécaniques et animations de Lei Heng séparées avec un pont explicite.");
+const sasukeIndex = manifest.game.indexOf("js/characters/sasuke-fx.js");
+const sasukePunchIndex = manifest.game.indexOf("js/characters/sasuke-punch-fx.js");
+const chidoriIndex = manifest.game.indexOf("js/characters/chidori-fx.js");
+const soloIndex = manifest.game.indexOf("js/characters/solo.js");
+const permanentKitsIndex = manifest.game.indexOf("js/items/permanent-kits.js");
+const byakuyaIndex = manifest.game.indexOf("js/characters/byakuya.js");
+const namiIndex = manifest.game.indexOf("js/characters/nami.js");
+const gokuIndex = manifest.game.indexOf("js/characters/goku.js");
+const frierenCharacterIndex = manifest.game.indexOf("js/characters/frieren.js");
+const battleEffectsIndexForCharacters = manifest.game.indexOf("js/ui/battle-effects.js");
+const combatActionIndexForCharacters = manifest.game.indexOf("js/ui/combat-action-effects.js");
+const audioEngineIndexForCharacters = manifest.game.indexOf("js/core/audio-engine.js");
+const skinsIndexForCharacters = manifest.game.indexOf("js/ui/skins.js");
+if (!(soloIndex >= 0 && chidoriIndex >= 0 && permanentKitsIndex >= 0 &&
+      chidoriIndex < sasukeIndex && soloIndex < sasukeIndex && permanentKitsIndex < sasukeIndex &&
+      sasukePunchIndex === sasukeIndex + 1)) {
+  fail("Sasuke doit suivre solo.js, chidori-fx.js et permanent-kits.js, puis précéder immédiatement sasuke-punch-fx.js.");
+} else pass("Prérequis et ordre des extensions de Sasuke valides.");
+if (!(soloIndex < byakuyaIndex && namiIndex < byakuyaIndex &&
+      battleEffectsIndexForCharacters < byakuyaIndex && combatActionIndexForCharacters < byakuyaIndex &&
+      skinsIndexForCharacters < byakuyaIndex)) {
+  fail("Byakuya doit être chargé après Solo, Nami, les primitives FX et les données de skins.");
+} else pass("Prérequis de chargement de Byakuya valides.");
+if (!(permanentKitsIndex < gokuIndex && soloIndex < gokuIndex && frierenCharacterIndex < gokuIndex &&
+      battleEffectsIndexForCharacters < gokuIndex && combatActionIndexForCharacters < gokuIndex &&
+      audioEngineIndexForCharacters < gokuIndex)) {
+  fail("Goku doit être chargé après Permanent, Solo, Frieren, les primitives FX et le moteur audio.");
+} else pass("Prérequis de chargement de Goku valides.");
+
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
