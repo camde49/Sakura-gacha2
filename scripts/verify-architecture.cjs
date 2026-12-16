@@ -165,6 +165,48 @@ if (gameSource.includes("function ultIntro(") || !ultimateSource.includes("async
   fail("Les animations d’ultime et d’attaque jointe doivent être uniquement dans ui/ultimate-intro.js.");
 } else pass("Le module d’animations d’ultime est bien séparé du moteur principal.");
 
+const shenronAssetsIndex = manifest.game.indexOf("js/summons/shenron-assets.js");
+const shenronSummonIndex = manifest.game.indexOf("js/summons/shenron-summon.js");
+if (shenronAssetsIndex + 1 !== shenronSummonIndex) fail("shenron-assets.js doit être chargé juste avant shenron-summon.js.");
+else pass("Ordre de chargement de l'image Shenron avant l'animation valide.");
+const shenronAssetSource = read("js/summons/shenron-assets.js");
+const shenronSummonSource = read("js/summons/shenron-summon.js");
+if (!shenronAssetSource.includes("window.SHENRON_IMAGE=") || !shenronSummonSource.includes("SHEN=window.SHENRON_IMAGE") || shenronSummonSource.includes("data:image/webp;base64,")) {
+  fail("L'image Shenron doit être dans shenron-assets.js et référencée par shenron-summon.js.");
+} else pass("Image Shenron isolée du scénario d'invocation.");
+const frierenIndex = manifest.game.indexOf("js/characters/frieren.js");
+const frierenAnimationsIndex = manifest.game.indexOf("js/characters/frieren-animations.js");
+const frierenFxIndex = manifest.game.indexOf("js/characters/frieren-fx.js");
+if (frierenAnimationsIndex !== manifest.game.indexOf("js/core/descriptions.js") + 1 || frierenFxIndex !== frierenAnimationsIndex + 1) {
+  fail("frieren-animations.js doit suivre les descriptions et précéder frieren-fx.js.");
+} else pass("Ordre de chargement des mécaniques, animations et correctifs Frieren valide.");
+
+const frierenSource = read("js/characters/frieren.js");
+const frierenAnimationsSource = read("js/characters/frieren-animations.js");
+for (const declaration of ["const R_=(a,b)=>a+Math.random()*(b-a)", "const TGT=", "const shakeScreen=", "const flashScreen=", "const dimScreen=", "window.frShield=function(d)"]) {
+  if (!frierenAnimationsSource.includes(declaration)) fail("Animation absente de frieren-animations.js : " + declaration);
+  if (frierenSource.includes(declaration)) fail("Animation encore présente dans frieren.js : " + declaration);
+}
+if (!frierenSource.includes("window.FRIEREN_CORE={FX,ALLY,FOE,live,rainOn};") || !frierenAnimationsSource.includes("const {FX,ALLY,FOE,live,rainOn}=D;")) {
+  fail("Le pont Frieren entre mécaniques et animations est incomplet.");
+}
+if (!process.exitCode) pass("Mécaniques et animations Frieren séparées avec leurs dépendances explicites.");
+const freezerIndex = manifest.game.indexOf("js/characters/freezer.js");
+const freezerFxIndex = manifest.game.indexOf("js/characters/freezer-fx.js");
+if (freezerFxIndex !== freezerIndex + 1) fail("freezer-fx.js doit être chargé immédiatement après freezer.js.");
+else pass("Ordre de chargement des mécaniques et animations de Freezer valide.");
+
+const freezerSource = read("js/characters/freezer.js");
+const freezerFxSource = read("js/characters/freezer-fx.js");
+for (const declaration of ["function boost(u,m)", "async function transform(u,f)", "function applyForm(u,f)", "function apply100(u)", "async function transform100(u)", "function autoCheck()"]) {
+  if (!freezerSource.includes(declaration)) fail("Mécanique absente de freezer.js : " + declaration);
+}
+for (const declaration of ['const sty=document.createElement("style");', "function fx(", "function ring(", "async function execAnim(", "async function counterFx(", "async function rageAnim(", "async function scene("]) {
+  if (!freezerFxSource.includes(declaration)) fail("Animation absente de freezer-fx.js : " + declaration);
+  if (freezerSource.includes(declaration)) fail("Animation encore présente dans freezer.js : " + declaration);
+}
+if (!freezerFxSource.includes("window.FREEZER_FX={flash,execAnim,counterFx,rageAnim,scene};")) fail("Les fonctions visuelles de Freezer ne sont pas exposées au module de mécaniques.");
+if (!process.exitCode) pass("Mécaniques et animations de Freezer séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");

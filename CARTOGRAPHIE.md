@@ -317,3 +317,18 @@ Les blocs sont déplacés sans réécriture. `tauntOf` rejoint le moteur de comb
 ## État final du découpage de game.js
 
 Après extraction du moteur de combat, du moteur Gacha et des mécaniques de Darkness/Wolbach, `js/core/game.js` ne conserve que quatre helpers partagés : `VC`, `bacl`, `hb` et `rb`. Les anciennes mentions indiquant que les mécaniques de Darkness/Wolbach ou les calculs de combat restent dans `game.js` décrivent les étapes intermédiaires et sont remplacées par les modules dédiés documentés plus haut. La branche de réorganisation réduit le fichier de 93 363 à 501 caractères, sans réécriture des blocs extraits.
+
+
+## Séparation du module Freezer
+
+`js/characters/freezer.js` conserve le kit, les passifs, les transformations et les règles de combat propres à Freezer. Le nouveau `js/characters/freezer-fx.js` contient les styles, aides graphiques, effets d'attaque, vidéos de transformation et scènes animées. Le module visuel est chargé immédiatement après le module mécanique et expose un petit pont `window.FREEZER_FX` pour les appels d'animation. Les deux parties restent dans leur IIFE et n'exposent pas leurs helpers internes.
+
+
+## Séparation de l'asset Shenron
+
+L'image WebP intégrée en base64 dans `shenron-summon.js` a été déplacée à l'identique vers `js/summons/shenron-assets.js` sous `window.SHENRON_IMAGE`. Le scénario, les probabilités de fakeout et toutes les animations restent dans `shenron-summon.js`, qui consomme maintenant l'asset par référence. Le manifeste charge l'asset juste avant le scénario.
+
+
+## Séparation des animations Frieren
+
+Le cœur `js/characters/frieren.js` conserve les passifs, les mécaniques et les enveloppes de combat. Les animations de compétences, effets d'écran et aides graphiques ont été déplacés à l'identique vers `js/characters/frieren-animations.js`. Un pont `window.FRIEREN_CORE` fournit uniquement les dépendances partagées (`FX`, `ALLY`, `FOE`, `live`, `rainOn`). Les correctifs et wrappers complémentaires de `frieren-fx.js` restent chargés ensuite.

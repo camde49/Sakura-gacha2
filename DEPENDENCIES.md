@@ -114,3 +114,20 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## État final des dépendances après la grande extraction
 
 `js/core/game.js` ne contient plus que les helpers visuels `VC`, `bacl`, `hb` et le pont de rafraîchissement `rb`. Le moteur de tirage, le moteur de combat, les règles de Darkness/Wolbach et les interfaces sont maintenant dans leurs modules dédiés. Ordre critique : fondations → catalogues → état joueur → game.js → gacha-engine → combat-engine → Darkness → Wolbach → collection-ui → gacha-ui → fiches → combat-action-effects → battle-effects → ultimate-intro.
+
+
+## Freezer
+
+`js/characters/freezer.js` dépend des fondations, du moteur Gacha/combat, de `window.SOLO`, des kits permanents et de `NV`. Il publie `window.FREEZER_FX_DATA` avec les constantes de forme et les fonctions d'animation différées.
+
+`js/characters/freezer-fx.js` est chargé immédiatement après. Il consomme `FREEZER_FX_DATA`, `NV`, `uEl`, `ctr`, `tone` et `noise`, puis publie `window.FREEZER_FX` (`flash`, `execAnim`, `counterFx`, `rageAnim`, `scene`). Ne pas inverser ces deux scripts.
+
+
+## Invocation Shenron
+
+`js/summons/shenron-assets.js` fournit `window.SHENRON_IMAGE` (image WebP intégrée). `js/summons/shenron-summon.js` consomme cette valeur pour le rendu de Shenron. Le fichier d'asset doit être chargé juste avant le scénario d'invocation ; ne pas déplacer le chargement après.
+
+
+## Frieren
+
+`js/characters/frieren.js` publie `window.FRIEREN_CORE` avec les helpers partagés nécessaires aux effets. `js/characters/frieren-animations.js` consomme ce pont et les primitives `NV`, `nEl`, `nA`, `nT`, `uEl`, `ctr`, `tone`, `noise` et `sl`. `js/characters/frieren-fx.js` doit rester chargé après les animations car il enveloppe plusieurs fonctions de `NV` et ajoute les correctifs de fin de tour.

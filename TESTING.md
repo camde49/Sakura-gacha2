@@ -131,3 +131,28 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Vérifier les invocations personnalisées des modules de summons (FCARD) et les invocations forcées réservées au compte admin.
 - Tester Darkness : provocation, réduction de dégâts, bouclier de second tour, bonus d'attaque accordé à un allié et plusieurs Darkness actives.
 - Tester Wolbach : Freeze gust, Inferno, Explosion divine, soins sur élimination, récupération d'ultime et bonus lorsqu'elle est seule.
+
+
+## Après séparation de freezer.js / freezer-fx.js
+
+- Vérifier le chargement du kit Freezer et de ses quatre formes.
+- Tester les transformations 2e, 3e, finale et 100 %, y compris les vidéos et l'aperçu des formes dans la fiche.
+- Tester Death beam, Supernova, Death fork, Death storm, Pluie de Death beams, Psycho blast, Death Wave, Death ball, Sphère de prison, Death saucer et le bouton 100 %.
+- Vérifier les passifs : soldats, enchaînement après ultime allié, hémorragie, réduction après élimination, survie à 1 PV, exécution, prison, auto-attaques sous 50/20 % et rayon final sous 15 %.
+- Vérifier la version shiny, les effets visuels sur petit écran et le retour normal après fermeture de chaque scène/vidéo.
+
+
+## Après séparation de l'asset Shenron
+
+- Déclencher une invocation qui contient une carte LR ou supérieure et vérifier l'apparition de Shenron.
+- Vérifier les sept Dragon Balls, les éclairs, le rayon et le retour du booster à l'écran.
+- Vérifier aussi les invocations ordinaires sans fakeout et les autres animations de rareté.
+- Confirmer qu'aucune image ne manque sur ordinateur et téléphone.
+
+
+## Après séparation de frieren.js / frieren-animations.js
+
+- Tester les animations Zoltraak, Zoltraak continu, barrage, Vollzanbel, Judrajim et Zoltraak ultime.
+- Vérifier les animations de pluie, Height of the magic, forme corps à corps de Denken, ailes et champ de fleur.
+- Vérifier que les wrappers de fin de tour, les stacks de Zoltraak, le champ de fleur de Scharf et la gestion du 1 PV de Frieren fonctionnent toujours.
+- Vérifier les effets de statut et les fiches des personnages Frieren, Fern, Lawine, Kanne et Denken.
