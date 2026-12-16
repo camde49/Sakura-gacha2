@@ -50,11 +50,11 @@ if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || gameIndex !=
 } else pass("Ordre des catalogues valide.");
 
 const catalogsSource = read("js/core/catalogs.js");
-for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT["]) {
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
   if (!catalogsSource.includes(declaration)) fail("Déclaration absente de catalogs.js : " + declaration);
 }
 const gameSource = read("js/core/game.js");
-for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT["]) {
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("Les catalogues statiques sont centralisés dans catalogs.js.");
