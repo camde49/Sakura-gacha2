@@ -255,6 +255,12 @@ const FRP={
  exec7(u,mv,tg){tg.forEach(x=>{if(x.hp>0&&(x.hp<x.mh*.07||x.ex7)){x.hp=0;lg(`⚔️ ${x.e} ${x.n} est exécuté !`);ko(x)}})}
 };
 
+/* Fern : détecte AUSSI les boucliers gagnés hors d'une attaque (début de tour, passifs, objets, terrains…) : on compare les boucliers à ceux du dernier contrôle */
+function fernSnap(b){b.fsn=new Map([...b.P,...b.E].map(x=>[x,x.shd||0]))}
+function fernScan(b){if(!b||b.over)return;if(!b.fsn){fernSnap(b);return}
+ for(const x of[...b.P,...b.E])if(x.hp>0&&(x.shd||0)>(b.fsn.get(x)||0)+1)for(const f of live(FOE(x)))if(has(f,"frn")&&f.fau!==b.round&&!(f.imm>0)){f.fau=b.round;
+  queue({u:f,k:3,mvx:{...KITS.Fern.mv[1],k:1,cd:0,auto:"adv"},t:x,txt:`🌀 ${x.e} ${x.n} gagne un bouclier : ${f.e} ${f.n} lance aussitôt Zoltraak continu !`,first:1})}
+ fernSnap(b)}
 /* ---------- doAct : crochets avant/après chaque action ---------- */
 const _doAct=doAct;
 doAct=function(u,k,t){
@@ -286,9 +292,10 @@ doAct=function(u,k,t){
  /* Méthode : annule le premier statut subi par un allié */
  for(const m of O)if(m.hp>0&&has(m,"mtd")&&m.marm){const w=O.find(x=>{const s=SN.get(x);return x.hp>0&&s&&(x.imm>s.imm||x.slt>s.slt||x.brn>s.brn||x.sdd>s.sdd||x.dfd>s.dfd||x.dft>s.dft||x.rev>s.rev||x.blk>s.blk||x.cnf>s.cnf||x.par>s.par||(x.cur&&x.cur.t>0&&!(s.cur&&s.cur.t>0)))});
   if(w){const s=SN.get(w);Object.assign(w,s);w.cur=s.cur;w.fx="🚫";m.marm=0;m.mc=(m.mc||0)+1;lg(`🚫 ${m.e} ${m.n} annule le statut subi par ${w.e} ${w.n} (${m.mc}/3)`);if(m.mc>=3){m.mc=0;m.mrefl=1;lg(`🪞 ${m.e} ${m.n} renverra la prochaine attaque qu’elle subira`)}}break}
- /* Fern : un ennemi gagne un bouclier */
+ /* Fern : un ennemi gagne un bouclier (action en cours, puis tout autre bouclier : début de tour, passifs, objets… voir fernScan) */
  for(const x of[...b.P,...b.E])if((x.shd||0)>(shd0.get(x)||0)+1)for(const f of live(FOE(x)))if(has(f,"frn")&&f.fau!==b.round&&!(f.imm>0)){f.fau=b.round;
   queue({u:f,k:3,mvx:{...KITS.Fern.mv[1],k:1,cd:0,auto:"adv"},t:x,txt:`🌀 ${x.e} ${x.n} gagne un bouclier : ${f.e} ${f.n} lance aussitôt Zoltraak continu !`,first:1})}
+ fernSnap(b);
  /* Ubel : copie une attaque ennemie utilisée plus de 3 fois */
  if(mv.pw&&!mv.sup&&!mv.fid&&k!=2&&k!=3){b.uc=b.uc||{};for(const ub of live(FOE(u)))if(has(ub,"ubl")&&!(ub.imm>0)){const key=ub.side+u.n+"|"+mv.nm;b.uc[key]=(b.uc[key]||0)+1;
   if(b.uc[key]>3&&!b.uc[key+"c"]){b.uc[key+"c"]=1;const x=rnd(live(FOE(ub)));if(x)queue({u:ub,k:3,mvx:{...mv,k:3,cd:0,nm:"Copie : "+mv.nm,auto:"copy"},t:x,txt:`🦋 ${ub.e} ${ub.n} copie « ${mv.nm} » !`})}}}
@@ -349,7 +356,7 @@ function _doActBase(u,x){const m=u.mv[0],hp=hit(u,x,{...m,pw:Math.round(m.pw*.65
 
 /* ---------- File d’actions automatiques (Fern, Lawine, Edel, Ubel, Frieren…) ---------- */
 const _kzChain=kzChain;
-kzChain=async function(){await _kzChain();await frChain()};
+kzChain=async function(){await _kzChain();try{fernScan(B)}catch(e){console.error("[fern]",e)}await frChain()};
 async function frChain(){const b=B;
  while(b&&b.fr&&b.fr.length&&!b.over&&B===b){
   const e=b.fr.shift();
