@@ -327,3 +327,8 @@ Après extraction du moteur de combat, du moteur Gacha et des mécaniques de Dar
 ## Séparation de l'asset Shenron
 
 L'image WebP intégrée en base64 dans `shenron-summon.js` a été déplacée à l'identique vers `js/summons/shenron-assets.js` sous `window.SHENRON_IMAGE`. Le scénario, les probabilités de fakeout et toutes les animations restent dans `shenron-summon.js`, qui consomme maintenant l'asset par référence. Le manifeste charge l'asset juste avant le scénario.
+
+
+## Séparation des animations Frieren
+
+Le cœur `js/characters/frieren.js` conserve les passifs, les mécaniques et les enveloppes de combat. Les animations de compétences, effets d'écran et aides graphiques ont été déplacés à l'identique vers `js/characters/frieren-animations.js`. Un pont `window.FRIEREN_CORE` fournit uniquement les dépendances partagées (`FX`, `ALLY`, `FOE`, `live`, `rainOn`). Les correctifs et wrappers complémentaires de `frieren-fx.js` restent chargés ensuite.
