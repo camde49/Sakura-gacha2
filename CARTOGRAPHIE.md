@@ -442,7 +442,7 @@ Avant de couper, il faut d'abord remplacer les références croisées par un pon
 
 **Ordre observé dans le manifeste :**
 `solo.js` → `solo-fx.js` → `...` → `nami.js` → `byakuya.js` → `goku.js`.
-L'en-tête indique explicitement que Byakuya doit suivre `solo.js` et `nami.js). Le manifeste actuel le place également après les primitives visuelles et après le moteur de combat.
+L'en-tête indique explicitement que Byakuya doit suivre `solo.js` et `nami.js`. Le manifeste actuel le place également après les primitives visuelles et après le moteur de combat.
 
 **Dépendances principales :**
 - Moteur / combat : `mkU`, `av`, `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`, `rb`, `act`, `sfx`, `perm`, `kzTick` et les états `B` / `B.fr`.
@@ -466,7 +466,7 @@ Le terrain Senkei maintient un état de combat sur plusieurs tours et des effets
 
 **Ordre observé dans le manifeste :**
 `solo.js` → `solo-fx.js` → `permanent-kits.js` → … → `miku.js` → `teto.js` → … → `byakuya.js` → `goku.js`.
-L'en-tête du fichier exige `permanent-kits.js`, `solo.js` et `frieren.js). Le module est placé après `miku.js), car la musique Super Saiyan est pilotée par ce dernier.
+L'en-tête du fichier exige `permanent-kits.js`, `solo.js` et `frieren.js`. Le module est placé après `miku.js`, car la musique Super Saiyan est pilotée par ce dernier.
 
 **Dépendances principales :**
 - Moteur / combat : `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`, `btRun` indirectement, `rb`, `kzQ`, `kzChain`, `castAnim`, `ultIntro`, `sfx`, `twWin`, `frWin`.
@@ -475,7 +475,7 @@ L'en-tête du fichier exige `permanent-kits.js`, `solo.js` et `frieren.js). Le m
 - Dépendance musicale indirecte : la transformation définit `B.gkOst`; `miku.js` lit cet état pour sélectionner la musique Super Saiyan. Il ne faut donc pas déplacer Goku avant le contrôleur musical sans préserver ce contrat.
 - Ressources : vidéos Super Saiyan et contre, illustrations/aura Kaioken et Super Saiyan, sons/effets audio.
 
-**Enveloppes installées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`. La mécanique de Super Saiyan dépend de `ko) pour détecter la mort d'un allié ; l'action libre dépend de `btMove) et de `av) ; l'ultime et les pièges réutilisent `hit) et la file `B.fr`.
+**Enveloppes installées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`. La mécanique de Super Saiyan dépend de `ko` pour détecter la mort d'un allié ; l'action libre dépend de `btMove` et de `av` ; l'ultime et les pièges réutilisent `hit` et la file `B.fr`.
 
 **Frontière d'extraction possible, mais non prête :**
 1. données / kit / configuration ;
