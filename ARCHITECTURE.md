@@ -127,3 +127,8 @@ Le cœur des mécaniques de combat et l'orchestration des tours sont maintenant 
 ## Extraction du Gacha et des mécaniques spécifiques
 
 Le moteur Gacha est isolé dans `js/core/gacha-engine.js`. Les règles propres à Darkness et Wolbach sont dans `js/characters/darkness.js` et `js/characters/wolbach.js`. Les fonctions sont chargées après les fondations et le moteur de combat, avant les vues et les interactions utilisateur. Les probabilités, règles de combat et valeurs n'ont pas été réécrites. Cache version : 21.
+
+
+## État final de la grande réorganisation
+
+`js/core/game.js` est désormais un petit pont de compatibilité contenant uniquement `VC`, `bacl`, `hb` et `rb`. Le Gacha, le combat, l'état joueur, les mécaniques de Darkness/Wolbach et les vues/animations sont répartis dans `gacha-engine.js`, `combat-engine.js`, `player-state.js`, `characters/darkness.js`, `characters/wolbach.js` et les modules `ui/` dédiés. Les descriptions antérieures qui situent encore ces responsabilités dans `game.js` correspondent à des étapes intermédiaires de la refactorisation. L'ordre séquentiel du manifeste est contractuel et vérifié par CI.
