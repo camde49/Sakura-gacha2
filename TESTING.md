@@ -186,3 +186,12 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Ouvrir la boutique du donjon hors partie et vérifier qu'elle remplace toujours l'écran vide prévu à cet effet.
 
 Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dungeon.js` et `dungeon-shop.js`, et que les responsabilités UI ne sont plus présentes dans le moteur.
+
+
+## Après séparation de dungeon-combat.js
+
+- Tester des combats du Double Donjon avec plusieurs bénédictions : dégâts, ultimes, critique, vampirisme, épines, pénétration, régénération et bouclier de dernier rempart.
+- Vérifier les bénédictions de résurrection et le suivi des ennemis vaincus / cumuls de Soif de sang.
+- Affronter les boss et confirmer leurs phases, boucliers, régénérations, ralentissements, invocations de sbires et attaques de zone.
+- Vérifier que les mécaniques spécifiques au donjon ne s'appliquent jamais dans un combat libre ou un autre mode.
+- Contrôler que les effets visuels et les journaux de combat restent cohérents.
