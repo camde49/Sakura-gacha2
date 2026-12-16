@@ -415,40 +415,40 @@ Cette passe documente les trois modules prioritaires sans déplacer leur code. L
 
 ### Sasuke — `js/characters/sasuke-fx.js`
 
-**Position actuelle dans le manifeste :** après `solo.js`, `chidori-fx.js` et `permanent-kits.js), puis juste avant `sasuke-punch-fx.js). Cet ordre est fonctionnel : le module reprend le marqueur d'animation `NV.chidori`, utilise le kit Permanent et ajoute ses propres enveloppes au moteur déjà installé.
+**Position actuelle dans le manifeste :** après `solo.js`, `chidori-fx.js` et `permanent-kits.js`, puis juste avant `sasuke-punch-fx.js`. Cet ordre est fonctionnel : le module reprend le marqueur d'animation `NV.chidori`, utilise le kit Permanent et ajoute ses propres enveloppes au moteur déjà installé.
 
-- **Données et état :** `PS`, `B`, `NV`, `window.SOLO.STK), les équipes `B.P/B.E), les unités et leurs champs d'état (Sharingan, marque maudite, compteur de tour, marqueurs d'attaque).
+- **Données et état :** `PS`, `B`, `NV`, `window.SOLO.STK`, les équipes `B.P/B.E`, les unités et leurs champs d'état (Sharingan, marque maudite, compteur de tour, marqueurs d'attaque).
 - **Fonctions moteur enveloppées :** `mkU0`, `doAct`, `av`, `hit`, `dgc`, `kzTick`, `ko`, `btMove`, `btAI`.
-- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain), ainsi que les files d'effets `B.fr`.
-- **Effets et interface :** `NV.chidori), `uEl), `ctr), `SC), `SGHUSH), DOM/vidéos et `window.FORMVIEW`.
+- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, ainsi que les files d'effets `B.fr`.
+- **Effets et interface :** `NV.chidori`, `uEl`, `ctr`, `SC`, `SGHUSH`, DOM/vidéos et `window.FORMVIEW`.
 - **Assets propres :** illustrations de marque maudite et shiny, shuriken, logo, vidéos Sharingan et marque maudite.
 
 **Frontière à risque :** les règles de transformation appellent des scènes visuelles et des callbacks différés ; les scènes écrivent aussi des marqueurs consommés par le moteur d'animation. La mécanique d'attaque, les transformations et les effets Chidori ne forment donc pas encore trois blocs autonomes. Avant extraction, il faudra définir un pont explicite pour les effets appelés par les mécaniques et conserver le remplacement de `NV.chidori` après `chidori-fx.js`.
 
 ### Byakuya — `js/characters/byakuya.js`
 
-**Position actuelle dans le manifeste :** après `nami.js), avec `solo.js`, `battle-effects.js), `combat-action-effects.js), les catalogues et les données de skins déjà chargés.
+**Position actuelle dans le manifeste :** après `nami.js`, avec `solo.js`, `battle-effects.js`, `combat-action-effects.js`, les catalogues et les données de skins déjà chargés.
 
-- **Données et état :** `POOL`, `KITS`, `PS`, `SKINS), `B), `NV), `window.SOLO` et `window.MKSKIN`.
+- **Données et état :** `POOL`, `KITS`, `PS`, `SKINS`, `B`, `NV`, `window.SOLO` et `window.MKSKIN`.
 - **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`.
 - **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av` (deux couches), `btMove`, `btAI`, `dgc`, `hit`, `doAct`, `duoCheck`.
-- **Effets et interface :** primitives `uEl`, `ctr`, `tgOf`, `SC), file `B.fr), helpers audio/animation, `NV.byTick), `window.FORMVIEW` et le pont public `window.BYK`.
+- **Effets et interface :** primitives `uEl`, `ctr`, `tgOf`, `SC`, file `B.fr`, helpers audio/animation, `NV.byTick`, `window.FORMVIEW` et le pont public `window.BYK`.
 - **État propre :** libération, Bankai, skins TYBW/Bandeau, terrain Senkei et marqueurs de durée/activation.
 
 **Frontière à risque :** Bankai et Senkei associent changement de statistiques/attaques, disponibilité des commandes, dégâts de fin de tour et scènes visuelles. Les deux couches de `av` ne doivent pas être fusionnées ou déplacées indépendamment. Le pont `BYK` expose des fonctions de forme utilisées hors du module, ce qui doit être conservé ou remplacé explicitement.
 
 ### Goku — `js/characters/goku.js`
 
-**Position actuelle dans le manifeste :** après `permanent-kits.js), `solo.js), `frieren.js), les fondations d'effets de combat et le moteur audio. Il est actuellement chargé après Byakuya, mais aucune dépendance directe de Goku vers Byakuya n'a été identifiée dans cette passe.
+**Position actuelle dans le manifeste :** après `permanent-kits.js`, `solo.js`, `frieren.js`, les fondations d'effets de combat et le moteur audio. Il est actuellement chargé après Byakuya, mais aucune dépendance directe de Goku vers Byakuya n'a été identifiée dans cette passe.
 
-- **Données et état :** `KITS`, `POOL`, `PS`, `ART`, `B), `window.SOLO` et les marqueurs d'état Kaioken/Super Saiyan, jauge, pièges et actions.
+- **Données et état :** `KITS`, `POOL`, `PS`, `ART`, `B`, `window.SOLO` et les marqueurs d'état Kaioken/Super Saiyan, jauge, pièges et actions.
 - **API récupérée depuis `window.SOLO` :** `AL`, `FO`, `live`, `rnd`, `STK`.
 - **Fonctions moteur enveloppées :** `mkU`, `bacl`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
-- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain), et la file d'effets `B.fr`.
-- **Effets et interface :** `uEl`, `ctr`, `tgOf`, `SC), `tone`, `noise`, `SGHUSH`, DOM, `MutationObserver), `window.FORMVIEW` et `window.GOKU`.
+- **Fonctions de combat appelées :** `rb`, `sfx`, `ultIntro`, `castAnim`, `kzChain`, et la file d'effets `B.fr`.
+- **Effets et interface :** `uEl`, `ctr`, `tgOf`, `SC`, `tone`, `noise`, `SGHUSH`, DOM, `MutationObserver`, `window.FORMVIEW` et `window.GOKU`.
 - **Assets propres :** illustrations Kaioken/Super Saiyan, auras, musiques et vidéos de transformation/contre.
 
-**Frontière à risque :** les mécaniques appellent directement les effets `kaioFx`, `absorbFx`, `trapPlaceFx`, `ssjFx`, `counterScene` et `ssjScene). Les effets de pièges, le changement de forme et les attaques en plusieurs temps modifient aussi le déroulement du combat. Une extraction visuelle nécessitera un pont dans les deux sens et devra garder les callbacks de gameplay dans le module mécanique.
+**Frontière à risque :** les mécaniques appellent directement les effets `kaioFx`, `absorbFx`, `trapPlaceFx`, `ssjFx`, `counterScene` et `ssjScene`. Les effets de pièges, le changement de forme et les attaques en plusieurs temps modifient aussi le déroulement du combat. Une extraction visuelle nécessitera un pont dans les deux sens et devra garder les callbacks de gameplay dans le module mécanique.
 
 ### Conclusion de cette passe
 
