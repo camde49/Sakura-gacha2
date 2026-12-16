@@ -37,17 +37,7 @@ if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
   fail("loader-manifest.js doit être chargé avant accounts.js dans index.html.");
 } else pass("Ordre de démarrage HTML valide.");
 
-const playerStateIndex = manifest.game.indexOf("js/core/player-state.js");
-if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
-  fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
-} else pass("Ordre d'initialisation de l'état joueur valide.");
 
-const playerStateSource = read("js/core/player-state.js");
-for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt()", "function applyIt(", "const save="]) {
-  if (!playerStateSource.includes(declaration)) fail("Déclaration absente de player-state.js : " + declaration);
-  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
-}
-if (!process.exitCode) pass("État joueur, migration de sauvegarde et helpers d'objets isolés du moteur.");
 const gachaEngineSource = read("js/core/gacha-engine.js");
 for (const declaration of ["function pickR(", "let FCARD=null;", "function roll(", "function summon("]) {
   if (!gachaEngineSource.includes(declaration)) fail("Déclaration absente de gacha-engine.js : " + declaration);
@@ -69,23 +59,28 @@ for (const declaration of ['KITS["Wolbach"]', "function wolDs(", "function wolKi
 }
 if (!process.exitCode) pass("Kit, passifs et mécaniques de Wolbach isolés dans son module.");
 const combatEngineSource = read("js/core/combat-engine.js");
-for (const declaration of ["function hs(s){", "function has(u,p)", "const BAL=", "function mkU(", "function mkU0(", "function hit(", "function doAct(", "function btAI(", "function btStart(", "function btRun(", "function btDo(", "function btMove(", "function duoPair(", "function duoCheck(", "function duoOK(", "function duoAct(", "async function btDuo("]) {
+for (const declaration of ["function hs(s){", "function has(u,p)", "const BAL=", "function mkU(", "function mkU0(", "function hit(", "function doAct(", "function btAI(", "function btStart(", "function btRun(", "function btDo(", "function btMove(", "function duoPair(", "function duoCheck(", "function duoOK(", "function duoAct(", "async function btDuo(", "function tauntOf("]) {
   if (!combatEngineSource.includes(declaration)) fail("Déclaration absente de combat-engine.js : " + declaration);
   if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
 }
 if (!process.exitCode) pass("Mécaniques, calculs et orchestration du combat isolés du fichier principal.");
 
 const gameIndex = manifest.game.indexOf("js/core/game.js");
+const gachaEngineIndex = manifest.game.indexOf("js/core/gacha-engine.js");
 const combatEngineIndex = manifest.game.indexOf("js/core/combat-engine.js");
-const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
-const towersIndex = manifest.game.indexOf("js/modes/towers.js");
-const hushIndex = manifest.game.indexOf("js/core/hush.js");
+const darknessIndex = manifest.game.indexOf("js/characters/darkness.js");
+const wolbachIndex = manifest.game.indexOf("js/characters/wolbach.js");
 const collectionIndex = manifest.game.indexOf("js/ui/collection-ui.js");
 const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
 const combatDetailIndex = manifest.game.indexOf("js/ui/combat-detail-ui.js");
-if (gameIndex < 0 || combatEngineIndex !== gameIndex + 1 || collectionIndex !== combatEngineIndex + 1 || gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1 || ultimateIndex !== manifest.game.indexOf("js/ui/battle-effects.js") + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
-  fail("game.js doit être suivi de combat-engine.js, collection-ui.js, gacha-ui.js, combat-detail-ui.js, combat-action-effects.js, battle-effects.js puis ultimate-intro.js et towers.js.");
-} else pass("Ordre du moteur, de ses vues et des extensions de combat valide.");
+const combatActionIndex = manifest.game.indexOf("js/ui/combat-action-effects.js");
+const battleEffectsIndex = manifest.game.indexOf("js/ui/battle-effects.js");
+const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
+const towersIndex = manifest.game.indexOf("js/modes/towers.js");
+const hushIndex = manifest.game.indexOf("js/core/hush.js");
+if (gameIndex < 0 || gachaEngineIndex !== gameIndex + 1 || combatEngineIndex !== gachaEngineIndex + 1 || darknessIndex !== combatEngineIndex + 1 || wolbachIndex !== darknessIndex + 1 || collectionIndex !== wolbachIndex + 1 || gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1 || combatActionIndex !== combatDetailIndex + 1 || battleEffectsIndex !== combatActionIndex + 1 || ultimateIndex !== battleEffectsIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("L'ordre des modules core, personnages, interfaces et effets de combat n'est pas respecté.");
+} else pass("Ordre du moteur Gacha/combat, des personnages, des vues et des effets valide.");
 
 const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
 if (gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1) {
@@ -147,6 +142,18 @@ const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
 if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || gameIndex !== catalogsIndex + 1) {
   fail("catalogs.js doit être chargé après game-foundation.js et avant game.js.");
 } else pass("Ordre des catalogues valide.");
+
+const playerStateIndex = manifest.game.indexOf("js/core/player-state.js");
+if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
+  fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
+} else pass("Ordre d'initialisation de l'état joueur valide.");
+
+const playerStateSource = read("js/core/player-state.js");
+for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt()", "function applyIt(", "const save="]) {
+  if (!playerStateSource.includes(declaration)) fail("Déclaration absente de player-state.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("État joueur, migration de sauvegarde et helpers d'objets isolés du moteur.");
 
 const catalogsSource = read("js/core/catalogs.js");
 for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
