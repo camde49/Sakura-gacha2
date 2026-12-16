@@ -264,6 +264,22 @@ if (!dungeonCombatSource.includes("const {cardOf}=C;") || !dungeonUiSource.inclu
   fail("Le pont DJ_CORE entre le moteur, le combat et l'interface est incomplet.");
 }
 if (!process.exitCode) pass("Moteur, extensions de combat et interface du Double Donjon séparés.");
+const tower100Index = manifest.game.indexOf("js/modes/tower100.js");
+const tower100UiIndex = manifest.game.indexOf("js/modes/tower100-ui.js");
+if (tower100UiIndex !== tower100Index + 1) {
+  fail("tower100-ui.js doit être chargé immédiatement après tower100.js.");
+} else pass("Ordre de chargement du moteur et de l'interface de la Tour du Défi valide.");
+const tower100Source = read("js/modes/tower100.js");
+const tower100UiSource = read("js/modes/tower100-ui.js");
+for (const declaration of ["function btStartTw(", "twWin=function(", "const ACH=[", "window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY});"]) {
+  if (!tower100Source.includes(declaration)) fail("Mécanique absente de tower100.js : " + declaration);
+}
+for (const declaration of ["window.twMenu=function(", "window.twStep=function(", "towerHTML=function(){", "const css=document.createElement(\"style\");"]) {
+  if (!tower100UiSource.includes(declaration)) fail("Interface absente de tower100-ui.js : " + declaration);
+  if (tower100Source.includes(declaration)) fail("Interface encore présente dans tower100.js : " + declaration);
+}
+if (!tower100UiSource.includes("const {RW,RWB,REPLAY}=C;")) fail("Le pont TOWER100_CORE est incomplet.");
+if (!process.exitCode) pass("Mécaniques et interface de la Tour du Défi séparées avec un pont explicite.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
