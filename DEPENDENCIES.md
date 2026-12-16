@@ -77,15 +77,12 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 
 ## Effets visuels de combat
 
-`js/ui/battle-effects.js` fournit `NV`, `nEl`, `nA`, `nT` et les helpers visuels. Il dépend des fonctions et de l'état définis par `js/core/game.js` (`B`, `uEl`, `ctr`, `sl`, `sfxSwing`, `sfxThwack`, `tone`, `noise`). Il doit donc rester après le moteur et avant les scripts d'extension qui utilisent `NV`. Les règles et effets mécaniques restent dans `game.js`.
-
-
-Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Vanir, Kazuma et Wolbach. Les animations de Darkness utilisent `dkList` et `dkOff` fournis par `game.js`; garder le moteur chargé avant ce module. Les animations de Wolbach utilisent les helpers visuels déclarés plus haut dans le même module.
+`js/ui/battle-effects.js` fournit `NV`, `nEl`, `nA`, `nT` et les helpers visuels. Il dépend de l'état de combat `B` et des sons `tone`/`noise` des fondations, de `sl` dans `combat-engine.js`, de `uEl`, `ctr`, `sfxSwing` et `sfxThwack` dans `combat-action-effects.js`, ainsi que de `dkList`/`dkOff` dans `characters/darkness.js`. Il contient les animations de Darkness, Wiz, Vanir, Kazuma et Wolbach. Il doit rester chargé après ces modules et avant les scripts qui étendent `NV`.
 
 
 ## Animations d'action génériques
 
-`js/ui/combat-action-effects.js` fournit `uEl`, `ctr`, `sfxSwing`, `sfxThwack`, `castAnim`, les animations génériques et `stfx`. Il dépend de l'état de combat créé par `game.js` et expose les helpers requis par `battle-effects.js` ainsi que les extensions de personnages. Il doit être chargé après `combat-detail-ui.js` et avant `battle-effects.js`. Les animations personnalisées continuent ensuite d'étendre `NV`.
+`js/ui/combat-action-effects.js` fournit `uEl`, `ctr`, `sfxSwing`, `sfxThwack`, `castAnim`, les animations génériques et `stfx`. Il utilise l'état de combat `B` et les helpers audio des fondations, ainsi que `sl` fourni par `combat-engine.js`. Il doit être chargé après `combat-detail-ui.js` et avant `battle-effects.js`, car ce dernier et les extensions de personnages utilisent ses helpers. Les animations personnalisées étendent ensuite `NV`.
 
 
 ## État joueur et sauvegarde
@@ -112,3 +109,8 @@ Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Va
 `js/characters/darkness.js` fournit `dkRed`, `dkSelf`, `dkTick` et les helpers de positionnement. Il est chargé après `combat-engine.js` car le moteur appelle ces règles pendant la résolution des actions.
 
 `js/characters/wolbach.js` fournit son kit et `wolDs`, `wolKill`, `wolTick`, `wolGrief`, `wolSolo`. Il est chargé après le moteur afin que les callbacks de mécaniques soient disponibles avant le premier combat.
+
+
+## État final des dépendances après la grande extraction
+
+`js/core/game.js` ne contient plus que les helpers visuels `VC`, `bacl`, `hb` et le pont de rafraîchissement `rb`. Le moteur de tirage, le moteur de combat, les règles de Darkness/Wolbach et les interfaces sont maintenant dans leurs modules dédiés. Ordre critique : fondations → catalogues → état joueur → game.js → gacha-engine → combat-engine → Darkness → Wolbach → collection-ui → gacha-ui → fiches → combat-action-effects → battle-effects → ultimate-intro.
