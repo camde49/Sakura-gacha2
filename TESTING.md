@@ -34,11 +34,11 @@ Puis lancer :
 npm run test:browser
 ```
 
-Le test ouvre le vrai `index.html` dans Chromium avec un stockage de navigateur neuf, crée un compte jetable, attend le chargement de tous les scripts `game` et `postLogin`, vérifie que l'interface du jeu apparaît, recharge la page et vérifie que la reconnexion automatique fonctionne.
+Le test ouvre le vrai `index.html` dans Chromium avec un stockage de navigateur neuf, crée un compte jetable, attend le chargement de tous les scripts `game` et `postLogin`, vérifie que l'interface du jeu apparaît, recharge la page et vérifie que la reconnexion automatique fonctionne, teste la déconnexion, la connexion manuelle à un compte existant et le refus d'un pseudo déjà utilisé.
 
 Il échoue si un script local ne se charge pas ou si une erreur JavaScript non interceptée survient pendant le parcours.
 
-Le test utilise un profil Chromium temporaire : il ne touche pas aux comptes ni aux sauvegardes de ton navigateur habituel.
+Le test utilise un profil Chromium temporaire : il ne touche pas aux comptes ni aux sauvegardes de ton navigateur habituel. Le compte créé est jetable et reste confiné au profil temporaire.
 
 GitHub Actions exécute automatiquement les contrôles statiques et le test navigateur sur les pushes de la branche de test et lors des pull requests vers `main`.
 
@@ -60,7 +60,7 @@ Effectuer les étapes dans un profil de navigateur séparé, avec un compte de t
 
 1. Ouvrir la page et vérifier que l'écran de chargement disparaît.
 2. Créer un compte de test, se déconnecter, puis se reconnecter.
-3. Vérifier que le compte et sa progression restent présents après actualisation.
+3. Vérifier que le compte et sa progression restent présents après actualisation, puis se déconnecter et se reconnecter manuellement.
 4. Ouvrir l'écran principal, le profil, les menus et les paramètres.
 5. Effectuer une invocation et vérifier les résultats, les animations et les ressources.
 6. Lancer un combat : attaque normale, attaque avancée, ultime, passifs, dégâts, victoire et défaite.
