@@ -333,16 +333,18 @@ if (!(permanentKitsIndex < gokuIndex && soloIndex < gokuIndex && frierenCharacte
   fail("Goku doit être chargé après Permanent, Solo, Frieren, Miku (musique), les primitives FX et le moteur audio.");
 } else pass("Prérequis de chargement de Goku valides.");
 
+const fxToolkitIndex = manifest.game.indexOf("js/ui/fx-toolkit.js");
 const soloFxIndex = manifest.game.indexOf("js/characters/solo-fx.js");
 const permanentFxIndex = manifest.game.indexOf("js/items/permanent-fx.js");
 const sasukePunchFxIndex = manifest.game.indexOf("js/characters/sasuke-punch-fx.js");
 const narutoFxIndex = manifest.game.indexOf("js/characters/naruto-fx.js");
 const soloSource = read("js/characters/solo.js");
+const fxToolkitSource = read("js/ui/fx-toolkit.js");
 const soloFxSource = read("js/characters/solo-fx.js");
 const permanentKitsSource = read("js/items/permanent-kits.js");
 const permanentFxSource = read("js/items/permanent-fx.js");
 const narutoFxSource = read("js/characters/naruto-fx.js");
-if (!(soloFxIndex === soloIndex + 1 && permanentKitsIndex === soloFxIndex + 1 &&
+if (!(fxToolkitIndex === soloIndex + 1 && soloFxIndex === fxToolkitIndex + 1 && permanentKitsIndex === soloFxIndex + 1 &&
       sasukePunchFxIndex > soloFxIndex && permanentFxIndex > sasukePunchFxIndex &&
       permanentFxIndex < narutoFxIndex)) {
   fail("Ordre des ponts Solo/SXH/Permanent/PFX invalide : vérifier les fournisseurs et consommateurs.");
@@ -350,9 +352,11 @@ if (!(soloFxIndex === soloIndex + 1 && permanentKitsIndex === soloFxIndex + 1 &&
 if (!soloSource.includes("window.SOLO={AL,FO,live,rnd,STK}") || !soloSource.includes("window.SOLO.addB=addB")) {
   fail("Le contrat window.SOLO / addB est incomplet.");
 } else pass("Contrat window.SOLO publié par solo.js.");
-if (!soloFxSource.includes("window.SXH={") || !soloFxSource.includes("render=function()")) {
-  fail("solo-fx.js doit publier SXH et conserver son décorateur render.");
-} else pass("Contrat SXH et décorateur render de Solo présents.");
+if (!fxToolkitSource.includes("window.SXH={") || !fxToolkitSource.includes("const R=(a,b)=>") ||
+    !soloFxSource.includes("const {R,N,E") || soloFxSource.includes("window.SXH={") ||
+    soloFxSource.includes("const R=(a,b)=>") || !soloFxSource.includes("render=function()")) {
+  fail("Le FX toolkit doit publier SXH ; solo-fx.js doit le consommer sans redéfinir les primitives et conserver render.");
+} else pass("Primitives SXH isolées dans fx-toolkit.js ; décorateur render de Solo conservé.");
 if (!permanentKitsSource.includes("window.PERM={P,PB}") || !permanentKitsSource.includes("window.PERM.T=") || !permanentKitsSource.includes("window.PFX&&PFX[n]")) {
   fail("Le contrat window.PERM / PFX différé est incomplet.");
 } else pass("Contrat PERM et résolution différée de PFX présents.");
