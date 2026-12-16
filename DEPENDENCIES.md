@@ -114,3 +114,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## État final des dépendances après la grande extraction
 
 `js/core/game.js` ne contient plus que les helpers visuels `VC`, `bacl`, `hb` et le pont de rafraîchissement `rb`. Le moteur de tirage, le moteur de combat, les règles de Darkness/Wolbach et les interfaces sont maintenant dans leurs modules dédiés. Ordre critique : fondations → catalogues → état joueur → game.js → gacha-engine → combat-engine → Darkness → Wolbach → collection-ui → gacha-ui → fiches → combat-action-effects → battle-effects → ultimate-intro.
+
+
+## Freezer
+
+`js/characters/freezer.js` dépend des fondations, du moteur Gacha/combat, de `window.SOLO`, des kits permanents et de `NV`. Il publie `window.FREEZER_FX_DATA` avec les constantes de forme et les fonctions d'animation différées.
+
+`js/characters/freezer-fx.js` est chargé immédiatement après. Il consomme `FREEZER_FX_DATA`, `NV`, `uEl`, `ctr`, `tone` et `noise`, puis publie `window.FREEZER_FX` (`flash`, `execAnim`, `counterFx`, `rageAnim`, `scene`). Ne pas inverser ces deux scripts.
