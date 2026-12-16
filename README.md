@@ -10,7 +10,7 @@ js/loader-manifest.js  Source unique des listes de scripts (ordre historique con
 css/                  Toutes les feuilles de style (style.css = base, une feuille par grande fonctionnalité)
 assets/               Images, icônes, audio, musiques, vidéos (+ fichiers audio encodés en .js)
 js/
-  core/               Moteur et règles : game-foundation.js (socle historique : raretés, données, kits et helpers), game.js (état, sauvegarde, gacha et interface), balance.js (équilibrage, passe après game.js),
+  core/               Moteur et règles : game-foundation.js (socle historique : raretés, données, kits et helpers), catalogs.js (catalogues statiques : illustrations, skins, objets), game.js (état, sauvegarde, gacha et interface), balance.js (équilibrage, passe après game.js),
                       descriptions.js (textes des capacités), rules.js, levels.js, stars.js, ultcharge.js, version.js
   accounts/           Comptes et profil : accounts.js (connexion + CHARGEUR PRINCIPAL), accounts-ui.js, profile.js
   characters/         Kits et effets visuels des personnages : frieren*, solo*, serie-fx, aqua-fx
