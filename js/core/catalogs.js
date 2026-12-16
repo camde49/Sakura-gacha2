@@ -14,3 +14,21 @@ const SKINS=[
 const STN={mh:"❤️ PV",atk:"🗡️ ATK",spa:"✨ ATK Spé",def:"🛡️ DEF",sdf:"🔰 DEF Spé",spd:"💨 VIT"};
 
 const IRT=[[70,"LR"],[45,"UR"],[30,"SSR"],[20,"SR"],[12,"R"],[0,"N"]];
+
+/* Objets : { id, name, e:emoji, s:{stat:+%}, p:prix en émeraudes } — stats : mh (PV), atk, spa, def, sdf, spd */
+const ITEMS=[
+{id:"force",name:"Pierre de force",e:"💪",s:{atk:10},p:150},
+{id:"magie",name:"Orbe de magie",e:"🔮",s:{spa:10},p:150},
+{id:"fer",name:"Bouclier de fer",e:"🛡️",s:{def:10},p:150},
+{id:"rune",name:"Talisman runique",e:"🧿",s:{sdf:10},p:150},
+{id:"vent",name:"Bottes du vent",e:"👟",s:{spd:10},p:150},
+{id:"vie",name:"Cœur de vie",e:"❤️",s:{mh:10},p:150},
+{id:"guerrier",name:"Anneau du guerrier",e:"💍",s:{atk:6,def:6},p:280},
+{id:"mage",name:"Anneau du mage",e:"💠",s:{spa:6,sdf:6},p:280},
+{id:"cape",name:"Cape de l’aventurier",e:"🧣",s:{mh:6,spd:6},p:280},
+{id:"force2",name:"Pierre de force ancestrale",e:"🗿",s:{atk:20},p:500},
+{id:"sakura",name:"Couronne de Sakura",e:"🌸",s:{mh:5,atk:5,spa:5,def:5,sdf:5,spd:5},p:900},
+/* Talismans : r = rareté forcée de l’objet, only = rareté des cartes qui peuvent l’équiper */
+{id:"tal-n",name:"Talisman Normal",e:"N",s:{mh:100,atk:100,spa:100,def:100,sdf:100,spd:100},p:500,r:"UR",only:"N"},
+{id:"tal-r",name:"Talisman Rare",e:"R",s:{mh:50,atk:50,spa:50,def:50,sdf:50,spd:50},p:1000,r:"UR",only:"R"},
+{id:"tal-sr",name:"Talisman Super Rare",e:"SR",s:{mh:25,atk:25,spa:25,def:25,sdf:25,spd:25},p:1800,r:"UR",only:"SR"}];
