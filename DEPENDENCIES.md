@@ -18,6 +18,7 @@ Le chargeur principal exécute les fichiers de `SG_LOAD_MANIFEST.game` **séquen
 | `js/core/patches.js` | `av`, `hit`, `kzTick` | Correctifs tardifs de passifs |
 | `js/core/control-fix.js` | `doAct`, parfois `tauntOf` | Correctif du contrôle d'une unité |
 | `js/core/buffs.js` | `mkU0` | Application de bonus lors de la création d'une unité |
+| `js/ui/ultimate-intro.js` | Définit `ultIntro`, `duoSeq` et les helpers visuels d'ultime / attaque jointe | Animations d'ultime et attaques jointes ; chargé avant le wrapper audio |
 | `js/core/hush.js` | `castAnim`, `ultIntro` | Coordination des animations et du son |
 
 ## Conséquences pour la réorganisation
