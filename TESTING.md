@@ -40,7 +40,7 @@ Il échoue si un script local ne se charge pas ou si une erreur JavaScript non i
 
 Le test utilise un profil Chromium temporaire : il ne touche pas aux comptes ni aux sauvegardes de ton navigateur habituel. Le compte créé est jetable et reste confiné au profil temporaire.
 
-GitHub Actions exécute automatiquement les contrôles statiques et le test navigateur sur les pushes de la branche de test et lors des pull requests vers `main`.
+GitHub Actions exécute automatiquement les contrôles statiques et le test navigateur sur les pushes de la branche de test et lors des pull requests vers `main`. L'installation CI utilise le Chromium headless shell pour limiter le téléchargement du navigateur.
 
 **Limite importante :** ce test est un smoke test de démarrage. Il ne simule pas encore les clics et les combats dans chaque mode. Une page qui démarre correctement peut encore contenir un bug dans une attaque, un donjon ou une récompense.
 
