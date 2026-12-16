@@ -152,3 +152,8 @@ Le kit et les règles de Frieren restent dans `frieren.js`. Les animations de co
 ## Audio et bannières Gacha
 
 Le moteur audio partagé est isolé dans `audio-engine.js`. Les animations et rendus des bannières Wolbach/Megumin sont isolés dans `gacha-banner-effects.js`. Les fondations conservent l'état global et les données de base ; les deux modules sont chargés immédiatement après elles. Cache version : 25.
+
+
+## Mode Raid
+
+Le moteur et les règles du Raid Spiegel sont dans `raid.js`. Son interface (onglet, compte à rebours, résultat et boutique) est dans `raid-ui.js`. Les dépendances sont partagées par `window.RAID_CORE`, et l'ordre des deux scripts est contrôlé automatiquement. Cache version : 26.
