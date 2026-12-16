@@ -10,7 +10,7 @@ Le dépôt est déjà réparti par domaines (`core`, `accounts`, `characters`, `
 
 1. **Ordre de chargement déterminant.** Le moteur `js/core/game.js` est chargé avant les extensions. `balance.js`, les personnages et les modes enveloppent ou remplacent ensuite certaines fonctions globales (`hit`, `ko`, `doAct`, `render`, `kzTick`, etc.).
 2. **État global partagé.** De nombreux modules accèdent directement à des objets globaux comme `B`, `S`, `POOL`, `KITS`, `PS` et à des fonctions comme `render()`, `save()`, `mkU()`.
-3. **Points de concentration.** Le moteur principal est volumineux ; certains personnages, animations et invocations spéciales le sont également. Il faut distinguer données, règles, interface et effets visuels sans changer leur ordre ni leurs effets.
+3. **Points de concentration.** Le moteur principal était concentré dans un fichier de 169 Ko ; certains personnages, animations et invocations spéciales le sont également. Une première séparation a extrait le socle historique de 30 Ko vers `game-foundation.js`, laissant le contrôleur principal dans `game.js`. Les deux scripts conservent leur ordre d'exécution.
 4. **Chargements secondaires.** `accounts-ui.js` charge des scripts complémentaires ; `skins.js` charge les ressources d'objets, boosters, quêtes et récompenses.
 5. **Pas de garde-fou automatisé visible dans le dépôt au moment de l'audit initial.** Les modifications structurelles doivent donc être accompagnées de vérifications de syntaxe, de cohérence des chemins et de tests de non-régression.
 
@@ -33,7 +33,9 @@ Les trois listes de chargement sont centralisées dans `js/loader-manifest.js` :
 - `skinAssets` : scripts chargés par `skins.js` ;
 - `cacheVersion` : version de cache des ressources de `skins.js`.
 
-Cette étape ne déplace aucune logique métier et conserve les chemins, l'ordre de chargement, le chargement séquentiel du jeu, le chargement complémentaire parallèle, et le comportement de cache existants.
+Cette étape ne change aucune instruction métier : les 30 604 premiers caractères de l'ancien `game.js` sont désormais dans `game-foundation.js`, et les 138 611 caractères restants restent dans `game.js`. La concaténation exacte des deux fichiers a été comparée au `game.js` de `main` : elle est identique octet pour octet. Le manifeste charge le socle immédiatement avant le contrôleur, sans modifier l'ordre des autres scripts. Le chargement séquentiel du jeu, le chargement complémentaire, et le comportement de cache sont conservés.
+ 
++Un contrôle automatique est maintenant disponible via `npm test` et GitHub Actions : vérification des chemins du manifeste, détection des doublons, ordre de démarrage HTML et analyse syntaxique de tous les fichiers JavaScript.
 
 ## Architecture cible — migration progressive
 
