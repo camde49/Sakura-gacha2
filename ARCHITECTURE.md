@@ -68,3 +68,7 @@ Les frontières seront introduites progressivement. Les fonctions globales et le
 - Les fichiers JavaScript modifiés passent une vérification syntaxique.
 - Les clés de sauvegarde et le shim localStorage restent inchangés.
 - Tests manuels : connexion/création de compte, chargement, gacha, sauvegarde, combat, modes, personnages, invocations et objets.
+
+## Deuxième extraction sûre : tours intégrées au combat
+
+Le bloc du mode Tours qui se trouvait dans `js/core/game.js` a été déplacé sans réécriture vers `js/modes/towers.js` (données des tours, calcul des étages, sélection, démarrage et récompenses). Le nouveau script est chargé immédiatement après `game.js`, à la position nécessaire pour que les fonctions du moteur puissent le résoudre au moment de leur utilisation. Le bloc a été déplacé tel quel : aucune formule, récompense, valeur ou condition n'a été retouchée. Le mode Tours reste distinct du mode Tour de 100 étages déjà présent dans `js/modes/tower100.js`.
