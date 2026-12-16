@@ -20,6 +20,10 @@ js/
   ui/                 Interface : combat-ui, combatmenu, cardmenu, filters, presets, skins, icons, music, sfx-combat (sons de combat synthétisés), transform-view (bouton Transformation : passifs de la forme transformée), background (fond animé : lueurs, étoiles, pétales ; css/background.css); écran de chargement dans index.html (SGLoad)
 ```
 
+## Dépendances entre scripts
+
+Le registre des fonctions redéfinies et des chaînes d'enveloppe est documenté dans [DEPENDENCIES.md](DEPENDENCIES.md). Il explique pourquoi l'ordre du manifeste doit être préservé.
+
 ## Ajouter ou déplacer un fichier JavaScript
 
 L'**ordre de chargement compte** (certains fichiers redéfinissent des fonctions de `game.js`, par exemple `balance.js`).
