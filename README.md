@@ -22,7 +22,7 @@ js/
 
 ## Dépendances entre scripts
 
-Le registre des fonctions redéfinies et des chaînes d'enveloppe est documenté dans [DEPENDENCIES.md](DEPENDENCIES.md). Il explique pourquoi l'ordre du manifeste doit être préservé.
+La [cartographie technique complète](CARTOGRAPHIE.md) recense les 100 scripts, leurs responsabilités, le flux de chargement, les dépendances globales et les zones à risque. Le registre des fonctions redéfinies et des chaînes d'enveloppe est détaillé dans [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ## Ajouter ou déplacer un fichier JavaScript
 
