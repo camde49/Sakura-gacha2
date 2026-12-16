@@ -222,3 +222,11 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 - Vérifier que le résultat s'affiche puis que le bouton de progression fonctionne.
 - Revenir au portail, changer d'onglet, retourner dans le donjon et lancer une nouvelle partie.
 - Vérifier la console : aucune erreur `EV is not defined` ni erreur de rendu de l'interface du donjon.
+
+## Après extraction du FX toolkit partagé
+
+- Vérifier les animations de plusieurs personnages Solo Leveling : attaques de base, avancées, ultimes, domaine, rage, soin et invocation.
+- Vérifier les animations Permanent : attaques, pièges, clones, transformation Super Zarbon, fusion Dodoria/Zarbon, vœux et attaque jointe Sakura.
+- Vérifier les effets qui réutilisent SXH hors de ces boosters : coup de poing de Sasuke, animations de Naruto, Nami et Chopper.
+- Activer puis désactiver la réduction des animations et vérifier qu'aucun effet ne reste bloqué à l'écran.
+- Tester sur téléphone et ordinateur ; contrôler la console et les états de combat après chaque animation.
