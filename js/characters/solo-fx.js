@@ -1,6 +1,6 @@
 /* =====================================================================
    BOOSTER SOLO LEVELING — animations (aucun emoji : tout est dessiné en CSS / SVG)
-   Chargé APRÈS fx-toolkit.js. Les primitives graphiques partagées sont publiées par ce dernier.
+   Chargé APRÈS solo.js (voir FILES dans accounts.js). Ne touche pas aux mécaniques.
 
    Chaque attaque a un identifiant « vfx » (ex. sMa0 = Mari Ishida, attaque 0) enregistré dans NV.
    Les attaques se composent à partir de quelques éléments dessinés : trait de lame (slash), orbe, rayon, onde de choc,
@@ -68,14 +68,12 @@ st.textContent=`
 `;
 document.head.appendChild(st);
 
-/* ---------- Outils -/* ---------- Outils partagés depuis fx-toolkit.js ---------- */
+/* ---------- Outils partagés depuis fx-toolkit.js ---------- */
 const {R,N,E,go,gone,full,wait,who,els,foesOf,alliesOf,ctrs,shakeScr,hitS,swS,snd,nz,flash,rot,dist,glow,bump,poly,slash,orb,beam,burst,sparks,smoke,shock,ring,circle,pillar,plus,gather,glowDisc,dim,bars,closeUp,vanish,STAR4}=window.SXH;
 const PI=Math.PI,D2R=PI/180;
 function ghost(u,x,y,col,op){const a=uEl(u);if(!a)return null;const r=a.getBoundingClientRect(),art=bacl(u)||"";
  return E("gh ca "+art,x-r.width/2,y-r.height/2,r.width,r.height,`border-radius:8px;filter:brightness(0) drop-shadow(0 0 8px ${col});opacity:${op==null?.7:op};background-size:cover;background-position:center top`)}
-/* disparition / réapparition du lanceur */
 
-:"linear"});
 const wobble=(e,dx,ms)=>e&&e.animate([{transform:"none"},{transform:`translate(${dx}px,0)`,offset:.25},{transform:`translate(${-dx*.6}px,0)`,offset:.5},{transform:`translate(${dx*.3}px,0)`,offset:.75},{transform:"none"}],{duration:ms||360});
 /* silhouettes dessinées */
 const WING=(col,sh)=>`<svg viewBox="-130 -70 130 160" width="100%" height="100%"><path d="M0 50C-20 20-62-12-118-24C-96-2-88 14-78 26C-95 20-110 22-124 32C-98 42-76 50-62 60C-78 62-92 70-102 84C-66 78-32 72 0 62Z" fill="#0a0414" stroke="${col}" stroke-width="2" style="filter:drop-shadow(0 0 8px ${col})"/><path d="M-4 48C-30 28-60 8-100 -8M-4 54C-34 44-66 44-96 56" stroke="${col}" stroke-width="1" fill="none" opacity=".7"/></svg>`;
