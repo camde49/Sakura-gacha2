@@ -209,15 +209,6 @@ Le catalogue `EV` est défini dans `dungeon.js`, puis exposé par `window.DJ_COR
 
 **Règle de lecture :** le fait que Goku soit placé après Byakuya dans le manifeste ne prouve pas une dépendance directe entre ces deux personnages. Les prérequis listés ici sont les symboles et modules effectivement identifiés dans leurs propres fichiers.
 
-## Ponts graphiques partagés — Solo et Permanent
-
-- `solo.js` publie `window.SOLO` et ses helpers ; `solo-fx.js` publie `window.SXH` après avoir installé les animations `NV` de Solo.
-- `permanent-kits.js` consomme `window.SOLO`, publie `window.PERM` / `window.PERM.T` et résout les fonctions `PFX` à l'exécution des actions, pas au chargement du script.
-- `permanent-fx.js` exige `NV`, `window.SXH` et `window.PERM`, puis publie `window.PFX` et les animations `NV` du booster Permanent.
-- `naruto-fx.js` est un consommateur de `window.PFX` ; `sasuke-punch-fx.js`, Naruto Aura et plusieurs autres animations réutilisent `window.SXH`.
-- `solo-fx.js`, `permanent-kits.js` et `permanent-fx.js` enveloppent tous `render`. L'ordre des wrappers doit être conservé.
-
-Ordre critique du noyau partagé : `solo.js` → `solo-fx.js` → `permanent-kits.js` → `sasuke-fx.js` → `sasuke-punch-fx.js` → `permanent-fx.js` → `naruto-fx.js`. Le manifeste complet reste la référence ; cette chaîne documente uniquement les dépendances entre ces modules.
 ## Bibliothèques partagées : `SXH`, `PFX` et `PERM`
 
 ### `window.SXH` — fourni par `js/characters/solo-fx.js`
