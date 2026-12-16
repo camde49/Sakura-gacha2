@@ -63,3 +63,8 @@ Les modules suivants ont également été repérés comme enveloppant ou rempla�
 - **SFX / UI** : `sfx-combat.js` enveloppe `hit`, `castAnim`, `doAct`, `ko`, `sfx`; `combat-ui.js` enveloppe `btHTML` et `render`; `combatmenu.js` enveloppe `btHTML`; `battle-result.js` enveloppe `btHTML`; `cardmenu.js` enveloppe `md`; `camera.js` enveloppe `castAnim`; `form-view.js` et `transform-view.js` enveloppent `icoRow`.
 
 Ces éléments confirment qu'un fichier de personnage ou d'interface peut participer au calcul du combat. Le suffixe `-fx` ou un dossier `ui` ne garantit pas une séparation purement visuelle.
+
+
+## Extraction de l'interface de collection
+
+`js/ui/collection-ui.js` regroupe les handlers et vues de collection, vente, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement. Il dépend volontairement de l'état et des fonctions initialisés par `game.js` et doit donc rester immédiatement après celui-ci dans le manifeste. Ne pas déplacer avant le moteur ni charger en parallèle.

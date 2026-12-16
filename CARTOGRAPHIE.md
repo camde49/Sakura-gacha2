@@ -263,3 +263,8 @@ La liste des décorateurs est une cartographie de signatures observées dans les
 Le dépôt est déjà organisé par domaines, mais plusieurs fichiers sont des **points d'extension globaux** plutôt que des modules indépendants. La priorité n'est donc pas de multiplier les fichiers : c'est de stabiliser les contrats entre le moteur, les personnages, les modes, les objets et l'interface.
 
 Les premières extractions (socle, catalogues, intro d'ultime et mode Tours) ont été choisies parce que leur frontière et leur ordre pouvaient être vérifiés. Les autres gros blocs doivent rester en place jusqu'à ce qu'une extraction puisse prouver qu'elle conserve le comportement et les dépendances.
+
+
+## Mise à jour après extraction de collection-ui.js
+
+Le bloc historique des lignes 96–233 de `game.js` (collection, objets, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement) est maintenant dans `js/ui/collection-ui.js`. Le fichier est chargé immédiatement après le moteur. Les fonctions de rendu qui l'appellent restent dans `game.js` et ne sont invoquées qu'après le chargement complet des scripts. Les mécaniques et valeurs ont été déplacées sans réécriture.

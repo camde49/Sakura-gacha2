@@ -84,3 +84,8 @@ Les données statiques `ART`, `SKINS`, `ITEMS`, `STN` et `IRT` ont été déplac
 ### Extraction des animations d'ultime
 
 Le bloc d'animations d'ultime et d'attaque jointe a été déplacé sans modification dans `js/ui/ultimate-intro.js`. Il est chargé immédiatement après `game.js` et avant `hush.js`, qui enveloppe notamment `ultIntro` pour synchroniser le son. Les appels du moteur restent dans `game.js` et ne sont déclenchés qu'en jeu, après le chargement complet des scripts.
+
+
+## Deuxième étape sûre : interface de collection et boutique
+
+Le bloc historique de gestion de collection, vente de doublons, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement d'objets a été déplacé tel quel de `js/core/game.js` vers `js/ui/collection-ui.js`. Le nouveau script est chargé immédiatement après `game.js` : le rendu initial du gacha reste exécuté par le moteur, puis les interactions de collection sont disponibles avant toute interaction utilisateur. Les références aux fonctions du moteur (`mkU`, `stH`, `render`, `save`, etc.) sont résolues à l'exécution, après chargement de tous les scripts. Aucun calcul de vente, prix, coût, règle d'équipement ou format de sauvegarde n'a été modifié. La version de cache est passée à 14 pour forcer le chargement du nouveau fichier.
