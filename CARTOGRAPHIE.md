@@ -1,0 +1,265 @@
+# Cartographie technique complète — Sakura Gacha 2
+
+> Cartographie statique de la branche `refactor/architecture-preservation`. Elle décrit les responsabilités observées dans les 100 fichiers JavaScript du dépôt, les principaux flux de chargement et les dépendances connues. Elle ne remplace pas un test navigateur : les dépendances indirectes et les comportements déclenchés uniquement en jeu doivent encore être confirmés en test.
+
+## 1. Vue d'ensemble
+
+Le projet est une application navigateur sans bundler ni système de modules ES. Le navigateur exécute des scripts classiques dans un même contexte global. Les fichiers partagent donc des variables et fonctions globales ; plusieurs extensions sauvegardent une fonction existante dans une constante `_...`, puis la remplacent pour ajouter leur comportement.
+
+Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
+
+- JavaScript recensé : **100 fichiers**.
+- Manifeste : `js/loader-manifest.js`.
+- Point d'entrée HTML : `index.html`.
+- Chargement après connexion : `js/accounts/accounts.js`.
+- Extensions secondaires : `js/accounts/accounts-ui.js` et `js/ui/skins.js`.
+- Vérification locale : `npm test` (architecture + syntaxe).
+- Intégration continue : workflow GitHub Actions `validate.yml`.
+
+## 2. Carte des responsabilités — les 100 fichiers
+
+### Démarrage, comptes et plateforme
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `js/loader-manifest.js` | Ordre des scripts, groupes `game`, `postLogin`, `skinAssets`, version de cache. |
+| `js/accounts/accounts.js` | Comptes locaux, sélection/isolation de sauvegarde, chargement séquentiel du jeu. |
+| `js/accounts/accounts-ui.js` | Interface après connexion et chargement des scripts complémentaires. |
+| `js/accounts/profile.js` | Profil et données d'affichage du compte. |
+| `js/core/version.js` | Version et informations de mise à jour. |
+| `assets/audio/frieren-audio.js` | Ressources audio liées à Frieren. |
+| `assets/audio/megumin-audio.js` | Ressources audio liées à Megumin. |
+
+### Moteur central — `js/core`
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `game-foundation.js` | Socle historique extrait : fonctions audio, effets d'invocation et utilitaires/passifs présents dans le préfixe original. |
+| `catalogs.js` | Données statiques `ART`, `SKINS`, `ITEMS`, `STN`, `IRT`. |
+| `game.js` | Contrôleur principal : état/sauvegarde, gacha, collection, équipe, shop, objets équipés, interface principale et moteur de combat. Il contient encore plusieurs domaines fortement couplés. |
+| `towers.js` est dans `js/modes` | Ancien bloc du mode Tours intégré, désormais isolé. |
+| `balance.js` | Ajustements de combat et passifs/valeurs spécifiques. |
+| `buffs.js` | Bonus de création d'unités pour certains kits permanents. |
+| `control-fix.js` | Correctif de contrôle/actions. |
+| `descriptions.js` | Textes de passifs et d'attaques. |
+| `hush.js` | Synchronisation du son avec des animations/actions. |
+| `levels.js` | Progression, expérience et niveau des cartes. |
+| `patches.js` | Correctifs tardifs de comportements. |
+| `rules.js` | Règles transversales et persistance de PV de boss de raid. |
+| `stars.js` | Étoiles, doublons et bonus associés. |
+| `ultcharge.js` | Règles de charge d'ultime. |
+
+### Personnages et effets — `js/characters`
+
+| Fichier | Domaine |
+| --- | --- |
+| `alvida.js` | Kit, passif et attaques d'Alvida. |
+| `aqua-fx.js` | Effets visuels d'Aqua. |
+| `baggy-fx.js` | Kit et effets/mécaniques de Baggy. |
+| `byakuya.js` | Kit et animations de Byakuya. |
+| `chidori-fx.js` | Animation Chidori de Sasuke. |
+| `chopper.js` | Kit, formes et passif de Chopper. |
+| `franky.js` | Kit, passif et animations de Franky. |
+| `freezer.js` | Kit, transformations, passifs et animations de Freezer. |
+| `frieren.js` | Données, passifs, formes et extensions profondes du moteur pour Frieren et son groupe. |
+| `frieren-fx.js` | Effets et comportements complémentaires de Frieren. |
+| `ginyu.js` | Kit, commando, changement de corps et invocations associées. |
+| `goku.js` | Kit, formes, passifs et règles propres à Goku. |
+| `krieg.js` | Kit, passif et attaques de Krieg. |
+| `kuro.js` | Kit, vitesse, passif et actions de Kuro. |
+| `lucci.js` | Kit, Tekai/Rokuogan et règles de combat de Lucci. |
+| `megumin-ult.js` | Animation d'ultime de Megumin. |
+| `miku.js` | Kit, musique, passifs et interactions avec Teto. |
+| `nami.js` | Kit, mirages, nuages et passifs de Nami. |
+| `naruto-aura-fx.js` | Dessin/animation de l'aura de Naruto. |
+| `naruto-fx.js` | Kit et comportements de Naruto. |
+| `octy.js` | Kit, passif et attaques d'Octy. |
+| `rasengan-fx.js` | Animation Rasengan. |
+| `sasuke-fx.js` | Kit et mécaniques de Sasuke. |
+| `sasuke-punch-fx.js` | Effets du coup de poing de Sasuke. |
+| `serie-fx.js` | Effets de Serie. |
+| `solo.js` | Sung Jin Woo, ombres, passifs et extensions du moteur. |
+| `solo-fx.js` | Effets visuels du système d'ombres/Sung Jin Woo. |
+| `teto.js` | Kit, passifs et interactions avec Miku. |
+| `usopp.js` | Kit, posture, passifs et attaques d'Usopp. |
+| `wapol.js` | Kit, passif, plongée et interactions de Wapol. |
+| `yunyun-fx.js` | Effets visuels de Yunyun. |
+| `zoro.js` | Kit, contre-attaques et animations de Zoro. |
+
+**Attention :** certains fichiers suffixés `-fx` ne sont pas purement visuels. Baggy, Sasuke, Naruto, Frieren et d'autres modules mélangent des effets avec des règles ou enveloppent des fonctions de combat. Le suffixe du nom n'est donc pas une preuve d'indépendance.
+
+### Modes — `js/modes`
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `daily.js` | Activités et récompenses quotidiennes. |
+| `dungeon-data.js` | Données de salles, ennemis, boss et contenu du donjon. |
+| `dungeon-shop.js` | Boutique associée au donjon. |
+| `dungeon.js` | Boucle complète du donjon : sauvegarde de run, salles, combats, événements, marchand, récompenses et interface. |
+| `freecombat.js` | Combat libre, préparation des adversaires et récompenses. |
+| `leiheng.js` | Boss Lei Heng : équipe, phases, mécaniques, IA, affichage et animations. |
+| `quests.js` | Quêtes, objectifs et succès. |
+| `raid.js` | Raid, boss Spiegel, règles spéciales, récompenses et boutique. |
+| `tower100.js` | Tour de 100 étages, génération, progression, récompenses et interface. |
+| `towers.js` | Mode Tours historique : données, sélection, démarrage, victoire et récompenses. |
+
+### Objets et systèmes permanents — `js/items`
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `booster-permanent.js` | Données du booster Permanent et extensions de création d'unités. |
+| `boosterbase.js` | Ressources de base des boosters. |
+| `itemicons.js` | Icônes des objets. |
+| `items2.js` | Données/effets complémentaires des objets. |
+| `permanent-fx.js` | Animations des personnages et effets du système Permanent. |
+| `permanent-kits.js` | Kits, passifs, actions libres, invocations et règles du système Permanent. |
+| `permanent-r.js` | Données de cartes R du booster Permanent. |
+| `permanent-sr.js` | Données de cartes SR du booster Permanent. |
+| `permanent-ur.js` | Données de cartes UR du booster Permanent. |
+| `shiny-rewards.js` | Récompenses liées aux cartes shiny. |
+
+### Invocations — `js/summons`
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `beru-summon.js` | Séquence d'invocation Beru. |
+| `eclipse-summon.js` | Séquence d'invocation Éclipse. |
+| `frieren-summon.js` | Séquence d'invocation Frieren. |
+| `megumin-summon.js` | Séquence d'invocation Megumin. |
+| `miku-summon.js` | Séquence d'invocation Miku. |
+| `orage-summon.js` | Séquence d'invocation Orage. |
+| `petales-summon.js` | Séquence d'invocation Pétales. |
+| `predateur-summon.js` | Séquence d'invocation Prédateur. |
+| `shenron-summon.js` | Séquences Fakeout/Shenron et animations associées. |
+| `sung-summon.js` | Séquence d'invocation Sung Jin Woo. |
+| `teto-summon.js` | Séquence d'invocation Teto. |
+
+### Interface et présentation — `js/ui`
+
+| Fichier | Responsabilité observée |
+| --- | --- |
+| `anim-lock.js` | Verrouillage des interactions pendant les animations. |
+| `background.js` | Fond décoratif. |
+| `battle-result.js` | Présentation du résultat de combat. |
+| `camera.js` | Déplacement/centrage de caméra pendant les animations. |
+| `cardmenu.js` | Menu détaillé de carte, progression et actions associées. |
+| `combat-ui.js` | Rendu/structure de l'interface de combat. |
+| `combatmenu.js` | Menus de choix des modes et du combat. |
+| `detail-menu.js` | Fiche détaillée des unités et compétences. |
+| `filters.js` | Filtres de collection. |
+| `form-view.js` | Présentation des formes/transformation. |
+| `icons.js` | Remplacement/normalisation d'icônes. |
+| `music.js` | Musiques selon le mode et le boss. |
+| `presets.js` | Presets d'équipe. |
+| `sfx-combat.js` | Effets sonores de combat ; enveloppe plusieurs fonctions du moteur. |
+| `skins.js` | Données et corrections de skins, plus chargement secondaire de ressources. |
+| `transform-view.js` | Présentation des transformations et de leurs attaques/passifs. |
+| `ultimate-intro.js` | Intro d'ultime et d'attaque jointe, séparée du contrôleur principal. |
+
+### Découpage interne du contrôleur `js/core/game.js`
+
+Repères observés dans la version actuelle (les numéros de ligne peuvent évoluer lors d'une future extraction) :
+
+| Zone approximative | Contenu | Couplage principal |
+| --- | --- | --- |
+| Début – ~180 | État `S`, migration des anciennes données, objets équipés, gacha, rendu gacha, collection, vente, shop, skins, export/import de sauvegarde. | `S`, `POOL`, `R`, `BN`, `ART`, `SKINS`, `ITEMS`, fonctions audio et rendu. |
+| ~181 – ~234 | Sélection de l'équipe, filtres, choix de carte, équipement d'objets. | `S.team`, collection, niveaux/étoiles, `mkU`, `POOL`. |
+| ~234 – ~305 | Helpers d'interface de combat, fiches, états, statuts et calculs de disponibilité. | `B`, `mkU`, `spd`, `av`, fonctions d'affichage et DOM. |
+| ~306 – ~422 | Équilibrage local, création des unités, dégâts, K.O., actions, ciblage et résolution des attaques. | Cœur du moteur ; consommé et enveloppé par personnages, objets et modes. |
+| ~423 – ~455 | Démarrage, boucle et interactions du combat de base. | Équipe sauvegardée, moteur, IA, rendu et événements. |
+| ~456 – ~487 | Duo explosif Yunyun + Megumin : disponibilité, séquence, vidéo et action jointe. | État de combat, animations, fonctions d'ultime et audio. |
+| ~488 – ~573 | Animations d'attaque (Megumin/Yunyun), effets, sons et transitions. | DOM, positions des cartes, état `B`, fonctions de combat. |
+| ~574 – ~635 | Tours de combat, gestion de l'ordre, contrôles et infrastructure d'effets/animations. | Moteur et rendu ; plusieurs fonctions appelées par les extensions. |
+| ~636 – ~750 | Attaques et effets de cartes Konosuba (Mitsurugi, Beldia, Dust, Chris, Eris, Aqua). | Les attaques écrivent des marqueurs consommés par les animations et le moteur. |
+| ~751 – ~799 | Passif, provocation, tour et affichage de Darkness. | Cycle de tour, statut, rendu, effets visuels. |
+| ~800 – ~862 | Effets et animations de Wiz, Vanir et Kazuma. | Marqueurs d'animation, cibles et fonctions du moteur. |
+| ~863 – fin | Passifs, compétences et animations de Wolbach. | Mécaniques de dégâts/KO et animation d'ultime. |
+
+Ce découpage montre que `game.js` n'est pas simplement un fichier trop long : il contient le contrôleur de plusieurs écrans, le cœur de combat et des animations qui communiquent via des marqueurs partagés. Les blocs de personnage ne sont pas automatiquement extractibles sans déplacer aussi leurs points d'appel et leurs dépendances.
+
+## 3. Flux de chargement observé
+
+1. `index.html` charge le manifeste avant le système de comptes.
+2. `accounts.js` sélectionne la sauvegarde du compte puis charge chaque entrée de `SG_LOAD_MANIFEST.game` une par une.
+3. Les scripts du jeu s'exécutent dans le même contexte global. Les déclarations de fonctions globales peuvent être remplacées par les extensions suivantes.
+4. Après connexion, `accounts-ui.js` charge les extensions `postLogin`, notamment règles persistantes et invocations.
+5. `skins.js` déclenche le chargement du groupe `skinAssets` et utilise la version de cache du manifeste.
+
+### Ordre central à préserver
+
+- `game-foundation.js` → `catalogs.js` → `game.js`
+- `ultimate-intro.js` après `game.js`, mais avant `hush.js` (ce dernier enveloppe `ultIntro`).
+- `towers.js` après `game.js` (les fonctions du mode sont appelées plus tard depuis l'interface).
+- `balance.js`, personnages, modes, objets et interface étendent ensuite le moteur selon l'ordre exact du manifeste.
+- `postLogin` n'est pas interchangeable avec `game` : ses correctifs sont chargés après le démarrage du compte.
+
+## 4. Dépendances transversales et zones de couplage
+
+### État partagé
+
+Les extensions accèdent directement, selon leur domaine, à des éléments tels que :
+- `S` : sauvegarde et progression ;
+- `B` : combat courant ;
+- `POOL`, `KITS`, `PS`, `R`, `RK`, `BN` : cartes, kits, passifs, raretés et boosters ;
+- fonctions moteur : `mkU`, `mkU0`, `hit`, `ko`, `doAct`, `av`, `spd`, `dgc`, `kzInit`, `kzTick`, `kzChain`, `duoCheck`, `render`, `btHTML`, `btStart`, `btAI`, `stx`, `stfx`, `castAnim`, `ultIntro`.
+
+Cette liste est indicative, pas un inventaire de chaque lecture de variable. Elle montre pourquoi extraire un bloc sans analyser ses consommateurs peut produire une erreur uniquement au moment d'un combat ou d'une animation.
+
+### Familles de décorateurs repérées
+
+Les modules ci-dessous conservent une fonction précédente dans une constante `_` puis remplacent cette fonction ou l'enrichissent. Les noms sont ceux repérés dans le code ; certaines extensions ont plusieurs couches.
+
+| Domaine | Modules à examiner ensemble | Fonctions concernées (exemples observés) |
+| --- | --- | --- |
+| Noyau / équilibrage | `balance.js`, `rules.js`, `patches.js`, `control-fix.js`, `buffs.js`, `ultcharge.js` | `hit`, `stx`, `doAct`, `kzTick`, `ko`, `mkU0`, `kzInit`, `duoCheck`, `av` |
+| Frieren | `frieren.js`, `frieren-fx.js` | `mkU`, `eatk`, `edef`, `esdf`, `spd`, `dgc`, `av`, `duoCheck`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`, `kzChain`, `stx`, `stfx`, `render`, `btReset`, `btAb`, `chkOver` |
+| Sung Jin Woo | `solo.js`, `solo-fx.js` | `bacl`, `mkU`, `spd`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `stx` |
+| Freezer | `freezer.js` | `mkU`, `av`, `btMove`, `btAI`, `render`, `stx`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick` |
+| Goku | `goku.js` | `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI` |
+| Miku / Teto | `miku.js`, `teto.js` | `render`, `mkU`, `hit`, `doAct`, `duoCheck`, `kzInit`, `kzTick` |
+| One Piece / autres kits | `byakuya.js`, `lucci.js`, `zoro.js`, `alvida.js`, `octy.js`, `nami.js`, `usopp.js`, `krieg.js`, `kuro.js`, `wapol.js`, `ginyu.js`, `chopper.js`, `franky.js`, `baggy-fx.js` | Selon le personnage : `mkU`/`mkU0`, `hit`, `ko`, `doAct`, `av`, `spd`, `dgc`, `kzInit`, `kzTick`, `stx`, `duoCheck` |
+| Permanent | `permanent-kits.js`, `booster-permanent.js`, `permanent-fx.js` | `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `btMove`, `btAI`, `stx` |
+| Raid | `raid.js` | `btHTML`, `btRun`, `doAct`, `duoCheck`, `hit`, `kzTick`, `ko`, `frWin`, `render`, `applyIt`, `spd`, `av`, `kzInit`, `shopGen`, `roll` |
+| Donjon | `dungeon.js` | `hit`, `ko`, `kzInit`, `kzTick`, `render`, `btHTML` |
+| Combat libre / Lei Heng | `freecombat.js`, `leiheng.js` | `mkU`, `btStart`, `frWin`, `btHTML`, `cm`, `hit`, `kzInit`, `kzTick`, `duoCheck`, `doAct`, `btPass`, `btAI`, `kzChain`, `stfx`, `stx`, `ko` |
+| Interface / son | `hush.js`, `camera.js`, `sfx-combat.js`, `combat-ui.js`, `combatmenu.js`, `battle-result.js`, `cardmenu.js`, `form-view.js`, `transform-view.js` | `castAnim`, `ultIntro`, `btHTML`, `render`, `hit`, `doAct`, `ko`, `sfx`, `md`, `icoRow` |
+
+La liste des décorateurs est une cartographie de signatures observées dans les scripts et non une preuve que chaque fonction est enveloppée dans chaque branche de code. Voir aussi `DEPENDENCIES.md` pour la liste de suivi maintenue séparément.
+
+## 5. Zones de risque et frontières de refactorisation
+
+### Risque très élevé — ne pas déplacer sans tests ciblés
+
+- `game.js` : le moteur de combat partage ses structures et fonctions avec presque tous les personnages, modes et systèmes d'objets.
+- `frieren.js`, `solo.js`, `freezer.js`, `goku.js`, `permanent-kits.js` : gros modules qui enveloppent de nombreuses fonctions moteur.
+- `raid.js`, `dungeon.js`, `leiheng.js` : modes qui modifient le cycle de combat, les récompenses, le rendu ou les règles.
+- `shenron-summon.js` : gros système d'animation autonome en apparence, mais à conserver dans son ordre de chargement et avec ses ressources DOM/audio.
+
+### Risque élevé — extensions mêlant affichage et logique
+
+- `baggy-fx.js`, `sasuke-fx.js`, `nami.js`, `teto.js`, `miku.js`, `byakuya.js`, `lucci.js`, `zoro.js`, `wapol.js`.
+- `sfx-combat.js`, `combat-ui.js`, `combatmenu.js`, `cardmenu.js`, `battle-result.js`.
+
+### Candidats à isoler plus tard, après tests et cartographie des consommateurs
+
+1. Sous-domaines de `game.js` : gacha, collection/vente, shop, équipe et combat. Leurs fonctions peuvent être séparées en fichiers, mais elles partagent aujourd'hui l'état `S`, les variables d'interface et les fonctions globales.
+2. Données statiques déjà regroupées dans `catalogs.js` : conserver ce module de données distinct des fonctions qui les consomment.
+3. Invocations : les modules sont déjà séparés par séquence ; l'amélioration prioritaire est de documenter leurs points d'entrée et dépendances aux fonctions audio/DOM plutôt que de les rediviser.
+4. Effets visuels : séparer progressivement les fonctions purement visuelles des wrappers de gameplay ; ne pas se fier au nom `-fx`.
+5. Modes : conserver un point d'entrée par mode, puis isoler données, règles, récompenses et vues uniquement lorsque leurs interfaces sont explicites.
+
+## 6. Invariants à préserver
+
+- Aucun changement de statistiques, dégâts, multiplicateurs, probabilités, coûts, récompenses, durées, conditions, textes fonctionnels ou cooldowns dans une opération d'organisation.
+- Aucun personnage, passif, objet, animation, mode, événement ou fonction supprimé.
+- Ordre de chargement exact, y compris les groupes secondaires.
+- Clés et formats de sauvegarde `localStorage` inchangés ; aucune remise à zéro de données utilisateur.
+- Pas de migration globale vers ES modules tant que les dépendances circulaires et les effets d'évaluation ne sont pas traités.
+- Chaque extraction doit avoir une preuve de conservation du code source, une vérification d'ordre et un contrôle de syntaxe.
+- Un passage `npm test` vert ne prouve pas l'absence de régression visuelle ou de gameplay : les scénarios manuels de `TESTING.md` restent nécessaires.
+
+## 7. Conclusion de la cartographie
+
+Le dépôt est déjà organisé par domaines, mais plusieurs fichiers sont des **points d'extension globaux** plutôt que des modules indépendants. La priorité n'est donc pas de multiplier les fichiers : c'est de stabiliser les contrats entre le moteur, les personnages, les modes, les objets et l'interface.
+
+Les premières extractions (socle, catalogues, intro d'ultime et mode Tours) ont été choisies parce que leur frontière et leur ordre pouvaient être vérifiés. Les autres gros blocs doivent rester en place jusqu'à ce qu'une extraction puisse prouver qu'elle conserve le comportement et les dépendances.

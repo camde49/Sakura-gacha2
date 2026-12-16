@@ -1,0 +1,86 @@
+# Architecture technique — Sakura Gacha 2
+
+Pour l'inventaire détaillé des 100 scripts, le découpage interne de `game.js`, les wrappers globaux et les risques de déplacement, consulter [CARTOGRAPHIE.md](CARTOGRAPHIE.md) et [DEPENDENCIES.md](DEPENDENCIES.md).
+
+## État actuel (audit initial)
+
+Sakura Gacha 2 est une application navigateur sans étape de compilation. `index.html` initialise l'écran de chargement, charge la version, puis le système de comptes. Après connexion, `js/accounts/accounts.js` injecte les scripts du jeu dans un ordre défini.
+
+Le dépôt est déjà réparti par domaines (`core`, `accounts`, `characters`, `modes`, `items`, `summons`, `ui`). Le principal problème n'est donc pas l'absence de dossiers : c'est le couplage d'exécution entre fichiers.
+
+## Constats importants
+
+1. **Ordre de chargement déterminant.** Le moteur `js/core/game.js` est chargé avant les extensions. `balance.js`, les personnages et les modes enveloppent ou remplacent ensuite certaines fonctions globales (`hit`, `ko`, `doAct`, `render`, `kzTick`, etc.).
+2. **État global partagé.** De nombreux modules accèdent directement à des objets globaux comme `B`, `S`, `POOL`, `KITS`, `PS` et à des fonctions comme `render()`, `save()`, `mkU()`.
+3. **Points de concentration.** Le moteur principal était concentré dans un fichier de 169 Ko ; certains personnages, animations et invocations spéciales le sont également. Une première séparation a extrait le socle historique de 30 Ko vers `game-foundation.js`, laissant le contrôleur principal dans `game.js`. Les deux scripts conservent leur ordre d'exécution.
+4. **Chargements secondaires.** `accounts-ui.js` charge des scripts complémentaires ; `skins.js` charge les ressources d'objets, boosters, quêtes et récompenses.
+5. **Pas de garde-fou automatisé visible dans le dépôt au moment de l'audit initial.** Les modifications structurelles doivent donc être accompagnées de vérifications de syntaxe, de cohérence des chemins et de tests de non-régression.
+
+## Carte fonctionnelle observée
+
+- `core` : moteur de combat et gacha, règles, équilibrage, niveaux, étoiles, charge d'ultime, correctifs.
+- `accounts` : connexion locale, isolation de sauvegarde par compte, profil et interface de compte.
+- `characters` : kits, passifs, transformations et effets visuels propres aux personnages.
+- `modes` : donjon, raid, tour de 100 étages, combat libre, boss Leiheng, quêtes et activités quotidiennes.
+- `items` : boosters, objets, équipements, récompenses et kits permanents.
+- `summons` : animations et séquences d'invocation dédiées.
+- `ui` : menus, interface de combat, filtres, sons, caméra, fonds et résultats.
+- `assets` / `css` : médias et présentation.
+
+## Première étape sûre appliquée
+
+Les trois listes de chargement sont centralisées dans `js/loader-manifest.js` :
+- `game` : scripts chargés après connexion, dans leur ordre historique ;
+- `postLogin` : scripts complémentaires chargés par `accounts-ui.js` ;
+- `skinAssets` : scripts chargés par `skins.js` ;
+- `cacheVersion` : version de cache des ressources de `skins.js`.
+
+Cette étape ne change aucune instruction métier : les 30 604 premiers caractères de l'ancien `game.js` sont désormais dans `game-foundation.js`, et les 138 611 caractères restants restent dans `game.js`. La concaténation exacte des deux fichiers a été comparée au `game.js` de `main` : elle est identique octet pour octet. Le manifeste charge le socle immédiatement avant le contrôleur, sans modifier l'ordre des autres scripts. Le chargement séquentiel du jeu, le chargement complémentaire, et le comportement de cache sont conservés.
+ 
++Un contrôle automatique est maintenant disponible via `npm test` et GitHub Actions : vérification des chemins du manifeste, détection des doublons, ordre de démarrage HTML et analyse syntaxique de tous les fichiers JavaScript.
+
+## Architecture cible — migration progressive
+
+La cible est un **monolithe modulaire navigateur**, pas une réécriture en microservices :
+
+1. `app/` : démarrage, composition et navigation entre modules.
+2. `core/` : règles pures et état de combat ; les règles ne dépendent pas de l'interface.
+3. `characters/<personnage>/` : données de kit, passifs et présentation du personnage, avec un point d'entrée explicite.
+4. `modes/<mode>/` : règles et interface propres à chaque mode.
+5. `items/` : catalogue, effets et règles d'application des objets.
+6. `summons/` : séquences d'invocation.
+7. `ui/` : rendu et interactions, sans posséder les règles métier.
+8. `platform/` : stockage local, comptes et ressources du navigateur.
+
+Les frontières seront introduites progressivement. Les fonctions globales et les surcharges existantes seront d'abord documentées puis encapsulées derrière des interfaces compatibles. Aucune conversion massive en ES modules ne doit être faite tant que les dépendances et effets de bord n'ont pas été recensés.
+
+## Règles inviolables de refactorisation
+
+- Ne pas modifier les formules, valeurs, probabilités, durées, conditions, textes fonctionnels ou récompenses.
+- Ne pas supprimer de fonction, passif, animation, événement, mode, personnage, objet ou mécanisme.
+- Ne pas changer l'ordre d'exécution d'une extension sans preuve et test.
+- Conserver les clés et formats de sauvegarde existants.
+- Pour chaque extraction : comparer les fonctions/exportations avant et après, vérifier les chemins, puis tester le parcours concerné.
+- Préférer des changements petits, réversibles et isolés à une réécriture globale.
+
+## Vérifications à effectuer à chaque étape
+
+- Tous les chemins du manifeste existent.
+- Le manifeste garde exactement le nombre et l'ordre des scripts attendus.
+- Les fichiers JavaScript modifiés passent une vérification syntaxique.
+- Les clés de sauvegarde et le shim localStorage restent inchangés.
+- Tests manuels : connexion/création de compte, chargement, gacha, sauvegarde, combat, modes, personnages, invocations et objets.
+
+## Deuxième extraction sûre : tours intégrées au combat
+
+Le bloc du mode Tours qui se trouvait dans `js/core/game.js` a été déplacé sans réécriture vers `js/modes/towers.js` (données des tours, calcul des étages, sélection, démarrage et récompenses). Le nouveau script est chargé immédiatement après `game.js`, à la position nécessaire pour que les fonctions du moteur puissent le résoudre au moment de leur utilisation. Le bloc a été déplacé tel quel : aucune formule, récompense, valeur ou condition n'a été retouchée. Le mode Tours reste distinct du mode Tour de 100 étages déjà présent dans `js/modes/tower100.js`.
+
+
+### Extraction des catalogues du moteur
+
+Les données statiques `ART`, `SKINS`, `ITEMS`, `STN` et `IRT` ont été déplacées sans modification dans `js/core/catalogs.js`. Le manifeste charge ce fichier après `game-foundation.js` et avant `game.js`. Les fonctions qui consomment ces données restent dans `game.js` ; aucun calcul, prix, valeur ou règle n'a été changé. Le contenu extrait a été comparé directement aux segments d'origine avant la mise à jour.
+
+
+### Extraction des animations d'ultime
+
+Le bloc d'animations d'ultime et d'attaque jointe a été déplacé sans modification dans `js/ui/ultimate-intro.js`. Il est chargé immédiatement après `game.js` et avant `hush.js`, qui enveloppe notamment `ultIntro` pour synchroniser le son. Les appels du moteur restent dans `game.js` et ne sont déclenchés qu'en jeu, après le chargement complet des scripts.

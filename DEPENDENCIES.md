@@ -1,0 +1,65 @@
+# Carte des dépendances d'exécution
+
+> Index de suivi des décorateurs globaux. Pour la cartographie fonctionnelle complète des 100 scripts, les familles de dépendances, les zones de risque et les frontières de refactorisation, voir [CARTOGRAPHIE.md](CARTOGRAPHIE.md). Les signatures ci-dessous sont les principaux wrappers directement repérés ; elles ne prétendent pas recenser chaque accès global.
+
+## Pourquoi l'ordre de chargement est critique
+
+Le chargeur principal exécute les fichiers de `SG_LOAD_MANIFEST.game` **séquentiellement**. Plusieurs modules conservent une référence à la fonction déjà chargée, puis la remplacent par une nouvelle fonction qui appelle l'ancienne. Le comportement final est donc une chaîne de décorateurs : déplacer un fichier peut changer l'ordre des effets ou supprimer une partie de la chaîne.
+
+## Fonctions enveloppées repérées
+
+| Module | Fonctions reprises / enveloppées | Rôle observé |
+| --- | --- | --- |
+| `js/core/balance.js` | `hit`, `stx`, `doAct`, `kzTick`, `ko` ; redéfinit aussi `dkRed` | Équilibrage et passifs de combat |
+| `js/characters/frieren.js` | `mkU`, `eatk`, `edef`, `esdf`, `spd`, `dgc`, `av`, `duoCheck`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`, `kzChain`, `stx`, `stfx`, `render`, `btReset`, `btAb` | Formes, passifs, effets et règles propres à Frieren |
+| `js/characters/solo.js` | `bacl`, `mkU`, `spd`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick`, `stx` | Sung Jin Woo, ombres et effets associés |
+| `js/items/permanent-kits.js` | `mkU`, `dgc`, `av`, `hit`, `doAct`, `ko`, `kzInit`, `kzTick` | Passifs et mécaniques des kits permanents |
+| `js/core/rules.js` | `mkU0`, `kzInit`, `doAct`, `kzTick`, `duoCheck` | Plafond de bouclier et règles persistantes de raid |
+| `js/core/patches.js` | `av`, `hit`, `kzTick` | Correctifs tardifs de passifs |
+| `js/core/control-fix.js` | `doAct`, parfois `tauntOf` | Correctif du contrôle d'une unité |
+| `js/core/buffs.js` | `mkU0` | Application de bonus lors de la création d'une unité |
+| `js/ui/ultimate-intro.js` | Définit `ultIntro`, `duoSeq` et les helpers visuels d'ultime / attaque jointe | Animations d'ultime et attaques jointes ; chargé avant le wrapper audio |
+| `js/core/hush.js` | `castAnim`, `ultIntro` | Coordination des animations et du son |
+
+## Conséquences pour la réorganisation
+
+1. Ne pas déplacer ni trier ces scripts sans vérifier toute la chaîne des fonctions qu'ils enveloppent.
+2. Un module de personnage peut dépendre de plusieurs couches déjà installées par le moteur et par d'autres modules.
+3. Les correctifs chargés après la connexion (`postLogin`) peuvent volontairement envelopper des fonctions déjà modifiées par `game`.
+4. Avant toute extraction, identifier les variables globales lues, les fonctions redéfinies et les fonctions appelées immédiatement à l'évaluation du script.
+5. Pour chaque extraction, conserver le texte du bloc et son ordre d'exécution ; ajouter un contrôle statique qui empêche un déplacement accidentel.
+
+## Stratégie retenue
+
+Les premières extractions ont été limitées aux blocs dont les frontières et l'ordre étaient faciles à prouver :
+- `game-foundation.js` : préfixe historique du moteur, placé avant `game.js` ;
+- `catalogs.js` : données statiques `ART`, `SKINS`, `ITEMS`, `STN` et `IRT`, placées après le socle et avant le moteur ;
+- `modes/towers.js` : bloc de données du mode Tours, placé immédiatement après `game.js`.
+
+Les grandes chaînes de combat et les modules de personnages restent volontairement en place tant que leurs dépendances ne sont pas isolées avec suffisamment de certitude.
+
+
+## Autres extensions repérées pendant la cartographie
+
+Les modules suivants ont également été repérés comme enveloppant ou remplaçant des fonctions globales (les signatures exactes et leur contexte sont détaillés dans [CARTOGRAPHIE.md](CARTOGRAPHIE.md)) :
+
+- **Freezer** : `mkU`, `av`, `btMove`, `btAI`, `render`, `stx`, `hit`, `ko`, `doAct`, `kzInit`, `kzTick`.
+- **Goku** : `mkU`, `av`, `hit`, `doAct`, `ko`, `kzTick`, `btMove`, `btAI`.
+- **Miku / Teto** : `render`, `mkU`, `hit`, `doAct`, `duoCheck`, `kzInit`, `kzTick`.
+- **Baggy** : `doAct`, `hit`.
+- **Byakuya** : `mkU`, `hit`, `doAct`.
+- **Lucci** : `mkU`, `dgc`, `hit`, `av`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Zoro** : `mkU0`, `av`, `doAct`, `hit`.
+- **Alvida** : `mkU`, `hit`, `doAct`.
+- **Octy** : `mkU`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Nami** : `mkU0`, `hit`, `ko`, `doAct`, `duoCheck`, `kzTick`, `render`, `stfx`, `stx`.
+- **Usopp** : `mkU0`, `hit`, `duoCheck`, `doAct`.
+- **Krieg** : `mkU`, `hit`, `doAct`, `stx`.
+- **Kuro** : `mkU`, `spd`, `hit`, `kzInit`, `kzTick`, `doAct`, `stx`.
+- **Wapol** : `mkU`, `av`, `hit`, `doAct`, `kzInit`, `kzTick`, `stx`.
+- **Ginyu** : `mkU`, `hit`, `doAct`, `av`, `kzInit`.
+- **Chopper** : `mkU0`.
+- **Franky** : `mkU0`, `kzInit`.
+- **SFX / UI** : `sfx-combat.js` enveloppe `hit`, `castAnim`, `doAct`, `ko`, `sfx`; `combat-ui.js` enveloppe `btHTML` et `render`; `combatmenu.js` enveloppe `btHTML`; `battle-result.js` enveloppe `btHTML`; `cardmenu.js` enveloppe `md`; `camera.js` enveloppe `castAnim`; `form-view.js` et `transform-view.js` enveloppent `icoRow`.
+
+Ces éléments confirment qu'un fichier de personnage ou d'interface peut participer au calcul du combat. Le suffixe `-fx` ou un dossier `ui` ne garantit pas une séparation purement visuelle.

@@ -1,0 +1,84 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const fail = (message) => { console.error("✗ " + message); process.exitCode = 1; };
+const pass = (message) => console.log("✓ " + message);
+
+const manifestSource = read("js/loader-manifest.js");
+const context = { window: {} };
+vm.runInNewContext(manifestSource, context, { filename: "js/loader-manifest.js" });
+const manifest = context.window.SG_LOAD_MANIFEST;
+
+if (!manifest || !Array.isArray(manifest.game) || !Array.isArray(manifest.postLogin) || !Array.isArray(manifest.skinAssets)) {
+  fail("Le manifeste de chargement est absent ou incomplet.");
+  process.exit(1);
+}
+
+for (const [name, files] of [["game", manifest.game], ["postLogin", manifest.postLogin], ["skinAssets", manifest.skinAssets]]) {
+  if (new Set(files).size !== files.length) fail("Doublon dans le groupe " + name + ".");
+  const missing = files.filter((file) => !fs.existsSync(path.join(root, file)));
+  if (missing.length) fail("Fichiers absents dans " + name + " : " + missing.join(", "));
+  else pass(name + " : " + files.length + " scripts présents, sans chemin manquant.");
+}
+
+if (!Number.isInteger(manifest.cacheVersion) || manifest.cacheVersion < 1) {
+  fail("cacheVersion doit être un entier positif.");
+} else pass("Version de cache valide : " + manifest.cacheVersion + ".");
+
+const html = read("index.html");
+const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
+const manifestIndex = scriptTags.indexOf("js/loader-manifest.js");
+const accountsIndex = scriptTags.indexOf("js/accounts/accounts.js");
+if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
+  fail("loader-manifest.js doit être chargé avant accounts.js dans index.html.");
+} else pass("Ordre de démarrage HTML valide.");
+
+const gameIndex = manifest.game.indexOf("js/core/game.js");
+const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
+const towersIndex = manifest.game.indexOf("js/modes/towers.js");
+const hushIndex = manifest.game.indexOf("js/core/hush.js");
+if (gameIndex < 0 || ultimateIndex !== gameIndex + 1 || towersIndex !== ultimateIndex + 1 || hushIndex <= ultimateIndex) {
+  fail("ultimate-intro.js doit suivre game.js, précéder towers.js et être chargé avant hush.js.");
+} else pass("Ordre des animations d’ultime et du module Tours valide.");
+
+
+const foundationIndex = manifest.game.indexOf("js/core/game-foundation.js");
+const catalogsIndex = manifest.game.indexOf("js/core/catalogs.js");
+if (foundationIndex < 0 || catalogsIndex !== foundationIndex + 1 || gameIndex !== catalogsIndex + 1) {
+  fail("catalogs.js doit être chargé après game-foundation.js et avant game.js.");
+} else pass("Ordre des catalogues valide.");
+
+const catalogsSource = read("js/core/catalogs.js");
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
+  if (!catalogsSource.includes(declaration)) fail("Déclaration absente de catalogs.js : " + declaration);
+}
+const gameSource = read("js/core/game.js");
+for (const declaration of ["const ART=", "const SKINS=", "const ITEMS=", "const STN=", "const IRT="]) {
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("Les catalogues statiques sont centralisés dans catalogs.js.");
+const ultimateSource = read("js/ui/ultimate-intro.js");
+if (gameSource.includes("function ultIntro(") || !ultimateSource.includes("async function ultIntro(") || !ultimateSource.includes("async function duoSeq(")) {
+  fail("Les animations d’ultime et d’attaque jointe doivent être uniquement dans ui/ultimate-intro.js.");
+} else pass("Le module d’animations d’ultime est bien séparé du moteur principal.");
+
+const towersSource = read("js/modes/towers.js");
+if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
+  fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
+} else pass("Le module Tours est bien séparé du moteur principal.");
+
+const accountLoader = read("js/accounts/accounts.js");
+const postLoginLoader = read("js/accounts/accounts-ui.js");
+const skinLoader = read("js/ui/skins.js");
+if (!accountLoader.includes("window.SG_LOAD_MANIFEST.game")) fail("Le chargeur principal n'utilise plus le manifeste.");
+else pass("Le chargeur principal utilise le manifeste.");
+if (!postLoginLoader.includes("window.SG_LOAD_MANIFEST.postLogin")) fail("Le chargeur post-login n'utilise plus le manifeste.");
+else pass("Le chargeur post-login utilise le manifeste.");
+if (!skinLoader.includes("window.SG_LOAD_MANIFEST.skinAssets")) fail("Le chargeur de ressources n'utilise plus le manifeste.");
+else pass("Le chargeur de ressources utilise le manifeste.");
+
+if (process.exitCode) process.exit(process.exitCode);
+console.log("\nArchitecture statique : OK.");
