@@ -17,13 +17,7 @@ if (!manifest || !Array.isArray(manifest.game) || !Array.isArray(manifest.postLo
   process.exit(1);
 }
 
-const groups = [
-  ["game", manifest.game],
-  ["postLogin", manifest.postLogin],
-  ["skinAssets", manifest.skinAssets],
-];
-
-for (const [name, files] of groups) {
+for (const [name, files] of [["game", manifest.game], ["postLogin", manifest.postLogin], ["skinAssets", manifest.skinAssets]]) {
   if (new Set(files).size !== files.length) fail("Doublon dans le groupe " + name + ".");
   const missing = files.filter((file) => !fs.existsSync(path.join(root, file)));
   if (missing.length) fail("Fichiers absents dans " + name + " : " + missing.join(", "));
@@ -35,7 +29,7 @@ if (!Number.isInteger(manifest.cacheVersion) || manifest.cacheVersion < 1) {
 } else pass("Version de cache valide : " + manifest.cacheVersion + ".");
 
 const html = read("index.html");
-const scriptTags = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
+const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
 const manifestIndex = scriptTags.indexOf("js/loader-manifest.js");
 const accountsIndex = scriptTags.indexOf("js/accounts/accounts.js");
 if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
@@ -53,4 +47,4 @@ if (!skinLoader.includes("window.SG_LOAD_MANIFEST.skinAssets")) fail("Le chargeu
 else pass("Le chargeur de ressources utilise le manifeste.");
 
 if (process.exitCode) process.exit(process.exitCode);
-console.log("\\nArchitecture statique : OK.");
+console.log("\nArchitecture statique : OK.");
