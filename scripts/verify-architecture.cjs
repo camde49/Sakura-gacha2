@@ -362,6 +362,40 @@ if (!permanentFxSource.includes("!window.SXH||!window.PERM") || !permanentFxSour
 if (!narutoFxSource.includes("window.PFX")) fail("naruto-fx.js doit rester consommateur du pont PFX.");
 else pass("Le consommateur Naruto est identifié derrière PFX.");
 
+const soloKitIndex = manifest.game.indexOf("js/characters/solo.js");
+const soloFxIndex = manifest.game.indexOf("js/characters/solo-fx.js");
+const permanentKitsIndexForFx = manifest.game.indexOf("js/items/permanent-kits.js");
+const sasukeCharacterIndexForFx = manifest.game.indexOf("js/characters/sasuke-fx.js");
+const sasukePunchIndexForFx = manifest.game.indexOf("js/characters/sasuke-punch-fx.js");
+const permanentFxIndex = manifest.game.indexOf("js/items/permanent-fx.js");
+const narutoFxIndex = manifest.game.indexOf("js/characters/naruto-fx.js");
+const narutoAuraFxIndex = manifest.game.indexOf("js/characters/naruto-aura-fx.js");
+const chopperFxIndex = manifest.game.indexOf("js/characters/chopper.js");
+const namiFxIndex = manifest.game.indexOf("js/characters/nami.js");
+const freezerIndexForPerm = manifest.game.indexOf("js/characters/freezer.js");
+const transformViewIndexForPerm = manifest.game.indexOf("js/ui/transform-view.js");
+const soloFxSource = read("js/characters/solo-fx.js");
+const permanentFxSource = read("js/items/permanent-fx.js");
+const permanentKitsSource = read("js/items/permanent-kits.js");
+const narutoFxSource = read("js/characters/naruto-fx.js");
+const freezerSourceForPerm = read("js/characters/freezer.js");
+const transformViewSourceForPerm = read("js/ui/transform-view.js");
+if (!(soloKitIndex < soloFxIndex && soloFxIndex < permanentKitsIndexForFx &&
+      permanentKitsIndexForFx < sasukeCharacterIndexForFx && sasukeCharacterIndexForFx < sasukePunchIndexForFx &&
+      sasukePunchIndexForFx < permanentFxIndex && permanentFxIndex < narutoFxIndex && narutoFxIndex < narutoAuraFxIndex &&
+      soloFxIndex < chopperFxIndex && soloFxIndex < namiFxIndex &&
+      permanentKitsIndexForFx < freezerIndexForPerm && permanentKitsIndexForFx < transformViewIndexForPerm)) {
+  fail("Ordre des bibliothèques SXH/PFX/PERM invalide : vérifier les fournisseurs et tous leurs consommateurs.");
+} else pass("Ordre des bibliothèques SXH/PFX/PERM et de leurs consommateurs valide.");
+if (!soloFxSource.includes("window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,")) fail("solo-fx.js doit publier le pont window.SXH.");
+if (!permanentFxSource.includes("window.PFX={") || !permanentFxSource.includes("const {E,go,gone,full,wait,who,els,foesOf,alliesOf,")) fail("permanent-fx.js doit publier PFX et consommer SXH.");
+if (!permanentKitsSource.includes("window.PFX&&PFX[n]") || !permanentKitsSource.includes("window.PERM.T={fuse,doTransform,joint,freeOK,wishes,summonSoldiers}")) fail("permanent-kits.js doit conserver les ponts PFX et PERM.T.");
+if (!narutoFxSource.includes('fxN("intercept"')) fail("naruto-fx.js doit conserver son appel à PFX.intercept.");
+if (!freezerSourceForPerm.includes("PERM.T&&PERM.T.summonSoldiers") || !transformViewSourceForPerm.includes("PERM.SUPERZ")) fail("Les consommateurs externes du pont PERM ont été perdus.");
+for (const key of ["trap","scroll","kunaiTrap","ropeHit","inoBoom","spawn","cloneIn","intercept","fuse","transform","joint","wish","shenronEnd","possess","absorb","ctl1","ball","radar"]) {
+  if (!permanentFxSource.includes(key + ":")) fail("Événement PFX manquant : " + key);
+}
+if (!process.exitCode) pass("Ponts SXH, PFX et PERM présents et complets.");
 const towersSource = read("js/modes/towers.js");
 if (gameSource.includes("const TOWERS=[") || !towersSource.includes("const TOWERS=[")) {
   fail("Le bloc de données des Tours doit être uniquement dans modes/towers.js.");
