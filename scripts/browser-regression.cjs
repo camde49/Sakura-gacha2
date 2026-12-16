@@ -167,7 +167,7 @@ async function waitForGame(page) {
       throw new Error("Erreurs JavaScript non interceptées :\n" + pageErrors.join("\n"));
     }
 
-    console.log("✓ Tous les scripts game et postLogin sont chargés.");
+    console.log("✓ Tous les scripts game, postLogin et skinAssets sont chargés.");
     console.log("✓ Le calcul de dégâts réduit bien les PV de la cible.");
     console.log("✓ Le premier combat de la tour est construit correctement.");
     console.log("✓ L'équipe est copiée dans le Double Donjon.");
