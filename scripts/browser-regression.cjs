@@ -85,7 +85,29 @@ async function waitForGame(page) {
     await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
 
-    console.log("2/5 — Préparation d'une équipe isolée et lancement d'une tour");
+    console.log("2/6 — Vérification du calcul de dégâts de base");
+    const damage = await page.evaluate(() => {
+      const previousBattle = B;
+      const previousRandom = Math.random;
+      Math.random = () => 0.99;
+      try {
+        const attacker = mkU(POOL.find(c => c.n === "Megumin"), "p", 0);
+        const defender = mkU(POOL.find(c => c.n === "Luna"), "e", 0);
+        defender.rev = 1;
+        B = { P: [attacker], E: [defender], log: [] };
+        const before = defender.hp;
+        const dealt = hit(attacker, defender, attacker.mv[0]);
+        return { dealt, before, after: defender.hp };
+      } finally {
+        Math.random = previousRandom;
+        B = previousBattle;
+      }
+    });
+    if (!(damage.dealt > 0 && damage.after < damage.before)) {
+      throw new Error("Le calcul de dégâts de base n'a pas réduit les PV de la cible.");
+    }
+
+    console.log("3/6 — Préparation d'une équipe isolée et lancement d'une tour");
     await page.evaluate(() => {
       S.col["Megumin"] = Math.max(1, +(S.col["Megumin"] || 0));
       S.team = [{ n: "Megumin", sh: 0 }, null, null, null];
@@ -101,7 +123,7 @@ async function waitForGame(page) {
     }
     await page.evaluate(() => { btAb(); btReset(); });
 
-    console.log("3/5 — Ouverture du donjon et copie de l'équipe");
+    console.log("4/6 — Ouverture du donjon et copie de l'équipe");
     await page.locator('button[onclick="btTab(\'dungeon\')"]').click();
     await page.locator('button[onclick="djTab(\'team\')"]').click();
     await page.locator('button[onclick="djCopy()"]').click();
@@ -112,7 +134,7 @@ async function waitForGame(page) {
     await page.waitForFunction(() => Boolean(DJ_CORE && DJ_CORE.run()));
     await page.waitForTimeout(2500);
 
-    console.log("4/5 — Test réel d'un événement et de son bouton");
+    console.log("5/6 — Test réel d'un événement et de son bouton");
     await page.evaluate(() => {
       const run = DJ_CORE.run();
       run.rooms[run.room] = "event";
@@ -127,7 +149,7 @@ async function waitForGame(page) {
       throw new Error("Le bouton de l'événement n'a pas fait avancer l'état du donjon.");
     }
 
-    console.log("5/5 — Passage à la salle suivante et nettoyage");
+    console.log("6/6 — Passage à la salle suivante et nettoyage");
     await page.locator('button[onclick="djNext()"]').click();
     const nextRoom = await page.evaluate(() => DJ_CORE.run() && DJ_CORE.run().room);
     if (nextRoom !== 2) throw new Error("Le donjon n'est pas passé à la salle 2 (salle actuelle : " + nextRoom + ").");
@@ -146,6 +168,7 @@ async function waitForGame(page) {
     }
 
     console.log("✓ Tous les scripts game et postLogin sont chargés.");
+    console.log("✓ Le calcul de dégâts réduit bien les PV de la cible.");
     console.log("✓ Le premier combat de la tour est construit correctement.");
     console.log("✓ L'équipe est copiée dans le Double Donjon.");
     console.log("✓ Un choix d'événement fonctionne et fait avancer la salle.");
