@@ -1,6 +1,6 @@
-# Plan de test avant fusion
+# Plan de test de non-régression
 
-Ce document décrit comment vérifier la branche `refactor/architecture-preservation` avant de la fusionner dans `main`.
+Ce document rassemble les contrôles automatiques et les parcours manuels à utiliser après les réorganisations de Sakura Gacha 2. Il sert de référence pour valider `main` sur ordinateur et téléphone.
 
 ## Ce que les tests automatiques garantissent
 
@@ -17,7 +17,7 @@ Cela vérifie :
 - que le module `js/modes/towers.js` est placé juste après le moteur et que son bloc n'est plus dupliqué dans `game.js` ;
 - que tous les fichiers JavaScript passent `node --check`.
 
-GitHub Actions exécute automatiquement ces contrôles sur la branche de refactorisation.
+GitHub Actions exécute automatiquement ces contrôles sur chaque pull request et sur les mises à jour de `main`.
 
 **Limite :** ces contrôles statiques ne lancent pas le jeu dans un navigateur et ne prouvent pas que les animations, combats ou sauvegardes fonctionnent à l'exécution.
 
@@ -48,14 +48,15 @@ Effectuer les étapes dans un profil de navigateur séparé, avec un compte de t
 
 Noter toute différence par rapport à `main` avec le navigateur, l'étape, le résultat attendu et le résultat observé.
 
-## Règle de fusion
+## Règle de fusion et de stabilisation
 
-Ne fusionner que lorsque :
-- `npm test` réussit sur le dernier commit ;
-- le parcours manuel est validé ;
-- les éventuelles erreurs de console et régressions sont corrigées.
+Pour chaque nouvelle réorganisation :
+- examiner le diff et vérifier que les mécaniques, les données et les sauvegardes ne sont pas modifiées sans raison ;
+- attendre que `npm test` et la CI réussissent sur le dernier commit ;
+- fusionner une seule étape à la fois, sans empiler plusieurs refactorisations non testées ;
+- après une étape importante touchant le gameplay ou les animations, faire le parcours manuel avant de commencer l'extraction suivante.
 
-La branche `main` reste inchangée pendant cette phase. La fusion est une décision séparée et nécessite une validation explicite.
+La CI valide la syntaxe, les fichiers et les contrats statiques ; elle ne remplace jamais le test réel dans le navigateur.
 
 
 ## Après extraction de collection-ui.js
@@ -222,3 +223,36 @@ Les tests statiques contrôlent aussi que `dungeon-ui.js` est chargé entre `dun
 - Vérifier que le résultat s'affiche puis que le bouton de progression fonctionne.
 - Revenir au portail, changer d'onglet, retourner dans le donjon et lancer une nouvelle partie.
 - Vérifier la console : aucune erreur `EV is not defined` ni erreur de rendu de l'interface du donjon.
+
+## Parcours de validation après la cartographie approfondie
+
+À effectuer dans un profil de navigateur de test séparé, sans supprimer les sauvegardes du navigateur habituel. Les tests statiques ne remplacent pas ce parcours réel.
+
+### Solo Leveling et Permanent
+
+- Solo Leveling : tester attaques de base/avancée/ultime de plusieurs cartes, invocation, domaine, rage, soin et états persistants sur les cartes.
+- Permanent : tester les pièges corde/parchemin/kunai, clones et interception, soldats de Freezer, absorption, transformation Super Zarbon, fusion Dodoria/Zarbon, Dragon Balls/vœux et attaque jointe.
+- Activer puis désactiver la réduction des animations ; vérifier qu'aucun calque, particule ou effet persistant ne reste bloqué.
+
+### Sasuke, Byakuya et Goku
+
+- Sasuke : Katon, Chidori, Sharingan, marque maudite niveaux 1 et 2, contre, tour supplémentaire et transitions vidéo.
+- Byakuya : libération, Bankai, Senkei sur plusieurs tours, changements d'attaques, actions disponibles et fin de tour. Vérifier l'absence d'erreur audio ; le marqueur `B.bykOst` est documenté comme non consommé par le contrôleur musical actuel.
+- Goku : jauge, Kaioken, Super Saiyan, absorption d'ultime allié, pièges de ki, attaques multi-coups, contre vidéo et passifs automatiques.
+
+### Freezer et Frieren
+
+- Freezer : 2e/3e forme, forme finale, 100 %, soldats invoqués, Death Wave/Death ball, auto-attaques, survie à 1 PV, exécution et aperçus de formes.
+- Frieren : Zoltraak et variantes, Judrajim, Vollzanbel, pluie, Champ de fleur de Scharf, attaque de fin de tour, Height of the magic et gestion de la file d'actions.
+- Pour Frieren, contrôler particulièrement que les actions différées se jouent avant le tour suivant et que le combat ne reste pas bloqué après Height of the magic.
+
+### Modes déjà stabilisés
+
+- Double Donjon : atteindre un événement, choisir une option, continuer, revenir au portail et relancer une partie.
+- Tour du Défi : lancer un étage normal et un boss, vérifier progression et récompenses.
+- Lei Heng : déclencher le boss, choisir l'équipe/la réserve et terminer plusieurs attaques.
+
+### Appareils et console
+
+- Répéter les parcours principaux sur ordinateur et téléphone, en particulier les vidéos de transformation, les animations plein écran et les interfaces de sélection.
+- Contrôler la console après les attaques et les changements de forme ; relever le nom du module, l'étape, le résultat attendu et le résultat observé pour toute anomalie.
