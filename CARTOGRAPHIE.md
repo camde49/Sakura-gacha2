@@ -8,7 +8,7 @@ Le projet est une application navigateur sans bundler ni système de modules ES.
 
 Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendre le code indépendant. **Le manifeste de chargement est actuellement le contrat d'exécution principal.** Le tableau `game` est injecté séquentiellement ; son ordre ne doit pas être trié ni parallélisé.
 
-- JavaScript recensé : **100 fichiers**.
+- JavaScript recensé : **101 fichiers**.
 - Manifeste : `js/loader-manifest.js`.
 - Point d'entrée HTML : `index.html`.
 - Chargement après connexion : `js/accounts/accounts.js`.
@@ -95,7 +95,8 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `daily.js` | Activités et récompenses quotidiennes. |
 | `dungeon-data.js` | Données de salles, ennemis, boss et contenu du donjon. |
 | `dungeon-shop.js` | Boutique associée au donjon. |
-| `dungeon.js` | Boucle complète du donjon : sauvegarde de run, salles, combats, événements, marchand, récompenses et interface. |
+| `dungeon.js` | Moteur du donjon : sauvegarde de run, génération des salles, combats, événements, marchand, bénédictions et récompenses. |
+| `dungeon-ui.js` | Vues du Double Donjon, sélection d’équipe, rendu du combat et wrappers d’interface. Consomme `window.DJ_CORE`. |
 | `freecombat.js` | Combat libre, préparation des adversaires et récompenses. |
 | `leiheng.js` | Boss Lei Heng : équipe, phases, mécaniques, IA, affichage et animations. |
 | `quests.js` | Quêtes, objectifs et succès. |
@@ -342,3 +343,12 @@ Le moteur audio (`ac`, `tone`, `noise`, `stopSnd`, curseur d'effets) est mainten
 ## Séparation du mode Raid
 
 `js/modes/raid.js` conserve la configuration, les règles du boss Spiegel, les combats, les récompenses, les objets, les skins et les succès. `js/modes/raid-ui.js` gère l'onglet Raid, les cartes de difficulté, le compte à rebours, le panneau de résultat et la boutique hebdomadaire. Le moteur expose ses helpers d'état via `window.RAID_CORE`. L'interface est chargée immédiatement après le moteur.
+
+
+## Séparation du Double Donjon
+
+`js/modes/dungeon.js` conserve le moteur : état de partie, génération des salles et compositions, bénédictions, objets, événements, économie, combats, mécaniques des boss et récompenses. Il publie `window.DJ_CORE`, un pont explicite vers les fonctions et données dont l'interface a besoin.
+
+`js/modes/dungeon-ui.js` contient les vues du portail, de l'équipe, des salles, des événements, des bénédictions, du bilan et du combat, ainsi que les wrappers `render`, `btHTML` et `btSub`. Il doit être chargé immédiatement après `dungeon.js` et avant `dungeon-shop.js`, qui remplace ensuite l'écran de boutique du donjon.
+
+Cette extraction ne modifie ni les règles de génération, ni les calculs, ni les récompenses, ni les clés de sauvegarde. Le pont est volontairement explicite pour limiter les dépendances implicites entre le moteur et ses vues.
