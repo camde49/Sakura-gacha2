@@ -266,7 +266,7 @@ if (!dungeonSource.includes("window.DJ_CORE=Object.freeze({") ||
     !dungeonUiSource.includes("const e=EV[r.cur.k];")) {
   fail("Le catalogue EV doit être exporté par DJ_CORE et importé par dungeon-ui.js.");
 } else pass("Pont des événements du Double Donjon exporté et consommé par l'interface.");
-if (!dungeonCombatSource.includes("const {cardOf}=C;") || !dungeonUiSource.includes("const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;") || !dungeonUiSource.includes("const V=C.V;") || !dungeonUiSource.includes("C.resolve(b)") || !dungeonSource.includes("clamp,cardOf,norm")) {
+if (!dungeonCombatSource.includes("const {cardOf}=C;") || !dungeonUiSource.includes("const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,EV,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;") || !dungeonUiSource.includes("const V=C.V;") || !dungeonUiSource.includes("C.resolve(b)") || !dungeonSource.includes("clamp,cardOf,norm")) {
   fail("Le pont DJ_CORE entre le moteur, le combat et l'interface est incomplet.");
 }
 if (!process.exitCode) pass("Moteur, extensions de combat et interface du Double Donjon séparés.");
