@@ -1,6 +1,6 @@
-# Plan de test avant fusion
+# Plan de test de non-régression
 
-Ce document décrit comment vérifier la branche `refactor/architecture-preservation` avant de la fusionner dans `main`.
+Ce document rassemble les contrôles automatiques et les parcours manuels à utiliser après les réorganisations de Sakura Gacha 2. Il sert de référence pour valider `main` sur ordinateur et téléphone.
 
 ## Ce que les tests automatiques garantissent
 
@@ -17,7 +17,7 @@ Cela vérifie :
 - que le module `js/modes/towers.js` est placé juste après le moteur et que son bloc n'est plus dupliqué dans `game.js` ;
 - que tous les fichiers JavaScript passent `node --check`.
 
-GitHub Actions exécute automatiquement ces contrôles sur la branche de refactorisation.
+GitHub Actions exécute automatiquement ces contrôles sur chaque pull request et sur les mises à jour de `main`.
 
 **Limite :** ces contrôles statiques ne lancent pas le jeu dans un navigateur et ne prouvent pas que les animations, combats ou sauvegardes fonctionnent à l'exécution.
 
@@ -48,14 +48,15 @@ Effectuer les étapes dans un profil de navigateur séparé, avec un compte de t
 
 Noter toute différence par rapport à `main` avec le navigateur, l'étape, le résultat attendu et le résultat observé.
 
-## Règle de fusion
+## Règle de fusion et de stabilisation
 
-Ne fusionner que lorsque :
-- `npm test` réussit sur le dernier commit ;
-- le parcours manuel est validé ;
-- les éventuelles erreurs de console et régressions sont corrigées.
+Pour chaque nouvelle réorganisation :
+- examiner le diff et vérifier que les mécaniques, les données et les sauvegardes ne sont pas modifiées sans raison ;
+- attendre que `npm test` et la CI réussissent sur le dernier commit ;
+- fusionner une seule étape à la fois, sans empiler plusieurs refactorisations non testées ;
+- après une étape importante touchant le gameplay ou les animations, faire le parcours manuel avant de commencer l'extraction suivante.
 
-La branche `main` reste inchangée pendant cette phase. La fusion est une décision séparée et nécessite une validation explicite.
+La CI valide la syntaxe, les fichiers et les contrats statiques ; elle ne remplace jamais le test réel dans le navigateur.
 
 
 ## Après extraction de collection-ui.js
