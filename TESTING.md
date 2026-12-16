@@ -114,3 +114,12 @@ Compléments à couvrir pour les effets déplacés : animations de Darkness (att
 - Changer de booster, ouvrir son contenu et vérifier les probabilités affichées.
 - Lancer une invocation x1 et x10, passer/terminer l'animation et vérifier la mise à jour des diamants et de la collection.
 - Vérifier les contrôles de test administrateur et le rendu des cartes normales/shiny.
+
+
+## Après extraction de combat-engine.js
+
+- Lancer un combat libre contre l'IA et vérifier l'enchaînement complet des tours.
+- Tester attaque de base, avancée, ultime, attaques de soutien, auto-ciblage, multi-cibles et résurrection.
+- Vérifier les calculs affichés : PV, attaque, défense, défense spéciale, vitesse, dégâts et boucliers.
+- Vérifier les statuts, bonus/malus, cooldowns et jauges d'ultime.
+- Tester le duo explosif Yunyun + Megumin et la fin du combat (victoire, défaite, abandon).
