@@ -126,3 +126,8 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 ## Invocation Shenron
 
 `js/summons/shenron-assets.js` fournit `window.SHENRON_IMAGE` (image WebP intégrée). `js/summons/shenron-summon.js` consomme cette valeur pour le rendu de Shenron. Le fichier d'asset doit être chargé juste avant le scénario d'invocation ; ne pas déplacer le chargement après.
+
+
+## Frieren
+
+`js/characters/frieren.js` publie `window.FRIEREN_CORE` avec les helpers partagés nécessaires aux effets. `js/characters/frieren-animations.js` consomme ce pont et les primitives `NV`, `nEl`, `nA`, `nT`, `uEl`, `ctr`, `tone`, `noise` et `sl`. `js/characters/frieren-fx.js` doit rester chargé après les animations car il enveloppe plusieurs fonctions de `NV` et ajoute les correctifs de fin de tour.
