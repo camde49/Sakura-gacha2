@@ -298,3 +298,8 @@ L'initialisation de `S`, les migrations de sauvegarde historiques, les helpers d
 ## Extraction de l'interface Gacha
 
 Le rendu de l'écran Gacha, la navigation des onglets, les cartes, le contenu des boosters, les filtres de collection utilisés par la navigation et les contrôles de test admin ont été déplacés à l'identique vers `js/ui/gacha-ui.js`. Le rendu initial est déclenché à la fin de ce module, chargé après `collection-ui.js` afin que toutes les vues d'onglets soient disponibles. Les probabilités, tirages, coûts et récompenses restent dans `game.js`. Cache version : 19.
+
+
+## Extraction du moteur de combat
+
+Les règles et l'orchestration du combat ont été déplacées à l'identique vers `js/core/combat-engine.js` : création des unités, statistiques, calcul des dégâts, états, résolution des actions, IA, déroulement des tours et duo explosif. Le module est chargé juste après `game.js` ; les vues et extensions le suivent. Les règles particulières de Darkness et Wolbach restent séparées dans `game.js` pour une extraction dédiée. Cache version : 20.
