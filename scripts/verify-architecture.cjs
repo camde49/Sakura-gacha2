@@ -355,15 +355,19 @@ const permanentKitsSource = read("js/items/permanent-kits.js");
 const narutoFxSource = read("js/characters/naruto-fx.js");
 const freezerSourceForPerm = read("js/characters/freezer.js");
 const transformViewSourceForPerm = read("js/ui/transform-view.js");
-if (!(soloKitIndex < fxToolkitIndex && fxToolkitIndex + 1 === soloFxIndex && soloFxIndex < permanentKitsIndexForFx &&
+if (!(soloKitIndex < fxToolkitIndex && battleEffectsIndexForCharacters < fxToolkitIndex &&
+      combatActionIndexForCharacters < fxToolkitIndex && audioEngineIndexForCharacters < fxToolkitIndex &&
+      fxToolkitIndex + 1 === soloFxIndex && soloFxIndex < permanentKitsIndexForFx &&
       permanentKitsIndexForFx < sasukeCharacterIndexForFx && sasukeCharacterIndexForFx < sasukePunchIndexForFx &&
       sasukePunchIndexForFx < permanentFxIndex && permanentFxIndex < narutoFxIndex && narutoFxIndex < narutoAuraFxIndex &&
       fxToolkitIndex < chopperFxIndex && fxToolkitIndex < namiFxIndex &&
       permanentKitsIndexForFx < freezerIndexForPerm && permanentKitsIndexForFx < transformViewIndexForPerm)) {
   fail("Ordre des bibliothèques SXH/PFX/PERM invalide : vérifier les fournisseurs et tous leurs consommateurs.");
 } else pass("Ordre des bibliothèques SXH/PFX/PERM et de leurs consommateurs valide.");
-if (!fxToolkitSource.includes("window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,") ||
-    !fxToolkitSource.includes("const R=(a,b)=>")) fail("fx-toolkit.js doit publier les primitives partagées window.SXH.");
+const expectedSxhApi = "window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,shakeScr,hitS,swS,snd,nz,flash,rot,dist,glow,bump,slash,orb,beam,burst,sparks,smoke,shock,ring,circle,pillar,plus,gather,glowDisc,dim,bars,closeUp,vanish,N,R,ctrs,STAR4};";
+if (!fxToolkitSource.includes(expectedSxhApi) || !fxToolkitSource.includes("const R=(a,b)=>") ||
+    !fxToolkitSource.includes('typeof nEl!="function"||typeof nA!="function"||typeof uEl!="function"||typeof ctr!="function"') ||
+    fxToolkitSource.includes("render=function()")) fail("fx-toolkit.js doit publier les 40 primitives SXH après leurs prérequis, sans envelopper render.");
 if (!soloFxSource.includes("const {R,N,E") || soloFxSource.includes("window.SXH={") ||
     soloFxSource.includes("const R=(a,b)=>") || !soloFxSource.includes("render=function()")) fail("solo-fx.js doit consommer SXH sans redéfinir les primitives et conserver render.");
 if (!permanentFxSource.includes("window.PFX={") || !permanentFxSource.includes("const {E,go,gone,full,wait,who,els,foesOf,alliesOf,")) fail("permanent-fx.js doit publier PFX et consommer SXH.");
