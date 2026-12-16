@@ -58,6 +58,18 @@ if (gameIndex < 0 || collectionIndex !== gameIndex + 1 || combatDetailIndex !== 
   fail("collection-ui.js puis combat-detail-ui.js doivent suivre game.js dans cet ordre, avant ultimate-intro.js et towers.js.");
 } else pass("Ordre du moteur, de la collection, des fiches de combat, des animations d’ultime et du module Tours valide.");
 
+const gachaUiIndex = manifest.game.indexOf("js/ui/gacha-ui.js");
+if (gachaUiIndex !== collectionIndex + 1 || combatDetailIndex !== gachaUiIndex + 1) {
+  fail("gacha-ui.js doit suivre collection-ui.js et précéder combat-detail-ui.js.");
+} else pass("Ordre de chargement de l'interface Gacha valide.");
+
+const gachaUiSource = read("js/ui/gacha-ui.js");
+for (const declaration of ["function rv()", "const ADM=", "function kard(", "function bnr(", "function render(", "function tab(", "function hdr(", "function cl(", "function fl(", "function renderTab()", "function bi(b){", "function bs(d){", "function bc(){"]) {
+  if (!gachaUiSource.includes(declaration)) fail("Déclaration absente de gacha-ui.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!gachaUiSource.includes("\nrender();") && !gachaUiSource.endsWith("render();\n")) fail("Le rendu initial doit être déclenché à la fin de gacha-ui.js.");
+if (!process.exitCode) pass("Interface Gacha, navigation et rendu initial séparés du moteur.");
 const collectionSource = read("js/ui/collection-ui.js");
 for (const declaration of ["function itemsHTML(", "function teamHTML(", "function doSell(", "function shopHTML(", "function pm(", "function ipm("]) {
   if (!collectionSource.includes(declaration)) fail("Déclaration absente de collection-ui.js : " + declaration);
