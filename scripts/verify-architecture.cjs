@@ -336,6 +336,7 @@ if (!(permanentKitsIndex < gokuIndex && soloIndex < gokuIndex && frierenCharacte
 
 
 const soloKitIndex = manifest.game.indexOf("js/characters/solo.js");
+const fxToolkitIndex = manifest.game.indexOf("js/ui/fx-toolkit.js");
 const soloFxIndex = manifest.game.indexOf("js/characters/solo-fx.js");
 const permanentKitsIndexForFx = manifest.game.indexOf("js/items/permanent-kits.js");
 const sasukeCharacterIndexForFx = manifest.game.indexOf("js/characters/sasuke-fx.js");
@@ -347,20 +348,24 @@ const chopperFxIndex = manifest.game.indexOf("js/characters/chopper.js");
 const namiFxIndex = manifest.game.indexOf("js/characters/nami.js");
 const freezerIndexForPerm = manifest.game.indexOf("js/characters/freezer.js");
 const transformViewIndexForPerm = manifest.game.indexOf("js/ui/transform-view.js");
+const fxToolkitSource = read("js/ui/fx-toolkit.js");
 const soloFxSource = read("js/characters/solo-fx.js");
 const permanentFxSource = read("js/items/permanent-fx.js");
 const permanentKitsSource = read("js/items/permanent-kits.js");
 const narutoFxSource = read("js/characters/naruto-fx.js");
 const freezerSourceForPerm = read("js/characters/freezer.js");
 const transformViewSourceForPerm = read("js/ui/transform-view.js");
-if (!(soloKitIndex < soloFxIndex && soloFxIndex < permanentKitsIndexForFx &&
+if (!(soloKitIndex < fxToolkitIndex && fxToolkitIndex + 1 === soloFxIndex && soloFxIndex < permanentKitsIndexForFx &&
       permanentKitsIndexForFx < sasukeCharacterIndexForFx && sasukeCharacterIndexForFx < sasukePunchIndexForFx &&
       sasukePunchIndexForFx < permanentFxIndex && permanentFxIndex < narutoFxIndex && narutoFxIndex < narutoAuraFxIndex &&
-      soloFxIndex < chopperFxIndex && soloFxIndex < namiFxIndex &&
+      fxToolkitIndex < chopperFxIndex && fxToolkitIndex < namiFxIndex &&
       permanentKitsIndexForFx < freezerIndexForPerm && permanentKitsIndexForFx < transformViewIndexForPerm)) {
   fail("Ordre des bibliothèques SXH/PFX/PERM invalide : vérifier les fournisseurs et tous leurs consommateurs.");
 } else pass("Ordre des bibliothèques SXH/PFX/PERM et de leurs consommateurs valide.");
-if (!soloFxSource.includes("window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,")) fail("solo-fx.js doit publier le pont window.SXH.");
+if (!fxToolkitSource.includes("window.SXH={E,go,gone,full,wait,who,els,foesOf,alliesOf,") ||
+    !fxToolkitSource.includes("const R=(a,b)=>")) fail("fx-toolkit.js doit publier les primitives partagées window.SXH.");
+if (!soloFxSource.includes("const {R,N,E") || soloFxSource.includes("window.SXH={") ||
+    soloFxSource.includes("const R=(a,b)=>") || !soloFxSource.includes("render=function()")) fail("solo-fx.js doit consommer SXH sans redéfinir les primitives et conserver render.");
 if (!permanentFxSource.includes("window.PFX={") || !permanentFxSource.includes("const {E,go,gone,full,wait,who,els,foesOf,alliesOf,")) fail("permanent-fx.js doit publier PFX et consommer SXH.");
 if (!permanentKitsSource.includes("window.PFX&&PFX[n]") || !permanentKitsSource.includes("window.PERM.T={fuse,doTransform,joint,freeOK,wishes,summonSoldiers}")) fail("permanent-kits.js doit conserver les ponts PFX et PERM.T.");
 if (!narutoFxSource.includes('fxN("intercept"')) fail("naruto-fx.js doit conserver son appel à PFX.intercept.");
