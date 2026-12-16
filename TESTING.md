@@ -89,3 +89,11 @@ La branche `main` reste inchangée pendant cette phase. La fusion est une décis
 
 
 Compléments à couvrir pour les effets déplacés : animations de Darkness (attaques et ultimes), les trois attaques de Wiz, les animations de Vanir et Kazuma, ainsi que Freeze gust, Inferno et Explosion divine de Wolbach.
+
+
+## Après extraction de combat-action-effects.js
+
+- Tester les animations staff, bomb, boom, fire, bolt et saber sur les attaques qui les utilisent.
+- Vérifier le retour visuel après l'animation et le bon enchaînement de l'action suivante.
+- Vérifier l'affichage des icônes d'états (gel, brûlure, ralentissement, malédiction, bouclier, etc.) sur les unités concernées.
+- Vérifier les attaques de personnages utilisant directement `uEl`, `ctr`, `sfxSwing` et `sfxThwack`.
