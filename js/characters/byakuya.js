@@ -31,8 +31,8 @@ const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2",ART3="by3",ART2S="by2s",ART2T="by2t
 
 /* ---------- Kit ---------- */
 const ST={mh:90,atk:75,spa:92,def:55,sdf:58,spd:85,nd:240};
-PS.pby=["Fleur de cerisier","30 % de chances d’esquiver. Quand il esquive, il contre aussitôt (Hadō 31 : Shakkahō, 80 % de l’attaque spéciale sur 1 ennemi). Le contre ne marche qu’une fois par tour"];
-PS.pby2=["Mur de pétales","Forme libérée : 40 % de chances d’annuler une attaque reçue (un mur de pétales s’interpose et annule son animation), puis il contre (Hadō 33 : Sōkatsui, 110 % de l’attaque, 20 % de chances de brûler)"];
+PS.pby=["Fleur de cerisier","En forme normale uniquement : 30 % de chances d’esquiver. Quand il esquive, il contre aussitôt avec Hadō 31 : Shakkahō (80 % de l’Att. spé sur 1 ennemi). Le contre ne peut se déclencher qu’une fois par tour."];
+PS.pby2=["Mur de pétales","En forme libérée, hors terrain Senkei : 40 % de chances d’annuler une attaque reçue grâce à son mur de pétales, puis de contre-attaquer avec Hadō 33 : Sōkatsui (110 % de l’Att. spé, 20 % de chances de brûler). Pendant Senkei, il perd ce mur, son esquive et son contre."];
 const DB={k:0,t:"p",nm:"Vitesse fulgurante",pw:P(100),so:1,pre:1,vfx:"byFlash",ds:"Inflige 100 % de l’attaque à 1 ennemi<br>Il se déplace si vite qu’il semble se téléporter devant l’ennemi, puis lui met un coup d’épée."};
 const DA={k:1,t:"s",nm:"Byakurai",pw:P(140),pen:.4,cd:2,so:1,pre:1,vfx:"byRai",ds:"Inflige 140 % de l’attaque spéciale à 1 ennemi et ignore 40 % de sa défense spéciale<br>Un éclair blanc extrêmement fin traverse l’écran."};
 const DU={k:2,t:"s",nm:"Senbonzakura",pw:P(230),so:1,pre:1,vfx:"byUlt",byu:1,ds:"Inflige 230 % de l’attaque spéciale à 1 ennemi et l’immobilise 2 tours<br>Six rayons le verrouillent, puis Byakuya libère son épée : toutes ses stats +15 % sauf les défenses, nouvelle illustration, nouvelles attaques de base et avancée, et des vagues de pétales s’abattent sur l’ennemi."};
