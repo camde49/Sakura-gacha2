@@ -268,3 +268,8 @@ Les premières extractions (socle, catalogues, intro d'ultime et mode Tours) ont
 ## Mise à jour après extraction de collection-ui.js
 
 Le bloc historique des lignes 96–233 de `game.js` (collection, objets, boutique, skins, sauvegarde/import, fiche de carte, sélection d'équipe et équipement) est maintenant dans `js/ui/collection-ui.js`. Le fichier est chargé immédiatement après le moteur. Les fonctions de rendu qui l'appellent restent dans `game.js` et ne sont invoquées qu'après le chargement complet des scripts. Les mécaniques et valeurs ont été déplacées sans réécriture.
+
+
+## Extraction de l'interface de détail du combat
+
+Le groupe d'affichage des fiches de combat a été déplacé à l'identique de `js/core/game.js` vers `js/ui/combat-detail-ui.js`: icônes de compétences, helpers de fiche, statistiques, bonus/malus, fiche d'unité et détail d'une attaque/passif. Le module est chargé juste après `collection-ui.js` et avant les extensions qui enveloppent `stH`, `stx` ou `icoRow`. Le premier rendu du moteur reste dans `game.js` et n'utilise pas ces helpers ; ils sont disponibles avant toute interaction de combat ou de fiche. Aucun calcul de combat n'a été modifié. La version de cache passe à 15.
