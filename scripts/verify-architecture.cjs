@@ -37,6 +37,17 @@ if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
   fail("loader-manifest.js doit être chargé avant accounts.js dans index.html.");
 } else pass("Ordre de démarrage HTML valide.");
 
+const playerStateIndex = manifest.game.indexOf("js/core/player-state.js");
+if (playerStateIndex !== catalogsIndex + 1 || gameIndex !== playerStateIndex + 1) {
+  fail("player-state.js doit être chargé après catalogs.js et avant game.js.");
+} else pass("Ordre d'initialisation de l'état joueur valide.");
+
+const playerStateSource = read("js/core/player-state.js");
+for (const declaration of ['const K="sakura-gacha";', "let S=", "function fixIt()", "function applyIt(", "const save="]) {
+  if (!playerStateSource.includes(declaration)) fail("Déclaration absente de player-state.js : " + declaration);
+  if (gameSource.includes(declaration)) fail("Déclaration encore présente dans game.js : " + declaration);
+}
+if (!process.exitCode) pass("État joueur, migration de sauvegarde et helpers d'objets isolés du moteur.");
 const gameIndex = manifest.game.indexOf("js/core/game.js");
 const ultimateIndex = manifest.game.indexOf("js/ui/ultimate-intro.js");
 const towersIndex = manifest.game.indexOf("js/modes/towers.js");
