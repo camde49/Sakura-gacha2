@@ -13,6 +13,7 @@
   "assets/audio/frieren-audio.js",
   "js/core/game-foundation.js",
   "js/core/game.js",
+  "js/modes/towers.js",
   "js/core/hush.js",
   "js/items/booster-permanent.js",
   "js/items/permanent-sr.js",
