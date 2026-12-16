@@ -30,7 +30,7 @@ npm run test:browser
 ```
 
 Le test ouvre le vrai `index.html` dans Chromium avec un stockage neuf et un compte jetable. Il vérifie :
-- le chargement de tous les scripts `game` et `postLogin` ;
+- le chargement de tous les scripts `game`, `postLogin` et `skinAssets` ;
 - la création du compte de test ;
 - le calcul de dégâts de base : les PV de la cible doivent diminuer ;
 - la construction du combat du premier étage de la Tour du Défi ;
