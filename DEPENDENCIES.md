@@ -145,3 +145,10 @@ Ces éléments confirment qu'un fichier de personnage ou d'interface peut partic
 `js/modes/raid.js` fournit `window.RAID_CORE` avec `CFG`, `DK`, `curRaid`, `rById`, `rs`, `kOf`, `used`, `lockedCards`, `nextMs`, `fmt` et `esc`. Il conserve les mécaniques de combat et les données de récompense.
 
 `js/modes/raid-ui.js` consomme ce pont et les fonctions globales de rendu, boutique, objets et sauvegarde. Il doit être chargé juste après `raid.js` afin d'installer les wrappers `btHTML` et `render` avant les interactions.
+
+
+## Double Donjon
+
+`js/modes/dungeon.js` conserve le moteur du mode et publie `window.DJ_CORE` (configuration, données, état, helpers et résolution de combat) pour l'interface.
+
+`js/modes/dungeon-ui.js` consomme ce pont et enveloppe `render`, `btHTML` et `btSub`. Il doit être chargé immédiatement après `dungeon.js`. `js/modes/dungeon-shop.js` reste juste après l'interface car il enveloppe à son tour `btHTML` pour afficher la boutique dédiée.
