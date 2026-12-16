@@ -96,3 +96,8 @@ Le module `battle-effects.js` contient aussi les animations de Darkness, Wiz, Va
 ## Interface Gacha
 
 `js/ui/gacha-ui.js` fournit `render`, `renderTab`, `hdr`, `kard`, `bnr`, `tab` et les handlers visuels associés. Il dépend des données et fonctions du moteur (`S`, `summon`, `BST`, `R`) ainsi que des vues de collection/boutique/équipe définies dans `collection-ui.js`. Il doit donc être chargé juste après `collection-ui.js`. Il exécute le premier `render()` à sa fin.
+
+
+## Moteur de combat
+
+`js/core/combat-engine.js` fournit les fonctions globales du combat (`has`, `av`, `mkU`, `hit`, `doAct`, `btStart`, `btRun`, `btDo`, etc.) ainsi que les réglages `BAL`, `HPM` et `NDM`. Il dépend de l'état joueur, des catalogues, des kits et de l'état global `B` initialisé par les fondations. Il doit être chargé immédiatement après `game.js` et avant les interfaces qui appellent ses fonctions. Les animations sont fournies ensuite par `combat-action-effects.js` et `battle-effects.js`.
