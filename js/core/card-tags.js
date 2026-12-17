@@ -216,9 +216,11 @@ if(typeof cfPanel==="function"){
  cfPanel=function(){
   const html=_sgCfPanel(),tags=allTags();
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-  const chips=tags.map(t=>'<button type="button" class="cfc sg-tag-option'+(SG_TAG_FILTER===t?' on':'')+'" style="--rc:var(--ac)" data-tag="'+esc(t)+'" onclick="sgSetTag(\''+esc(t)+'\')">'+esc(t)+'</button>').join("");
+  const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const visibleTags=tags.filter(t=>!SG_TAG_QUERY||norm(t).includes(norm(SG_TAG_QUERY))||t===SG_TAG_FILTER);
+  const chips=visibleTags.map(t=>'<button type="button" class="cfc sg-tag-option'+(SG_TAG_FILTER===t?' on':'')+'" style="--rc:var(--ac)" data-tag="'+esc(t)+'" onclick="sgSetTag(this.dataset.tag)">'+esc(t)+'</button>').join("");
   const section='<div class="sg-tag-filter"><div class="cfl">Tags</div><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty"'+(visibleTags.length?' hidden':'')+'>Aucun tag ne correspond à ta recherche.</div></div>';
-  return html.replace(/<\/div>\s*$/,section+'</div>');
+  return html.replace(/<\/div>\s*$/,section+"</div>");
  };
 }
 window.sgTagSearch=function(value){
