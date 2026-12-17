@@ -1,17 +1,12 @@
-/* Temari (R) : animations des 3 attaques + passif « Protection contre les projectiles ».
-   Les dégâts, cibles et recharges des attaques restent ceux d'origine : seuls le nom et l'animation changent. */
+/* Temari (R) : animations des 3 attaques. Le passif Tempête de sable est géré uniquement dans permanent-kits.js. */
 (function(){
 "use strict";
 if(typeof NV=="undefined"||typeof mkU0=="undefined")return;
-const NAME="Temari",PID="ptem";
-const CHANCE=1;  /* chance de dévier un projectile : 1 = toujours, 0.5 = une fois sur deux */
-const PROJ=/kunai|shuriken|kikoha|boules? de ki|\btir\b|fl[eè]che|\bballes?\b|projectile|dague|boulet/i;
-
-PS[PID]=["Protection contre les projectiles","Temari souffle les projectiles (kunai, shuriken, kikoha, tirs, flèches, balles) et les dévie : elle ne subit aucun dégât. Inactif si elle est immobilisée."];
+const NAME="Temari";
 
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
- if(u&&u.n==NAME&&u.mv){u.ps=Array.from(new Set([...(u.ps||[]),PID]));
+ if(u&&u.n==NAME&&u.mv){
   [["Coup d’éventail","tmFan"],["Tornade","tmTornado"],["Tempête de lames","tmStorm"]].forEach(([nm,vfx],i)=>{
    if(u.mv[i])u.mv[i]={...u.mv[i],nm,vfx,pre:1}})}
  return u};
@@ -125,21 +120,5 @@ NV.tmStorm=async(u,v)=>{const{a,A,ts}=nT(u,v);if(!a||!ts.length)return;
  noise(0,.6,.6);sfxThwack();
  await run(veil,[{opacity:.6},{opacity:0}],{duration:450});reset(a)};
 
-/* ---------- Passif : le vent dévie les projectiles ---------- */
-function deflectFx(att,d){const e=uEl(d);if(!e)return;const T=ctr(e),ea=uEl(att),A=ea?ctr(ea):{x:T.x,y:T.y-200};
- const g=Math.atan2(A.y-T.y,A.x-T.x),px=T.x+Math.cos(g)*T.h*.65,py=T.y+Math.sin(g)*T.h*.65;
- run(mk(px,py,T.h*1.2,T.h*1.2,FAN,"z-index:9500;transform-origin:50% 75%"),[{transform:"rotate(-100deg) scale(.6)",opacity:0},{transform:"rotate(0) scale(1.1)",opacity:1,offset:.4},{transform:"rotate(100deg) scale(1)",opacity:0}],{duration:420});
- for(let i=0;i<6;i++)gust(px,py,T.h*.8,(i-2.5)*22,Math.sin(g)*60,520,i*35);
- [-1,1].forEach(s=>{const k=mk(px,py,40,16,WEAPONS[0],"z-index:9500");
-  run(k,[{transform:`rotate(${g+Math.PI}rad)`,opacity:1},{transform:`translate(${s*T.h*1.8}px,${-T.h*.7}px) rotate(${s*14}rad)`,opacity:0}],{duration:650,easing:"ease-out"})});
- noise(0,.4,.4);sfxSwing();try{nPop(T,"Dévié !",30,900,-30)}catch(x){}}
 
-const _hit=hit;
-hit=function(a,d,mv){
- if(d&&d.n==NAME&&d.ps&&d.ps.includes(PID)&&d.hp>0&&!(d.imm>0)&&a&&a.side!=d.side&&mv&&PROJ.test(mv.nm||"")&&Math.random()<CHANCE){
-  hit.dg=true;hit.crit=false;hit.ab=0;d.fx="Projectile dévié";
-  try{deflectFx(a,d)}catch(x){console.error("[temari]",x)}
-  if(B)B.log.push(`🌬️ ${d.n} dévie « ${mv.nm} » de ${a.n} avec son éventail`);
-  return 0}
- return _hit.apply(this,arguments)};
 })();
