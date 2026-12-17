@@ -49,6 +49,7 @@ const _spd=spd;spd=function(u){return _spd.apply(this,arguments)*(isZ(u)?rage(u)
 const _da=doAct;
 doAct=function(u,k,t){
  const r=_da.apply(this,arguments);
+ if(pendingCounterAnim&&B){B.la=pendingCounterAnim;pendingCounterAnim=null}
  if(isZ(u)&&u.hp>0&&!u.zkCounterSpent&&!u.zkCounterReady&&B&&!B.over&&u.mv[k]&&!u.mv[k].sup&&Math.random()<CFG.counterChance){
   u.zkCounterReady=1;u.fx="⚔️ Posture de contre";
   log("⚔️ "+u.n+" adopte une posture de contre !");
@@ -59,7 +60,7 @@ doAct=function(u,k,t){
 /* Le premier coup ennemi reçu consomme la posture et renvoie immédiatement
    l'attaque avancée. La transformation dépend des PV réellement perdus,
    après absorption éventuelle du bouclier. */
-let resolvingCounter=false;
+let resolvingCounter=false,pendingCounterAnim=null;
 const _hit=hit;
 hit=function(a,d,mv){
  const before=d&&d.hp;
@@ -72,7 +73,7 @@ hit=function(a,d,mv){
   try{
    const dmg= _hit.call(this,d,a,counter);
    d.vs=counter.vfx;a.va=counter.vfx;
-   if(typeof B!="undefined"&&B){B.la={u:d,mv:counter}}
+   if(typeof B!="undefined"&&B){pendingCounterAnim={u:d,mv:counter}}
    log("💥 Contre de "+d.n+" : "+a.n+" subit "+dmg+" dégâts.");
   }finally{resolvingCounter=false}
   if(lost>d.mh*CFG.counterThreshold&&!d.zkAwakened){
