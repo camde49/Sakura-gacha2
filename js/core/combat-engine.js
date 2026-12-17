@@ -20,8 +20,8 @@ const BAL={
  "Vanir":{cd:2,nd:165},
  "Darkness":{cd:3,nd:130},
  "Wiz":{cd:3,nd:210},
- "Aqua":{cd:3,nd:76},
- "Satou Kazuma":{cd:3,nd:70},
+ "Aqua":{cd:2,nd:95},
+ "Satou Kazuma":{cd:2,nd:90},
  "Megumin":{cd:3,nd:365},
  "Wolbach":{cd:4,nd:295}};
 /* Durée des combats : multiplicateur de PV de toutes les unités (les jauges d’ultime augmentent d’un facteur NDM, moins vite que les PV pour garder des ultimes atteignables) */
