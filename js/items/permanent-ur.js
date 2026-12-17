@@ -13,6 +13,7 @@ const CARDS=[
 ["UR","Vegeta (Namek Saga)","Vg","👑",8,8,"💥"],
 ["UR","Zoro (Enies Lobby)","Zo","⚔️",8,8,"🌀"],
 ["UR","Sanji (Enies Lobby)","Sn","🚬",8,8,"🔥"],
+["UR","Luffy (Enies Lobby)","Lf","🍖",8,8,"🔥"],
 ["UR","Ichigo (Soul Society)","Ic","🗡️",8,8,"🌙"],
 ["UR","Zaraki Kenpachi","Kz","💀",8,8,"🩸"],
 /* SSR */

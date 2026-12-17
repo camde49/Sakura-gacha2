@@ -157,3 +157,8 @@ Le moteur audio partagé est isolé dans `audio-engine.js`. Les animations et re
 ## Mode Raid
 
 Le moteur et les règles du Raid Spiegel sont dans `raid.js`. Son interface (onglet, compte à rebours, résultat et boutique) est dans `raid-ui.js`. Les dépendances sont partagées par `window.RAID_CORE`, et l'ordre des deux scripts est contrôlé automatiquement. Cache version : 26.
+
+
+## Luffy (Enies Lobby)
+
+La carte UR du booster Permanent est déclarée dans `js/items/permanent-ur.js` (images `permLf` / `permLfs`). Sa mécanique est dans `js/characters/luffy.js` (stacks Rubber, versions améliorées par glissement vers le haut, renvoi des balles, transformation Gear Second face à un boss) et ses animations dans `js/characters/luffy-fx.js`, chargés juste après `zoro.js` et avant `buffs.js`. Les fonctions du moteur (`mkU0`, `doAct`, `hit`, `btMove`, `btPass`, `render`, `kzInit`, `stx`) ne sont enveloppées que pour agir sur Luffy ou sur les coups qui le visent ; aucun autre personnage n'est modifié. La phase 2 des attaques améliorées et le renvoi réutilisent la file d'actions `B.fr` (comme Zoro). La fiche « Formes » passe par `FORMVIEW`. Assets : `assets/images/luffy-gear2.webp`, `assets/video/luffy-gear2.mp4`. Test dédié : `npm run test:luffy`. Cache version : 34.
