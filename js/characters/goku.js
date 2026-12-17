@@ -138,7 +138,7 @@ av=function(u){
 
 function kaio(u){
  if(!isGk(u)||u.gkK||u.gkSsj||u.hp<=0)return;
- u.gkK=1;u.gkKT=CFG.kaioTurns;permAll(u,CFG.kaioMult);if(!u.gkSsj)u.artO=ART;
+ u.gkK=1;u.gkKT=CFG.kaioTurns;u.gkTr=0;permAll(u,CFG.kaioMult);if(!u.gkSsj)u.artO=ART;
  const cd=u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:KA.cd;
  u.mv[0]={...KB};u.mv[1]={...KA,cd};u.fx="Kaioken";
  lg(`🔴 ${u.n} passe en Kaioken (${CFG.kaioTurns} tours) : toutes ses stats +${Math.round((CFG.kaioMult-1)*100)} %`);
@@ -164,13 +164,13 @@ function absorb(g){
  Q({fn:()=>absorbFx(g,don)})}
 
 function launch(g){
- if(!isGk(g)||g.gkK||g.hp<=0||g.gkTr<=0)return;
+ if(!isGk(g)||g.gkK||g.gkSsj||g.hp<=0||g.gkTr<=0)return;
  const n=g.gkTr;g.gkTr=0;
  for(let i=0;i<n;i++){const t=rnd(live(FO(g)));if(!t)break;
   Q({u:g,k:3,t,txt:`${g.e} ${g.n} envoie un piège de ki sur ${t.n} !`,mvx:{...TRAP}})}}
 function trapChance(d){
  const b=B;for(const g of live(AL(d))){
-  if(!isGk(g)||g===d||!g.gkOn||g.gkTr>=CFG.trapMax||g.gkTA===b.gkAid||Math.random()>=CFG.trapChance)continue;
+  if(!isGk(g)||g===d||g.gkK||g.gkSsj||!g.gkOn||g.gkTr>=CFG.trapMax||g.gkTA===b.gkAid||Math.random()>=CFG.trapChance)continue;
   g.gkTA=b.gkAid;g.gkTr++;lg(`🔵 ${g.n} pose un piège de ki (${g.gkTr}/${CFG.trapMax}) : ${d.n} vient d’être attaqué`);
   const gg=g,dd=d;Q({fn:()=>trapPlaceFx(gg,dd)});
   if(g.gkTr>=CFG.trapMax)launch(g)}}

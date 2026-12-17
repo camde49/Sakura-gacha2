@@ -141,16 +141,16 @@ function stealB(u,x){const o=[];if(x.shd>0)o.push(0);if(x.sdb>0)o.push(1);if(x.a
  u.spb=x.spb;u.spt=x.spt;x.spt=0;return "vole un bonus de vitesse"}
 function stealL(u,x){let q=SK[0];SK.forEach(k=>{if(x[k]<x[q])q=k});const d=Math.max(1,Math.round(x[q]*.05));x[q]-=d;u[q]+=d;return `vole ${d} ${SL[q]} à ${x.n}`}
 function canRez(u){return !u.rzu&&(u.side=="p"?B.P:B.E).some(x=>x.hp<=0)}
-PS.lic=["Liche","Absorbe 10 % des dégâts spéciaux infligés pour se soigner"];
-PS.mas=["Masque de Vanir","Renvoie 15 % des dégâts des attaques ultimes reçues"];
-KITS["Wiz"]={mh:75,atk:35,spa:100,def:40,sdf:80,spd:40,ps:["lic"],mv:[
- {k:0,t:"s",nm:"Éclat de glace",pw:66,fz:.2,vfx:"wice",pre:1,ds:"Inflige 110 % de l’attaque spéciale, avec 20 % de chances de geler la cible (immobilisée 1 à 2 tours, puis vitesse −25 % pendant 1 tour)"},
- {k:1,t:"s",nm:"Crystal prison",pw:102,cd:2,fz:1,vfx:"wcage",pre:1,ds:"Inflige 170 % de l’attaque spéciale et gèle la cible"},
- {k:2,t:"s",nm:"Blizzard éternel",pw:144,aoe:2,fz:.35,vfx:"wrain",pre:1,ds:"Inflige 240 % de l’attaque spéciale à 2 ennemis, avec 35 % de chances de geler chacun"}]};
-KITS["Vanir"]={mh:90,atk:65,spa:95,def:65,sdf:90,spd:75,ps:["mas"],mv:[
- {k:0,t:"s",nm:"Rayon démoniaque",pw:66,vfx:"vray",pre:1,ds:"Inflige 110 % de l’attaque spéciale"},
- {k:1,t:"p",nm:"Lecture de pensée",pw:84,cd:2,rv:1,vfx:"vmind",pre:1,ds:"Révèle la cible pendant 2 tours (elle ne peut plus esquiver) et inflige 140 % de l’attaque"},
- {k:2,t:"s",nm:"Regard du duc",pw:150,aoe:3,sdd:1,vfx:"vgaze",pre:1,ds:"Inflige 250 % de l’attaque spéciale à 3 ennemis et réduit leur défense spéciale de 20 % pendant 2 tours"}]};
+PS.lic=["Liche","Absorbe 12 % des dégâts spéciaux infligés pour se soigner"];
+PS.mas=["Masque de Vanir","Renvoie 20 % des dégâts des attaques ultimes reçues"];
+KITS["Wiz"]={mh:80,atk:35,spa:105,def:40,sdf:80,spd:45,ps:["lic"],mv:[
+ {k:0,t:"s",nm:"Éclat de glace",pw:72,fz:.25,vfx:"wice",pre:1,ds:"Inflige 120 % de l’attaque spéciale, avec 25 % de chances de geler la cible (immobilisée 1 à 2 tours, puis vitesse −25 % pendant 1 tour)"},
+ {k:1,t:"s",nm:"Crystal prison",pw:114,cd:2,fz:1,vfx:"wcage",pre:1,ds:"Inflige 190 % de l’attaque spéciale et gèle la cible"},
+ {k:2,t:"s",nm:"Blizzard éternel",pw:156,aoe:2,fz:.4,vfx:"wrain",pre:1,ds:"Inflige 260 % de l’attaque spéciale à 2 ennemis, avec 40 % de chances de geler chacun"}]};
+KITS["Vanir"]={mh:95,atk:70,spa:100,def:65,sdf:90,spd:75,ps:["mas"],mv:[
+ {k:0,t:"s",nm:"Rayon démoniaque",pw:72,vfx:"vray",pre:1,ds:"Inflige 120 % de l’attaque spéciale"},
+ {k:1,t:"p",nm:"Lecture de pensée",pw:96,cd:2,rv:1,vfx:"vmind",pre:1,ds:"Révèle la cible pendant 2 tours (elle ne peut plus esquiver) et inflige 160 % de l’attaque"},
+ {k:2,t:"s",nm:"Regard du duc",pw:162,aoe:3,sdd:1,vfx:"vgaze",pre:1,ds:"Inflige 270 % de l’attaque spéciale à 3 ennemis et réduit leur défense spéciale de 20 % pendant 2 tours"}]};
 PS.tal=["Talent exceptionnel","Après une attaque avancée, la prochaine attaque d’un allié inflige 10 % de dégâts en plus"];
 PS.riv=["Rival","Si Megumin est dans l’équipe ou en face : +20 % dans chaque stat"];
 PS.duo=["Duo explosif","Si Megumin est dans l’équipe et que Yunyun et elle ont leur ultime prêt, leurs illustrations changent. Un tour plus tard, si toutes les deux sont en vie, elles peuvent lancer l’Attaque jointe (1 fois par combat) : 800 % de l’attaque spéciale de Megumin à tous les ennemis et −15 % de leur jauge d’ultime. Yunyun et Megumin sont ensuite immobilisées 2 tours avec −50 % de défense et de défense spéciale"];
