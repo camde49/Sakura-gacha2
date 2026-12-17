@@ -217,7 +217,7 @@ if(typeof cfPanel==="function"){
   const html=_sgCfPanel(),tags=allTags();
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   const chips=tags.map(t=>'<button type="button" class="cfc sg-tag-option'+(SG_TAG_FILTER===t?' on':'')+'" style="--rc:var(--ac)" data-tag="'+esc(t)+'" onclick="sgSetTag(\''+esc(t)+'\')">'+esc(t)+'</button>').join("");
-  const section='<div class="sg-tag-filter"><div class="cfl">Tags</div><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty" hidden>Aucun tag ne correspond à ta recherche.</div></div>';
+  const section='<div class="sg-tag-filter"><div class="cfl">Tags</div><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty"'+(visibleTags.length?' hidden':'')+'>Aucun tag ne correspond à ta recherche.</div></div>';
   return html.replace(/<\/div>\s*$/,section+'</div>');
  };
 }
@@ -226,7 +226,7 @@ window.sgTagSearch=function(value){
  const root=document.querySelector(".sg-tag-filter");if(!root)return;
  let shown=0;root.querySelectorAll(".sg-tag-option").forEach(el=>{
   const name=String(el.dataset.tag||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const visible=!SG_TAG_QUERY||name.includes(SG_TAG_QUERY);el.hidden=!visible;if(visible)shown++;
+  const visible=!SG_TAG_QUERY||name.includes(SG_TAG_QUERY)||el.dataset.tag===SG_TAG_FILTER;el.hidden=!visible;if(visible)shown++;
  });
  const empty=root.querySelector(".sg-tag-empty");if(empty)empty.hidden=shown>0;
 };
