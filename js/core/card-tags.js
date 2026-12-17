@@ -20,6 +20,8 @@ const CARD_TAGS={
  "Vanir":["Konosuba","Démon","Masque","Général du Roi-Démon"],
  "Darkness":["Konosuba","Croisé","Chevalier","Tank","Crusader"],
  "Wiz":["Konosuba","Liche","Mage","Magie","Mort-vivant"],
+ "Capitaine Fantôme":["Konosuba","Démon","Mort-vivant","Monstre"],
+ "Requin Spectral":["Konosuba","Démon","Monstre","Aquatique"],
  "Aqua":["Konosuba","Déesse","Archiprêtresse","Soin","Eau"],
  "Satou Kazuma":["Konosuba","Aventurier","Voleur","Stratège","Groupe de Kazuma"],
  "Megumin":["Konosuba","Mage","Crimson Demon","Magie explosive","Explosion"],
