@@ -98,20 +98,20 @@ KITS["Eris"]={mh:80,atk:45,spa:80,def:50,sdf:90,spd:80,ps:["for"],mv:[
 const DEMS=new Set(["Vanir","Wiz","Beldia","Capitaine Fantôme","Requin Spectral"]);
 const GODS=new Set(["Aqua","Eris","Wolbach","Poséidon Éternel","Déesse des Abysses"]);
 const isDM=u=>DEMS.has(u.n),isGod=u=>GODS.has(u.n),isKS=u=>{const c=POOL.find(q=>q.n==u.n);return !(c&&c.b>0)};
-PS.aqp=["Bénédiction d’Aqua","Chaque tour, soigne l’allié ayant le moins de PV de 10 % de ses PV max. Si cet allié vient du booster Konosuba ou est un dieu / une déesse : 25 % de soin et +5 % de vitesse (max 3 fois)"];
-KITS["Aqua"]={mh:95,atk:75,spa:100,def:65,sdf:100,spd:80,ps:["aqp"],mv:[
- {k:0,t:"p",nm:"God blow",pw:72,vfx:"agod",pre:1,ds:"Inflige 120 % de l’attaque"},
- {k:1,t:"s",nm:"Sacred water",cd:2,sup:1,all:1,dgb:25,vfx:"asac",pre:1,ds:"Augmente de 25 % les dégâts et dégâts spéciaux de tous les alliés pendant 2 tours"},
- {k:2,t:"p",nm:"God requiem",pw:210,dm:[210,90],vfx:"areq",pre:1,ds:"Inflige 350 % de l’attaque à 1 ennemi démon ou mort-vivant (150 % si ce n’est pas le cas)"}]};
+PS.aqp=["Bénédiction d’Aqua","Chaque tour, soigne l’allié ayant le moins de PV de 15 % de ses PV max. Si cet allié vient du booster Konosuba ou est un dieu / une déesse : 30 % de soin et +5 % de vitesse (max 3 fois)"];
+KITS["Aqua"]={mh:100,atk:82,spa:110,def:70,sdf:105,spd:85,ps:["aqp"],mv:[
+ {k:0,t:"p",nm:"God blow",pw:84,vfx:"agod",pre:1,ds:"Inflige 140 % de l’attaque"},
+ {k:1,t:"s",nm:"Sacred water",cd:2,sup:1,all:1,dgb:30,vfx:"asac",pre:1,ds:"Augmente de 30 % les dégâts et dégâts spéciaux de tous les alliés pendant 2 tours"},
+ {k:2,t:"p",nm:"God requiem",pw:240,dm:[240,120],vfx:"areq",pre:1,ds:"Inflige 400 % de l’attaque à 1 ennemi démon ou mort-vivant (200 % si ce n’est pas le cas)"}]};
 PS.kzd=["Chance du voleur","15 % d’esquive. +30 % d’esquive quand il attire une attaque sur lui"];
 PS.kzm=["Duo d’aventuriers","Si Megumin est dans l’équipe : vitesse +25 %. Quand elle vient de faire son ultime : son immobilisation est divisée par 2 et il attire la première attaque qui la vise"];
 PS.kzs=["Esprit d’équipe","Darkness dans l’équipe : défense et défense spéciale +25 %. Aqua dans l’équipe : toutes ses stats +20 %"];
 PS.kzf=["Opportuniste","Quand un allié réalise son ultime, il enchaîne aussitôt avec son attaque de base sur le même ennemi (ou un ennemi automatique s’il est mort), quelle que soit sa vitesse"];
 PS.kzr=["Dernière chance","1 fois par combat, avec au moins 2 alliés du booster Konosuba, revient à la vie avec 30 % de ses PV à sa mort"];
-KITS["Satou Kazuma"]={mh:85,atk:75,spa:75,def:65,sdf:70,spd:95,ps:["kzd","kzm","kzs","kzf","kzr"],mv:[
+KITS["Satou Kazuma"]={mh:95,atk:82,spa:80,def:70,sdf:75,spd:100,ps:["kzd","kzm","kzs","kzf","kzr"],mv:[
  {k:0,t:"p",nm:"Tir à l’arc",pw:72,ib:.5,vfx:"kzarrow",pre:1,ds:"Inflige 120 % de l’attaque, avec +50 % de dégâts si l’ennemi est immobilisé"},
- {k:1,t:"s",nm:"Steal",pw:48,cd:2,stl:20,vfx:"kzsteal",pre:1,ds:"Inflige 80 % de l’attaque spéciale et vole 20 % de toutes les stats de l’adversaire pendant 2 tours"},
- {k:2,t:"s",nm:"Stratège",sup:1,ex:1,ug:30,ugb:50,ugs:["Megumin","Darkness","Aqua"],ds:"Augmente de 30 % la jauge d’ultime d’un allié (50 % si c’est Megumin, Darkness ou Aqua)"}]};
+ {k:1,t:"s",nm:"Steal",pw:60,cd:2,stl:25,vfx:"kzsteal",pre:1,ds:"Inflige 100 % de l’attaque spéciale et vole 25 % de toutes les stats de l’adversaire pendant 2 tours"},
+ {k:2,t:"s",nm:"Stratège",sup:1,ex:1,ug:40,ugb:60,ugs:["Megumin","Darkness","Aqua"],ds:"Augmente de 40 % la jauge d’ultime d’un allié (60 % si c’est Megumin, Darkness ou Aqua)"}]};
 function dgc(d){return(has(d,"esq")?.2:0)+(has(d,"kzd")?.15+(d.atr?.3:0):0)}
 function kzInit(b){for(const A of[b.P,b.E])for(const u of A){if(!has(u,"kzm")&&!has(u,"kzs"))continue;const al=n=>A.some(z=>z!==u&&z.n==n),up=(q,f)=>{u[q]=Math.round(u[q]*f)};
  if(al("Megumin")){up("spd",1.25);(u.pb=u.pb||[]).push("🏹 Duo d’aventuriers : vitesse +25 % (Megumin dans l’équipe)");b.log.push(`🏹 ${u.n} : Megumin est dans l’équipe (vitesse +25 %)`)}
