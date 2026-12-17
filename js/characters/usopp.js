@@ -12,7 +12,8 @@ mkU0=function(){const u=_mk.apply(this,arguments);
   /* stats adaptées aux passifs (en coefficients : le bonus shiny, les niveaux et les étoiles restent appliqués) :
      plus de PV pour tenir jusqu’à la posture, peu de DEF pour absorber davantage avec le dial,
      plus de DEF SPÉ (la magie n’est pas annulée), plus de vitesse pour mentir tôt, ATQ SPÉ inutile (tout est physique). */
-  for(const [k,c] of Object.entries({mh:190/160,def:22/26,sdf:30/16,spd:70/43,spa:15/14}))u[k]=Math.round(u[k]*c);
+  /* +10 % sur toutes les stats : conserve son profil de tireur et son rôle défensif au Dial. */
+  for(const [k,c] of Object.entries({mh:190/160*1.10,atk:1.10,def:22/26*1.10,sdf:30/16*1.10,spd:70/43*1.10,spa:15/14*1.10}))u[k]=Math.round(u[k]*c);
   u.hp=u.mh;
   u.mv[0]={k:0,t:"p",nm:"Bille",pw:P(80),vfx:"usBille",pre:1,ds:"Inflige 80 % de l’attaque"};
   u.mv[1]={k:1,t:"p",nm:"Billes explosives",pw:P(154),brn:.3,cd:u.mv[1].cd,vfx:"usBoom",pre:1,ds:"Inflige 154 % de l’attaque, 30 % de chances de brûler"};
