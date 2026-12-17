@@ -48,13 +48,7 @@ function aglow(a,ms,pw){a.animate([{filter:"none"},{filter:`drop-shadow(0 0 ${pw
 
 /* Aura jaune : colonne de flammes (pointe fine en haut, corps renflé, nuages lumineux), mouvement lent.
    x,y = pied de la colonne · w = largeur du corps · hgt = hauteur · al = intensité */
-/* L'aura passe « derrière » les cartes : on retire de la zone de dessin le rectangle de chaque carte,
-   pour ne jamais masquer leurs informations (PV, nom, statuts…). */
-function behind(g){const p=new Path2D();p.rect(0,0,innerWidth,innerHeight);
- document.querySelectorAll("[data-u]").forEach(el=>{const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;
-  if(p.roundRect)p.roundRect(r.left,r.top,r.width,r.height,10);else p.rect(r.left,r.top,r.width,r.height)});
- g.clip(p,"evenodd")}
-function aura(g,x,y,w,hgt,t,al,n,sp){if(al<=0)return;n=n||34;sp=sp||.0004;g.save();behind(g);g.globalCompositeOperation="lighter";
+function drawAura(g,x,y,w,hgt,t,al,n,sp){n=n||34;sp=sp||.0004;g.save();g.globalCompositeOperation="lighter";
  for(let i=0;i<n;i++){const v=.7+h1(i)*.6,k=((t*sp*v+h1(i+50))%1+1)%1,prof=Math.pow(Math.sin(Math.PI*k),.6)*(1-.3*k),
   xx=x+(h1(i+9)*2-1)*w*.5*prof+Math.sin(t*.0018+i*1.7)*w*.07,yy=y-k*hgt,r=w*(.13+.12*h1(i+3))*(.4+prof),a=al*Math.sin(Math.PI*k);
   glow(g,xx,yy,r*1.7,"rgba(255,140,0,.55)",a*.7);glow(g,xx,yy,r,"rgba(255,208,30,.8)",a);glow(g,xx,yy,r*.45,"rgba(255,250,200,.9)",a*.8)}
@@ -64,6 +58,17 @@ function aura(g,x,y,w,hgt,t,al,n,sp){if(al<=0)return;n=n||34;sp=sp||.0004;g.save
  for(let j=0;j<14;j++){const k=((t*.0006*(.6+h1(j+80))+h1(j+90))%1+1)%1,px=x+(h1(j+70)*2-1)*w*.65+Math.sin(t*.002+j)*10,py=y-k*hgt*1.2;
   glow(g,px,py,3+3*h1(j),"rgba(255,235,120,1)",al*(1-k))}
  g.restore()}
+/* L'aura est dessinée sur un calque séparé dont on EFFACE les rectangles des cartes, puis collée sur l'écran :
+   elle passe donc derrière toutes les cartes (infos visibles), sans effet de découpe parasite. */
+let abuf=null,abg=null;
+function behind(b){document.querySelectorAll("[data-u]").forEach(el=>{const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;
+ b.beginPath();if(b.roundRect)b.roundRect(r.left,r.top,r.width,r.height,10);else b.rect(r.left,r.top,r.width,r.height);b.fill()})}
+function aura(g,x,y,w,hgt,t,al,n,sp){if(al<=0)return;hgt=Math.min(hgt,y+40);if(hgt<30)return;
+ const W=innerWidth,H=innerHeight;if(!abuf){abuf=document.createElement("canvas");abg=abuf.getContext("2d")}
+ if(abuf.width!=W||abuf.height!=H){abuf.width=W;abuf.height=H}
+ abg.clearRect(0,0,W,H);drawAura(abg,x,y,w,hgt,t,al,n,sp);
+ abg.save();abg.globalCompositeOperation="destination-out";abg.fillStyle="#000";behind(abg);abg.restore();
+ g.save();g.globalCompositeOperation="lighter";g.drawImage(abuf,0,0,W,H);g.restore()}
 function ring(g,x,y,rw,t,al,lw){if(al<=0)return;g.save();g.globalCompositeOperation="lighter";g.globalAlpha=cl(al);g.lineWidth=lw||4;g.setLineDash([22,12]);
  for(const[k,c]of[[1,"#ffc400"],[.7,"#fff3a0"]]){g.strokeStyle=c;g.lineDashOffset=-t*.05*k;g.beginPath();g.ellipse(x,y,rw*k,rw*k*.3,0,0,Math.PI*2);g.stroke()}g.restore()}
 /* slash en croissant effilé de A vers B ; head/tail = portion visible (0..1), bend = courbure */
@@ -184,8 +189,8 @@ function loop(n){raf=0;if(typeof B=="undefined"||!B){kill();return}
   layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8800";document.body.appendChild(layer);lg=layer.getContext("2d");lg.scale(d,d)}
  lg.clearRect(0,0,innerWidth,innerHeight);
  for(const u of L){const el=uEl(u);if(!el)continue;const r=ctr(el),big=!!u.zkAuraOn;
-  aura(lg,r.x,r.y+r.h*.55,r.w*(big?1.55:1.3),r.h*(big?1.7:1.35),n,big?.8:.6,big?40:30,.00038);
-  if(big){lg.save();behind(lg);glow(lg,r.x,r.y+r.h*.5,r.w*1.1,"rgba(255,190,0,.5)",.35+.1*Math.sin(n/300));lg.restore()}}
+  aura(lg,r.x,r.y+r.h*.95,r.w*(big?2.3:2),r.h*(big?1.9:1.5),n,big?.85:.65,big?44:34,.00038);
+  }
  raf=requestAnimationFrame(loop)}
 function auraSync(){if(!raf&&typeof B!="undefined"&&B&&[...B.P,...B.E].some(flagged))raf=requestAnimationFrame(loop)}
 if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{auraSync()}catch(e){console.error("[zaraki-fx]",e)}return r}}
@@ -225,7 +230,7 @@ async function transition(u){const a=uEl(u);if(!a)return;const A=ctr(a),s=Math.m
  snd(45,0,1.6,"sawtooth",.12,200);snd(90,.3,1.1,"sine",.1,380);
  await stage(1500,(g,t)=>{const k=ease(t/1100);
   g.save();g.globalAlpha=.6*cl(t/300)*cl((1500-t)/250);g.fillStyle="#0a0600";g.fillRect(0,0,innerWidth,innerHeight);g.restore();
-  aura(g,A.x,A.y+A.h*.5,A.w*(1.2+.8*k),A.h*(1.4+2.2*k),t,k*cl((1500-t)/250),46,.0008);
+  aura(g,A.x,A.y+A.h*.95,A.w*(1.8+1*k),A.h*(1.2+1.6*k),t,k*cl((1500-t)/250),46,.0008);
   ring(g,A.x,A.y+A.h*.45,A.w*(.5+1.6*k),t,(1-k*.5)*cl((1500-t)/250),5);
   glow(g,A.x,A.y,(150+300*k)*s,"rgba(255,200,0,.7)",.7*cl((1500-t)/250));
   if(t>1250){g.save();g.globalAlpha=cl((t-1250)/250);g.fillStyle="#fff8d0";g.fillRect(0,0,innerWidth,innerHeight);g.restore()}})}
