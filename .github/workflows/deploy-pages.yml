@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -34,6 +34,113 @@ jobs:
         with:
           ref: feature/luffy-enies-lobby
           path: site/test
+
+      - name: Import Vegeta from ZIP on the test branch
+        id: import_vegeta
+        if: github.ref_name == 'feature/luffy-enies-lobby'
+        working-directory: site/test
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os, subprocess, zipfile
+
+          archive = Path("files (20).zip")
+          if not archive.is_file():
+              print("No Vegeta archive found; import step skipped.")
+              raise SystemExit(0)
+
+          required = {
+              "vegeta.js": Path("js/characters/vegeta.js"),
+              "vegeta-fx.js": Path("js/characters/vegeta-fx.js"),
+              "vegeta-assets.js": Path("js/characters/vegeta-assets.js"),
+              "vegeta-fierte-saiyan.mp4": Path("assets/video/vegeta-fierte-saiyan.mp4"),
+          }
+
+          with zipfile.ZipFile(archive) as z:
+              names = set(z.namelist())
+              missing = set(required) - names
+              if missing:
+                  raise SystemExit("Missing archive entries: " + ", ".join(sorted(missing)))
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit("ZIP integrity failure in " + bad)
+
+              collisions = [str(dst) for dst in required.values() if dst.exists()]
+              if collisions:
+                  raise SystemExit("Refusing to overwrite existing files: " + ", ".join(collisions))
+
+              manifest = Path("js/loader-manifest.js")
+              source = manifest.read_text(encoding="utf-8")
+              if "js/characters/vegeta.js" in source or "js/characters/vegeta-fx.js" in source:
+                  raise SystemExit("Vegeta already appears in the current manifest; refusing duplicate insertion.")
+
+              marker = "cacheVersion:"
+              if marker not in source:
+                  raise SystemExit("Could not locate cacheVersion in current manifest.")
+              old_version = int(source.split(marker, 1)[1].split(",", 1)[0].strip())
+              new_version = old_version + 1
+              old_version_text = f"cacheVersion: {old_version},"
+              if source.count(old_version_text) != 1:
+                  raise SystemExit("Unexpected cacheVersion format; refusing to edit manifest.")
+
+              anchor = '  "js/characters/goku.js",'
+              if source.count(anchor) != 1:
+                  raise SystemExit("Expected one Goku entry in the current manifest.")
+              insertion = (
+                  anchor + "\n"
+                  '  "js/characters/vegeta-assets.js",\n'
+                  '  "js/characters/vegeta.js",\n'
+                  '  "js/characters/vegeta-fx.js",'
+              )
+              source = source.replace(anchor, insertion, 1)
+              source = source.replace(old_version_text, f"cacheVersion: {new_version},", 1)
+
+              index = Path("index.html")
+              html = index.read_text(encoding="utf-8")
+              old_ref = f"js/loader-manifest.js?v={old_version}"
+              if old_ref not in html:
+                  raise SystemExit(f"Could not locate index cache reference {old_ref!r}.")
+              html = html.replace(old_ref, f"js/loader-manifest.js?v={new_version}", 1)
+
+              for name, destination in required.items():
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  destination.write_bytes(z.read(name))
+
+              manifest.write_text(source, encoding="utf-8")
+              index.write_text(html, encoding="utf-8")
+
+          for js in (required["vegeta-assets.js"], required["vegeta.js"], required["vegeta-fx.js"]):
+              subprocess.run(["node", "--check", str(js)], check=True)
+
+          check = manifest.read_text(encoding="utf-8")
+          positions = [check.index(f'"js/characters/{n}"') for n in
+                       ("vegeta-assets.js", "vegeta.js", "vegeta-fx.js")]
+          if positions != sorted(positions):
+              raise SystemExit("Vegeta scripts are not in the required load order.")
+          if not required["vegeta-fierte-saiyan.mp4"].is_file():
+              raise SystemExit("Vegeta's transformation video is missing.")
+          if f"js/loader-manifest.js?v={new_version}" not in html:
+              raise SystemExit("index.html cache version was not updated.")
+
+          # Delete the archive only after extraction and every validation succeeded.
+          archive.unlink()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("changed=true\n")
+          print(f"Vegeta integrated; manifest cacheVersion {old_version} -> {new_version}.")
+          PY
+
+      - name: Commit imported Vegeta files to the test branch
+        if: steps.import_vegeta.outputs.changed == 'true'
+        working-directory: site/test
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/characters/vegeta.js js/characters/vegeta-fx.js js/characters/vegeta-assets.js assets/video/vegeta-fierte-saiyan.mp4 js/loader-manifest.js index.html
+          git add -u -- "files (20).zip"
+          git diff --cached --check
+          git commit -m "Add Vegeta (Namek Saga) to test branch"
+          git push origin HEAD:feature/luffy-enies-lobby
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
