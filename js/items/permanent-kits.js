@@ -341,7 +341,7 @@ doAct=function(u,k,t){
  const b=B,mv=u.mv[k];
  if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);return}
  const c0=u.ch,r=_da(u,k,t);
- if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+2;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
+ if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+1;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
  if(mv){const tg=[...(b.ht||[])].filter(x=>x!==u);
   for(const x of tg){if(x.hp<=0)continue;if(mv.bl)x.bld=Math.max(x.bld||0,mv.bl);if(mv.ps)x.psn=mv.ps}
   if(mv.sperm&&!mv.auto)perm(u,mv.sperm[0],mv.sperm[1]);
