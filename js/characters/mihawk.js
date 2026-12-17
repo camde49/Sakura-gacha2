@@ -80,7 +80,11 @@ function blade(g,x,y,ang,len,w,p){if(p<=0||p>=1)return;const head=out(p*1.8),a=1
 function crescent(g,x,y,ang,r){g.save();g.translate(x,y);g.rotate(ang);g.shadowColor="#19ff7a";g.shadowBlur=40;
  for(const[c,k]of[["#04361d",1.14],["#12c964",1],["#eafff2",.82]]){g.fillStyle=c;g.beginPath();g.arc(0,0,r*k,-1.45,1.45);g.quadraticCurveTo(r*.45*k,0,Math.cos(-1.45)*r*k,Math.sin(-1.45)*r*k);g.fill()}
  g.restore()}
-function ctx(u,v){const a=uEl(u),ts=foes(u).filter(z=>z.va==v).map(z=>uEl(z)).filter(Boolean);if(!a||!ts.length)return null;
+function ctx(u,v){const a=uEl(u);
+ /* Conserver les cibles de l'action même si elles viennent d'être mises K.O. :
+    le moteur calcule les dégâts avant de jouer l'animation, y compris au dernier ennemi. */
+ const ts=(u.side=="p"?B.E:B.P).filter(z=>z&&z.va==v).map(z=>uEl(z)).filter(Boolean);
+ if(!a||!ts.length)return null;
  return{a,ts,A:ctr(a),Ps:ts.map(ctr),s:Math.max(.7,Math.min(1.3,Math.min(innerWidth,innerHeight)/620))}}
 const shake=(e,amp,ms)=>{const k=[{transform:"none",filter:"brightness(2.4)"}];for(let i=1;i<9;i++)k.push({transform:`translate(${(i%2?-1:1)*amp*(1-i/9)}px,0)`,filter:"none"});e.animate(k,{duration:ms})};
 const snd=(f,d,v)=>{try{tone(f,0,d,"sawtooth",v,f/4)}catch(e){}try{noise(0,d,v,1800)}catch(e){}};
