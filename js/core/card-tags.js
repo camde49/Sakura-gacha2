@@ -200,7 +200,7 @@ if(typeof md==="function"){
  }catch(e){console.warn("[card-tags] affichage fiche",e)}};
 }
 /* Filtre par tag dans la Collection. */
-let SG_TAG_FILTER="";
+let SG_TAG_FILTER="",SG_TAG_QUERY="";
 if(typeof cl==="function"){
  const _sgCl=cl;
  cl=function(){const list=_sgCl();return SG_TAG_FILTER?list.filter(c=>(c.tags||[]).includes(SG_TAG_FILTER)):list};
@@ -213,20 +213,47 @@ if(typeof cfPanel==="function"){
  const _sgCfPanel=cfPanel;
  cfPanel=function(){
   const html=_sgCfPanel(),tags=allTags();
-  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const opts='<option value="">Tous les tags</option>'+tags.map(t=>'<option value="'+esc(t)+'"'+(SG_TAG_FILTER===t?' selected':'')+'>'+esc(t)+'</option>').join("");
-  return html+'<div class="cfp"><div><div class="cfl">Tag</div><select aria-label="Filtrer par tag" onchange="sgSetTag(this.value)">'+opts+'</select></div></div>';
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  const chips=tags.map(t=>'<button type="button" class="cfc sg-tag-option'+(SG_TAG_FILTER===t?' on':'')+'" style="--rc:var(--ac)" data-tag="'+esc(t)+'" onclick="sgSetTag(\''+esc(t)+'\')">'+esc(t)+'</button>').join("");
+  const section='<div class="sg-tag-filter"><div class="cfl">Tags</div><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty" hidden>Aucun tag ne correspond à ta recherche.</div></div>';
+  return html.replace(/<\/div>\s*$/,section+'</div>');
  };
 }
-window.sgSetTag=function(tag){SG_TAG_FILTER=String(tag||"");try{sfx("click")}catch(e){}try{cfRe()}catch(e){try{render()}catch(x){}}};
+window.sgTagSearch=function(value){
+ SG_TAG_QUERY=String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ const root=document.querySelector(".sg-tag-filter");if(!root)return;
+ let shown=0;root.querySelectorAll(".sg-tag-option").forEach(el=>{
+  const name=String(el.dataset.tag||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const visible=!SG_TAG_QUERY||name.includes(SG_TAG_QUERY);el.hidden=!visible;if(visible)shown++;
+ });
+ const empty=root.querySelector(".sg-tag-empty");if(empty)empty.hidden=shown>0;
+};
+window.sgSetTag=function(tag){
+ const next=String(tag||"");SG_TAG_FILTER=SG_TAG_FILTER===next?"":next;
+ try{sfx("click")}catch(e){}try{cfRe()}catch(e){try{render()}catch(x){}}
+};
+window.sgHasTag=function(unit,tag){
+ if(!unit||!tag)return false;
+ const card=POOL.find(c=>c.n===unit.n)||unit;
+ const values=card.tags||[];
+ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ return values.some(value=>norm(value)===norm(tag));
+};
 if(typeof cfRz==="function"){
  const _sgCfRz=cfRz;
- cfRz=function(){SG_TAG_FILTER="";_sgCfRz()};
+ cfRz=function(){SG_TAG_FILTER="";SG_TAG_QUERY="";_sgCfRz()};
 }
 const st=document.createElement("style");st.id="sg-card-tags-css";st.textContent=`
 .sg-card-tags{margin:12px 0;padding:10px 0;border-top:1px solid #ffffff20}
 .sg-card-tags .hint{margin:0 0 7px}
 .sg-tag-list{display:flex;flex-wrap:wrap;gap:6px}
 .sg-tag{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;border:1px solid #d88bc455;background:linear-gradient(135deg,#d95b9a22,#8065d822);color:inherit;font-size:11px;line-height:1.35}
+.sg-tag-filter{min-width:0}
+.sg-tag-search{display:block;width:100%;box-sizing:border-box;margin:0 0 7px;padding:8px 10px;border:1px solid var(--ac2);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:13px;outline:0}
+.sg-tag-search:focus{border-color:var(--ac)}
+.sg-tag-search::placeholder{color:var(--tx);opacity:.55}
+.sg-tag-option{font:inherit;cursor:pointer}
+.sg-tag-option[hidden]{display:none}
+.sg-tag-empty{font-size:12px;opacity:.65;padding:4px 2px}
 `;document.head.appendChild(st);
 })();
