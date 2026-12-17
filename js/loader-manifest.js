@@ -108,6 +108,7 @@
   "js/characters/sanji.js",
   "js/characters/sanji-fx.js",
   "js/characters/ichigo.js",
+  "js/characters/ichigo-fx.js",
   "js/core/buffs.js",
   "js/core/control-fix.js",
   "js/ui/detail-menu.js",
