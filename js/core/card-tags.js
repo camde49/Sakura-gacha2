@@ -171,7 +171,7 @@ GROUPS.forEach(([series,names])=>names.forEach(n=>GROUP_BY_NAME.set(n,series)));
 const cleanTags=tags=>[...new Set((tags||[]).filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].slice(0,10);
 function tagsFor(card){
  const explicit=CARD_TAGS[card.n]||[];
- const series=GROUP_BY_NAME.get(card.n)||(window.BN&&BN[card.b||0]&&BN[card.b||0].n)||"Sakura Gacha";
+ const series=GROUP_BY_NAME.get(card.n)||(typeof BN!=="undefined"&&BN[card.b||0]&&BN[card.b||0].n)||"Sakura Gacha";
  const base=explicit.length?explicit:[series,"Personnage"];
  return cleanTags(base);
 }
@@ -209,7 +209,8 @@ if(typeof cfPanel==="function"){
  const _sgCfPanel=cfPanel;
  cfPanel=function(){
   const html=_sgCfPanel(),tags=allTags();
-  const opts='<option value="">Tous les tags</option>'+tags.map(t=>'<option value="'+t.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"'+(SG_TAG_FILTER===t?' selected':'')+'>'+t+'</option>').join("");
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const opts='<option value="">Tous les tags</option>'+tags.map(t=>'<option value="'+esc(t)+'"'+(SG_TAG_FILTER===t?' selected':'')+'>'+esc(t)+'</option>').join("");
   return html+'<div class="cfp"><div><div class="cfl">Tag</div><select aria-label="Filtrer par tag" onchange="sgSetTag(this.value)">'+opts+'</select></div></div>';
  };
 }
