@@ -184,8 +184,8 @@ NV.lfForm=async function(u){
 
 /* ---- Vidéo de transformation (plein écran, passable après 1,5 s) ---- */
 window.LUFFY.video=function(src){return new Promise(res=>{
- let done=0,root,v,style,timer,skipAt=0;
- const fin=()=>{if(done)return;done=1;clearTimeout(timer);try{if(v)v.pause()}catch(e){}
+ let done=0,root,v,style,startTimer,endTimer,skipAt=0;
+ const fin=()=>{if(done)return;done=1;clearTimeout(startTimer);clearTimeout(endTimer);try{if(v)v.pause()}catch(e){}
   try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}
   try{root.remove();style.remove()}catch(e){}res()};
  try{
@@ -216,9 +216,9 @@ window.LUFFY.video=function(src){return new Promise(res=>{
   try{const fs=root.requestFullscreen||root.webkitRequestFullscreen;if(fs){const p=fs.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
   const begin=()=>{if(done)return;v.classList.add("ready");shade.style.opacity="0";ring.remove();title.remove();slash.remove();
    const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(fin)})};
-  timer=setTimeout(begin,1150);v.onended=fin;v.onerror=fin;
+  startTimer=setTimeout(begin,1150);v.onended=fin;v.onerror=fin;
   skipAt=Date.now()+1500;root.addEventListener("click",()=>{if(Date.now()>skipAt)fin()});
-  timer=setTimeout(()=>{if(!done)fin()},35000);
+  endTimer=setTimeout(()=>{if(!done)fin()},35000);
  }catch(e){console.error("[luffy-fx] vidéo",e);fin()}
  })};
 })();
