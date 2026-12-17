@@ -23,7 +23,7 @@ const CARD_TAGS={
  "Capitaine Fantôme":["Konosuba","Démon","Mort-vivant","Monstre"],
  "Requin Spectral":["Konosuba","Démon","Monstre","Aquatique"],
  "Aqua":["Konosuba","Déesse","Archiprêtresse","Soin","Eau","Équipe de Kazuma"],
- "Satou Kazuma":["Konosuba","Aventurier","Voleur","Stratège","Groupe de Kazuma","Équipe de Kazuma"],
+ "Satou Kazuma":["Konosuba","Aventurier","Voleur","Stratège","Équipe de Kazuma"],
  "Megumin":["Konosuba","Mage","Crimson Demon","Équipe de Kazuma"],
  "Wolbach":["Konosuba","Déesse","Démon","Divinité"],
  /* Frieren */
