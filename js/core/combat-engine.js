@@ -17,9 +17,9 @@ const BAL={
  "Dust":{cd:2,nd:100},
  "Chris":{cd:2,nd:65},
  "Eris":{cd:3,nd:90},
- "Vanir":{cd:2,nd:165},
+ "Vanir":{cd:2,nd:155},
  "Darkness":{cd:3,nd:130},
- "Wiz":{cd:3,nd:210},
+ "Wiz":{cd:3,nd:195},
  "Aqua":{cd:2,nd:70},
  "Satou Kazuma":{cd:2,nd:65},
  "Megumin":{cd:3,nd:365},
@@ -72,9 +72,9 @@ function hit(a,d,mv){
  d.hp-=n;dfx(d,n,ab,hit.crit);
  /* Darkness : sa jauge d’ultime ne se charge pas pendant « Croisé indestructible » (u.ut>0) */
  if(!(a.ut>0))a.ch+=(n+ab)*(has(a,"cha")?1.5:1);if(!(d.ut>0))d.ch+=(n+ab)*(has(d,"cha")?1.5:1);
- if(has(a,"lic")&&mv.t=="s")a.hp=Math.min(a.mh,a.hp+Math.round(n*.1));
+ if(has(a,"lic")&&mv.t=="s")a.hp=Math.min(a.mh,a.hp+Math.round(n*.12));
  if(has(a,"vam"))a.hp=Math.min(a.mh,a.hp+Math.round(n*.2));
- if(mv.k==2&&has(d,"mas")){const r=Math.round(n*.15);a.hp-=r;a.fx="−"+r;B.log.push(`🎭 Masque de Vanir renvoie ${r} dégâts à ${a.e} ${a.n}`)}
+ if(mv.k==2&&has(d,"mas")){const r=Math.round(n*.2);a.hp-=r;a.fx="−"+r;B.log.push(`🎭 Masque de Vanir renvoie ${r} dégâts à ${a.e} ${a.n}`)}
  if(mv.t=="p"&&has(d,"eps")){const r=Math.round(n*.1);a.hp-=r;a.fx="−"+r}
  if(d.hp>0&&d.hp<d.mh*.2&&!d.fz&&(d.side=="p"?B.P:B.E).some(z=>z.hp>0&&has(z,"for"))){d.fz=1;const hh=Math.round(d.mh*.15);d.hp=Math.min(d.mh,d.hp+hh);B.log.push(`🍀 Déesse de la fortune : ${d.e} ${d.n} est soigné (+${hh})`)}
  if(has(a,"gre"))d.dfd=Math.min(5,(d.dfd||0)+1);
