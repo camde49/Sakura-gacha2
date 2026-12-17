@@ -148,7 +148,7 @@ async function cero(u,v,big){
  a.animate([{transform:"none"},{transform:"translateX("+(dir*-12*s)+"px) scale(1.03)",offset:.2},{transform:"none"}],{duration:500});
  Ps.forEach((p,i)=>{
   const start={x:origin.x,y:origin.y};
-  beam(start,p,big?"#ff1b12":"#ff4933",w,dur=big?760:570);
+  beam(start,p,big?"#ff1b12":"#ff4933",w,big?760:570);
   flash(p,"#ff321e",big?210*s:135*s,big?700:480);
   ring(p,"#ffb05a",big?190*s:115*s,big?700:480);
   debris(p,"#ff4b26",big?18:10,s);
