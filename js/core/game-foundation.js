@@ -126,7 +126,7 @@ async function kzChain(){const b=B;while(b&&b.fq&&b.fq.length&&!b.over&&B===b){c
   await sl(700);if(B!==b||b.over)return;b.log.push(`${kz.e} ${kz.n} enchaîne après l’ultime !`);rb();doAct(kz,0,tg);const po=await castAnim();if(B!==b)return;rb();po&&po();await sl(500)}
  if(b)b.fq=[]}
 function aquaPas(u){const AL=(u.side=="p"?B.P:B.E).filter(x=>x.hp>0);if(!AL.length)return;const t=AL.reduce((m,x)=>x.hp<m.hp?x:m);
- const sp=isKS(t)||isGod(t),h=Math.min(t.mh-t.hp,Math.round(t.mh*(sp?.25:.1)));t.hp+=h;let ex="";
+ const sp=isKS(t)||isGod(t),h=Math.min(t.mh-t.hp,Math.round(t.mh*(sp?.30:.15)));t.hp+=h;let ex="";
  if(sp){if((t.sps||0)<3){t.sps=(t.sps||0)+1;ex=` · ⚡ vitesse +5 % (${t.sps}/3)`}else if(h>0)ex=" · ⚡ vitesse au maximum"}
  if(h>0||ex){t.fx="💚+"+h;B.log.push(`💧 ${u.n} (Bénédiction d’Aqua) soigne ${t.e} ${t.n} de ${h} PV${ex}`)}}
 const SL={atk:"Attaque",spa:"Att. spé",def:"Défense",sdf:"Déf. spé",spd:"Vitesse"},SK=Object.keys(SL);
