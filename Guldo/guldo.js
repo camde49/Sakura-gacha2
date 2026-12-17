@@ -1,0 +1,150 @@
+/* =====================================================================
+   GULDO (R, booster Permanent) — kit, passif, Tag et fusion « Recoome et Guldo »
+   Chargement : js/loader-manifest.js, liste "game", après ichigo-fx.js et avant core/buffs.js.
+   Les animations sont dans guldo-fx.js (chargé juste après ce fichier).
+
+   Pour équilibrer : ST / STF (stats, coût d'ultime) et l'objet CFG juste en dessous.
+   Convention : 100 % de l'attaque = pw 60 (P(100)), comme les autres kits.
+   Ce fichier n'enveloppe que : mkU, doAct, av, btMove, btAI, kzTick, render.
+   Il ne modifie aucun autre personnage : tout est filtré sur Guldo / « Recoome et Guldo ».
+   Cases de la fiche : mv[0] base · mv[1] avancée · mv[2] ultime · mv[4] action libre (Tag).
+   ===================================================================== */
+(function(){
+"use strict";
+if(typeof KITS=="undefined"||typeof POOL=="undefined"||typeof PS=="undefined"||!window.SOLO)return;
+const card=POOL.find(c=>c.n=="Guldo");if(!card)return;                 /* carte absente : rien à faire */
+const {AL,FO,live,rnd}=window.SOLO;
+const STK=window.SOLO.STK||["atk","spa","def","sdf","spd"];
+const P=p=>Math.round(p*.6);
+const lg=s=>{if(B)B.log.push(s)};
+const Q=e=>{(B.fr=B.fr||[]).push(e)};
+const FUSED="Recoome et Guldo";
+
+/* ---------- Réglages ---------- */
+const CFG={
+ advPct:20,        /* « Guldo ! » : bonus de stats (%) */
+ advTurns:3,       /* durée du bonus de « Guldo ! » (tours) */
+ advCd:3,          /* recharge de « Guldo ! » (tours) */
+ allyPct:10,       /* passif : bonus de stats des alliés quand il lance son ultime (%) */
+ tagTurns:3,       /* tours passés ensemble avant que le Tag soit disponible */
+ fuseMult:1.5      /* fusion : bonus de stats (+50 %) appliqué à la moyenne des deux cartes */
+};
+const ST ={mh:70,atk:20,spa:60,def:35,sdf:40,spd:55,nd:100};     /* Guldo */
+const STF={mh:110,atk:45,spa:75,def:50,sdf:55,spd:55,nd:130};    /* « Recoome et Guldo » (valeurs de repli : écrasées à la fusion) */
+
+/* ---------- Passif ---------- */
+PS.pgld=["Maître du temps",`Quand il lance son ultime, toute son équipe gagne +${CFG.allyPct} % dans toutes ses stats`];
+
+/* ---------- Kit ---------- */
+const baseMv=()=>[
+ {k:0,t:"s",nm:"Télékinésie",pw:P(90),so:1,pre:1,vfx:"gldRock",ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi"},
+ {k:1,t:"s",nm:"Guldo !",so:1,pre:1,sup:1,self:1,cd:CFG.advCd,gld:"pose",vfx:"gldPose",ds:`Augmente toutes ses stats de ${CFG.advPct} % pendant ${CFG.advTurns} tours`},
+ {k:2,t:"s",nm:"Arrêt du temps",so:1,pre:1,sup:1,self:1,gld:"stop",vfx:"gldStop",ds:`Arrête le temps pour toute l’équipe adverse et toute son équipe pendant 1 tour : aucune unité n’agit. Son passif donne +${CFG.allyPct} % de stats à ses alliés`}];
+const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"gfu",sm:"Recoome",
+ ds:`Si Recoome est dans l’équipe depuis ${CFG.tagTurns} tours : fusionne avec lui en une seule carte « ${FUSED} » (+${Math.round((CFG.fuseMult-1)*100)} % dans toutes les stats, PV restaurés, nouvelle illustration)`};
+const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
+ return{mh:S.mh,atk:S.atk,spa:S.spa,def:S.def,sdf:S.sdf,spd:S.spd,ps:["pgld"],mv}};
+KITS[card.n]=mk(ST,true);
+KITS[FUSED]=mk(STF,false);
+card.kit=1;
+
+/* ---------- Carte spéciale (non obtenable au gacha) ---------- */
+const SPC={n:FUSED,e:"💥",r:"R",a:5,h:5,b:card.b,kit:1,s:""};
+if(typeof ART!="undefined")ART[FUSED]={n:"permRG",s:"permRG"};
+{const st=document.createElement("style");st.id="guldo-css";
+ st.textContent=".permRG{background-image:url(assets/images/permRG.webp)}";document.head.appendChild(st)}
+
+/* ---------- Bonus de stats (mêmes systèmes que permanent-kits.js : u.fbf temporaires, u.fst permanents) ---------- */
+const addB=(u,k,m,t)=>window.SOLO.addB?window.SOLO.addB(u,k,m,t):((u.fbf=u.fbf||[]).push({k,m,t}));
+function perm(u,k,m){u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m}
+const permAll=(u,m)=>STK.forEach(k=>perm(u,k,m));
+
+/* ---------- Création des unités : coût de l'ultime ---------- */
+const _mkU=mkU;
+mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);
+ if(c.n==card.n||c.n==FUSED){const d=c.n==FUSED?STF:ST;
+  u.need=Math.round(d.nd*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
+ return u};
+
+/* ---------- Animations (guldo-fx.js) : sans animation, la mécanique continue ---------- */
+const fxg=(n,...a)=>{try{return window.GULDO_FX&&GULDO_FX[n]?Promise.resolve(GULDO_FX[n](...a)).catch(e=>console.error("[guldo]",e)):Promise.resolve()}catch(e){console.error("[guldo]",e);return Promise.resolve()}};
+
+/* ---------- Attaque avancée : « Guldo ! » (+20 % de stats sur lui-même) ---------- */
+function pose(u,k,mv){const b=B;if(mv.cd!=null)u.cd=mv.cd;sfx("click");
+ const m=1+CFG.advPct/100;STK.forEach(q=>addB(u,q,m,CFG.advTurns));
+ u.fx="✨ Stats +"+CFG.advPct+" %";u.vs=mv.vfx;u.va=mv.vfx;if(mv.pre)b.la={u,mv};
+ lg(`${u.e} ${u.n} → ${mv.nm} (toutes ses stats +${CFG.advPct} % pendant ${CFG.advTurns} tours)`)}
+
+/* ---------- Ultime : arrêt du temps (toutes les unités vivantes des deux camps) ----------
+   Le moteur retire déjà un tour à chaque unité immobilisée (u.imm) : chacune passe donc exactement 1 tour.
+   u.tst sert uniquement à l'affichage noir et blanc (guldo-fx.js). */
+function stop(u,k,mv){const b=B;u.ch=0;sfx("ult");
+ const all=live([...b.P,...b.E]);
+ for(const x of all){x.imm=Math.max(x.imm||0,1);x.tst=1;x.fx="⏸️ Temps arrêté"}
+ u.vs=mv.vfx;all.forEach(x=>{x.va=mv.vfx});if(mv.pre)b.la={u,mv};
+ lg(`${u.e} ${u.n} → ${mv.nm} (⏸️ le temps s’arrête pour tous les combattants pendant 1 tour)`);
+ if(has(u,"pgld")){
+  for(const a of live(AL(u))){permAll(a,1+CFG.allyPct/100);a.fx="⏸️ · +"+CFG.allyPct+" %"}
+  lg(`⏱️ ${u.n} : toute son équipe gagne +${CFG.allyPct} % dans toutes ses stats`)}}
+
+const _da=doAct;
+doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k];
+ if(!mv||!mv.gld)return _da.apply(this,arguments);
+ const b=B;b.la=null;b.ht=new Set();
+ if(mv.gld=="pose")pose(u,k,mv);else if(mv.gld=="stop")stop(u,k,mv)};
+
+/* ---------- Tag : fusion avec Recoome ---------- */
+const mate=u=>live(AL(u)).find(z=>z!==u&&z.n=="Recoome"&&!z.isCl);
+function gfuOK(u){const m=u&&u.mv&&u.mv[4];
+ if(!m||m.fa!="gfu"||!B||B.over||u.hp<=0||u.imm>0||u.isCl)return false;
+ const R=mate(u);return !!(R&&!(R.imm>0)&&(u.gfT||0)>=CFG.tagTurns)}
+
+function fuse(G){const b=B,A=AL(G),Rc=mate(G);if(!Rc)return null;
+ const F=mkU(SPC,G.side,G.sh),M=CFG.fuseMult,av2=q=>Math.round(((G[q]+Rc[q])/2)*M);
+ F.mh=av2("mh");F.hp=F.mh;                                   /* soin complet */
+ for(const q of["atk","spa","def","sdf","spd"])F[q]=av2(q);
+ F.need=Math.round(STF.nd*NDM);F.ndr=F.need/F.mh;F.ch=Math.min(F.need,Math.round((G.ch+Rc.ch)/2));
+ F.fbf=[];F.o={atk:F.atk,spa:F.spa,def:F.def,sdf:F.sdf,spd:F.spd};F.gfT=0;
+ F.fx="💚 Fusion · +"+Math.round((M-1)*100)+" %";
+ A[A.indexOf(G)]=F;A.splice(A.indexOf(Rc),1);
+ [G,Rc].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});
+ if(b.order){const i=b.order.indexOf(G);if(i>=0)b.order[i]=F;else b.order.push(F)}  /* F reprend la place de Guldo dans l'ordre : pas de tour en plus */
+ lg(`💥 ${G.n} et ${Rc.n} fusionnent en « ${FUSED} » (toutes les stats +${Math.round((M-1)*100)} %, PV restaurés)`);return F}
+
+async function gfuRun(u){const b=B,R=mate(u);if(!R||u.hp<=0||b.over)return;
+ await fxg("fuse",u,R);if(B!==b||b.over)return;
+ const F=fuse(u);if(!F)return;b.cur=F;b.info=F;rb();
+ await fxg("fuseEnd",F);if(B===b)rb()}
+async function gfuAct(u){const b=B;b.busy=1;
+ try{await gfuRun(u)}catch(e){console.error("[guldo] tag",e)}finally{if(B===b)b.busy=0;rb()}}
+
+const _av=av;
+av=function(u){const a=_av.apply(this,arguments);
+ try{if(u&&u.mv&&u.mv[4]&&u.mv[4].fa=="gfu"&&gfuOK(u)&&!a.includes(4))a.push(4)}catch(e){}
+ return a};
+const _btMove=btMove;
+btMove=function(k){const b=B;
+ if(k==4&&b&&b.cur&&b.cur.mv&&b.cur.mv[4]&&b.cur.mv[4].fa=="gfu"){
+  if(!b.res||b.over||b.busy||!av(b.cur).includes(4))return;
+  sfx("click");gfuAct(b.cur);return}
+ return _btMove.apply(this,arguments)};
+const _btAI=btAI;
+btAI=function(u){
+ if(u&&u.mv&&u.mv[4]&&u.mv[4].fa=="gfu"&&gfuOK(u)){Q({fn:()=>gfuRun(u)});return}
+ return _btAI.apply(this,arguments)};
+
+/* ---------- Fin de tour : compte les tours passés avec Recoome ---------- */
+const _kzTick=kzTick;
+kzTick=function(){const b=B,r=_kzTick.apply(this,arguments);if(!b||B!==b)return r;
+ for(const u of live([...b.P,...b.E]))
+  if(u.mv&&u.mv[4]&&u.mv[4].fa=="gfu"&&mate(u))u.gfT=Math.min(CFG.tagTurns,(u.gfT||0)+1);
+ return r};
+
+/* ---------- Affichage : libellé du bouton Tag ---------- */
+function labels(){const b=B;if(!b)return;
+ for(const u of[...b.P,...b.E]){const m=u.mv&&u.mv[4];if(!m||m.fa!="gfu")continue;
+  m.sm=gfuOK(u)?"prêt":mate(u)?Math.min(CFG.tagTurns,u.gfT||0)+"/"+CFG.tagTurns:"Recoome"}}
+if(typeof render=="function"){const _r=render;render=function(){try{labels()}catch(e){}return _r.apply(this,arguments)}}
+
+window.GULDO={CFG,ST,STF,FUSED,mate,gfuOK,fuse};
+})();
