@@ -49,7 +49,7 @@ function start(id,remember){
  const LD=window.SGLoad;if(LD){LD.show();LD.set(.04,"Connexion…")}
  (function load(i){if(i>=FILES.length){if(LD)LD.done(700);return}
   if(LD)LD.set(.08+.9*(i/FILES.length),i<FILES.length*.3?"Chargement des cartes…":i<FILES.length*.7?"Chargement des combats…":"Presque prêt…");
-  const s=document.createElement("script");s.src=FILES[i];
+  const s=document.createElement("script");s.src=FILES[i]+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
   s.onload=()=>load(i+1);s.onerror=()=>{console.error("[comptes] échec de chargement :",FILES[i]);load(i+1)};document.body.appendChild(s)})(0)}
 
 function logout(){sr(LS,AUTO);sr(SS,SES);location.reload()}
