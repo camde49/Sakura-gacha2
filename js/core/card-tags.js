@@ -139,6 +139,7 @@ const CARD_TAGS={
  "Rob Lucci":["One Piece","CP9","Gouvernement mondial","Rokushiki","Zoan","Léopard"],
  /* Bleach */
  "Fishbone":["Bleach","Hollow","Monstre"],
+ "Grand Fisher":["Bleach","Hollow","Arrancar","Monstre"],
  "Uryu Ishida (Soul Society)":["Bleach","Quincy","Archer","Soul Society"],
  "Ikkaku Madarame":["Bleach","Soul Reaper","11e Division","Shinigami","Épéiste"],
  "Menos Grande":["Bleach","Hollow","Menos","Monstre"],
@@ -163,7 +164,7 @@ const GROUPS=[
  ["Dragon Ball",["Dende","Nail","Cui","Dodoria","Zarbon","Bulma","Soldat de Freezer","Saibamen","Chaozu","Yajirobe","Piccolo (Saga Namek)","Jeice","Burta","Raditz","Nappa","Guldo","Recoome","Krillin","Gohan (Saga Namek)","Tien","Yamcha","Goku (Namek Saga)","Vegeta (Namek Saga)","Freezer","Ginyu","Goku et Piccolo","Vegeta (Saiyan Saga)"]],
  ["Naruto",["Haruno Sakura (PTS)","Ino Yamanaka","Tenten","Naruto Uzumaki","Sasuke Uchiha","Shino Aburame","Shikamaru Nara (PTS)","Rock Lee (PTS)","Neji Hyuga (PTS)","Haku","Zabuza Momochi","Tayuya","Hinata Hyuga","Kiba Inuzuka (PTS)","Choji Akimichi (PTS)","Temari","Kankuro","Jirobo","Kabuto Yakushi","Ukon et Sakon","Kidomaru","Kakashi","Gaara (PTS)"]],
  ["One Piece",["Baggy le clown","Capitaine Kuro","Don Krieg","Wapol","Usopp (PTS)","Franky (PTS)","Chopper (PTS)","Nami (PTS)","Octy","Alvida","Smoker","Mr.1","Mr.2","Blueno","Kaku","Tashigi","Jabura","Mr.3","Arlong","Nico Robin (PTS)","Zoro (Enies Lobby)","Sanji (Enies Lobby)","Luffy (Enies Lobby)","Rob Lucci"]],
- ["Bleach",["Fishbone","Uryu Ishida (Soul Society)","Ikkaku Madarame","Menos Grande","Sado Yasutora (Chad)","Orihime Inoue","Ichigo (Soul Society)","Zaraki Kenpachi","Renji Abarai","Tosen Kaname","Komamura","Mayuri","Yoruichi","Byakuya Kuchiki"]],
+ ["Bleach",["Fishbone","Grand Fisher","Uryu Ishida (Soul Society)","Ikkaku Madarame","Menos Grande","Sado Yasutora (Chad)","Orihime Inoue","Ichigo (Soul Society)","Zaraki Kenpachi","Renji Abarai","Tosen Kaname","Komamura","Mayuri","Yoruichi","Byakuya Kuchiki"]],
  ["Vocaloid",["Hatsune Miku","Kasane Teto"]]
 ];
 const GROUP_BY_NAME=new Map();
