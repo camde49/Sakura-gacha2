@@ -116,8 +116,7 @@ const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh),Bl=c.b==1&&BAL[c.n];
  if(Bl){u.need=Math.round(Bl.nd*NDM);u.ndr=u.need/u.mh;if(u.mv[1])u.mv[1].cd=Bl.cd}
  return u};
-const FRN=new Set(POOL.filter(c=>c.b==1).map(c=>c.n));
-const isFR=u=>FRN.has(u.n);
+const isFR=u=>!!(window.sgHasTag&&window.sgHasTag(u,"Frieren"));
 const WATER=new Set(["Kanne","Aqua"]);
 const isWater=u=>WATER.has(u.n)||(POOL.find(c=>c.n==u.n)||{}).b==2;
 
