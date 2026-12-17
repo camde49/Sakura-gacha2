@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 67,
+    cacheVersion: 79,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -70,6 +70,8 @@
   "js/characters/baggy-fx.js",
   "js/characters/usopp.js",
   "js/characters/alvida.js",
+  "js/characters/tashigi.js",
+  "js/tashigi-fx.js",
   "js/characters/franky.js",
   "js/characters/chopper.js",
   "js/modes/raid.js",
@@ -110,14 +112,20 @@
   "js/characters/luffy.js",
   "js/characters/luffy-fx.js",
   "js/characters/menos-grande.js",
+  "js/characters/grand-fisher.js",
+  "js/characters/grand-fisher-fx.js",
   "js/characters/sanji.js",
   "js/characters/sanji-fx.js",
   "js/characters/ichigo.js",
   "js/characters/ichigo-fx.js",
   "js/characters/mihawk.js",
+  "js/characters/temari.js",
+  "js/characters/zaraki.js",
+  "js/characters/zaraki-fx.js",
   "js/core/buffs.js",
   "js/core/control-fix.js",
   "js/ui/detail-menu.js",
+  "js/ui/video-fullscreen.js",
   "js/ui/anim-lock.js",
   "js/ui/form-view.js",
   "js/ui/camera.js",

@@ -42,7 +42,7 @@ addEventListener("touchmove",block,{passive:false,capture:true});
    contrôles de lecture (ex. bouton Passer du duo) restent utilisables. */
 function animationControl(t){
  return !!(t&&t.closest&&t.closest(
-  "#duov, #ultv, #ult-video, .ult-video, .video-overlay, .animation-overlay, [data-animation-control]"
+  "#duov, #ultv, #ult-video, .ult-video, .video-overlay, .animation-overlay, [data-animation-control], video, .shg-m"
  ))}
 const stopDuringAnimation=ev=>{
  if(anim<=0||animationControl(ev.target))return;

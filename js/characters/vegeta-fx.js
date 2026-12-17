@@ -182,7 +182,7 @@ async function zenkai(u){const a=uEl(u);if(!a)return;const s=SC(),A=ctr(a);
 
 /* ---------- Passif : Fierté saiyan ---------- */
 function prideVideo(){return new Promise(res=>{
- const root=document.createElement("div");root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
+ const root=document.createElement("div");root.dataset.animationControl="1";root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
  const vd=document.createElement("video");vd.src=VIDEO;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
  vd.style.cssText="width:100%;height:100%;object-fit:contain;background:#000;display:block";root.appendChild(vd);document.body.appendChild(root);
  let done=0,tm=0,pr=null,fsT=0;

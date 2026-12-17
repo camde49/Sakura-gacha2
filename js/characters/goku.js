@@ -232,7 +232,7 @@ doAct=function(u,k,t){
 
 /* ---------- Super Saiyan : un allié meurt ---------- */
 function ssjVideo(src){return new Promise(res=>{
- const root=document.createElement("div");root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
+ const root=document.createElement("div");root.dataset.animationControl="1";root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
  const vd=document.createElement("video");vd.src=src||VIDEO;vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
  vd.style.cssText="width:100%;height:100%;object-fit:contain;background:#000;display:block";root.appendChild(vd);document.body.appendChild(root);
  let done=0,tm=0,pr=null,fsT=0;

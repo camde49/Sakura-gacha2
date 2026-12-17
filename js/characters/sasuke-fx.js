@@ -228,7 +228,7 @@ cssS.textContent=`.shg-root{position:fixed;inset:0;z-index:99999;background:#000
 .shg-t{position:absolute;left:0;right:0;top:calc(50% + min(36vmin,206px));text-align:center;font-weight:900;font-size:clamp(26px,8vmin,60px);line-height:1;opacity:0;letter-spacing:6px}
 .shg-s{position:absolute;left:0;right:0;top:calc(50% + min(36vmin,206px) + clamp(40px,11vmin,78px));text-align:center;font-size:clamp(12px,3.4vmin,20px);color:#ffd0d0;opacity:0;text-shadow:0 0 8px #000}
 .shg-f{position:absolute;inset:0;background:#fff;opacity:0}
-.shg-m{position:fixed;inset:0;z-index:99998;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;opacity:0}`;
+.shg-m{position:fixed;inset:0;z-index:99998;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;opacity:0}`;
 document.head.appendChild(cssS);
 
 const eyeSVG=(id,c0,c1,c2,ink,star)=>`<svg viewBox="-100 -100 200 200"><defs><radialGradient id="${id}"><stop offset="0" stop-color="${c0}"/><stop offset=".6" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
