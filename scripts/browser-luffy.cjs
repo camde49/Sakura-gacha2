@@ -90,9 +90,10 @@ const assert = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); console.log
     await page.evaluate(() => { const n = "Luffy (Enies Lobby)"; S.col[n] = 1; S.team = [{ n, sh: 0 }, null, null, null]; save(); tab("bt"); btTab("tower"); });
     await page.locator('button[onclick^="btStartTw("]').first().click();
     await page.waitForFunction(() => Boolean(B && B.P.length === 1 && B.E.length > 0 && B.P[0].lfA));
-    const kit = await page.evaluate(() => { const u = B.P[0]; return { mv: u.mv.slice(0, 3).map(m => [m.nm, m.pw, m.aoe || 1, m.imm || 0]), ps: u.ps, st: u.lfSt, atk: u.atk } });
+    const kit = await page.evaluate(() => { const u = B.P[0]; return { mv: u.mv.slice(0, 3).map(m => [m.nm, m.pw, m.aoe || 1, m.imm || 0]), ps: u.ps, st: u.lfSt, stats: { mh: u.mh, atk: u.atk, spa: u.spa, def: u.def, sdf: u.sdf, spd: u.spd, need: u.need } } });
     console.log("  kit :", JSON.stringify(kit.mv), kit.ps.join(","));
     assert(kit.mv[0][0] === "GumGum Pistol" && kit.mv[0][1] === 42 && kit.mv[1][1] === 96 && kit.mv[2][1] === 120 && kit.mv[2][2] === 3 && kit.mv[2][3] === .2, "attaques : 70 % / 160 % / 200 % (3 ennemis, 20 % d'immobilisation)");
+    assert(kit.stats.mh === 105 && kit.stats.atk === 95 && kit.stats.spa === 35 && kit.stats.def === 65 && kit.stats.sdf === 55 && kit.stats.spd === 80 && kit.stats.need > 0, "Luffy possède ses stats UR dédiées et un coût d'ultime défini : " + JSON.stringify(kit.stats));
 
     // 3. Glissement réel à la souris sur les boutons d'attaque (combat neuf)
     await page.waitForFunction(() => Boolean(B && B.P[0] && B.P[0].lfA && B.res && B.cur === B.P[0]), null, { timeout: 60000 });
