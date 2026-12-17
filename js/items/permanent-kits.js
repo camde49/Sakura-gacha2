@@ -1,7 +1,7 @@
 /* =====================================================================
    BOOSTER PERMANENT — kits, passifs, statuts et mécaniques spéciales
    (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Soldat de Freezer, Saibamen, Chaozu, Yajirobe,
-    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten + cartes spéciales : Dodoria et Zarbon, Super Zarbon, clones)
+    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten, Temari + cartes spéciales : Dodoria et Zarbon, Super Zarbon, clones)
    Chargé APRÈS solo.js / solo-fx.js (voir FILES dans accounts.js). Les animations sont dans permanent-fx.js.
 
    Pour équilibrer : change les stats dans SD (PV, stats, coût d’ultime) ou les pourcentages dans les kits (K(...)).
@@ -55,6 +55,7 @@ PS.pfi=["Instinct de chasseur","À chaque ennemi qu’il tue : toutes ses stats 
 PS.psk=["Kunoichi pièges","Chaque tour, Sakura pose 1 piège parmi 3 : corde (immobilise le prochain ennemi qui attaque), parchemin explosif (150 % d’att. spé sur 1 ennemi à la fin du tour), kunai (réutilise son attaque de base sur un ennemi aléatoire). Avec Sasuke : toutes ses stats +10 %. Avec Naruto et Sasuke, quand sa corde est posée : attaque jointe (1 fois)"];
 PS.pin=["Possession","Sous 70 % de PV (1 fois) : prend le contrôle de l’ennemi le plus puissant, qui utilise son attaque de base sur un ennemi aléatoire (inefficace sur les boss et en combat solo)"];
 PS.pte=["Maîtresse des armes","Les dégâts de tous les alliés qui utilisent des armes augmentent de 20 %. Quand un allié utilise une attaque à arme : Tenten enchaîne avec son attaque de base sur 1 seul ennemi (1 fois par tour)"];
+PS.ptm=["Tempête de sable","Après son ultime, protège toute l’équipe des projectiles pendant 2 tours. Avec Kankuro dans l’équipe : commence le combat avec 30 % de sa jauge d’ultime. Avec Shikamaru Nara (PTS) : attaque spéciale +70 %"];
 
 /* ---------- Kits ---------- */
 const M=(k,t,n,pct,o)=>({k,t,nm:n,pw:P(pct),so:1,pre:1,...o});
@@ -75,6 +76,7 @@ const SD={
  "Haruno Sakura (PTS)":{mh:80,atk:60,spa:60,def:45,sdf:45,spd:65,nd:110},
  "Ino Yamanaka":{mh:70,atk:35,spa:55,def:40,sdf:50,spd:55,nd:100},
  "Tenten":{mh:70,atk:55,spa:20,def:40,sdf:40,spd:65,nd:110},
+ "Temari":{mh:78,atk:38,spa:68,def:42,sdf:55,spd:62,nd:100},
  "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
@@ -147,6 +149,10 @@ K("Tenten",["pte"],[
  M(0,"p","Kunai",60,{aoe:3,wp:1,vfx:"pTe0",ds:"Inflige 60 % de l’attaque à 3 ennemis (arme)"}),
  M(1,"p","Maîtrise des armes",120,{cd:2,wp:1,two:{pct:60,t:"p",nm:"Maîtrise des armes (kunais)",vfx:"pTe1b",tg:"same",wp:1},vfx:"pTe1",ds:"Inflige 120 % de l’attaque puis 60 % de l’attaque à 1 ennemi (arme)"}),
  M(2,"p","Nombre d’armes énorme",240,{aoe:6,wp:1,vfx:"pTe2",ds:"Inflige 240 % de l’attaque à tous les ennemis (arme)"})]);
+K("Temari",["ptm"],[
+ M(0,"s","Lames de vent",40,{hits:3,ds:"Inflige 3 coups de 40 % de l’attaque spéciale à 1 ennemi (120 % au total)"}),
+ M(1,"s","Grande rafale",150,{ds:"Inflige 150 % de l’attaque spéciale à 1 ennemi"}),
+ M(2,"s","Tempête dévastatrice",180,{two:{pct:120,t:"p",nm:"Impact de l’éventail",tg:"same"},ds:"Inflige 180 % de l’attaque spéciale puis 120 % de l’attaque à 1 ennemi"})]);
 
 /* ---------- Cartes spéciales (non obtenables au gacha) ---------- */
 const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
@@ -302,8 +308,14 @@ const PK={
  inotrap(u,k,t,mv){u.cd=mv.cd;sfx("click");const T=B.trp[u.side];if(!T.some(x=>x.t=="ino"&&x.o===u))T.push({t:"ino",o:u});u.fx="🪤 Piège";FXS(u,mv,[u]);lg(`🪤 ${u.e} ${u.n} → ${mv.nm} : le prochain ennemi qui attaque subira 120 % de son attaque spéciale`)}};
 
 /* ---------- Coups : bonus, réductions, interceptions ---------- */
+const TEMARI_PROJECTILE=/projectile|projectiles|tir|kikoha|boule|orbe|rayon|flèche|fleche|kunai|shuriken|balle|bille|boulet|canon|rafale|pistol|fusil|bullet|mitraill|gatling|revolver/i;
+const isTemariProjectile=mv=>!!mv&&(!!mv.gun||!!mv.projectile||!!mv.proj||!!mv.prj||!!mv.nm&&TEMARI_PROJECTILE.test(mv.nm));
 const _hit=hit;
 hit=function(a,d,mv){
+ try{if(inB()&&a&&d&&a.side!==d.side&&mv&&mv.pw>0&&isTemariProjectile(mv)){
+  const tm=live(AL(d)).find(x=>has(x,"ptm")&&!x.isCl&&x.hp>0&&(x.tmProtUntil||0)>=B.round);
+  if(tm){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌪️ Protégé";tm.fx="🌪️";lg(`🌪️ ${tm.n} protège ${d.n} d’un projectile !`);return 0}
+ }}catch(e){console.error("[permanent] protection Temari",e)}
  let pw=mv.pw,cr=mv.crit||0;
  if(has(d,"psk")&&!d.isCl&&!mv.noCl&&d.hp>0&&Math.random()<.5){const c=live(AL(d)).find(x=>x.clo===d);if(c){lg(`💨 Un clone de ${d.n} encaisse le coup à sa place !`);Q({fn:()=>fxp("intercept",c,d)});d=c}}
  if(mv.wp&&live(AL(a)).some(z=>has(z,"pte")))pw*=1.2;
@@ -329,6 +341,7 @@ doAct=function(u,k,t){
  const b=B,mv=u.mv[k];
  if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);return}
  const c0=u.ch,r=_da(u,k,t);
+ if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+2;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
  if(mv){const tg=[...(b.ht||[])].filter(x=>x!==u);
   for(const x of tg){if(x.hp<=0)continue;if(mv.bl)x.bld=Math.max(x.bld||0,mv.bl);if(mv.ps)x.psn=mv.ps}
   if(mv.sperm&&!mv.auto)perm(u,mv.sperm[0],mv.sperm[1]);
@@ -377,6 +390,10 @@ kzInit=function(b){_kzInit(b);b.trp={p:[],e:[]};b.jnt={};
    if(fz){if(has(u,"pdo")||has(u,"pza"))permAll(u,1.2);if(has(u,"psf")&&!u.sbr)permAll(u,1.1);if(has(u,"pdz"))permAll(u,2);
     if(has(u,"pcu")){u.ch=u.need;lg(`${u.n} : Freezer est là, son ultime est prêt dès le début`)}}
    if(has(u,"psk")&&A.some(z=>z!==u&&z.n=="Sasuke Uchiha"))permAll(u,1.1);
+   if(has(u,"ptm")){
+    if(A.some(z=>z!==u&&z.n=="Kankuro")){u.ch=Math.min(u.need,Math.round(u.need*.3));lg(`🌪️ ${u.n} commence avec 30 % de son ultime grâce à Kankuro`)}
+    if(A.some(z=>z!==u&&z.n=="Shikamaru Nara (PTS)")){perm(u,"spa",1.7);lg(`🌪️ ${u.n} gagne +70 % d’attaque spéciale grâce à Shikamaru`)}
+   }
    if(has(u,"pch")&&A.some(z=>/Tien|Tenshinhan/.test(z.n))){const F=E.filter(x=>x.hp>0);if(F.length){const x=weakest(F);x.imm=Math.max(x.imm||0,1);lg(`${u.n} immobilise ${x.n} (l’ennemi le plus faible)`);Q({fn:()=>fxp("ctl1",u,x)})}}
    if(has(u,"pbu")){u.dbn=0;u.ch=0}
    if(has(u,"psk"))placeTrap(u)}}};
