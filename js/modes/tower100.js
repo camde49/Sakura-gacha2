@@ -107,5 +107,5 @@ let tries=0;const iv=setInterval(()=>{
  else if(++tries>150)clearInterval(iv)},300);
 
 /* Pont explicite vers l'interface mobile de la Tour du Défi. */
-window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY,levelOf,floorReward,bossReward});
+window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY});
 })();
