@@ -9,7 +9,8 @@ function fitVideo(v){
  for(let p=v.parentElement;p&&p!==document.body;p=p.parentElement){
   try{if(getComputedStyle(p).position==="fixed")root=p}catch(e){}
  }
- if(!root)return;
+ if(!root)root=v.parentElement;
+ if(!root||root===document.body)return;
  v.dataset.sgVideoFullscreen="1";
  root.dataset.sgVideoFullscreen="1";
  const set=(el,k,val)=>{el.style.setProperty(k,val,"important")};
