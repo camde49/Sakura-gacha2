@@ -63,8 +63,10 @@ doAct=function(u,k,t){
 let resolvingCounter=false,pendingCounterAnim=null;
 const _hit=hit;
 hit=function(a,d,mv){
- const before=d&&d.hp;
- const result=_hit.apply(this,arguments);
+ const before=d&&d.hp,oldSpa=isZ(a)&&mv&&mv.t=="s"?a.spa:null;
+ let result;
+ if(oldSpa!==null)a.spa=oldSpa*rage(a);
+ try{result=_hit.apply(this,arguments)}finally{if(oldSpa!==null)a.spa=oldSpa}
  if(!resolvingCounter&&isZ(d)&&d.zkCounterReady&&!d.zkCounterSpent&&a&&a.side!==d.side&&mv&&d.hp>0){
   d.zkCounterReady=0;d.zkCounterSpent=1;
   const lost=Math.max(0,before-d.hp),counter={...M1,k:1};
