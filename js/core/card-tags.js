@@ -188,12 +188,15 @@ window.SGCardTags={
 if(typeof md==="function"){
  const _sgMd=md;
  md=function(){_sgMd();try{
-  const c=SEL,body=document.querySelector("#md .mb");if(!c||!body)return;
+  const c=SEL,body=document.querySelector("#md .mb.cm")||document.querySelector("#md .mb");if(!c||!body)return;
   const tags=cleanTags(c.tags);
+  body.querySelectorAll(".sg-card-tags").forEach(x=>x.remove());
+  if(!tags.length)return;
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const block=document.createElement("div");block.className="sg-card-tags";
   block.innerHTML='<p class="hint">🏷️ Tags</p><div class="sg-tag-list">'+tags.map(t=>'<span class="sg-tag">'+esc(t)+'</span>').join("")+'</div>';
-  const close=body.querySelector('button[onclick="cm2()"]');if(close)body.insertBefore(block,close);else body.appendChild(block);
+  const target=body.querySelector(".cm-id")||body;
+  target.appendChild(block);
  }catch(e){console.warn("[card-tags] affichage fiche",e)}};
 }
 /* Filtre par tag dans la Collection. */
