@@ -202,7 +202,7 @@ if(typeof md==="function"){
  }catch(e){console.warn("[card-tags] affichage fiche",e)}};
 }
 /* Filtre par tag dans la Collection. */
-let SG_TAG_FILTER="",SG_TAG_QUERY="";
+let SG_TAG_FILTER="",SG_TAG_QUERY="",SG_TAG_PANEL_OPEN=false;
 if(typeof cl==="function"){
  const _sgCl=cl;
  cl=function(){const list=_sgCl();return SG_TAG_FILTER?list.filter(c=>(c.tags||[]).includes(SG_TAG_FILTER)):list};
@@ -219,10 +219,19 @@ if(typeof cfPanel==="function"){
   const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const visibleTags=tags.filter(t=>!SG_TAG_QUERY||norm(t).includes(norm(SG_TAG_QUERY))||t===SG_TAG_FILTER);
   const chips=visibleTags.map(t=>'<button type="button" class="cfc sg-tag-option'+(SG_TAG_FILTER===t?' on':'')+'" style="--rc:var(--ac)" data-tag="'+esc(t)+'" onclick="sgSetTag(this.dataset.tag)">'+esc(t)+'</button>').join("");
-  const section='<div class="sg-tag-filter"><div class="cfl">Tags</div><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty"'+(visibleTags.length?' hidden':'')+'>Aucun tag ne correspond à ta recherche.</div></div>';
+  const tagLabel=SG_TAG_FILTER?'Tags · '+SG_TAG_FILTER:'Filtrer par tags';
+  const section='<div class="sg-tag-filter"><button type="button" class="sg-tag-toggle" aria-expanded="'+(SG_TAG_PANEL_OPEN?'true':'false')+'" onclick="sgToggleTagPanel()"><span>'+esc(tagLabel)+'</span><span class="sg-tag-toggle-icon">'+(SG_TAG_PANEL_OPEN?'−':'+')+'</span></button><div class="sg-tag-panel"'+(SG_TAG_PANEL_OPEN?'':' hidden')+'><input class="sg-tag-search" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Rechercher un tag…" value="'+esc(SG_TAG_QUERY)+'" oninput="sgTagSearch(this.value)"><div class="cfr sg-tag-options">'+chips+'</div><div class="sg-tag-empty"'+(visibleTags.length?' hidden':'')+'>Aucun tag ne correspond à ta recherche.</div></div></div>';
   return html.replace(/<\/div>\s*$/,section+"</div>");
  };
 }
+window.sgToggleTagPanel=function(){
+ SG_TAG_PANEL_OPEN=!SG_TAG_PANEL_OPEN;
+ const root=document.querySelector(".sg-tag-filter");if(!root)return;
+ const panel=root.querySelector(".sg-tag-panel"),button=root.querySelector(".sg-tag-toggle"),icon=root.querySelector(".sg-tag-toggle-icon");
+ if(panel)panel.hidden=!SG_TAG_PANEL_OPEN;
+ if(button)button.setAttribute("aria-expanded",SG_TAG_PANEL_OPEN?"true":"false");
+ if(icon)icon.textContent=SG_TAG_PANEL_OPEN?"−":"+";
+};
 window.sgTagSearch=function(value){
  SG_TAG_QUERY=String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
  const root=document.querySelector(".sg-tag-filter");if(!root)return;
@@ -253,6 +262,10 @@ const st=document.createElement("style");st.id="sg-card-tags-css";st.textContent
 .sg-tag-list{display:flex;flex-wrap:wrap;gap:6px}
 .sg-tag{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;border:1px solid #d88bc455;background:linear-gradient(135deg,#d95b9a22,#8065d822);color:inherit;font-size:11px;line-height:1.35}
 .sg-tag-filter{min-width:0}
+.sg-tag-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 11px;margin:4px 0;border:1px solid var(--ac2);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.sg-tag-toggle-icon{font-size:18px;line-height:1;opacity:.8}
+.sg-tag-panel[hidden]{display:none}
+.sg-tag-panel{padding:7px 0 2px}
 .sg-tag-search{display:block;width:100%;box-sizing:border-box;margin:0 0 7px;padding:8px 10px;border:1px solid var(--ac2);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:13px;outline:0}
 .sg-tag-search:focus{border-color:var(--ac)}
 .sg-tag-search::placeholder{color:var(--tx);opacity:.55}
