@@ -118,6 +118,7 @@
   "js/characters/ichigo.js",
   "js/characters/ichigo-fx.js",
   "js/characters/mihawk.js",
+  "js/characters/temari.js",
   "js/characters/zaraki.js",
   "js/core/buffs.js",
   "js/core/control-fix.js",
