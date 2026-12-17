@@ -11,7 +11,7 @@ PS[PID]=["Protection contre les projectiles","Temari souffle les projectiles (ku
 
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
- if(u&&u.n==NAME&&u.mv){u.ps=[PID];
+ if(u&&u.n==NAME&&u.mv){u.ps=Array.from(new Set([...(u.ps||[]),PID]));
   [["Coup d’éventail","tmFan"],["Tornade","tmTornado"],["Tempête de lames","tmStorm"]].forEach(([nm,vfx],i)=>{
    if(u.mv[i])u.mv[i]={...u.mv[i],nm,vfx,pre:1}})}
  return u};
