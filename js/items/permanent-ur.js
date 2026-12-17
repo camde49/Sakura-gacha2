@@ -17,6 +17,7 @@ const CARDS=[
 ["UR","Ichigo (Soul Society)","Ic","🗡️",8,8,"🌙"],
 ["UR","Zaraki Kenpachi","Kz","💀",8,8,"🩸"],
 /* SSR */
+["SSR","Dracule Mihawk","Dm","🦅",6,6,"💚"],
 ["SSR","Ginyu","Gi","🦎",6,6,"💜"],
 ["SSR","Goku et Piccolo","Gp","🤝",6,6,"💚"],
 ["SSR","Vegeta (Saiyan Saga)","Vs","🧬",6,6,"🌟"],

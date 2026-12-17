@@ -1,7 +1,7 @@
 /* =====================================================================
    LUFFY (Enies Lobby) — animations de combat (le kit et les règles sont dans luffy.js, chargé juste avant).
    Enregistre dans NV : lfPistol, lfBazooka, lfAxe, lfPistolUp, lfBazookaUp, lfAxeUp (versions améliorées), lfRebound (renvoi des balles)
-   et lfForm (aura Gear Second), plus LUFFY.video(src) pour la vidéo de transformation.
+   lfForm (aura Gear Second), les attaques Gear Second lfJPistol / lfJBazooka / lfJGatling / lfStomp (représailles), plus LUFFY.video(src) pour la vidéo de transformation.
    Les membres allongés sont dessinés image par image (requestAnimationFrame) entre la carte de Luffy et la cible ; aucune règle de jeu ici.
    Chaque animation est protégée : en cas d'erreur, les éléments temporaires sont retirés et le combat continue.
    ===================================================================== */
@@ -181,6 +181,96 @@ NV.lfForm=async function(u){
   nRing(A,"#ff8fc8",3.4);setTimeout(()=>nRing(A,"#ffd0ea",5),160);nBurst(A,24,130*s);shakeAll(7,420);
   await wait(1350)}
  catch(e){console.error("[luffy-fx] forme",e)}finally{clean()}};
+
+/* =====================================================================
+   GEAR SECOND — Jet Pistol / Jet Bazooka / Jet Gatling / Représailles (piqué aérien)
+   ===================================================================== */
+/* nuage de vapeur : sert à la disparition / réapparition de Luffy et aux impacts */
+function steam(P,s,n,spread){for(let i=0;i<(n||10);i++){const sz=(26+Math.random()*30)*s,x=P.x+(Math.random()-.5)*(spread||70)*s,y=P.y+(Math.random()-.5)*(spread||70)*s*.8,
+  e=mk("",x-sz/2,y-sz/2,sz,sz,"z-index:79;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,205,230,.55) 60%,transparent 74%);filter:blur(2px)");
+  nA(e,[{transform:"translateY(0) scale(.4)",opacity:0},{transform:`translateY(${-18*s}px) scale(1)`,opacity:.95,offset:.3},{transform:`translateY(${-(60+Math.random()*50)*s}px) scale(1.8)`,opacity:0}],{duration:620+Math.random()*420,delay:Math.random()*120,easing:"ease-out"}).then(()=>rm(e))}}
+/* onde de choc : anneau + traînée */
+function shock(T,s,col){nRing(T,col||"#ff9a9a",3.6*s);setTimeout(()=>nRing(T,"#ffffff",5*s),70)}
+/* traînée rougeâtre derrière un poing */
+function trail(A,F,th){const dx=F.x-A.x,dy=F.y-A.y,len=Math.hypot(dx,dy)||1,
+ e=mk("",A.x,A.y-th/2,len,th,`transform-origin:0 50%;transform:rotate(${Math.atan2(dy,dx)*180/PI}deg);z-index:76;border-radius:${th}px;background:linear-gradient(90deg,rgba(255,60,60,0),rgba(255,70,60,.85));filter:blur(2px)`);
+ nA(e,[{opacity:1},{opacity:0}],{duration:380,easing:"ease-out"}).then(()=>rm(e))}
+/* Luffy se rapproche de l'ennemi (disparaît dans la vapeur, réapparaît devant lui) */
+async function vanish(a,A,T,s,f){
+ const P=mix(A,T,f||.68);steam(A,s,12,A.w*.9/s);
+ try{tone(380,0,.18,"sine",.05,120)}catch(e){}
+ const o=a.animate([{opacity:1},{opacity:0,offset:.35},{opacity:0,offset:1}],{duration:150,fill:"forwards"});
+ await wait(150);
+ const mv=a.animate([{transform:`translate(${P.x-A.x}px,${P.y-A.y}px) scale(1.1)`,opacity:0},{transform:`translate(${P.x-A.x}px,${P.y-A.y}px) scale(1.1)`,opacity:1}],{duration:90,fill:"forwards"});
+ o.cancel();steam(P,s,10,A.w*.9/s);
+ return{P,back(){mv.cancel()}}}
+
+/* ---- Jet Pistol : disparition dans la vapeur, poing ultra-rapide, traînée rouge, onde de choc ---- */
+NV.lfJPistol=safe("jPistol",async(u,{a,ts})=>{
+ const A=pt(a),s=sc(A),Tel=ts[0],T=pt(Tel),ph=await vanish(a,A,T,s,.7),P=ph.P,L=limb(20*s),F=mix(P,T,.86);
+ try{await wait(70);
+  await frames(150,p=>L.set(P,mix(P,{x:P.x-(T.x-P.x)*.16,y:P.y-(T.y-P.y)*.16},p)),eo);   /* le bras recule */
+  tone(520,0,.14,"sawtooth",.07,1300);
+  await frames(55,p=>L.set(P,mix({x:P.x-(T.x-P.x)*.16,y:P.y-(T.y-P.y)*.16},F,p)),ei);      /* détente brutale */
+  trail(P,F,18*s);impact(T,Tel,s,0);shock(T,s);steam(T,s,6,50);kick(Tel,P,T,26,420);shakeAll(6,220);
+  await wait(80);
+  await frames(120,p=>L.set(P,mix(F,P,p)),ei)}
+ finally{L.kill();ph.back()}});
+
+/* ---- Jet Bazooka : bras tendus en arrière, penchés en avant, deux poings simultanés + vapeur et onde de choc ---- */
+NV.lfJBazooka=safe("jBazooka",async(u,{a,ts})=>{
+ const A=pt(a),s=sc(A),Tel=ts[0],T=pt(Tel);
+ steam(A,s,8,A.w*.8/s);
+ a.animate([{transform:"none"},{transform:"rotate(-5deg) scale(1.04)",offset:.6},{transform:"rotate(4deg) scale(1.1)"}],{duration:260,fill:"none"});
+ await bazooka(a,A,Tel,s,200);
+ steam(T,s,12,90);shock(T,s,"#ff8f8f");shakeAll(13,320)});
+
+/* ---- Jet Gatling : pluie de poings invisibles à force de vitesse, petite explosion par impact, grand coup final ---- */
+NV.lfJGatling=safe("jGatling",async(u,{a,ts})=>{
+ const A=pt(a),s=sc(A),Tel=ts[0],T=pt(Tel),ph=await vanish(a,A,T,s,.62),P=ph.P,N=6,Ls=[];
+ try{for(let i=0;i<N;i++)Ls.push(limb(15*s));
+  tone(240,0,1.5,"sawtooth",.05,520);
+  const O=i=>({x:P.x+(i%2?-1:1)*A.w*(.18+.05*(i%3)),y:P.y-A.h*.15+((i%3)-1)*A.h*.1});
+  const R=34;
+  for(let i=0;i<R;i++){
+   const Lm=Ls[i%N],sh=O(i%N),tg={x:T.x+(Math.random()-.5)*T.w*.7,y:T.y+(Math.random()-.5)*T.h*.7};
+   /* plusieurs poings à la fois : les membres des coups précédents restent un instant autour de lui */
+   Lm.set(sh,mix(sh,tg,.55));
+   await wait(0);
+   const j=(i+1)%N;Ls[j].set(O(j),mix(O(j),{x:T.x+(Math.random()-.5)*T.w*.6,y:T.y+(Math.random()-.5)*T.h*.6},.9));
+   flash(tg,.55+Math.random()*.5);if(i%3==0)nBurst(tg,5,45*s);nShake(Tel);
+   try{noise(0,.05,.12);tone(300+(i%7)*40,0,.04,"square",.07,120)}catch(x){}
+   if(i%6==5)shakeAll(4,140);
+   await wait(36)}
+  Ls.forEach(l=>l.kill());
+  /* dernier coup, nettement plus puissant */
+  const L=limb(32*s),F=mix(P,T,.9);
+  await frames(190,p=>L.set(P,mix(P,{x:P.x-(T.x-P.x)*.22,y:P.y-(T.y-P.y)*.22},p)),eo);
+  try{tone(70,0,.25,"square",.2,25)}catch(e){}
+  await frames(70,p=>L.set(P,mix({x:P.x-(T.x-P.x)*.22,y:P.y-(T.y-P.y)*.22},F,p)),ei);
+  trail(P,F,34*s);impact(T,Tel,s,1);shock(T,s*1.3);steam(T,s,14,110);shakeAll(15,420);kick(Tel,P,T,60,600);
+  await wait(160);
+  await frames(160,p=>L.set(P,mix(F,P,p)),ei);L.kill()}
+ finally{Ls.forEach(l=>l.kill());ph.back()}});
+
+/* ---- Représailles : Luffy se téléporte dans les airs, les mains déjà accrochées à l'ennemi, puis se propulse sur lui ---- */
+NV.lfStomp=safe("stomp",async(u,{a,ts})=>{
+ const A=pt(a),s=sc(A),Tel=ts[0],T=pt(Tel),Hs={x:T.x,y:-Math.max(80,A.h)},old=a.style.transform;
+ const L1=limb(16*s),L2=limb(16*s),pos=q=>{a.style.transform=`translate(${q.x-A.x}px,${q.y-A.y}px) scale(${1+.1*(1-Math.abs(q.y-T.y)/Math.max(1,Math.abs(Hs.y-T.y)))})`};
+ const hands=(q)=>{L1.set({x:q.x-A.w*.2,y:q.y},{x:T.x-T.w*.16,y:T.y-T.h*.2});L2.set({x:q.x+A.w*.2,y:q.y},{x:T.x+T.w*.16,y:T.y-T.h*.2})};
+ try{steam(A,s,10,A.w*.9/s);try{tone(420,0,.2,"sine",.06,200)}catch(e){}
+  a.style.opacity=0;await wait(120);
+  const top={x:T.x,y:Math.min(Hs.y,T.y-A.h*1.6)};pos(top);hands(top);a.style.opacity=1;steam(top,s,8,A.w*.8/s);   /* apparaît en l'air, mains déjà accrochées */
+  await wait(260);
+  try{tone(160,0,.4,"sawtooth",.05,700)}catch(e){}
+  await frames(120,p=>{const q=mix(top,{x:T.x,y:T.y-A.h*.35},p);pos(q);hands(q)},ei);                                                              /* il se propulse sur l'ennemi */
+  impact(T,Tel,s,1);shakeAll(15,420);
+  const g=mk("",T.x-130*s,T.y+T.h*.25,260*s,46*s,"z-index:79;border-radius:50%;background:radial-gradient(ellipse,rgba(255,240,200,.95),rgba(180,90,40,.65) 45%,transparent 72%)");
+  nA(g,[{transform:"scale(.2)",opacity:1},{transform:"scale(1.5)",opacity:0}],{duration:620,easing:"ease-out"}).then(()=>rm(g));
+  nBurst({x:T.x,y:T.y+T.h*.3},18,120*s);kick(Tel,top,T,34,520);
+  await wait(200);
+  await frames(180,p=>{const q=mix({x:T.x,y:T.y-A.h*.35},A,p);pos(q);hands(q)},ei)}
+ finally{L1.kill();L2.kill();a.style.transform=old||"";a.style.opacity=""}});
 
 /* ---- Vidéo de transformation (plein écran, passable après 1,5 s) ---- */
 window.LUFFY.video=function(src){return new Promise(res=>{

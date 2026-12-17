@@ -208,8 +208,77 @@ const assert = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); console.log
     console.log("  Gear Second :", JSON.stringify(GS));
     assert(GS.q1 === 0 && GS.q2 === 1 && GS.video === 1, "Gear Second : déclenché à la 2e attaque améliorée face à un boss, vidéo lancée");
     assert(GS.after.g2 === 1 && GS.after.art === "lfg2" && GS.before !== "lfg2", "illustration remplacée par celle du Gear Second");
-    assert(Math.abs(GS.after.mhx - 1.2) < .01 && GS.after.atkfst === 1.2 && GS.after.defx === undefined === false && GS.after.spdfst === 1.5 && GS.after.spdx > 1.4, "PV max / Atk / Déf +20 %, vitesse +50 %");
+    assert(Math.abs(GS.after.mhx - 1.2) < .01 && Math.abs(GS.after.atkfst - 1.2 * 1.5) < .001 && GS.after.defx === undefined === false && GS.after.spdfst === 1.5 && GS.after.spdx > 1.4, "PV max / Déf +20 %, vitesse +50 %, Atk +20 % × boost de vitesse (+50 %)");
     assert(GS.noBoss === 0, "pas de transformation face à un adversaire qui n'est pas un boss");
+
+    // 7. Kit Gear Second (Luffy est toujours transformé à la fin de l'étape 6)
+    const G2 = await page.evaluate(async () => {
+      const b = B, u = b.P[0], L = window.LUFFY, out = {}; b.over = null;
+      const mkE = hp => { const e = mkU(POOL.find(x => x.n === "Megumin"), "e", 0); e.mh = e.hp = hp; e.def = e.sdf = 1; return e };
+      let e = mkE(9999999); b.E.length = 0; b.E.push(e); b.fr = []; b.over = null; b.la = null;
+      const lossOf = f => { e.hp = e.mh; f(); return e.mh - e.hp };
+      out.on = u.lfGOn; out.t0 = u.lfT; out.ps = u.ps.join(",");
+      out.kit = u.mv.slice(0, 3).map(m => [m.nm, m.pw, m.pen || 0, m.hits || 1]);
+      out.base = (() => { const x = mkU(POOL.find(y => y.n === "Luffy (Enies Lobby)"), "p", 0); return x.mv.slice(0, 3).map(m => m.nm) })();
+      Math.random = () => .5;
+      // inesquivable : même avec 100 % d'esquive adverse, Jet Pistol touche ; un Luffy non transformé est esquivé
+      const _dgc = dgc; dgc = () => 1;
+      u.lfSt = 4;
+      const a0 = u.fst.atk, s0 = u.lfFm.spd;
+      out.dodged = lossOf(() => doAct(u, 0, e));
+      out.atkRatio = u.fst.atk / a0;              // +10 % (Jet Pistol) × boost de vitesse
+      out.spdRatio = u.lfFm.spd / s0;             // +5 % par attaque
+      out.noRev = e.rev === undefined || e.rev === 0;
+      out.stk = u.lfSt;                            // stacks figés
+      const u2 = mkU(POOL.find(x => x.n === "Luffy (Enies Lobby)"), "p", 0); b.P.push(u2);
+      out.plainDodged = lossOf(() => doAct(u2, 0, e)); b.P.pop();
+      dgc = _dgc;
+      // Jet Bazooka : perforation
+      e.def = 400; const lossPen = lossOf(() => doAct(u, 1, e));
+      const m1 = u.mv[1], keep = m1.pen; m1.pen = 0; const lossNoPen = lossOf(() => doAct(u, 1, e)); m1.pen = keep; e.def = 1;
+      out.pen = [lossPen, lossNoPen];
+      // Jet Gatling : un seul ennemi, 100 coups, jauge d'ultime remise à zéro
+      u.ch = u.need; let n = 0; const _h = hit; hit = function (a, d, mv) { if (a === u && mv && mv.nm === "Jet Gatling") n++; return _h.apply(this, arguments) };
+      const lg = lossOf(() => doAct(u, 2, e)); hit = _h;
+      out.gat = { hits: n, loss: lg, ch: u.ch };
+      // Représailles : un ennemi inflige un malus à un allié -> riposte à 60 %, 1 fois par tour
+      const ally = mkU(POOL.find(x => x.n === "Megumin"), "p", 0); b.P.push(ally);
+      e.hp = e.mh; e.mv[0] = { k: 0, t: "p", nm: "Test malus", pw: 5, imm: 1 }; b.fr = []; b.round = b.round || 1; u.lfCtR = -1; ally.imm = 0;
+      doAct(e, 0, ally);
+      out.c1 = { imm: ally.imm, q: b.fr.length, mvx: b.fr[0] && b.fr[0].mvx && b.fr[0].mvx.nm, pw: b.fr[0] && b.fr[0].mvx && b.fr[0].mvx.pw };
+      const hp1 = e.hp; await kzChain(); out.c1.loss = hp1 - e.hp;
+      ally.imm = 0; b.fr = []; doAct(e, 0, ally); out.c2 = b.fr.length;               // même tour : pas de 2e riposte
+      b.round++; ally.imm = 0; b.fr = []; doAct(e, 0, ally); out.c3 = b.fr.length; b.fr = [];   // tour suivant : riposte à nouveau
+      ally.imm = 0; b.round++; e.mv[0] = { k: 0, t: "p", nm: "Coup simple", pw: 5 }; doAct(e, 0, ally); out.c4 = b.fr.length; b.fr = [];   // pas de malus : pas de riposte
+      b.P.pop();
+      // vitesse +10 % par tour, décompte de 4 tours puis fin : bonus retirés et −30 %
+      const baseAtk = u.atk, mh0 = u.mh;
+      u.lfT = 4; u.lfR0 = b.round; const sp0 = u.lfFm.spd; b.round++;
+      kzTick(); out.tick1 = { t: u.lfT, spdx: u.lfFm.spd / sp0 };
+      b.round++; kzTick(); b.round++; kzTick(); out.t3 = u.lfT; out.on3 = u.lfGOn;
+      b.round++; const hpr = u.hp / u.mh; kzTick();
+      out.end = { on: u.lfGOn, mal: u.lfMal, mv: u.mv.slice(0, 3).map(m => m.nm), ps: u.ps.join(","), art: bacl(u), fst: ["atk", "spa", "def", "sdf", "spd"].map(q => +(u.fst[q]).toFixed(3)), mhx: +(u.mh / mh0).toFixed(3), hpr: +(u.hp / u.mh).toFixed(3), hpr0: +hpr.toFixed(3) };
+      // une fois terminée, la transformation ne se redéclenche pas
+      u.lfSt = 15; u.lfUC = 5; e.boss = 1; b.fr = []; L.arm(u, 0); doAct(u, 0, e); out.again = b.fr.length;
+      return out;
+    });
+    console.log("  Gear Second kit :", JSON.stringify(G2));
+    assert(G2.on === 1 && G2.t0 === 4 && G2.ps === "lg1,lg2,lg3,lg4", "Gear Second : actif 4 tours avec ses 4 passifs");
+    assert(G2.kit[0][0] === "Jet Pistol" && G2.kit[0][1] === 54 && G2.kit[1][0] === "Jet Bazooka" && G2.kit[1][1] === 108 && G2.kit[1][2] === .4 && G2.kit[2][0] === "Jet Gatling" && G2.kit[2][1] === 1.8 && G2.kit[2][3] === 100, "attaques Gear Second : 90 % / 180 % (perfore 40 %) / 100 × 3 %");
+    assert(G2.dodged > 0 && G2.plainDodged === 0 && G2.noRev, "toutes les attaques de Gear Second sont inesquivables (et l'état de la cible est restauré)");
+    assert(Math.abs(G2.spdRatio - 1.05) < .001, "+5 % de vitesse à chaque attaque");
+    assert(G2.atkRatio > 1.1 && G2.stk === 4, "Jet Pistol +10 % d'attaque (plus le boost de vitesse) ; stacks Rubber figés");
+    assert(G2.pen[0] > G2.pen[1] * 1.0 && G2.pen[0] > 0, "Jet Bazooka perfore 40 % de la défense " + G2.pen);
+    assert(G2.gat.hits === 100 && G2.gat.loss > 0 && G2.gat.ch === 0, "Jet Gatling : 100 coups sur 1 ennemi, jauge d'ultime à zéro");
+    assert(G2.c1.imm > 0 && G2.c1.q === 1 && G2.c1.mvx === "Représailles" && G2.c1.pw === 36 && G2.c1.loss > 0, "malus infligé à un allié : Luffy riposte à 60 %");
+    assert(G2.c2 === 0 && G2.c3 === 1 && G2.c4 === 0, "Représailles : 1 fois par tour, et seulement pour un malus");
+    assert(Math.abs(G2.tick1.spdx - 1.1) < .001 && G2.tick1.t === 3, "+10 % de vitesse à chaque tour, décompte des tours");
+    assert(G2.t3 === 1 && G2.on3 === 1, "la transformation dure 4 tours après celui de la transformation");
+    assert(G2.end.on === 0 && G2.end.mal === 1 && G2.end.mv.join() === "GumGum Pistol,GumGum Bazooka,GumGum Axe" && G2.end.ps === "lf1,lf2,lf3" && G2.end.art !== "lfg2", "fin : attaques, passifs et illustration d'origine");
+    assert(G2.end.fst.every(x => Math.abs(x - .7) < .005), "fin : tous les bonus retirés, −30 % exactement sur atk/spa/déf/déf.spé/vitesse " + G2.end.fst);
+    assert(Math.abs(G2.end.mhx - .7 / 1.2) < .01, "fin : PV max sans le bonus de +20 % puis −30 % " + G2.end.mhx);
+    assert(Math.abs(G2.end.hpr - G2.end.hpr0) < .01, "fin : les PV gardent la même proportion");
+    assert(G2.again === 0, "pas de seconde transformation");
 
     assert(pageErrors.length === 0, "aucune erreur JavaScript non interceptée " + pageErrors.join(" | "));
     assert(consoleErrors.length === 0, "aucune erreur [luffy] dans la console " + consoleErrors.join(" | "));
