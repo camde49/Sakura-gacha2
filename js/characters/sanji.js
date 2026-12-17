@@ -13,7 +13,7 @@ const ART_DJ="sanjiDJ";
 const {AL,FO,live,rnd,STK}=window.SOLO;
 const CFG={crit:.40,baseHits:3,basePct:33,partyHits:20,partyPct:6,partyTargets:2,
  ultHits:10,ultPct:10,ultFinalPct:150,concasserPct:130,concasserPen:.20,
- statBuff:1.10,statBuffTurns:2,flameStacks:3,transformBuff:1.40,burnChance:.25,burnTurns:2};
+ statBuff:1.10,statBuffTurns:2,flameStacks:2,transformBuff:1.40,burnChance:.25,burnTurns:2};
 const P=p=>Math.round(p*.6*100)/100;
 const lg=s=>{if(typeof B!="undefined"&&B&&B.log)B.log.push(s)};
 const Q=e=>{if(typeof B!="undefined"&&B)(B.fr=B.fr||[]).push(e)};
@@ -49,7 +49,7 @@ const LOVE={k:0,t:"p",nm:"Je t'aime ! Ma chérie !",pw:P(1),crit:0,so:1,pre:1,
  vfx:"sanjiLove",sanjiLove:1,noTwo:1,ds:"Inflige 1 dégât. Sanji lance un ou deux petits cœurs vers la cible, incapable de frapper une femme."};
 
 PS.psanji1=["Cœur ardent du cuisinier","40 % de chances de coup critique. Lorsqu'une attaque de Sanji inflige un coup critique, il augmente toutes ses stats de 10 % pendant 2 tours puis enchaîne automatiquement avec Concasser."];
-PS.psanji2=["Diable Jambe","Lorsque Concasser inflige un coup critique, Sanji gagne 1 Flame Stack. À 3 Flame Stacks, il se transforme en Diable Jambe : toutes ses stats augmentent de 40 % de façon permanente et chacune de ses attaques a 25 % de chances de brûler sa cible pendant 2 tours."];
+PS.psanji2=["Diable Jambe","Lorsque Concasser inflige un coup critique, Sanji gagne 1 Flame Stack. À 2 Flame Stacks, il se transforme en Diable Jambe : toutes ses stats augmentent de 40 % de façon permanente et chacune de ses attaques a 25 % de chances de brûler sa cible pendant 2 tours."];
 PS.psanji3=["Gentleman","Sanji refuse d'attaquer les personnages féminins. À la place, il utilise « Je t'aime ! Ma chérie ! », qui inflige 1 dégât et projette un ou deux cœurs."];
 
 const _mkU0=mkU0;
