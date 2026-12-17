@@ -85,7 +85,25 @@ async function waitForGame(page) {
     await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
 
-    console.log("2/6 — Vérification du calcul de dégâts de base");
+    console.log("2/6 — Vérification du kit UR de Sanji (Enies Lobby)");
+    const sanjiKit = await page.evaluate(() => {
+      const c = POOL.find(x => x.n === "Sanji (Enies Lobby)");
+      if (!c) return null;
+      const u = mkU(c, "p", 0);
+      return { kit: !!u.sanjiKit, flames: u.sanjiFlames, moves: (u.mv || []).slice(0, 3).map(m => m.nm), passives: u.ps };
+    });
+    if (!sanjiKit || !sanjiKit.kit ||
+        sanjiKit.moves[0] !== "Anti manner kick course" ||
+        sanjiKit.moves[1] !== "Party table kick course" ||
+        sanjiKit.moves[2] !== "Extra hachis" ||
+        !sanjiKit.passives.includes("psanji1") ||
+        !sanjiKit.passives.includes("psanji2") ||
+        !sanjiKit.passives.includes("psanji3")) {
+      throw new Error("Le kit UR de Sanji n'est pas appliqué : " + JSON.stringify(sanjiKit));
+    }
+    console.log("✓ Sanji possède ses 3 vraies attaques et ses 3 passifs.");
+
+    console.log("3/6 — Vérification du calcul de dégâts de base");
     const damage = await page.evaluate(() => {
       const previousBattle = B;
       const previousRandom = Math.random;
@@ -107,7 +125,7 @@ async function waitForGame(page) {
       throw new Error("Le calcul de dégâts de base n'a pas réduit les PV de la cible.");
     }
 
-    console.log("3/6 — Préparation d'une équipe isolée et lancement d'une tour");
+    console.log("4/6 — Préparation d'une équipe isolée et lancement d'une tour");
     await page.evaluate(() => {
       S.col["Megumin"] = Math.max(1, +(S.col["Megumin"] || 0));
       S.team = [{ n: "Megumin", sh: 0 }, null, null, null];
@@ -123,7 +141,7 @@ async function waitForGame(page) {
     }
     await page.evaluate(() => { btAb(); btReset(); });
 
-    console.log("4/6 — Ouverture du donjon et copie de l'équipe");
+    console.log("5/6 — Ouverture du donjon et copie de l'équipe");
     await page.locator('button[onclick="btTab(\'dungeon\')"]').click();
     await page.locator('button[onclick="djTab(\'team\')"]').click();
     await page.locator('button[onclick="djCopy()"]').click();
@@ -134,7 +152,7 @@ async function waitForGame(page) {
     await page.waitForFunction(() => Boolean(DJ_CORE && DJ_CORE.run()));
     await page.waitForTimeout(2500);
 
-    console.log("5/6 — Test réel d'un événement et de son bouton");
+    console.log("6/6 — Test réel d'un événement et de son bouton");
     await page.evaluate(() => {
       const run = DJ_CORE.run();
       run.rooms[run.room] = "event";
@@ -149,7 +167,7 @@ async function waitForGame(page) {
       throw new Error("Le bouton de l'événement n'a pas fait avancer l'état du donjon.");
     }
 
-    console.log("6/6 — Passage à la salle suivante et nettoyage");
+    console.log("7/7 — Passage à la salle suivante et nettoyage");
     await page.locator('button[onclick="djNext()"]').click();
     const nextRoom = await page.evaluate(() => DJ_CORE.run() && DJ_CORE.run().room);
     if (nextRoom !== 2) throw new Error("Le donjon n'est pas passé à la salle 2 (salle actuelle : " + nextRoom + ").");
