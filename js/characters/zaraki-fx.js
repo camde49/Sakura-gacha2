@@ -175,7 +175,7 @@ function kill(){if(raf){cancelAnimationFrame(raf);raf=0}if(layer){layer.remove()
 function loop(n){raf=0;if(typeof B=="undefined"||!B){kill();return}
  const L=[...B.P,...B.E].filter(flagged);if(!L.length){kill();return}
  if(!layer){const d=Math.min(devicePixelRatio||1,1.5);layer=document.createElement("canvas");layer.width=innerWidth*d;layer.height=innerHeight*d;
-  layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8800";document.body.appendChild(layer);lg=layer.getContext("2d");lg.scale(d,d)}
+  layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1";document.body.appendChild(layer);lg=layer.getContext("2d");lg.scale(d,d)}
  lg.clearRect(0,0,innerWidth,innerHeight);
  for(const u of L){const el=uEl(u);if(!el)continue;const r=ctr(el),big=!!u.zkAuraOn;
   aura(lg,r.x,r.y+r.h*.55,r.w*(big?1.55:1.3),r.h*(big?1.7:1.35),n,big?.8:.6,big?40:30,.00038);
@@ -187,7 +187,7 @@ if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply
 /* ===================== TRANSFORMATION : transition + vidéo ===================== */
 function video(){return new Promise(res=>{
  const root=document.createElement("div"),frame=document.createElement("div"),v=document.createElement("video");let done=0,tm=0,tap=null;
- root.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:manipulation";
+ root.dataset.animationControl="1";root.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:manipulation";
  document.body.appendChild(root);
  try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock("landscape");if(p&&p.catch)p.catch(()=>{})}}catch(e){}
