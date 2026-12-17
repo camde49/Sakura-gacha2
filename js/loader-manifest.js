@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 78,
+    cacheVersion: 79,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -71,6 +71,7 @@
   "js/characters/usopp.js",
   "js/characters/alvida.js",
   "js/characters/tashigi.js",
+  "js/tashigi-fx.js",
   "js/characters/franky.js",
   "js/characters/chopper.js",
   "js/modes/raid.js",
