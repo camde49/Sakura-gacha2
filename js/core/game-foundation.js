@@ -97,7 +97,9 @@ KITS["Eris"]={mh:80,atk:45,spa:80,def:50,sdf:90,spd:80,ps:["for"],mv:[
 /* ===== Aqua ===== */
 const DEMS=new Set(["Vanir","Wiz","Beldia","Capitaine Fantôme","Requin Spectral"]);
 const GODS=new Set(["Aqua","Eris","Wolbach","Poséidon Éternel","Déesse des Abysses"]);
-const isDM=u=>DEMS.has(u.n),isGod=u=>GODS.has(u.n),isKS=u=>{const c=POOL.find(q=>q.n==u.n);return !(c&&c.b>0)};
+const isDM=u=>window.sgHasTag?(window.sgHasTag(u,"Démon")||window.sgHasTag(u,"Mort-vivant")):DEMS.has(u.n);
+const isGod=u=>window.sgHasTag?window.sgHasTag(u,"Divinité"):GODS.has(u.n);
+const isKS=u=>window.sgHasTag?window.sgHasTag(u,"Konosuba"):!(POOL.find(q=>q.n==u.n)&&POOL.find(q=>q.n==u.n).b>0);
 PS.aqp=["Bénédiction d’Aqua","Chaque tour, soigne l’allié ayant le moins de PV de 15 % de ses PV max. Si cet allié vient du booster Konosuba ou est un dieu / une déesse : 30 % de soin et +5 % de vitesse (max 3 fois)"];
 KITS["Aqua"]={mh:100,atk:82,spa:110,def:70,sdf:105,spd:85,ps:["aqp"],mv:[
  {k:0,t:"p",nm:"God blow",pw:84,vfx:"agod",pre:1,ds:"Inflige 140 % de l’attaque"},

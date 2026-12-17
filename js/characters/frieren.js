@@ -26,7 +26,7 @@ PS.gen=["Plume noire","Chaque esquive : +10 % de perforation sur son ultime (max
 PS.mgb=["Barrière magique","La première attaque reçue à chaque tour subit −40 % de dégâts"];
 PS.frn=["Mage de combat","+20 % de perforation contre un boss. Quand un ennemi gagne un bouclier, utilise aussitôt son attaque avancée sur lui (1 fois par tour, prioritaire). Chaque attaque donne 1 stack de Zoltraak : à 5 stacks, lance son ultime automatiquement"];
 PS.ubl=["Haine accumulée","Plus elle a de malus, plus ses stats augmentent (+5 % par malus, max 25 %). Quand une attaque ennemie a été utilisée plus de 3 fois, la copie sur un ennemi au hasard (1 fois par attaque ; ni ultimes ni attaques visant des alliés)"];
-PS.frp=["Plus grande mage","Face à un démon dans l’équipe adverse : toutes ses stats +100 %. Avec plus de 2 alliés du booster Frieren : attaque de base à 65 % à chaque fin de tour (sans stack). Chaque attaque de base : 1 stack de Zoltraak ; à 5 stacks, « Zoltraak ultime » (400 % att. spé, −40 % de défense ennemie). Si elle subit un coup mortel après avoir fait son ultime : « Height of the magic » (150 % des dégâts reçus renvoyés, la cible est effacée si elle meurt). Avec Kanne : après 2 tours, active la pluie pendant 4 tours"];
+PS.frp=["Plus grande mage","Face à un ennemi portant le tag « Démon » dans l’équipe adverse : toutes ses stats +100 %. Avec plus de 2 alliés du booster Frieren : attaque de base à 65 % à chaque fin de tour (sans stack). Chaque attaque de base : 1 stack de Zoltraak ; à 5 stacks, « Zoltraak ultime » (400 % att. spé, −40 % de défense ennemie). Si elle subit un coup mortel après avoir fait son ultime : « Height of the magic » (150 % des dégâts reçus renvoyés, la cible est effacée si elle meurt). Avec Kanne : après 2 tours, active la pluie pendant 4 tours"];
 PS.ser=["Mage légendaire","Chaque tour, un allié aléatoire reçoit un effet aléatoire : bouclier 30 %, +15 % de perforation, soin 25 % ou 30 % de coup critique. Quand un allié tue un ennemi, toutes ses stats +10 %"];
 
 /* ---------- Kits : stats choisies selon la puissance du passif et la rareté ---------- */
@@ -116,8 +116,7 @@ const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU(c,side,sh),Bl=c.b==1&&BAL[c.n];
  if(Bl){u.need=Math.round(Bl.nd*NDM);u.ndr=u.need/u.mh;if(u.mv[1])u.mv[1].cd=Bl.cd}
  return u};
-const FRN=new Set(POOL.filter(c=>c.b==1).map(c=>c.n));
-const isFR=u=>FRN.has(u.n);
+const isFR=u=>!!(window.sgHasTag&&window.sgHasTag(u,"Frieren"));
 const WATER=new Set(["Kanne","Aqua"]);
 const isWater=u=>WATER.has(u.n)||(POOL.find(c=>c.n==u.n)||{}).b==2;
 
@@ -322,7 +321,7 @@ kzInit=function(b){_kzInit(b);
    if(has(u,"law")&&al("Kanne")){up(u,1.5);lg(`❄️ ${u.n} : Kanne est dans l’équipe (toutes les stats +50 %)`)}
    if(has(u,"kan")&&al("Lawine")){up(u,1.5);lg(`💧 ${u.n} : Lawine est dans l’équipe (toutes les stats +50 %)`)}
    if(has(u,"rip")&&E.some(isWater)){up(u,1.05);lg(`🔶 ${u.n} : adversaire utilisant l’eau (toutes les stats +5 %)`)}
-   if(has(u,"frp")&&E.some(isDM)){up(u,2);lg(`🌙 ${u.n} : un démon est dans l’équipe adverse (toutes les stats +100 %) !`)}
+   if(has(u,"frp")&&E.some(x=>window.sgHasTag?window.sgHasTag(x,"Démon"):isDM(x))){up(u,2);lg(`🌙 ${u.n} : un démon est dans l’équipe adverse (toutes les stats +100 %) !`)}
    if(has(u,"lnd")&&al("Ubel")){u.ch=Math.round(u.need*.25);lg(`📚 ${u.n} : Ubel est dans l’équipe (ultime chargé à 25 %)`)}}}};
 
 /* ---------- Fin de tour : durées, croissance, pluie, Serie, Frieren ---------- */
