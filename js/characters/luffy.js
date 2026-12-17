@@ -97,7 +97,12 @@ mkU0=function(c,side,sh){const u=_mk0.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv&&u.mv[0]&&u.mv[1]&&u.mv[2]&&!u.lfA){u.lfA=1;u.lfSt=0;u.lfUp=null;u.lfOrig=null;u.lfUC=0;u.lfG2=0;
   const cd=u.mv[1].cd;
   u.mv[0]={...M0};u.mv[1]={...M1};if(cd!=null)u.mv[1].cd=cd;u.mv[2]={...M2};
-  u.ps=["lf1","lf2","lf3"]}
+  u.ps=["lf1","lf2","lf3"];
+  /* Stats dédiées Enies Lobby : profil UR physique, rapide et assez résistant. */
+  u.mh=105;u.hp=u.mh;u.atk=95;u.spa=35;u.def=65;u.sdf=55;u.spd=80;
+  u.need=Math.round(150*(typeof NDM!="undefined"?NDM:1));u.ndr=u.need/u.mh;
+  u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}
+ }
  return u};
 
 const bossIn=u=>{try{return FO(u).some(x=>x.hp>0&&x.boss)}catch(e){return false}};
