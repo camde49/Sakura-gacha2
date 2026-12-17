@@ -34,7 +34,7 @@ const ST={mh:90,atk:75,spa:92,def:55,sdf:58,spd:85,nd:240};
 PS.pby=["Fleur de cerisier","En forme normale uniquement : 30 % de chances d’esquiver. Quand il esquive, il contre aussitôt avec Hadō 31 : Shakkahō (80 % de l’Att. spé sur 1 ennemi). Le contre ne peut se déclencher qu’une fois par tour."];
 PS.pby2=["Mur de pétales","En forme libérée, hors terrain Senkei : 40 % de chances d’annuler une attaque reçue grâce à son mur de pétales, puis de contre-attaquer avec Hadō 33 : Sōkatsui (110 % de l’Att. spé, 20 % de chances de brûler). Pendant Senkei, il perd ce mur, son esquive et son contre."];
 const DB={k:0,t:"p",nm:"Vitesse fulgurante",pw:P(100),so:1,pre:1,vfx:"byFlash",ds:"Inflige 100 % de l’attaque à 1 ennemi<br>Il se déplace si vite qu’il semble se téléporter devant l’ennemi, puis lui met un coup d’épée."};
-const DA={k:1,t:"s",nm:"Byakurai",pw:P(140),pen:.4,cd:2,so:1,pre:1,vfx:"byRai",ds:"Inflige 140 % de l’attaque spéciale à 1 ennemi et ignore 40 % de sa défense spéciale<br>Un éclair blanc extrêmement fin traverse l’écran."};
+const DA={k:1,t:"s",nm:"Byakurai",pw:P(140),pen:.4,cd:2,so:1,pre:1,vfx:"byRai",ds:"Inflige 140 % de l’attaque spéciale à 1 ennemi et ignore 40 % de sa défense spéciale<br>Un puissant rayon de foudre bleu-blanc traverse l’écran."};
 const DU={k:2,t:"s",nm:"Senbonzakura",pw:P(230),so:1,pre:1,vfx:"byUlt",byu:1,ds:"Inflige 230 % de l’attaque spéciale à 1 ennemi et l’immobilise 2 tours<br>Six rayons le verrouillent, puis Byakuya libère son épée : toutes ses stats +15 % sauf les défenses, nouvelle illustration, nouvelles attaques de base et avancée, et des vagues de pétales s’abattent sur l’ennemi."};
 const LB={k:0,t:"s",nm:"Tempête de pétales",pw:P(140),aoe:2,so:1,pre:1,vfx:"byGust",ds:"Inflige 140 % de l’attaque spéciale à 2 ennemis<br>Il saute puis envoie une bourrasque de pétales de sakura vers les ennemis."};
 const LA={k:1,t:"s",nm:"Cascade de pétales",pw:P(200),cd:2,so:1,pre:1,vfx:"byCascade",ds:"Inflige 200 % de l’attaque spéciale à 1 ennemi<br>Une cascade de pétales de sakura s’abat sur l’adversaire pendant plusieurs secondes."};
@@ -124,69 +124,57 @@ NV.byFlash=async u=>{const a=uEl(u),T=tgOf(u,"byFlash")[0];if(!a||!T)return;
  try{await m.finished}catch(e){}
  a.style.zIndex=prevZ};
 
-/* ---------- Byakurai : étincelle blanche au bout de l'index, éclair très fin qui traverse l'écran ---------- */
+/* ---------- Byakurai : grand rayon de foudre bleu-blanc, anneau de choc à l'index, filaments résiduels ---------- */
 NV.byRai=async u=>{
  const a=uEl(u),T=tgOf(u,"byRai")[0];if(!a||!T)return;
- const s=SC(),A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
- /* Le Byakurai est un éclair de Kidō : un trait blanc, étroit et irrégulier,
-    pas un rayon cylindrique. Le point de départ simule l'index tendu. */
- const F={x:A.x+ux*48*s,y:A.y+uy*48*s-9*s},W=innerWidth,H=innerHeight;
- dim(1050,"radial-gradient(circle at 50% 55%,#0a0a2822,#05050f88 88%)");
- a.animate([{transform:"none"},{transform:`translate(${ux*5}px,${uy*5}px)` ,offset:.25},{transform:`translate(${ux*5}px,${uy*5}px)`,offset:.55},{transform:"none"}],{duration:760,easing:"ease-out"});
- glow(F,34*s,"#dff4ff",260);
- ring(F,"#fff",24*s,260,0,2,2.1);
- tn(2600,0,.12,"sine",.025,500);
- await wait(180);
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
- svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
- svg.setAttribute("width",W);svg.setAttribute("height",H);
- svg.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;z-index:9100";
- document.body.appendChild(svg);
- const ns="http://www.w3.org/2000/svg";
- const makePath=(d0,width,color,opacity,blur)=>{
-  const p=document.createElementNS(ns,"path");p.setAttribute("d",d0);p.setAttribute("fill","none");
-  p.setAttribute("stroke",color);p.setAttribute("stroke-width",width);p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");p.setAttribute("opacity",opacity);
-  if(blur){const filter=document.createElementNS(ns,"filter");filter.setAttribute("id","byakuraiGlow"+Math.random().toString(36).slice(2));const g=document.createElementNS(ns,"feGaussianBlur");g.setAttribute("stdDeviation",blur);filter.appendChild(g);svg.appendChild(filter);p.setAttribute("filter",`url(#${filter.id})`)}
-  svg.appendChild(p);return p;
- };
- /* Axe principal légèrement cassé, comme une décharge électrique. */
- const nx=-uy,ny=ux,segments=12,pts=[];
- for(let i=0;i<=segments;i++){
-  const t=i/segments,spread=(i===0||i===segments)?0:R(-8,8)*s;
-  pts.push([F.x+dx*t+nx*spread,F.y+dy*t+ny*spread]);
- }
- const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
- const len=d*1.35;
- const halo=makePath(path,9*s,"#7fcaff",.48,5);
- const core=makePath(path,2.8*s,"#dff7ff",1,1.2);
- const white=makePath(path,1.15*s,"#ffffff",1,0);
- for(const p of [halo,core,white]){
-  p.style.strokeDasharray=String(len);p.style.strokeDashoffset=String(len);
-  p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:210,easing:"cubic-bezier(.15,.7,.25,1)",fill:"forwards"});
- }
- /* Petites fourches latérales : signature électrique, très brèves et fines. */
- for(let i=2;i<segments-1;i+=2){
-  const origin=pts[i],side=i%4===0?1:-1,branchLen=R(18,42)*s;
-  const bx=origin[0]+nx*branchLen*side+ux*R(-8,8)*s;
-  const by=origin[1]+ny*branchLen*side+uy*R(-8,8)*s;
-  const branch=`M ${origin[0]} ${origin[1]} L ${origin[0]+nx*branchLen*.45*side+ux*R(-5,5)*s} ${origin[1]+ny*branchLen*.45*side+uy*R(-5,5)*s} L ${bx} ${by}`;
-  const b=makePath(branch,1.25*s,"#e8f8ff",.95,.5);
-  b.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],{duration:250,delay:35,fill:"forwards"});
- }
- tn(3400,0,.1,"sawtooth",.08,180);nz(0,.1,.18);
- await wait(220);
- /* L'éclair traverse la cible et perce un point précis, sans explosion de rayon. */
- glow(P,100*s,"#d9f2ff",360);
- fx(P.x,P.y,`width:${7*s}px;height:${7*s}px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 22px #bfe7ff`,"",
-  [{transform:at(0,0,.3,0),opacity:0},{transform:at(0,0,1.4,0),opacity:1,offset:.25},{transform:at(0,0,.2,0),opacity:0}],{duration:280});
- ring(P,"#eaf8ff",48*s,300,0,2,2.8);
- sparks(P,5,45*s,300,["#fff","#ccecff"]);
- T.e.animate([{filter:"brightness(2.4) contrast(1.2)"},{filter:"brightness(1.35)"},{filter:"none"}],{duration:420});
- shk(T.z,5,220);
- await wait(330);
- svg.animate([{opacity:1},{opacity:0}],{duration:100,fill:"forwards"}).onfinish=()=>svg.remove();
- await wait(120);
-};
+ const s=SC(),A=ctr(a),P=ctr(T.e),ang=Math.atan2(P.y-A.y,P.x-A.x),ux=Math.cos(ang),uy=Math.sin(ang);
+ const F={x:A.x+ux*46*s,y:A.y+uy*46*s},D=Math.hypot(P.x-F.x,P.y-F.y),W=innerWidth,H=innerHeight,L=Math.hypot(W,H),END=1750;
+ const R=(a,b)=>a+Math.random()*(b-a),cl=x=>Math.max(0,Math.min(1,x));
+ dim(END,"radial-gradient(circle at 50% 55%,#0a1028b0,#02030ce0 90%)");
+ a.animate([{transform:"none"},{transform:`translate(${ux*6}px,${uy*6}px)`,offset:.12},{transform:`translate(${-ux*9}px,${-uy*9}px)`,offset:.2},{transform:`translate(${-ux*5}px,${-uy*5}px)`,offset:.68},{transform:"none"}],{duration:END});
+ const cv=document.createElement("canvas"),r=Math.min(window.devicePixelRatio||1,1.5);
+ cv.width=W*r;cv.height=H*r;cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9100";
+ document.body.appendChild(cv);const g=cv.getContext("2d");
+ const bits=Array.from({length:26},()=>({t:R(280,1100),a:R(0,Math.PI*2),v:R(50,150),l:R(8,24),w:R(2,5)}));
+ let zig=[],zt=-99,shot=0,hit=0;
+ /* corps du rayon : tête arrondie à la main, s'étend jusqu'à la longueur len */
+ const beam=(h,len,col,al,blur)=>{g.save();g.globalAlpha=al;g.fillStyle=col;g.shadowColor="#2f9bff";g.shadowBlur=blur;
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(4*s,-h*1.1,h*1.1,-h*1.15,h*2,-h);g.lineTo(len,-h*.8);g.lineTo(len,h*.8);g.lineTo(h*2,h);g.bezierCurveTo(h*1.1,h*1.15,4*s,h*1.1,0,0);g.fill();g.restore()};
+ const streak=(x,y,len,w,al,col)=>{g.save();g.globalAlpha=al;g.fillStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(x+len*.35,y-w);g.lineTo(x+len,y);g.lineTo(x+len*.35,y+w);g.fill();g.restore()};
+ const line=(pts,w,col,al)=>{g.save();g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.shadowColor="#48b0ff";g.shadowBlur=10;g.lineJoin="round";g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore()};
+ const draw=t=>{
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);g.translate(F.x,F.y);g.rotate(ang);
+  /* lueur au bout de l'index */
+  const core=t<220?cl(t/220):cl((1600-t)/300),rad=(t<220?26:44)*s*(1+.12*Math.sin(t*.06));
+  if(core>0){const q=g.createRadialGradient(0,0,0,0,0,rad);q.addColorStop(0,"#fff");q.addColorStop(.35,"#9fe0ff");q.addColorStop(1,"rgba(40,140,255,0)");g.globalAlpha=core;g.fillStyle=q;g.beginPath();g.arc(0,0,rad,0,7);g.fill();g.globalAlpha=1}
+  if(t<220){for(let i=0;i<8;i++){const an=i*.8+t*.004,k=1-cl(t/220);line([[Math.cos(an)*70*s*k,Math.sin(an)*70*s*k],[Math.cos(an)*(70*k+14)*s,Math.sin(an)*(70*k+14)*s]],2,"#cfeeff",cl(t/90))}return}
+  const grow=cl((t-220)/150),len=L*grow,full=cl((t-300)/90)*cl((1230-t)/260),h=52*s*full*(1+.07*Math.sin(t*.09));
+  /* traits de vitesse du départ et le long du rayon */
+  if(t<1200)for(let i=0;i<10;i++){const y=(i-4.5)*9*s*(t<330?.6:1.15),x=((t*(1.6+i%3*.4)+i*137)%(L*.8));streak(x,y+Math.sin(i*7+t*.02)*3*s,Math.min(len,(90+i*14)*s),(1.5+i%3)*s,.85*cl((1200-t)/200),i%2?"#fff":"#9fdcff")}
+  if(h>1){beam(h*1.3,len,"#1f86ff",.38,30);beam(h,len,"#55bcff",.9,22);beam(h*.68,len,"#c4ecff",.95,8);beam(h*.34,len,"#fff",1,14);
+   /* éclairs brisés, redessinés toutes les 60 ms */
+   if(t-zt>60){zt=t;zig=[0,1,2].map(()=>{const p=[[10*s,0]];for(let x=R(30,70)*s;x<Math.max(D*2,320*s);x+=R(28,75)*s)p.push([x,R(-1,1)*h*1.15]);return p})}
+   zig.forEach((p,i)=>line(p.filter(q=>q[0]<=len),(i?1.5:2.6)*s,"#fff",.95*full))}
+  /* anneaux de choc verticaux autour de la main */
+  for(const[t0,size]of[[300,62],[420,84],[640,70]]){const k=(t-t0)/430;if(k<0||k>1)continue;
+   g.save();g.globalAlpha=1-k;g.strokeStyle="#8fd6ff";g.shadowColor="#2f9bff";g.shadowBlur=12;g.lineWidth=(1-k)*7*s+1;g.beginPath();g.ellipse(14*s,0,(8+size*.28*k)*s,size*(.45+.65*k)*s,0,0,7);g.stroke();g.restore()}
+  if(t>320&&t<1350){const v=cl((1350-t)/220)*cl((t-320)/80);line([[12*s,-92*s*v],[18*s,0],[12*s,92*s*v]],4*s,"#6cc8ff",.85*v)}
+  /* filaments ondulants après le tir */
+  if(t>950){const al=cl((t-950)/180)*cl((1700-t)/300);
+   for(let i=0;i<3;i++){const p=[];for(let x=0;x<=L;x+=18)p.push([x,(i-1)*13*s*cl(x/(90*s))+Math.sin(x*.022-t*.018+i*2.1)*(i===1?3:9)*s*cl(x/(120*s))]);
+    line(p,(i===1?7:3.5)*s*(1-cl((t-1300)/450)*.6),"#58c2ff",al);if(i===1)line(p,2.4*s,"#fff",al)}}
+  /* éclats arrachés */
+  for(const b of bits){const k=(t-b.t)/480;if(k<0||k>1)continue;const d=(18+b.v*k)*s,x=Math.cos(b.a)*d,y=Math.sin(b.a)*d;line([[x,y],[x+Math.cos(b.a)*b.l*s,y+Math.sin(b.a)*b.l*s]],b.w*s*(1-k),b.w>3.5?"#fff":"#6cc8ff",1-k)}
+  for(const[t0,x,dir]of[[560,.45,-1],[800,.8,1],[1000,.55,-1]]){const k=(t-t0)/520;if(k<0||k>1)continue;const px=D*x+k*90*s,py=dir*(45+90*k)*s;line([[px,py],[px+24*s,py+dir*9*s],[px+33*s,py+dir*5*s],[px+62*s,py+dir*24*s]],6*s*(1-k),"#fff",1-k)}};
+ tn(2600,0,.14,"sine",.03,500);
+ await new Promise(res=>{const t0=performance.now(),frame=now=>{const t=now-t0;
+  if(t>=END){cv.remove();res();return}
+  if(!shot&&t>=220){shot=1;nz(0,.7,.4);tn(1500,0,.35,"sawtooth",.1,180);tn(90,0,.6,"sine",.22,45)}
+  if(!hit&&t>=400){hit=1;shk(T.z,16,700);
+   const red="brightness(1.1) sepia(1) saturate(7) hue-rotate(-50deg)",bx=ux*26*s,by=uy*26*s;
+   T.e.animate([{transform:"none",filter:"brightness(3)"},{filter:red,offset:.12},{filter:"brightness(2.4)",offset:.22},{filter:red,offset:.34},{transform:`translate(${bx*.3}px,${by*.3}px)`,filter:"brightness(1.8)",offset:.48},{transform:`translate(${bx}px,${by-34*s}px) rotate(${ux>=0?14:-14}deg)`,filter:"none",offset:.72},{transform:"none",filter:"none"}],{duration:1300})}
+  try{draw(t)}catch(e){console.error("[byakuya] byakurai",e);cv.remove();res();return}
+  requestAnimationFrame(frame)};requestAnimationFrame(frame)})};
 
 /* ---------- Senbonzakura : prison de six rayons jaunes, puis vagues de pétales de tous les côtés ---------- */
 NV.byUlt=async u=>{const a=uEl(u),T=tgOf(u,"byUlt")[0];if(!a||!T)return;
