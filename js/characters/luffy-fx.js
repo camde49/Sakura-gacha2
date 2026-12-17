@@ -145,7 +145,12 @@ NV.lfAxeUp=safe("axeUp",async(u,{a,ts})=>{
  if(!u.lfPh2){await axe(a,Ap,T3,s,0);return}
  const task=axe(a,Ap,T3,s,1);
  await task;
- await barrage(a,pt(a),T3,s)});
+ /* Garder les cibles en hauteur pendant tout le barrage : translate est indépendant
+    de transform, utilisé par les secousses des impacts. */
+ const lifted=T3.map(e=>({e,old:e.style.translate}));
+ for(const o of lifted)o.e.style.translate=`0 ${-135*s}px`;
+ try{await barrage(a,pt(a),T3,s)}
+ finally{for(const o of lifted)o.e.style.translate=o.old}});
 
 /* ---- Rebond : la carte s'étire, absorbe les balles, puis les renvoie toutes en même temps ---- */
 NV.lfRebound=safe("rebound",async(u,{a,ts})=>{
@@ -179,15 +184,41 @@ NV.lfForm=async function(u){
 
 /* ---- Vidéo de transformation (plein écran, passable après 1,5 s) ---- */
 window.LUFFY.video=function(src){return new Promise(res=>{
- let done=0,root;
- const fin=()=>{if(done)return;done=1;try{root.remove()}catch(e){}res()};
+ let done=0,root,v,style,timer,skipAt=0;
+ const fin=()=>{if(done)return;done=1;clearTimeout(timer);try{if(v)v.pause()}catch(e){}
+  try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}
+  try{root.remove();style.remove()}catch(e){}res()};
  try{
-  root=document.createElement("div");root.style.cssText="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer";
-  const v=document.createElement("video");v.src=src;v.playsInline=true;v.preload="auto";v.style.cssText="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain";
-  const hint=document.createElement("div");hint.textContent="Touche pour passer";hint.style.cssText="position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;opacity:.55;font:600 12px system-ui,sans-serif;pointer-events:none";
-  root.append(v,hint);document.body.appendChild(root);
-  const t0=Date.now();root.onclick=()=>{if(Date.now()-t0>1500)fin()};
-  v.onended=fin;v.onerror=fin;setTimeout(fin,32000);
-  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(fin)})}
- catch(e){console.error("[luffy-fx] vidéo",e);fin()}})};
+  root=document.createElement("div");
+  root.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation";
+  style=document.createElement("style");
+  style.textContent=`
+   .lfv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transform:scale(1.08);transition:opacity .55s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+   .lfv-video.ready{opacity:1;transform:scale(1)}
+   .lfv-shade{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,rgba(255,130,190,.18),rgba(0,0,0,.92) 72%);opacity:1;transition:opacity .7s ease}
+   .lfv-ring{position:absolute;z-index:3;width:min(70vw,70vh);aspect-ratio:1;border:2px solid rgba(255,155,205,.9);border-radius:50%;box-shadow:0 0 24px #ff69ae,inset 0 0 35px #ff69ae;animation:lfvRing 1.1s ease-out forwards;pointer-events:none}
+   .lfv-title{position:absolute;z-index:4;color:#fff;font:1000 clamp(30px,9vw,76px)/1 system-ui,sans-serif;letter-spacing:.22em;text-shadow:0 0 18px #ff4d9d,0 0 42px #ff1685;animation:lfvTitle 1s cubic-bezier(.16,1,.3,1) both;pointer-events:none}
+   .lfv-slash{position:absolute;z-index:5;left:-20%;top:50%;width:140%;height:4px;background:linear-gradient(90deg,transparent,#fff,#ff8ec5,#fff,transparent);box-shadow:0 0 28px #ff4d9d;transform:rotate(-18deg) scaleX(0);animation:lfvSlash .65s .25s ease-out forwards;pointer-events:none}
+   .lfv-hint{position:absolute;z-index:6;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;opacity:.6;font:600 12px system-ui,sans-serif;pointer-events:none}
+   @keyframes lfvRing{0%{opacity:0;transform:scale(.25)}35%{opacity:1}100%{opacity:0;transform:scale(1.65)}}
+   @keyframes lfvTitle{0%{opacity:0;transform:scale(1.35);filter:blur(8px)}45%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+   @keyframes lfvSlash{to{transform:rotate(-18deg) scaleX(1)}}
+  `;
+  document.head.appendChild(style);
+  v=document.createElement("video");v.className="lfv-video";v.src=src;v.preload="auto";v.playsInline=true;
+  v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+  const shade=document.createElement("div");shade.className="lfv-shade";
+  const ring=document.createElement("div");ring.className="lfv-ring";
+  const title=document.createElement("div");title.className="lfv-title";title.textContent="GEAR SECOND";
+  const slash=document.createElement("div");slash.className="lfv-slash";
+  const hint=document.createElement("div");hint.className="lfv-hint";hint.textContent="Touche pour passer";
+  root.append(v,shade,ring,title,slash,hint);document.body.appendChild(root);
+  try{const fs=root.requestFullscreen||root.webkitRequestFullscreen;if(fs){const p=fs.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  const begin=()=>{if(done)return;v.classList.add("ready");shade.style.opacity="0";ring.remove();title.remove();slash.remove();
+   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(fin)})};
+  timer=setTimeout(begin,1150);v.onended=fin;v.onerror=fin;
+  skipAt=Date.now()+1500;root.addEventListener("click",()=>{if(Date.now()>skipAt)fin()});
+  timer=setTimeout(()=>{if(!done)fin()},35000);
+ }catch(e){console.error("[luffy-fx] vidéo",e);fin()}
+ })};
 })();
