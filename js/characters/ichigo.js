@@ -39,7 +39,7 @@ doAct=function(u,k,t){
 
 /* ---------- Bankai (action libre, case 4) ---------- */
 const ready=u=>isI(u)&&!!B&&!u.icBk&&u.zgSeen&&u.hp>0&&!(u.imm>0)&&B.round>=CFG.bkRound;
-function bankai(u){if(u.icBk)return;u.icBk=1;u.fst=u.fst||{};
+function bankai(u){if(u.icBk)return;u.icBk=1;const heal=Math.min(Math.max(0,u.mh-u.hp),Math.round(u.mh*.15));if(heal>0){u.hp+=heal;lg(`💙 ${u.n} récupère ${heal} PV (15 % de ses PV max.) grâce au Bankai.`)}u.fst=u.fst||{};
  for(const s of STK)u.fst[s]=(u.fst[s]||1)*(s=="spd"?CFG.bkSpd:CFG.bkStat);
  u.artO="icBk";u.fx="BANKAI";if(u.mv[4])u.mv[4]={...u.mv[4],sm:"Utilisé"};
  bkKit(u);
