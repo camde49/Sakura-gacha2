@@ -407,5 +407,24 @@ else pass("Le chargeur post-login utilise le manifeste.");
 if (!skinLoader.includes("window.SG_LOAD_MANIFEST.skinAssets")) fail("Le chargeur de ressources n'utilise plus le manifeste.");
 else pass("Le chargeur de ressources utilise le manifeste.");
 
+const guldoIndex = manifest.game.indexOf("js/characters/guldo.js");
+const guldoFxIndex = manifest.game.indexOf("js/characters/guldo-fx.js");
+const guldoPrereqs = ["js/items/permanent-r.js", "js/items/permanent-kits.js", "js/items/permanent-fx.js", "js/characters/solo.js", "js/ui/battle-effects.js", "js/ui/combat-action-effects.js"];
+if (!(guldoIndex >= 0 && guldoFxIndex === guldoIndex + 1 &&
+      guldoPrereqs.every((f) => manifest.game.indexOf(f) >= 0 && manifest.game.indexOf(f) < guldoIndex) &&
+      guldoFxIndex < manifest.game.indexOf("js/core/buffs.js"))) {
+  fail("guldo.js doit suivre les cartes R, Permanent, Solo et les primitives FX, être suivi immédiatement de guldo-fx.js et précéder buffs.js.");
+} else pass("Ordre de chargement de Guldo valide.");
+const guldoSource = read("js/characters/guldo.js");
+const guldoFxSource = read("js/characters/guldo-fx.js");
+for (const declaration of ["KITS[card.n]=mk(ST,true);", "KITS[FUSED]=mk(STF,false);", "const _kzTick=kzTick;", "window.GULDO={"]) {
+  if (!guldoSource.includes(declaration)) fail("Mécanique absente de guldo.js : " + declaration);
+}
+for (const declaration of ["NV.gldRock=async", "NV.gldPose=async", "NV.gldStop=async", "window.GULDO_FX={fuse,fuseEnd};"]) {
+  if (!guldoFxSource.includes(declaration)) fail("Animation absente de guldo-fx.js : " + declaration);
+  if (guldoSource.includes(declaration)) fail("Animation encore présente dans guldo.js : " + declaration);
+}
+if (!process.exitCode) pass("Mécaniques (guldo.js) et animations (guldo-fx.js) de Guldo séparées avec un pont GULDO_FX.");
+
 if (process.exitCode) process.exit(process.exitCode);
 console.log("\nArchitecture statique : OK.");
