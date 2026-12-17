@@ -1,11 +1,11 @@
 /* Temari (R) : animations des 3 attaques. Le passif Tempête de sable est géré uniquement dans permanent-kits.js. */
 (function(){
 "use strict";
-if(typeof NV=="undefined"||typeof mkU0=="undefined")return;
+if(typeof NV=="undefined"||typeof mkU=="undefined")return;
 const NAME="Temari";
 
-const _mk=mkU0;
-mkU0=function(){const u=_mk.apply(this,arguments);
+const _mk=mkU;
+mkU=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){
   [["Coup d’éventail","tmFan"],["Tornade","tmTornado"],["Tempête de lames","tmStorm"]].forEach(([nm,vfx],i)=>{
    if(u.mv[i])u.mv[i]={...u.mv[i],nm,vfx,pre:1}})}
