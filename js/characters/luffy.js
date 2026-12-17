@@ -21,6 +21,13 @@
        renvoyée en bloc sur l'attaquant (les stacks ne sont pas consommés).
      · Gear Second : face à un boss, après 2 attaques améliorées : vidéo, nouvelle illustration, PV max / Atk / Att. spé / Déf / Déf. spé +20 %,
        Vitesse +50 %.
+   GEAR SECOND (4 tours, puis retour à la normale avec un malus de 30 % sur toutes les stats)
+     Base      « Jet Pistol »   : 90 % de l'Attaque sur 1 ennemi, puis +10 % d'Attaque (cumulable)
+     Avancée   « Jet Bazooka »  : 180 % de l'Attaque sur 1 ennemi, perfore 40 % de la défense
+     Ultime    « Jet Gatling »  : 100 coups de 3 % de l'Attaque sur 1 ennemi
+     Passifs   : toutes ses attaques sont inesquivables · +10 % de Vitesse à chaque tour · +5 % de Vitesse à chaque attaque ·
+                 plus sa Vitesse est haute plus son Attaque monte (max +100 %) · si un ennemi inflige un malus à un allié, Luffy lui
+                 inflige automatiquement 60 % de l'Attaque (1 fois par tour)
    Pour équilibrer : modifie CFG ci-dessous.
    ===================================================================== */
 (function(){
@@ -39,6 +46,10 @@ const CFG={
  reflectMin:3,                              /* stacks nécessaires pour renvoyer les balles */
  bossUps:2,                                 /* attaques améliorées avant Gear Second (face à un boss) */
  formAll:1.2,formSpd:1.5,                   /* Gear Second : +20 % PV max / Atk / Att. spé / Déf / Déf. spé, +50 % Vitesse */
+
+ /* Gear Second (kit) */
+ g:{turns:4,pistolPct:90,pistolAtk:.1,bazookaPct:180,bazookaPen:.4,gatHits:100,gatPct:3,
+    spdRound:.1,spdAtk:.05,boostMax:1,counterPct:60,endMalus:.7},
  aiUp:.5                                    /* ennemi : chance d'utiliser la version améliorée quand il a assez de stacks */
 };
 /* « attaque de type pistolet » : armes à feu et projectiles (nom de l'attaque) — ou une attaque marquée gun:1 */
@@ -55,7 +66,11 @@ const perm=(u,k,m)=>{u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m};
 const HINT="<br><b>Glisser vers le haut</b> (5 stacks Rubber) : version améliorée, consomme 5 stacks.";
 PS.lf1=["Corps de caoutchouc (Rubber)","Après chaque attaque, Luffy gagne 1 à 3 stacks Rubber (max "+CFG.stackCap+"). Avec "+CFG.upCost+" stacks ou plus, glisser une de ses attaques vers le haut la rend améliorée (des flammes sortent de l’attaque) : elle consomme "+CFG.upCost+" stacks"];
 PS.lf2=["Rebond élastique","Avec au moins "+CFG.reflectMin+" stacks Rubber, une attaque de type pistolet (balles, projectiles) qui le vise étire sa carte puis est renvoyée en bloc sur l’attaquant : Luffy ne subit pas ces coups (les stacks ne sont pas consommés)"];
-PS.lf3=["Gear Second","Face à un boss, après "+CFG.bossUps+" attaques améliorées, une vidéo se lance et Luffy se transforme : PV max, attaque, attaque spéciale, défense et défense spéciale +"+pc(CFG.formAll-1)+" %, vitesse +"+pc(CFG.formSpd-1)+" %"];
+PS.lg1=["Inesquivable","Pendant Gear Second, toutes les attaques de Luffy sont inesquivables"];
+PS.lg2=["Accélération","Gear Second : +"+pc(CFG.g.spdRound)+" % de vitesse à chaque tour et +"+pc(CFG.g.spdAtk)+" % à chaque attaque"];
+PS.lg3=["Fureur de vitesse","Gear Second : plus sa vitesse est haute, plus son attaque augmente (+"+pc(CFG.g.boostMax)+" % au maximum)"];
+PS.lg4=["Représailles","Gear Second : si un ennemi inflige un malus à un allié, Luffy l’attaque automatiquement ("+CFG.g.counterPct+" % de l’attaque, 1 fois par tour)"];
+PS.lf3=["Gear Second","Face à un boss, après "+CFG.bossUps+" attaques améliorées, une vidéo se lance et Luffy se transforme pendant "+CFG.g.turns+" tours : PV max, attaque, attaque spéciale, défense et défense spéciale +"+pc(CFG.formAll-1)+" %, vitesse +"+pc(CFG.formSpd-1)+" %, nouvelles attaques (Jet Pistol, Jet Bazooka, Jet Gatling) et passifs. À la fin il perd tous ses bonus et subit −"+pc(1-CFG.g.endMalus)+" % sur toutes ses stats"];
 
 /* ---------- Attaques normales ---------- */
 const DS0="Inflige "+CFG.pistolPct+" % de l’attaque à 1 ennemi<br>Son poing s’allonge et frappe l’ennemi aussi vite qu’une balle de pistolet."+HINT;
@@ -81,9 +96,22 @@ const PH2=[
  {k:2,t:"p",nm:"GumGum Axe (barrage)",pw:P(CFG.upAxePct),hits:CFG.upAxeHits}
 ].map((m,k)=>({...m,vfx:UPG[k].vfx,pre:1,so:1,chn:1,noTwo:1,noCl:1,lf:k,lfPh:2}));
 
+/* ---------- Gear Second : attaques (remplacent les trois attaques pendant la transformation) ---------- */
+const GC=CFG.g;
+const GM=[
+ {k:0,t:"p",nm:"Jet Pistol",pw:P(GC.pistolPct),pre:1,vfx:"lfJPistol",lfG:0,
+  ds:"Inflige "+GC.pistolPct+" % de l’attaque à 1 ennemi, augmente de "+pc(GC.pistolAtk)+" % l’attaque de Luffy<br>Luffy disparaît dans un nuage de vapeur, réapparaît devant l’ennemi, son bras recule puis se détend brutalement : poing ultra-rapide, traînée rougeâtre et onde de choc. Inesquivable."},
+ {k:1,t:"p",nm:"Jet Bazooka",pw:P(GC.bazookaPct),pen:GC.bazookaPen,pre:1,vfx:"lfJBazooka",lfG:1,
+  ds:"Inflige "+GC.bazookaPct+" % de l’attaque à 1 ennemi, perfore "+pc(GC.bazookaPen)+" % de la défense<br>Les deux bras s’étirent derrière lui, il se penche puis projette les deux poings à une vitesse fulgurante : explosion d’impact, vapeur et onde de choc. Inesquivable."},
+ {k:2,t:"p",nm:"Jet Gatling",pw:P(GC.gatPct),hits:GC.gatHits,pre:1,vfx:"lfJGatling",lfG:2,
+  ds:"Inflige "+GC.gatHits+" coups de "+GC.gatPct+" % de l’attaque à 1 ennemi<br>Une pluie de coups de poing si rapides que ses bras deviennent presque invisibles, une petite explosion à chaque impact, puis un dernier coup particulièrement puissant. Inesquivable."}
+];
+const counterMv=()=>({k:3,t:"p",nm:"Représailles",pw:P(GC.counterPct),so:1,pre:1,vfx:"lfStomp",chn:1,noTwo:1,noCl:1,lfG:3,lfCt:1,
+ ds:"Inflige "+GC.counterPct+" % de l’attaque à l’ennemi qui a infligé un malus à un allié"});
+
 /* ---------- Armer / désarmer une attaque améliorée (la fiche et l'intro d'ultime affichent alors la version améliorée) ---------- */
 function arm(u,k){
- if(!isL(u)||u.hp<=0||k<0||k>2||(u.lfSt||0)<CFG.upCost||!u.mv[k])return false;
+ if(!isL(u)||u.lfGOn||u.hp<=0||k<0||k>2||(u.lfSt||0)<CFG.upCost||!u.mv[k])return false;
  if(u.lfUp!=null)revert(u);
  const cd=u.mv[k].cd;u.lfOrig=u.mv[k];u.mv[k]={...UPG[k]};if(cd!=null)u.mv[k].cd=cd;u.lfUp=k;return true}
 function revert(u){
@@ -94,7 +122,7 @@ function revert(u){
 /* ---------- Kit : on remplace les attaques générées de la carte ---------- */
 const _mk0=mkU0;
 mkU0=function(c,side,sh){const u=_mk0.apply(this,arguments);
- if(u&&u.n==NAME&&u.mv&&u.mv[0]&&u.mv[1]&&u.mv[2]&&!u.lfA){u.lfA=1;u.lfSt=0;u.lfUp=null;u.lfOrig=null;u.lfUC=0;u.lfG2=0;
+ if(u&&u.n==NAME&&u.mv&&u.mv[0]&&u.mv[1]&&u.mv[2]&&!u.lfA){u.lfA=1;u.lfSt=0;u.lfUp=null;u.lfOrig=null;u.lfUC=0;u.lfG2=0;u.lfGOn=0;
   const cd=u.mv[1].cd;
   u.mv[0]={...M0};u.mv[1]={...M1};if(cd!=null)u.mv[1].cd=cd;u.mv[2]={...M2};
   u.ps=["lf1","lf2","lf3"];
@@ -109,19 +137,51 @@ const bossIn=u=>{try{return FO(u).some(x=>x.hp>0&&x.boss)}catch(e){return false}
 
 /* ---------- Rubber : gain de stacks ---------- */
 function gain(u){
+ if(u.lfGOn)return;   /* pendant Gear Second les stacks Rubber sont figés */
  const n=CFG.stackMin+Math.floor(Math.random()*(CFG.stackMax-CFG.stackMin+1)),b=u.lfSt||0;
  u.lfSt=Math.min(CFG.stackCap,b+n);
  if(u.lfSt>b){u.fx="Rubber +"+(u.lfSt-b)+" ("+u.lfSt+"/"+CFG.stackCap+")";lg(`${u.e} ${u.n} : Rubber +${u.lfSt-b} (${u.lfSt}/${CFG.stackCap})`)}}
 
 /* ---------- Gear Second ---------- */
+/* Tout bonus de la transformation passe par gp() : on garde le produit appliqué par stat (u.lfFm) pour le retirer exactement à la fin. */
+function gp(u,k,m){perm(u,k,m);u.lfFm=u.lfFm||{};u.lfFm[k]=(u.lfFm[k]||1)*m}
+const rscale=(u,f)=>{const o=u.mh;u.mh=Math.max(1,Math.round(u.mh*f));u.hp=Math.min(u.mh,Math.max(1,Math.round(u.hp*u.mh/o)))};   /* PV max : les PV actuels suivent la même proportion */
 function formStats(u){
- for(const q of["atk","spa","def","sdf"])perm(u,q,CFG.formAll);
- perm(u,"spd",CFG.formSpd);
- u.mh=Math.round(u.mh*CFG.formAll);u.hp=Math.min(u.mh,Math.round(u.hp*CFG.formAll));   /* PV max +20 % : les PV actuels suivent la même proportion (pas de soin complet) */
- u.artO=ART2;u.lfG2=1}
+ u.lfFm={};u.lfMhM=1;u.lfAtkB=1;
+ for(const q of["atk","spa","def","sdf"])gp(u,q,CFG.formAll);
+ gp(u,"spd",CFG.formSpd);
+ rscale(u,CFG.formAll);u.lfMhM=CFG.formAll;
+ u.artO=ART2;u.lfG2=1;u.lfGOn=1;u.lfT=CFG.g.turns;u.lfR0=B?B.round:0;u.lfCtR=-1;
+ /* kit Gear Second */
+ revert(u);
+ const cd=u.mv[1]&&u.mv[1].cd;u.lfBaseMv=[u.mv[0],u.mv[1],u.mv[2]];
+ u.mv[0]={...GM[0]};u.mv[1]={...GM[1]};if(cd!=null)u.mv[1].cd=cd;u.mv[2]={...GM[2]};
+ u.ps=["lg1","lg2","lg3","lg4"];
+ boost(u)}
+/* Vitesse : +x % (multiplicatif) ; l'attaque suit : +1 % d'attaque par 1 % de vitesse gagné depuis la base (max +100 %) */
+function boost(u){
+ const sp=(u.lfFm&&u.lfFm.spd)||1,t=1+Math.min(GC.boostMax,Math.max(0,sp-1)),cur=u.lfAtkB||1;
+ if(Math.abs(t-cur)>1e-9){gp(u,"atk",t/cur);u.lfAtkB=t}}
+function spdGrow(u,x,why){
+ if(!u||!u.lfGOn||u.hp<=0)return;
+ gp(u,"spd",1+x);boost(u);
+ u.fx="⚡ +"+pc(x)+" %";if(why)lg(`${u.e} ${u.n} : vitesse +${pc(x)} % (${why})`)}
+/* fin de la transformation : tous les bonus sont retirés, puis −30 % sur toutes les stats pour le reste du combat */
+function endG2(u){
+ if(!u||!u.lfGOn)return;
+ u.lfGOn=0;
+ for(const q in(u.lfFm||{})){if(u.fst&&u.fst[q])u.fst[q]=u.fst[q]/u.lfFm[q]}
+ u.lfFm={};u.lfAtkB=1;
+ rscale(u,1/(u.lfMhM||1));u.lfMhM=1;
+ for(const q of["atk","spa","def","sdf","spd"])perm(u,q,GC.endMalus);
+ rscale(u,GC.endMalus);u.lfMal=1;
+ const cd=u.mv[1]&&u.mv[1].cd;
+ u.mv[0]={...BASE[0]};u.mv[1]={...BASE[1]};if(cd!=null)u.mv[1].cd=cd;u.mv[2]={...BASE[2]};u.lfBaseMv=null;
+ u.artO=null;u.ps=["lf1","lf2","lf3"];u.fx="Gear Second terminé";
+ lg(`💨 ${u.e} ${u.n} : fin de Gear Second, bonus perdus, −${pc(1-GC.endMalus)} % sur toutes ses stats`)}
 async function transform(u){
  const b=B;if(!b||b.over||u.hp<=0||u.lfG2)return;
- lg(`🔥 ${u.e} ${u.n} passe en Gear Second ! PV max, attaque, att. spé, défense, déf. spé +${pc(CFG.formAll-1)} %, vitesse +${pc(CFG.formSpd-1)} %`);
+ lg(`🔥 ${u.e} ${u.n} passe en Gear Second pour ${GC.turns} tours ! PV max, attaque, att. spé, défense, déf. spé +${pc(CFG.formAll-1)} %, vitesse +${pc(CFG.formSpd-1)} %`);
  const run=async()=>{
   if(window.LUFFY&&LUFFY.video)await LUFFY.video(VIDEO);
   if(B!==b)return;
@@ -129,6 +189,22 @@ async function transform(u){
   if(NV.lfForm)await NV.lfForm(u,"lfForm")};
  await(window.SGHUSH||(f=>f()))(run);
  if(B===b)rb()}
+
+/* un malus infligé à un allié de Luffy par un ennemi → Représailles (1 fois par tour) */
+const msig=x=>(x.blk>0?x.blk:0)+(x.slt>0?x.slt:0)+(x.imm>0?x.imm:0)+(x.dfd>0?x.dfd:0)+(x.dft>0?x.dft:0)+(x.rev>0?x.rev:0)+(x.sdd>0?x.sdd:0)+(x.brn>0?x.brn:0)+((x.cur&&x.cur.t>0)?x.cur.t:0);
+function snapMal(u){
+ if(!inB()||!u||isL(u)&&u.lfGOn)return null;
+ const Ls=[...B.P,...B.E].filter(x=>isL(x)&&x.lfGOn&&x.hp>0&&x.side!==u.side);
+ if(!Ls.length)return null;
+ return Ls.map(l=>({l,s:AL(l).map(x=>[x,msig(x)])}))}
+function checkMal(u,snap){
+ if(!snap||!inB()||B.over||u.hp<=0)return;
+ for(const{l,s}of snap){
+  if(l.hp<=0||!l.lfGOn||l.imm>0||l.lfCtR===B.round)continue;
+  if(!s.some(([x,v])=>x.hp>0&&msig(x)>v))continue;
+  l.lfCtR=B.round;
+  lg(`${l.e} ${l.n} : ${u.n} a infligé un malus à un allié, Luffy riposte !`);
+  Q({u:l,k:3,t:u,txt:`${l.e} ${l.n} fond sur ${u.n} !`,mvx:counterMv()})}}
 
 /* ---------- Action : stacks, attaques améliorées, renvoi des balles ---------- */
 const _da=doAct;
@@ -142,7 +218,14 @@ doAct=function(u,k,t){
   u.lfIn=1;
   try{r=act(u,k,t,mv)}catch(e){console.error("[luffy] action",e);try{revert(u)}catch(x){}}
   finally{u.lfIn=0}}
- else r=_da.apply(this,arguments);
+ else if(b&&isL(u)&&u.lfGOn&&mv&&mv.lfG!=null){
+  r=_da.apply(this,arguments);
+  try{if(mv.lfG===0&&u.hp>0){gp(u,"atk",1+GC.pistolAtk);u.fx="Atk +"+pc(GC.pistolAtk)+" %";lg(`${u.e} ${u.n} : Jet Pistol, attaque +${pc(GC.pistolAtk)} %`)}
+   spdGrow(u,GC.spdAtk,"attaque")}catch(e){console.error("[luffy] gear second",e)}}
+ else{
+  let sn=null;try{sn=snapMal(u)}catch(e){}
+  r=_da.apply(this,arguments);
+  try{checkMal(u,sn)}catch(e){console.error("[luffy] représailles",e)}}
  try{resolveReflect()}catch(e){console.error("[luffy] renvoi",e)}
  return r};
 
@@ -172,7 +255,9 @@ function act(u,k,t,mv){
 const _hit=hit;
 hit=function(a,d,mv){
  try{
-  if(inB()&&isL(d)&&d.hp>0&&!(d.imm>0)&&a&&a.side!==d.side&&mv&&mv.pw>0&&!mv.lfRf&&(d.lfSt||0)>=CFG.reflectMin&&isBullet(mv)){
+  if(inB()&&a&&isL(a)&&a.lfGOn&&d&&!(d.rev>0)){   /* Gear Second : inesquivable (« révélé » le temps du coup, puis état d'origine) */
+   const o=d.rev;d.rev=1;try{return _hit.apply(this,arguments)}finally{if(o===undefined)delete d.rev;else d.rev=o}}
+  if(inB()&&isL(d)&&!d.lfGOn&&d.hp>0&&!(d.imm>0)&&a&&a.side!==d.side&&mv&&mv.pw>0&&!mv.lfRf&&(d.lfSt||0)>=CFG.reflectMin&&isBullet(mv)){
    hit.ab=0;hit.crit=0;hit.dg=0;
    d.lfRef=(d.lfRef||0)+mv.pw;d.lfRefN=(d.lfRefN||0)+1;d.lfRefT=d.lfRefT||mv.t;d.lfRefBy=a;d.fx="Rebond !";
    return 0}
@@ -200,17 +285,26 @@ if(typeof btPass=="function"){const _btPass=btPass;
 /* fin de tour / début de combat : une attaque armée mais jamais lancée redevient normale */
 const _kzInit=kzInit;
 kzInit=function(b){_kzInit.apply(this,arguments);try{for(const u of[...b.P,...b.E])if(isL(u))revert(u)}catch(e){console.error("[luffy] kzInit",e)}};
+/* fin de chaque tour : vitesse +10 %, décompte des 4 tours (le tour de la transformation ne compte pas), fin de Gear Second */
+if(typeof kzTick=="function"){const _kzTick=kzTick;
+ kzTick=function(){
+  try{const b=B;if(b)for(const u of[...b.P,...b.E]){
+   if(!isL(u)||!u.lfGOn)continue;
+   if(u.hp<=0){u.lfGOn=0;continue}
+   if(b.round>(u.lfR0||0)){u.lfT=(u.lfT||0)-1;if(u.lfT<=0){endG2(u);continue}}
+   spdGrow(u,GC.spdRound,"nouveau tour")}}catch(e){console.error("[luffy] tour",e)}
+  return _kzTick.apply(this,arguments)}}
 
 function swipeUp(k){
  const b=B,u=b&&b.cur;
- if(!b||!b.res||b.over||b.busy||!u||!isL(u)||u.side!="p"||u.hp<=0)return false;
+ if(!b||!b.res||b.over||b.busy||!u||!isL(u)||u.lfGOn||u.side!="p"||u.hp<=0)return false;
  if((u.lfSt||0)<CFG.upCost||!av(u).includes(k))return false;
  if(u.lfUp!==k&&!arm(u,k))return false;
  try{sfx("click")}catch(e){}
  if(b.mv!==k)btMove(k);else rb();
  return true}
 let G=null,SUP=0;
-const canSwipe=k=>{const b=B,u=b&&b.cur;return !!(b&&b.res&&!b.over&&!b.busy&&u&&isL(u)&&u.side=="p"&&k>=0&&k<=2&&(u.lfSt||0)>=CFG.upCost&&av(u).includes(k))};
+const canSwipe=k=>{const b=B,u=b&&b.cur;return !!(b&&b.res&&!b.over&&!b.busy&&u&&isL(u)&&!u.lfGOn&&u.side=="p"&&k>=0&&k<=2&&(u.lfSt||0)>=CFG.upCost&&av(u).includes(k))};
 document.addEventListener("pointerdown",e=>{
  try{G=null;if(e.button>0)return;
   const bt=e.target&&e.target.closest&&e.target.closest(".acts button");if(!bt)return;
@@ -256,7 +350,7 @@ function decorate(){
   const e=uEl(u);if(!e)continue;
   let bd=e.querySelector(".lfb");if(!bd){bd=document.createElement("span");bd.className="lfb";e.appendChild(bd)}
   const n=u.lfSt||0;bd.textContent="Rubber "+n+"/"+CFG.stackCap;bd.classList.toggle("full",n>=CFG.upCost);
-  e.classList.toggle("lf-g2",!!u.lfG2)}
+  e.classList.toggle("lf-g2",!!u.lfGOn)}
  if(cur&&isL(cur)&&cur.side=="p"&&b.res){
   document.querySelectorAll(".acts button").forEach(bt=>{const m=/btMove\((\d+)\)/.exec(bt.getAttribute("onclick")||"");if(!m)return;const k=+m[1];
    bt.classList.toggle("lf-rdy",k<3&&(cur.lfSt||0)>=CFG.upCost&&!bt.disabled&&cur.lfUp==null);
@@ -270,7 +364,9 @@ stx=function(u){let h=_stx(u);const bo=[];
  if(isL(u)&&B){
   bo.push(`Stacks Rubber : ${u.lfSt||0}/${CFG.stackCap} (${CFG.upCost} pour une attaque améliorée${(u.lfSt||0)>=CFG.reflectMin?", renvoi des balles actif":""})`);
   if(u.lfUp!=null)bo.push("Attaque améliorée prête : "+u.mv[u.lfUp].nm);
-  if(u.lfG2)bo.push(`Gear Second : PV max, Atk, Att. spé, Déf, Déf. spé +${pc(CFG.formAll-1)} %, Vitesse +${pc(CFG.formSpd-1)} %`);
+  if(u.lfGOn){bo.push(`Gear Second : encore ${Math.max(0,u.lfT||0)} tour(s) · vitesse ×${(((u.lfFm&&u.lfFm.spd)||1)).toFixed(2)} · attaque +${pc((u.lfAtkB||1)-1)} % grâce à la vitesse · attaques inesquivables`);
+   bo.push(u.lfCtR===B.round?"Représailles : déjà utilisées ce tour":"Représailles : prêtes (1 fois par tour)")}
+  else if(u.lfMal)bo.push(`⬇️ Fin de Gear Second : −${pc(1-GC.endMalus)} % sur toutes les stats`);
   else if(bossIn(u))bo.push(`Gear Second : ${Math.min(CFG.bossUps,u.lfUC||0)}/${CFG.bossUps} attaques améliorées contre le boss`)}
  if(!bo.length)return h;
  const hint='<p class="hint" style="text-align:left">Aucun</p>',sp="<h4>⚠️ Malus actuels</h4>";
@@ -287,8 +383,8 @@ if(typeof bacl=="function"&&!bacl.__artO){const _bacl=bacl;bacl=function(x){retu
 /* ---------- Fiche « Formes » (form-view.js) ---------- */
 (window.FORMVIEW=window.FORMVIEW||{})[NAME]=[
  {n:"Attaques améliorées",apply:Pu=>{Pu.mv=UPG.map((m,k)=>({...m,cd:Pu.mv&&Pu.mv[k]?Pu.mv[k].cd:undefined}))}},
- {n:"Gear Second",apply:Pu=>{Pu.mv=BASE.map((m,k)=>({...m,cd:Pu.mv&&Pu.mv[k]?Pu.mv[k].cd:undefined}));Pu.fst=Pu.fst||{};for(const q of["atk","spa","def","sdf"])perm(Pu,q,CFG.formAll);perm(Pu,"spd",CFG.formSpd);Pu.artO=ART2}}
+ {n:"Gear Second",apply:Pu=>{Pu.mv=GM.map((m,k)=>({...m,cd:Pu.mv&&Pu.mv[k]?Pu.mv[k].cd:undefined}));Pu.ps=["lg1","lg2","lg3","lg4"];Pu.fst=Pu.fst||{};for(const q of["atk","spa","def","sdf"])perm(Pu,q,CFG.formAll);perm(Pu,"spd",CFG.formSpd);Pu.artO=ART2}}
 ];
 
-window.LUFFY={CFG,NAME,isL,isBullet,arm,revert,swipeUp,gain,transform,formStats,UPG,PH2,BASE,VIDEO};
+window.LUFFY={CFG,NAME,isL,isBullet,arm,revert,swipeUp,gain,transform,formStats,endG2,spdGrow,UPG,PH2,BASE,GM,VIDEO};
 })();
