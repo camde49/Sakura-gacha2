@@ -14,9 +14,11 @@ const TW=TOWERS.find(t=>t.id=="defi");
 if(!TW){console.error("[tour] « Tour du Défi » introuvable");return}
 
 /* ---------- Réglages ---------- */
-const FLOORS=100,RW=100,RWB=450,REPLAY=10;   /* REPLAY : 💎 gagnés en rejouant un étage déjà vaincu */
-const STEP=.0245;                                   /* gain de puissance par étage après le 10e */
-const power=f=>f<=10?.6+.11*(f-1):1.59+STEP*(f-10); /* ×0,6 à l'étage 1 · ×1,59 à l'étage 10 · ×3,8 à l'étage 100 */
+const FLOORS=100,RW=75,RWB=500,REPLAY=25;   /* récompenses de base ; les primes augmentent avec l'étage */
+const levelOf=f=>Math.max(1,Math.min(100,Math.round(1+(f-1)*99/44)));
+/* Les ennemis atteignent le niveau 100 à l'étage 45. Après ce cap, la puissance continue de monter doucement. */
+const power=f=>{const lv=levelOf(f),lvMult=.5+.5*(lv-1)/99,post=f<=45?1:1+.55*(f-45)/55;return lvMult*post};
+const floorReward=f=>Math.round(RW+f*2.25),bossReward=f=>Math.round(RWB+f*5);
 const RAR=["N","R","SR","SSR","UR","LR","SEC"];
 const baseRar=f=>f<=2?0:f<=4?1:f<=8?2:f<=24?3:f<=54?4:f<=84?5:6;   /* rareté « de base » de l'étage */
 const CNT10=[1,1,2,2,2,3,3,3,3,3];
@@ -39,17 +41,17 @@ const BOSSES={
 };
 
 /* ---------- Compatibilité avec l'ancien format de TOWERS ---------- */
-TW.floors=FLOORS;TW.rw=RW;TW.base=.6;TW.step=.11;
+TW.floors=FLOORS;TW.rw=RW;TW.base=.5;TW.step=.5;
 TW.rar=Array.from({length:FLOORS},(_,i)=>RAR[baseRar(i+1)]);
 TW.cnt=Array.from({length:FLOORS},(_,i)=>count(i+1));
-TW.over={};Object.keys(BOSSES).forEach(f=>{TW.over[f]={boss:1,rw:RWB,n:BOSSES[f].team.length}});
+TW.over={};Object.keys(BOSSES).forEach(f=>{TW.over[f]={boss:1,rw:bossReward(+f),n:BOSSES[f].team.length}});
 
 /* ---------- Description d'un étage ---------- */
 const _twFloor=twFloor;
 twFloor=function(t,f){
  if(t.id!="defi")return _twFloor(t,f);
  const bs=BOSSES[f],bi=baseRar(f);
- return{f,boss:!!bs,name:bs?bs.name:"",rw:bs?RWB:RW,rar:RAR[bi],bi,lo:RAR[Math.max(0,bi-1)],hi:RAR[Math.min(RAR.length-1,bi+1)],
+ return{f,lv:levelOf(f),boss:!!bs,name:bs?bs.name:"",rw:bs?bossReward(f):floorReward(f),rar:RAR[bi],bi,lo:RAR[Math.max(0,bi-1)],hi:RAR[Math.min(RAR.length-1,bi+1)],
   n:bs?bs.team.length:count(f),m:power(f),bm:1,card:null,addRar:RAR[bi],
   team:bs?bs.team.map(([c,k])=>({c,k})):null}};
 
@@ -64,13 +66,13 @@ btStartTw=function(id,f){
  const c=twFloor(tw,f),P=T.map(t=>applyIt(mkU(POOL.find(x=>x.n==t.n),"p",t.sh),ciOf(t.n))),E=[];
  if(c.team){
   c.team.forEach((e,i)=>{const card=POOL.find(x=>x.n==e.c);if(!card)return;
-   const u=scU(mkU(card,"e",0),c.m*e.k);if(i==0)u.boss=1;E.push(u)})}
+   const u=scU(mkU(card,"e",0),c.m*e.k);u.lv=c.lv;u.towerLevel=c.lv;if(i==0)u.boss=1;E.push(u)})}
  if(!E.length){
   for(let i=0;i<c.n;i++){
    const r=rollRar(c.bi),l=POOL.filter(x=>x.r==r&&x.n!="Spiegel"),card=l[Math.random()*l.length|0]||POOL[0];
-   E.push(scU(mkU(card,"e",0),c.m))}}
+   const u=scU(mkU(card,"e",0),c.m);u.lv=c.lv;u.towerLevel=c.lv;E.push(u)}}
  B={P,E,round:1,order:[],cur:null,mv:null,info:null,
-  log:[c.boss?`👑 Boss de l’étage ${f} : ${c.name} !`:`Étage ${f} : le combat commence !`],
+  log:[c.boss?`👑 Boss de l’étage ${f} : ${c.name} ! (Niv. ${c.lv})`:`Étage ${f} · Niv. ${c.lv} : le combat commence !`],
   over:null,res:null,tw:{id,f,rw:c.rw,boss:c.boss}};
  btRun().catch(e=>console.error(e));render()};
 
@@ -105,5 +107,5 @@ let tries=0;const iv=setInterval(()=>{
  else if(++tries>150)clearInterval(iv)},300);
 
 /* Pont explicite vers l'interface mobile de la Tour du Défi. */
-window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY});
+window.TOWER100_CORE=Object.freeze({RW,RWB,REPLAY,levelOf,floorReward,bossReward});
 })();
