@@ -66,18 +66,18 @@ KITS.Land={mh:90,atk:72,spa:66,def:50,sdf:55,spd:65,ps:["lnd"],mv:[
  {k:0,t:"s",nm:"Projectile magique",pw:P(70),vfx:"frmproj",pre:1,ds:"Inflige 70 % de l’attaque spéciale"},
  {k:1,t:"p",nm:"Frappe du double",pw:P(160),cd:3,vfx:"frdouble",pre:1,ds:"Un double apparaît derrière l’ennemi et le frappe : 160 % de l’attaque"},
  {k:2,t:"p",nm:"Multiplication",sup:1,self:1,fid:"mult",vfx:"frmult",pre:1,ds:"Se dédouble (1 seule fois par combat) : le double a 60 % des PV de Land et 75 % de ses stats, sans ultime"}]};
-KITS.Wirbel={mh:75,atk:80,spa:25,def:50,sdf:45,spd:80,ps:["wir"],mv:[
- {k:0,t:"p",nm:"Poignard",pw:P(100),fp:"spd10",vfx:"frdagger",pre:1,ds:"Inflige 100 % de l’attaque et augmente sa vitesse de 10 % pendant 2 tours"},
+KITS.Wirbel={mh:80,atk:85,spa:25,def:50,sdf:45,spd:85,ps:["wir"],mv:[
+ {k:0,t:"p",nm:"Poignard",pw:P(110),fp:"spd10",vfx:"frdagger",pre:1,ds:"Inflige 110 % de l’attaque et augmente sa vitesse de 10 % pendant 2 tours"},
  {k:1,t:"p",nm:"Sorganeil",sup:0,fid:"sorg",cd:3,vfx:"frsorg",pre:1,ds:"Immobilise un adversaire 2 tours, mais s’immobilise lui-même 1 tour"},
- {k:2,t:"p",nm:"Exécution",pw:P(230),vfx:"frexec",pre:1,ds:"Inflige 230 % de l’attaque à 1 ennemi"}]};
+ {k:2,t:"p",nm:"Exécution",pw:P(250),vfx:"frexec",pre:1,ds:"Inflige 250 % de l’attaque à 1 ennemi"}]};
 KITS.Denken={mh:95,atk:65,spa:85,def:60,sdf:65,spd:45,ps:["den"],mv:[
  {k:0,t:"s",nm:"Foudre",pw:P(120),fp:"par10",vfx:"frlight",pre:1,ds:"Inflige 120 % de l’attaque spéciale, avec 10 % de chances de paralyser"},
  {k:1,t:"s",nm:"Orage magique",pw:P(100),aoe:9,wall:1,cd:3,vfx:"frstorm",pre:1,ds:"Inflige 100 % de l’attaque spéciale à tous les adversaires"},
  {k:2,t:"s",nm:"Tornade",pw:P(250),imm:1,vfx:"frtornado",pre:1,ds:"Inflige 250 % de l’attaque spéciale à 1 ennemi et l’immobilise 1 tour"}]};
-KITS.Genau={mh:90,atk:85,spa:30,def:60,sdf:50,spd:70,ps:["gen"],mv:[
- {k:0,t:"p",nm:"Coup de poing",pw:P(80),vfx:"frfist",pre:1,ds:"Inflige 80 % de l’attaque"},
+KITS.Genau={mh:90,atk:90,spa:30,def:60,sdf:50,spd:70,ps:["gen"],mv:[
+ {k:0,t:"p",nm:"Coup de poing",pw:P(95),vfx:"frfist",pre:1,ds:"Inflige 95 % de l’attaque"},
  {k:1,t:"p",nm:"Digardnacht",sup:1,self:1,fid:"digard",cd:3,vfx:"frwings",pre:1,ds:"Des ailes noires apparaissent : attaque +100 % et 25 % d’esquive pendant 3 tours"},
- {k:2,t:"p",nm:"Lame de corbeau",pw:P(300),req:"dgn",fp:"exec7",vfx:"frwingslash",pre:1,ds:"Utilisable seulement si Digardnacht est actif. Inflige 300 % de l’attaque à 1 ennemi et l’exécute s’il est sous 7 % de PV"}]};
+ {k:2,t:"p",nm:"Lame de corbeau",pw:P(330),req:"dgn",fp:"exec7",vfx:"frwingslash",pre:1,ds:"Utilisable seulement si Digardnacht est actif. Inflige 330 % de l’attaque à 1 ennemi et l’exécute s’il est sous 7 % de PV"}]};
 KITS.Sense={mh:95,atk:85,spa:55,def:62,sdf:70,spd:55,ps:["sen"],mv:[
  {k:0,t:"s",nm:"Mage passif",sup:1,wall:1,fid:"magep",vfx:"frbuff",pre:1,ds:"Augmente de 10 % la statistique la plus haute de 2 alliés aléatoires pendant 2 tours"},
  {k:1,t:"s",nm:"Sleep magic",sup:1,fid:"sleep",cd:3,vfx:"frsleep",pre:1,ds:"Soigne un allié de 70 % de ses PV max mais l’endort 2 à 3 tours"},
@@ -86,14 +86,14 @@ KITS.Edel={mh:90,atk:75,spa:45,def:60,sdf:60,spd:60,ps:["edp"],mv:[
  {k:0,t:"p",nm:"Télékinésie",pw:P(90),aoe:2,vfx:"frtelek",pre:1,ds:"Jette des débris : inflige 90 % de l’attaque à 2 ennemis"},
  {k:1,t:"s",nm:"Regard hypnotisant",fid:"hypno",cd:3,vfx:"frhypno",pre:1,ds:"Rend l’adversaire confus 1 tour (50 % de chances de ne pas attaquer)"},
  {k:2,t:"s",nm:"Cube de souvenir",sup:1,wall:1,fid:"cube",vfx:"frcube",pre:1,ds:"Charge de 15 % l’ultime de tous ses alliés"}]};
-KITS.Fern={mh:90,atk:100,spa:40,def:55,sdf:75,spd:75,ps:["frn","mgb"],mv:[
+KITS.Fern={mh:95,atk:105,spa:40,def:55,sdf:75,spd:75,ps:["frn","mgb"],mv:[
  {k:0,t:"p",nm:"Zoltraak",pw:P(100),pen:.2,vfx:"frzol",pre:1,ds:"Inflige 100 % de l’attaque en ignorant 20 % de la défense"},
- {k:1,t:"p",nm:"Zoltraak continu",pw:P(140),pen:.3,aoe:3,cd:3,vfx:"frzolc",pre:1,ds:"Inflige 140 % de l’attaque à 3 ennemis en ignorant 30 % de la défense"},
- {k:2,t:"p",nm:"Barrage de Zoltraak",pw:P(350),pen:.3,vfx:"frzolb",pre:1,ds:"Une dizaine de cercles magiques tirent en même temps : 350 % de l’attaque en ignorant 30 % de la défense"}]};
-KITS.Ubel={mh:85,atk:95,spa:35,def:50,sdf:50,spd:85,ps:["ubl"],mv:[
- {k:0,t:"p",nm:"Entaille",pw:P(100),vfx:"frslash",pre:1,ds:"S’approche lentement puis entaille : 100 % de l’attaque"},
- {k:1,t:"p",nm:"Sorganeil",pw:P(120),imm:1,cd:3,vfx:"frsorg",pre:1,ds:"Inflige 120 % de l’attaque et immobilise l’ennemi 1 tour"},
- {k:2,t:"p",nm:"Reelseiden",pw:P(150),pen:1,vfx:"frreel",pre:1,ds:"Découpe l’ennemi : 150 % de l’attaque en ignorant 100 % de sa défense"}]};
+ {k:1,t:"p",nm:"Zoltraak continu",pw:P(150),pen:.3,aoe:3,cd:3,vfx:"frzolc",pre:1,ds:"Inflige 150 % de l’attaque à 3 ennemis en ignorant 30 % de la défense"},
+ {k:2,t:"p",nm:"Barrage de Zoltraak",pw:P(360),pen:.3,vfx:"frzolb",pre:1,ds:"Une dizaine de cercles magiques tirent en même temps : 360 % de l’attaque en ignorant 30 % de la défense"}]};
+KITS.Ubel={mh:90,atk:100,spa:35,def:50,sdf:50,spd:90,ps:["ubl"],mv:[
+ {k:0,t:"p",nm:"Entaille",pw:P(110),vfx:"frslash",pre:1,ds:"S’approche lentement puis entaille : 110 % de l’attaque"},
+ {k:1,t:"p",nm:"Sorganeil",pw:P(140),imm:1,cd:3,vfx:"frsorg",pre:1,ds:"Inflige 140 % de l’attaque et immobilise l’ennemi 1 tour"},
+ {k:2,t:"p",nm:"Reelseiden",pw:P(170),pen:1,vfx:"frreel",pre:1,ds:"Découpe l’ennemi : 170 % de l’attaque en ignorant 100 % de sa défense"}]};
 const ZV=[
  {k:1,t:"s",nm:"Judrajim",pw:P(170),aoe:3,fp:"par50",vfx:"frjudra",pre:1,ds:"Inflige 170 % de l’attaque spéciale à 3 ennemis, 50 % de chances de paralyser chacun"},
  {k:1,t:"s",nm:"Vollzanbel",pw:P(230),fp:"brn3",vfx:"frvoll",pre:1,ds:"Inflige 230 % de l’attaque spéciale à 1 ennemi, 50 % de chances de le brûler 3 tours"}];
@@ -109,7 +109,7 @@ KITS.Denken.den2=SEC_DEN;
 
 /* Équilibrage : cd = recharge de l’attaque avancée · nd = dégâts nécessaires pour charger l’ultime (avant multiplicateur) */
 Object.assign(BAL,{Laufen:{cd:2,nd:65},Richter:{cd:3,nd:80},Ehre:{cd:2,nd:70},Scharf:{cd:2,nd:80},Kanne:{cd:2,nd:105},Lawine:{cd:2,nd:110},Methode:{cd:2,nd:100},
- Land:{cd:3,nd:130},Wirbel:{cd:3,nd:120},Denken:{cd:3,nd:150},Genau:{cd:3,nd:160},Sense:{cd:2,nd:130},Edel:{cd:3,nd:140},Fern:{cd:3,nd:190},Ubel:{cd:3,nd:170},
+ Land:{cd:3,nd:130},Wirbel:{cd:3,nd:115},Denken:{cd:3,nd:150},Genau:{cd:3,nd:150},Sense:{cd:2,nd:130},Edel:{cd:3,nd:140},Fern:{cd:3,nd:180},Ubel:{cd:3,nd:160},
  Frieren:{cd:4,nd:300},Serie:{cd:3,nd:100}});
 POOL.forEach(c=>{if(c.b==1&&KITS[c.n])c.kit=1});
 const _mkU=mkU;
