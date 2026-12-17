@@ -48,7 +48,13 @@ function aglow(a,ms,pw){a.animate([{filter:"none"},{filter:`drop-shadow(0 0 ${pw
 
 /* Aura jaune : colonne de flammes (pointe fine en haut, corps renflé, nuages lumineux), mouvement lent.
    x,y = pied de la colonne · w = largeur du corps · hgt = hauteur · al = intensité */
-function aura(g,x,y,w,hgt,t,al,n,sp){if(al<=0)return;n=n||34;sp=sp||.0004;g.save();g.globalCompositeOperation="lighter";
+/* L'aura passe « derrière » les cartes : on retire de la zone de dessin le rectangle de chaque carte,
+   pour ne jamais masquer leurs informations (PV, nom, statuts…). */
+function behind(g){const p=new Path2D();p.rect(0,0,innerWidth,innerHeight);
+ document.querySelectorAll("[data-u]").forEach(el=>{const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;
+  if(p.roundRect)p.roundRect(r.left,r.top,r.width,r.height,10);else p.rect(r.left,r.top,r.width,r.height)});
+ g.clip(p,"evenodd")}
+function aura(g,x,y,w,hgt,t,al,n,sp){if(al<=0)return;n=n||34;sp=sp||.0004;g.save();behind(g);g.globalCompositeOperation="lighter";
  for(let i=0;i<n;i++){const v=.7+h1(i)*.6,k=((t*sp*v+h1(i+50))%1+1)%1,prof=Math.pow(Math.sin(Math.PI*k),.6)*(1-.3*k),
   xx=x+(h1(i+9)*2-1)*w*.5*prof+Math.sin(t*.0018+i*1.7)*w*.07,yy=y-k*hgt,r=w*(.13+.12*h1(i+3))*(.4+prof),a=al*Math.sin(Math.PI*k);
   glow(g,xx,yy,r*1.7,"rgba(255,140,0,.55)",a*.7);glow(g,xx,yy,r,"rgba(255,208,30,.8)",a);glow(g,xx,yy,r*.45,"rgba(255,250,200,.9)",a*.8)}
@@ -175,11 +181,11 @@ function kill(){if(raf){cancelAnimationFrame(raf);raf=0}if(layer){layer.remove()
 function loop(n){raf=0;if(typeof B=="undefined"||!B){kill();return}
  const L=[...B.P,...B.E].filter(flagged);if(!L.length){kill();return}
  if(!layer){const d=Math.min(devicePixelRatio||1,1.5);layer=document.createElement("canvas");layer.width=innerWidth*d;layer.height=innerHeight*d;
-  layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1";document.body.appendChild(layer);lg=layer.getContext("2d");lg.scale(d,d)}
+  layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8800";document.body.appendChild(layer);lg=layer.getContext("2d");lg.scale(d,d)}
  lg.clearRect(0,0,innerWidth,innerHeight);
  for(const u of L){const el=uEl(u);if(!el)continue;const r=ctr(el),big=!!u.zkAuraOn;
   aura(lg,r.x,r.y+r.h*.55,r.w*(big?1.55:1.3),r.h*(big?1.7:1.35),n,big?.8:.6,big?40:30,.00038);
-  if(big)glow(lg,r.x,r.y+r.h*.5,r.w*1.1,"rgba(255,190,0,.5)",.35+.1*Math.sin(n/300))}
+  if(big){lg.save();behind(lg);glow(lg,r.x,r.y+r.h*.5,r.w*1.1,"rgba(255,190,0,.5)",.35+.1*Math.sin(n/300));lg.restore()}}
  raf=requestAnimationFrame(loop)}
 function auraSync(){if(!raf&&typeof B!="undefined"&&B&&[...B.P,...B.E].some(flagged))raf=requestAnimationFrame(loop)}
 if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{auraSync()}catch(e){console.error("[zaraki-fx]",e)}return r}}
@@ -187,21 +193,32 @@ if(typeof render=="function"){const _r=render;render=function(){const r=_r.apply
 /* ===================== TRANSFORMATION : transition + vidéo ===================== */
 function video(){return new Promise(res=>{
  const root=document.createElement("div"),frame=document.createElement("div"),v=document.createElement("video");let done=0,tm=0,tap=null;
- root.dataset.animationControl="1";root.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:manipulation";
+ const wasFs=!!(document.fullscreenElement||document.webkitFullscreenElement);
+ /* plein écran : d'abord la fonction du jeu (fsOn, comme pour la vidéo du duo), puis l'élément lui-même */
+ root.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;touch-action:manipulation;margin:0;padding:0;border:0";
  document.body.appendChild(root);
- try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+ try{if(typeof fsOn=="function")fsOn()}catch(e){}
+ try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock("landscape");if(p&&p.catch)p.catch(()=>{})}}catch(e){}
- const end=()=>{if(done)return;done=1;clearTimeout(tm);try{v.pause()}catch(e){}try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}root.remove();res()};
- const W=innerWidth,H=innerHeight;frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000";
- if(H>W)frame.style.cssText=`position:absolute;top:0;left:${W}px;width:${H}px;height:${W}px;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;background:#000`;
+ const end=()=>{if(done)return;done=1;clearTimeout(tm);try{v.pause()}catch(e){}
+  if(!wasFs){try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}}
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}root.remove();res()};
+ /* téléphone en portrait : la vidéo est tournée de 90° pour remplir tout l'écran */
+ const portrait=()=>innerHeight>innerWidth;
+ const lay=()=>{frame.style.cssText=portrait()
+  ?"position:absolute;top:0;left:100vw;left:100%;width:100vh;width:100dvh;height:100vw;height:100%;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;background:#000"
+  :"position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000";
+  if(portrait()){frame.style.width=root.clientHeight+"px";frame.style.height=root.clientWidth+"px";frame.style.left=root.clientWidth+"px"}};
+ lay();addEventListener("resize",lay);addEventListener("orientationchange",lay);
+ const _end=end,end2=()=>{removeEventListener("resize",lay);removeEventListener("orientationchange",lay);_end()};
  v.src=CFG.video;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.controls=false;
  try{v.volume=Math.max(0,Math.min(1,(typeof FXV!="undefined"?FXV:1)*(typeof VOLV!="undefined"?VOLV:1)))}catch(e){}
  v.style.cssText="display:block;width:100%;height:100%;object-fit:cover;background:#000";frame.appendChild(v);root.appendChild(frame);
- v.onended=end;v.onerror=end;
+ v.onended=end2;v.onerror=end2;
  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{tap=document.createElement("div");tap.textContent="Touche l’écran pour lancer la transformation";
   tap.style.cssText="position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#000b;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";root.appendChild(tap);
-  root.addEventListener("click",()=>{tap.remove();v.play().catch(end)},{once:true})})});
- tm=setTimeout(end,30000);root.addEventListener("dblclick",end,{once:true})})}
+  root.addEventListener("click",()=>{tap.remove();try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f&&!document.fullscreenElement)f.call(root)}catch(e){}v.play().catch(end2)},{once:true})})});
+ tm=setTimeout(end2,30000);root.addEventListener("dblclick",end2,{once:true})})}
 
 async function transition(u){const a=uEl(u);if(!a)return;const A=ctr(a),s=Math.max(.7,Math.min(1.3,Math.min(innerWidth,innerHeight)/620));
  a.animate([{filter:"none"},{filter:"drop-shadow(0 0 30px #ffc400) brightness(1.6)",offset:.5},{filter:"none"}],{duration:1500});
