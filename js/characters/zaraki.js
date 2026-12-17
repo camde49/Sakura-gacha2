@@ -41,8 +41,8 @@ mkU0=function(c){
 /* Bonus dynamique lié aux PV : les fonctions de combat le recalculent sans
    modifier définitivement les valeurs de base ni empiler les multiplicateurs. */
 const _eatk=eatk;eatk=function(u){return _eatk.apply(this,arguments)*(isZ(u)?rage(u):1)};
-const _edef=edef;edef=function(u){return _edef.apply(this,arguments)/(isZ(u)?rage(u):1)};
-const _esdf=esdf;esdf=function(u){return _esdf.apply(this,arguments)/(isZ(u)?rage(u):1)};
+const _edef=edef;edef=function(u){return _edef.apply(this,arguments)*(isZ(u)?rage(u):1)};
+const _esdf=esdf;esdf=function(u){return _esdf.apply(this,arguments)*(isZ(u)?rage(u):1)};
 const _spd=spd;spd=function(u){return _spd.apply(this,arguments)*(isZ(u)?rage(u):1)};
 
 /* Après une attaque réellement exécutée, Kenpachi peut préparer son unique contre. */
