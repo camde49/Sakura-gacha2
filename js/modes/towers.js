@@ -22,7 +22,7 @@ function towerHTML(){const tw=TOWERS[TWI]||TOWERS[0],dn=twDone(tw);
  const sel=TOWERS.length>1?`<div class="fl">${TOWERS.map((t,i)=>`<button class="${t==tw?"on":""}" onclick="twSel(${i})">${t.e} ${t.name}</button>`).join("")}</div>`:"";
  let rows="";
  for(let f=tw.floors;f>=1;f--){const c=twFloor(tw,f),st=f<=dn?"done":f==dn+1?"next":"lock";
-  rows+=`<div class="tf ${st}${c.boss?" bs":""}"><span class="tn">${c.boss?"👑":f}</span><div class="ti"><b>${c.boss?"Boss · ":""}Étage ${f}</b><small>${c.n} adversaire${c.n>1?"s":""} · ${c.rar} · puissance ×${c.m.toFixed(2)}</small></div><span class="tr">${st=="done"?"✅":"💎 "+c.rw}</span>${st=="lock"?`<button disabled>🔒</button>`:`<button onclick="btStartTw('${tw.id}',${f})">${st=="done"?"Rejouer":"Combattre"}</button>`}</div>`}
+  rows+=`<div class="tf ${st}${c.boss?" bs":""}"><span class="tn">${c.boss?"👑":f}</span><div class="ti"><b>${c.boss?"Boss · ":""}Étage ${f}</b><small>${c.n} adversaire${c.n>1?"s":""} · Niv. ${c.lv||1} · ${c.rar} · puissance ×${c.m.toFixed(2)}</small></div><span class="tr">${st=="done"?"✅":"💎 "+c.rw}</span>${st=="lock"?`<button disabled>🔒</button>`:`<button onclick="btStartTw('${tw.id}',${f})">${st=="done"?"Rejouer":"Combattre"}</button>`}</div>`}
  return `${sel}<h3>${tw.e} ${tw.name} · ${dn}/${tw.floors} étages</h3><p class="hint">Récompense à la première victoire de chaque étage. Étage ${tw.floors} : 💎 ${twFloor(tw,tw.floors).rw}</p>${rows}`}
 function btStartTw(id,f){const tw=TOWERS.find(t=>t.id==id),T=S.team.filter(Boolean);
  if(!tw||!T.length||f<1||f>tw.floors||f>twDone(tw)+1)return;sfx("click");
