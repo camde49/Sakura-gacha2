@@ -30,7 +30,7 @@ if (!Number.isInteger(manifest.cacheVersion) || manifest.cacheVersion < 1) {
 } else pass("Version de cache valide : " + manifest.cacheVersion + ".");
 
 const html = read("index.html");
-const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
+const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split("?")[0]);
 const manifestIndex = scriptTags.indexOf("js/loader-manifest.js");
 const accountsIndex = scriptTags.indexOf("js/accounts/accounts.js");
 if (manifestIndex < 0 || accountsIndex < 0 || manifestIndex >= accountsIndex) {
