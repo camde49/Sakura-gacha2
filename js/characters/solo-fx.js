@@ -303,13 +303,30 @@ NV.sBe1=async(u,v)=>{const{a,A,T,e0}=who(u,v);if(!a||!T)return;vanish(a,1100);sm
  for(let i=0;i<3;i++)ring(T,i%2?"#d9b8ff":BV,3.2-i*.6);glowDisc(T,"#5a2ac0",160,180,700);await wait(480);swS();const e=E("cl",T.x-100,T.y-44,200,88,`transform:rotate(160deg)`);e.innerHTML=CLAW("#d9b8ff");gone(e,[{clipPath:"inset(0 100% 0 0)",opacity:1},{clipPath:"inset(0 0 0 0)",opacity:1,offset:.5},{clipPath:"inset(0 0 0 100%)",opacity:.8}],{duration:300});hitS();
  await wait(180);for(let i=0;i<14;i++){const s=E("dr",T.x-4,T.y-4,8,8,`border-radius:50%;background:#fff;box-shadow:0 0 8px 3px ${BV}`);gone(s,[{transform:"translate(0,0) scale(.8)",opacity:0},{opacity:1,offset:.2},{transform:`translate(${A.x-T.x}px,${A.y-T.y}px) scale(.4)`,opacity:0}],{duration:620,delay:i*35,easing:"ease-in"})}
  glow(a,BV,700);bump(e0,-14,0,300);await wait(820)};
-NV.sBe2=async(u,v)=>{const{a,A,Ts,us}=who(u,v);if(!a||!Ts.length)return;const d=dim("rgba(20,0,40,.55)",.8,280),b=bars();await closeUp(u,BV,620);
- const eyes=E("eye",A.x-16,A.y-20,32,12,"");eyes.innerHTML=`<svg viewBox="0 0 32 12" width="100%" height="100%" style="filter:drop-shadow(0 0 8px ${BV})"><ellipse cx="7" cy="6" rx="6" ry="3" fill="#e9d0ff"/><ellipse cx="25" cy="6" rx="6" ry="3" fill="#e9d0ff"/></svg>`;gone(eyes,[{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.4)",offset:.5},{opacity:0,transform:"scale(1.8)"}],{duration:500});
- snd(90,1.2,"sawtooth",.08,45);wings(A,1300);await wait(500);const f=full("");f.innerHTML=`<div style="inset:0;background:radial-gradient(circle at 50% 55%,rgba(150,60,255,0),rgba(110,30,230,.55) 70%,rgba(30,0,70,.8))"></div>`;f.firstChild.animate([{opacity:0},{opacity:1}],{duration:700,fill:"forwards"});
- vanish(a,1100);await wait(180);const C={x:innerWidth/2,y:innerHeight*.5};
- for(let i=0;i<Math.max(8,Ts.length*3);i++){const T=Ts[i%Ts.length],o={x:T.x+R(-30,30),y:T.y+R(-30,30)};beam({x:o.x-R(120,260),y:o.y+R(-90,90)},o,"#e9d0ff",6,160);slash(o,R(-60,60),R(150,220),BV,8,170);if(i%3==0){sparks(o,BV,2,26);swS()}if(i%2==0)hitS();await wait(95)}
- await wait(140);f.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"});setTimeout(()=>f.remove(),420);flash("rgba(150,70,255,.6)",.4);await wait(260);await d.off(240);await b.off()};
-NV.sBe2b=async(u,v)=>{const{Ts}=who(u,v);const C=Ts.length?{x:Ts.reduce((s,t)=>s+t.x,0)/Ts.length,y:Ts.reduce((s,t)=>s+t.y,0)/Ts.length}:{x:innerWidth/2,y:innerHeight*.4};
+NV.sBe2=async(u,v)=>{
+ const{a,A,Ts,us}=who(u,v);if(!a||!Ts.length)return;
+ const d=dim("rgba(20,0,40,.55)",.8,280),b=bars();let f=null;
+ try{
+  await closeUp(u,BV,620);
+  const eyes=E("eye",A.x-16,A.y-20,32,12,"");
+  eyes.innerHTML=`<svg viewBox="0 0 32 12" width="100%" height="100%" style="filter:drop-shadow(0 0 8px ${BV})"><ellipse cx="7" cy="6" rx="6" ry="3" fill="#e9d0ff"/><ellipse cx="25" cy="6" rx="6" ry="3" fill="#e9d0ff"/></svg>`;
+  gone(eyes,[{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.4)",offset:.5},{opacity:0,transform:"scale(1.8)"}],{duration:500});
+  snd(90,1.2,"sawtooth",.08,45);wings(A,1300);await wait(500);
+  f=full("");f.innerHTML=`<div style="inset:0;background:radial-gradient(circle at 50% 55%,rgba(150,60,255,0),rgba(110,30,230,.55) 70%,rgba(30,0,70,.8))"></div>`;
+  f.firstChild.animate([{opacity:0},{opacity:1}],{duration:700,fill:"forwards"});
+  vanish(a,1100);await wait(180);
+  for(let i=0;i<Math.max(8,Ts.length*3);i++){
+   const T=Ts[i%Ts.length],o={x:T.x+R(-30,30),y:T.y+R(-30,30)};
+   beam({x:o.x-R(120,260),y:o.y+R(-90,90)},o,"#e9d0ff",6,160);
+   slash(o,R(-60,60),R(150,220),BV,8,170);
+   if(i%3==0){sparks(o,BV,2,26);swS()}if(i%2==0)hitS();await wait(95);
+  }
+  await wait(140);flash("rgba(150,70,255,.6)",.4);
+ }finally{
+  if(f&&f.isConnected){f.animate([{opacity:1},{opacity:0}],{duration:180,fill:"forwards"});await wait(190);f.remove()}
+  await Promise.all([d.off(220),b.off()]);
+ }
+};NV.sBe2b=async(u,v)=>{const{Ts}=who(u,v);const C=Ts.length?{x:Ts.reduce((s,t)=>s+t.x,0)/Ts.length,y:Ts.reduce((s,t)=>s+t.y,0)/Ts.length}:{x:innerWidth/2,y:innerHeight*.4};
  snd(70,1,"sawtooth",.09,40);nz(.6,.18);for(let i=0;i<3;i++){ring(C,i%2?"#d9b8ff":BV,4.6-i*.8);shock({x:C.x,y:C.y+40},BV,380+i*120,800,i*120)}glowDisc(C,"#8a3df0",440,300,900);
  Ts.forEach((T,i)=>{setTimeout(()=>{glowDisc(T,BV,200,200,700);burst(T,BV,12,110);smoke(T,"#3a1a70",6,50,700);ring(T,BV,3);hitS()},i*60)});
  flash("rgba(150,70,255,.9)",.55);shakeScr(1.8);burst(C,"#d9b8ff",18,170);await wait(960)};

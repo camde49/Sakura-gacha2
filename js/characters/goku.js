@@ -49,7 +49,7 @@ const ART="gkk",ART_S="gkssj",VIDEO="assets/video/goku-ssj.mp4",VIDEO2="assets/v
 /* ---------- Textes ---------- */
 PS.pgk1=["Énergie de la nature (action active)","Bouton libre (sans perdre son tour) utilisable à partir du 2e tour s’il n’est pas en Kaioken. Ensuite, à la fin de chaque tour, il absorbe "+CFG.absPts+" % de l’ultime de chacun de ses alliés : sa jauge d’ultime se remplit et, pour chaque 10 % récupéré, sa défense et sa déf. spé augmentent de "+Math.round(CFG.absDef*100)+" %. Sa jauge d’ultime ne se charge pas autrement"];
 PS.pgk2=["Pièges de ki","Une fois l’action active lancée : chaque fois qu’un allié est attaqué, "+Math.round(CFG.trapChance*100)+" % de chances de poser un piège de ki (maximum "+CFG.trapMax+"). Dès que "+CFG.trapMax+" pièges sont posés, Goku les envoie un par un sur un ennemi ("+CFG.trapPct+" % de l’Att. spé chacun, explosion de fumée bleue). Impossible en Kaioken : les pièges attendent la fin de la transformation"];
-PS.pgk3=["Kaioken","Ses attaques de base et avancée ont "+Math.round(CFG.kaioChance*100)+" % de chances de le faire passer en Kaioken pendant "+CFG.kaioTurns+" tours : toutes ses stats +"+Math.round((CFG.kaioMult-1)*100)+" %, nouvelle illustration, aura permanente. Ses attaques de base et avancée deviennent Assaut Kaioken (70 % de l’Att. spé puis 80 % de l’Attaque, 25 % de critique) et Kaioken Kamehameha (160 % de l’Attaque, 20 % de critique)"];
+PS.pgk3=["Kaioken","En forme normale uniquement, ses attaques de base et avancée ont "+Math.round(CFG.kaioChance*100)+" % de chances de le faire passer en Kaioken pendant "+CFG.kaioTurns+" tours : toutes ses stats +"+Math.round((CFG.kaioMult-1)*100)+" %, nouvelle illustration, aura permanente. Ses attaques de base et avancée deviennent Assaut Kaioken (70 % de l’Att. spé puis 80 % de l’Attaque, 25 % de critique) et Kaioken Kamehameha (160 % de l’Attaque, 20 % de critique)"];
 
 PS.pgk4=["Super Saiyan","Quand un allié meurt (1 fois par combat) : une vidéo se lance et Goku se transforme en Super Saiyan : toutes ses stats +"+Math.round((CFG.ssjMult-1)*100)+" %, nouvelle illustration et musique de combat différente. Il se transforme pendant le tour et récupère aussitôt la prochaine action"];
 PS.pgs1=["Rage du Super Saiyan","Toutes les "+CFG.ultEvery+" attaques encaissées, sa jauge d’ultime augmente de "+Math.round(CFG.ultGain*100)+" %"];
@@ -137,7 +137,7 @@ av=function(u){
  return a};
 
 function kaio(u){
- if(!isGk(u)||u.gkK||u.hp<=0)return;
+ if(!isGk(u)||u.gkK||u.gkSsj||u.hp<=0)return;
  u.gkK=1;u.gkKT=CFG.kaioTurns;permAll(u,CFG.kaioMult);if(!u.gkSsj)u.artO=ART;
  const cd=u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:KA.cd;
  u.mv[0]={...KB};u.mv[1]={...KA,cd};u.fx="Kaioken";
@@ -225,7 +225,7 @@ doAct=function(u,k,t){
    if(mv.gkb&&b&&!b.over)second(u,KB2,"un coup de pied");
    if(mv.gks1&&b&&!b.over)second(u,SB2,"un deuxième coup");
    if(mv.gks3&&b&&!b.over)second(u,SU2,"le Kamehameha");
-   if(mv.gkc&&!u.gkK&&u.hp>0&&Math.random()<CFG.kaioChance)kaio(u);
+   if(mv.gkc&&!u.gkK&&!u.gkSsj&&u.hp>0&&Math.random()<CFG.kaioChance)kaio(u);
    if(mv.gku&&k==2){permAll(u,CFG.ultDebuff);u.fx="Stats −10 %";lg(`${u.n} s’épuise après ${mv.nm} : toutes ses stats −${Math.round((1-CFG.ultDebuff)*100)} %`)}}
  }catch(e){console.error("[goku] doAct",e)}
  return r};

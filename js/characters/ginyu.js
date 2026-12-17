@@ -18,12 +18,12 @@ const strongest=a=>a.reduce((m,x)=>power(x)>power(m)?x:m);
 const targets=u=>live(FO(u)).filter(x=>!x.boss);
 
 /* ---------- Kit ---------- */
-const ST={mh:85,atk:60,spa:65,def:50,sdf:50,spd:60,nd:180};
+const ST={mh:95,atk:70,spa:75,def:55,sdf:55,spd:65,nd:180};
 PS.pgi=["Capitaine du commando","Si toute l’équipe fait partie du commando Ginyu, invoque les membres manquants. Sous 10 % de PV (1 fois) : lance Body change sur l’ennemi le plus fort, avec 60 % de chances de rater"];
-PS.pgt=["Esprit d’équipe","Quand un membre du commando fait équipe avec un autre membre : +30 % dans toutes ses stats et il utilise aussitôt son attaque avancée"];
+PS.pgt=["Esprit d’équipe","Quand un membre du commando fait équipe avec un autre membre : +35 % dans toutes ses stats et il utilise aussitôt son attaque avancée"];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["pgi","pgt"],mv:[
  {k:0,t:"p",nm:"Coup de pied",pw:P(100),so:1,pre:1,vfx:"gnyKick",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
- {k:1,t:"s",nm:"Attaque laiteuse",pw:P(170),aoe:2,cd:2,so:1,pre:1,vfx:"gnyBeam",ds:"Inflige 170 % de l’attaque spéciale à 2 ennemis"},
+ {k:1,t:"s",nm:"Attaque laiteuse",pw:P(185),aoe:2,cd:2,so:1,pre:1,vfx:"gnyBeam",ds:"Inflige 185 % de l’attaque spéciale à 2 ennemis"},
  {k:2,t:"s",nm:"Body change",so:1,pre:1,gbc:1,vfx:"gnyChange",ds:"Échange de corps avec la cible : illustration, attaques, stats, PV et passifs. Sans effet sur les boss"}]};
 card.kit=1;
 const _mkU=mkU;

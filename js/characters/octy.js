@@ -16,10 +16,10 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:85,atk:70,spa:55,def:50,sdf:45,spd:60},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:90,atk:78,spa:60,def:50,sdf:50,spd:65},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:115,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
  advCd:3,                                             /* recharge de l'attaque avancée */
- rep:.40,                                             /* passif : chances de refaire la même attaque… */
+ rep:.45,                                             /* passif : chances de refaire la même attaque… */
  repDmg:.50                                           /* …avec 50 % de ses dégâts (1 fois par tour) */
 };
 
@@ -31,13 +31,13 @@ const Q=e=>{(B.fr=B.fr||[]).push(e)};
 const octy=u=>u&&u.n==NAME&&has(u,"otp");
 
 /* ---------- Passif ---------- */
-PS.otp=["Corps de poulpe","À chaque attaque, 40 % de chances de refaire la même attaque avec 50 % de ses dégâts (1 fois par tour)"];
+PS.otp=["Corps de poulpe","À chaque attaque, 45 % de chances de refaire la même attaque avec 50 % de ses dégâts (1 fois par tour)"];
 
 /* ---------- Kit ---------- */
 KITS[NAME]={...CFG.stats,ps:["otp"],mv:[
- {k:0,t:"p",nm:"Six Sword Style",pw:P(20),hits:6,vfx:"otSix",pre:1,ds:"Enchaîne plusieurs coups de sabre avec ses six bras, chacun sous un angle différent : 6 coups de 20 % de l’attaque sur 1 ennemi"},
- {k:1,t:"s",nm:"Takohachi Black",pw:P(70),aoe:6,imm:.35,cd:CFG.advCd,vfx:"otInk",pre:1,ds:"Crache un énorme jet d’encre noire sur ses adversaires : inflige 70 % de l’attaque spéciale à tous les ennemis, avec 35 % de chances d’immobiliser chacun"},
- {k:2,t:"p",nm:"Rokuto no Waltz",pw:P(220),imm:1,vfx:"otWaltz",pre:1,ds:"Rokutoryu Ogi : il brise la garde de l’ennemi, le projette dans les airs puis déclenche une tornade de six lames : inflige 220 % de l’attaque à 1 ennemi et l’immobilise"}]};
+ {k:0,t:"p",nm:"Six Sword Style",pw:P(23),hits:6,vfx:"otSix",pre:1,ds:"Enchaîne plusieurs coups de sabre avec ses six bras, chacun sous un angle différent : 6 coups de 23 % de l’attaque sur 1 ennemi"},
+ {k:1,t:"s",nm:"Takohachi Black",pw:P(85),aoe:6,imm:.35,cd:CFG.advCd,vfx:"otInk",pre:1,ds:"Crache un énorme jet d’encre noire sur ses adversaires : inflige 85 % de l’attaque spéciale à tous les ennemis, avec 35 % de chances d’immobiliser chacun"},
+ {k:2,t:"p",nm:"Rokuto no Waltz",pw:P(240),imm:1,vfx:"otWaltz",pre:1,ds:"Rokutoryu Ogi : il brise la garde de l’ennemi, le projette dans les airs puis déclenche une tornade de six lames : inflige 240 % de l’attaque à 1 ennemi et l’immobilise"}]};
 POOL.forEach(c=>{if(c.n==NAME)c.kit=1});
 
 /* ---------- Création de l'unité ---------- */

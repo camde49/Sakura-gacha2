@@ -16,10 +16,10 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:95,atk:60,spa:35,def:65,sdf:50,spd:40},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:105,atk:65,spa:40,def:70,sdf:55,spd:45},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:110,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
  advCd:2,                                             /* recharge de l'attaque avancée */
- shield:.5,                                           /* ultime : bouclier = 50 % de ses PV max */
+ shield:.55,                                           /* ultime : bouclier = 50 % de ses PV max */
  eatTicks:1,                                          /* ultime : durée en tours (1 = jusqu'à la fin du tour en cours, puis l'allié est relâché) */
  defBoost:.15                                         /* passif : +15 % de défense pour les 2 alliés */
 };
@@ -42,8 +42,8 @@ const STRIKE={k:0,t:"p",nm:"Surgissement",pw:P(150),wstr:1,vfx:"wpStrike",pre:1,
  ds:"Surgit du sol sous un ennemi et le frappe : inflige 150 % de l’attaque"};
 KITS[NAME]={...CFG.stats,ps:["wpl"],mv:[
  {...DIVE},
- {k:1,t:"p",nm:"Boulets de canon",pw:P(130),aoe:2,cd:CFG.advCd,vfx:"wpCannon",pre:1,ds:"Jette un boulet de canon sur 2 ennemis : inflige 130 % de l’attaque"},
- {k:2,t:"p",nm:"Festin protecteur",sup:1,wult:1,vfx:"wpEat",pre:1,ds:"Gagne un bouclier égal à 50 % de ses PV (1 tour) et avale un allié : celui-ci est invulnérable mais ne peut pas agir. À la fin du tour, il le relâche"}]};
+ {k:1,t:"p",nm:"Boulets de canon",pw:P(145),aoe:2,cd:CFG.advCd,vfx:"wpCannon",pre:1,ds:"Jette un boulet de canon sur 2 ennemis : inflige 145 % de l’attaque"},
+ {k:2,t:"p",nm:"Festin protecteur",sup:1,wult:1,vfx:"wpEat",pre:1,ds:"Gagne un bouclier égal à 55 % de ses PV max (1 tour) et avale un allié : celui-ci est invulnérable mais ne peut pas agir. À la fin du tour, il le relâche"}]};
 POOL.forEach(c=>{if(c.n==NAME)c.kit=1});
 
 /* La case de base alterne entre « Plongée » et « Surgissement » selon l'état */

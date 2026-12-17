@@ -31,8 +31,8 @@ const DODGE=.3,BLOCK=.4,BUFF=1.15,ART2="by2",ART3="by3",ART2S="by2s",ART2T="by2t
 
 /* ---------- Kit ---------- */
 const ST={mh:90,atk:75,spa:92,def:55,sdf:58,spd:85,nd:240};
-PS.pby=["Fleur de cerisier","30 % de chances d’esquiver. Quand il esquive, il contre aussitôt (Hadō 31 : Shakkahō, 80 % de l’attaque spéciale sur 1 ennemi). Le contre ne marche qu’une fois par tour"];
-PS.pby2=["Mur de pétales","Forme libérée : 40 % de chances d’annuler une attaque reçue (un mur de pétales s’interpose et annule son animation), puis il contre (Hadō 33 : Sōkatsui, 110 % de l’attaque, 20 % de chances de brûler)"];
+PS.pby=["Fleur de cerisier","En forme normale uniquement : 30 % de chances d’esquiver. Quand il esquive, il contre aussitôt avec Hadō 31 : Shakkahō (80 % de l’Att. spé sur 1 ennemi). Le contre ne peut se déclencher qu’une fois par tour."];
+PS.pby2=["Mur de pétales","En forme libérée, hors terrain Senkei : 40 % de chances d’annuler une attaque reçue grâce à son mur de pétales, puis de contre-attaquer avec Hadō 33 : Sōkatsui (110 % de l’Att. spé, 20 % de chances de brûler). Pendant Senkei, il perd ce mur, son esquive et son contre."];
 const DB={k:0,t:"p",nm:"Vitesse fulgurante",pw:P(100),so:1,pre:1,vfx:"byFlash",ds:"Inflige 100 % de l’attaque à 1 ennemi<br>Il se déplace si vite qu’il semble se téléporter devant l’ennemi, puis lui met un coup d’épée."};
 const DA={k:1,t:"s",nm:"Byakurai",pw:P(140),pen:.4,cd:2,so:1,pre:1,vfx:"byRai",ds:"Inflige 140 % de l’attaque spéciale à 1 ennemi et ignore 40 % de sa défense spéciale<br>Un éclair blanc extrêmement fin traverse l’écran."};
 const DU={k:2,t:"s",nm:"Senbonzakura",pw:P(230),so:1,pre:1,vfx:"byUlt",byu:1,ds:"Inflige 230 % de l’attaque spéciale à 1 ennemi et l’immobilise 2 tours<br>Six rayons le verrouillent, puis Byakuya libère son épée : toutes ses stats +15 % sauf les défenses, nouvelle illustration, nouvelles attaques de base et avancée, et des vagues de pétales s’abattent sur l’ennemi."};
@@ -125,26 +125,68 @@ NV.byFlash=async u=>{const a=uEl(u),T=tgOf(u,"byFlash")[0];if(!a||!T)return;
  a.style.zIndex=prevZ};
 
 /* ---------- Byakurai : étincelle blanche au bout de l'index, éclair très fin qui traverse l'écran ---------- */
-NV.byRai=async u=>{const a=uEl(u),T=tgOf(u,"byRai")[0];if(!a||!T)return;
- const s=SC(),A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sg=Math.sign(dx)||1,ang=Math.atan2(dy,dx)*180/Math.PI,
-  F={x:A.x+ux*50*s,y:A.y+uy*50*s-8*s},len=d+Math.hypot(innerWidth,innerHeight);
- dim(1500,"radial-gradient(circle at 50% 55%,#0a0a2822,#05050fb8 88%)");
- a.animate([{transform:"none"},{transform:`translate(${ux*8}px,${uy*8}px) rotate(${sg*3}deg)`,offset:.3},{transform:`translate(${ux*8}px,${uy*8}px) rotate(${sg*3}deg)`,offset:.7},{transform:"none"}],{duration:1200,easing:"ease-in-out"});
- fx(F.x,F.y,`width:${22*s}px;height:${22*s}px;border-radius:50%;background:radial-gradient(#fff,#cfe8ff 45%,transparent 72%);box-shadow:0 0 14px #fff`,"",
-  [{transform:at(0,0,.1,0),opacity:0},{transform:at(0,0,1.3,0),opacity:1,offset:.5},{transform:at(0,0,.5,0),opacity:0}],{duration:560});
- tn(2000,0,.5,"sine",.04,3200);
- await wait(520);
- /* l'éclair : instantané, très fin, courte traînée électrique */
- bar(F,ang,len,26*s,"linear-gradient(transparent,#9fd0ff55 50%,transparent)","0 0 26px #7fb8ff",[{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.05},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.3},{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0}],{duration:520});
- bar(F,ang,len,4*s,"#fff","0 0 10px #fff,0 0 20px #bfe0ff",[{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.04},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.3},{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0}],{duration:360});
- tn(3200,0,.14,"sawtooth",.1,300);nz(0,.18,.28);
- flash(220,"#fff",.8);glow(P,200*s,"#bfe0ff",520);ring(P,"#fff",120*s,520,0,3,3);
- /* petite décharge électrique autour du point d'impact */
- for(let i=0;i<7;i++){const an=R(0,6.28),r=R(40,100)*s,q={x:P.x+Math.cos(an)*r,y:P.y+Math.sin(an)*r},L=Math.hypot(q.x-P.x,q.y-P.y);
-  bar(P,an*180/Math.PI,L,2.5,"linear-gradient(90deg,#fff,#9fd0ff)","0 0 8px #9fd0ff",[{transform:`rotate(${an*180/Math.PI}deg) scaleX(0)`,opacity:1},{transform:`rotate(${an*180/Math.PI}deg) scaleX(1)`,opacity:1,offset:.3},{transform:`rotate(${an*180/Math.PI}deg) scaleX(1)`,opacity:0}],{duration:R(260,420)})}
- sparks(P,10,100*s,600,["#fff","#9fd0ff"]);
- T.e.animate([{transform:"none",filter:"brightness(3) saturate(.5)"},{transform:"skewX(8deg)",filter:"brightness(1.6)",offset:.3},{transform:"none",filter:"none"}],{duration:600});
- await wait(900)};
+NV.byRai=async u=>{
+ const a=uEl(u),T=tgOf(u,"byRai")[0];if(!a||!T)return;
+ const s=SC(),A=ctr(a),P=ctr(T.e),dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+ /* Le Byakurai est un éclair de Kidō : un trait blanc, étroit et irrégulier,
+    pas un rayon cylindrique. Le point de départ simule l'index tendu. */
+ const F={x:A.x+ux*48*s,y:A.y+uy*48*s-9*s},W=innerWidth,H=innerHeight;
+ dim(1050,"radial-gradient(circle at 50% 55%,#0a0a2822,#05050f88 88%)");
+ a.animate([{transform:"none"},{transform:`translate(${ux*5}px,${uy*5}px)` ,offset:.25},{transform:`translate(${ux*5}px,${uy*5}px)`,offset:.55},{transform:"none"}],{duration:760,easing:"ease-out"});
+ glow(F,34*s,"#dff4ff",260);
+ ring(F,"#fff",24*s,260,0,2,2.1);
+ tn(2600,0,.12,"sine",.025,500);
+ await wait(180);
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ svg.setAttribute("width",W);svg.setAttribute("height",H);
+ svg.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;z-index:9100";
+ document.body.appendChild(svg);
+ const ns="http://www.w3.org/2000/svg";
+ const makePath=(d0,width,color,opacity,blur)=>{
+  const p=document.createElementNS(ns,"path");p.setAttribute("d",d0);p.setAttribute("fill","none");
+  p.setAttribute("stroke",color);p.setAttribute("stroke-width",width);p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");p.setAttribute("opacity",opacity);
+  if(blur){const filter=document.createElementNS(ns,"filter");filter.setAttribute("id","byakuraiGlow"+Math.random().toString(36).slice(2));const g=document.createElementNS(ns,"feGaussianBlur");g.setAttribute("stdDeviation",blur);filter.appendChild(g);svg.appendChild(filter);p.setAttribute("filter",`url(#${filter.id})`)}
+  svg.appendChild(p);return p;
+ };
+ /* Axe principal légèrement cassé, comme une décharge électrique. */
+ const nx=-uy,ny=ux,segments=12,pts=[];
+ for(let i=0;i<=segments;i++){
+  const t=i/segments,spread=(i===0||i===segments)?0:R(-8,8)*s;
+  pts.push([F.x+dx*t+nx*spread,F.y+dy*t+ny*spread]);
+ }
+ const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ const len=d*1.35;
+ const halo=makePath(path,9*s,"#7fcaff",.48,5);
+ const core=makePath(path,2.8*s,"#dff7ff",1,1.2);
+ const white=makePath(path,1.15*s,"#ffffff",1,0);
+ for(const p of [halo,core,white]){
+  p.style.strokeDasharray=String(len);p.style.strokeDashoffset=String(len);
+  p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:210,easing:"cubic-bezier(.15,.7,.25,1)",fill:"forwards"});
+ }
+ /* Petites fourches latérales : signature électrique, très brèves et fines. */
+ for(let i=2;i<segments-1;i+=2){
+  const origin=pts[i],side=i%4===0?1:-1,branchLen=R(18,42)*s;
+  const bx=origin[0]+nx*branchLen*side+ux*R(-8,8)*s;
+  const by=origin[1]+ny*branchLen*side+uy*R(-8,8)*s;
+  const branch=`M ${origin[0]} ${origin[1]} L ${origin[0]+nx*branchLen*.45*side+ux*R(-5,5)*s} ${origin[1]+ny*branchLen*.45*side+uy*R(-5,5)*s} L ${bx} ${by}`;
+  const b=makePath(branch,1.25*s,"#e8f8ff",.95,.5);
+  b.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],{duration:250,delay:35,fill:"forwards"});
+ }
+ tn(3400,0,.1,"sawtooth",.08,180);nz(0,.1,.18);
+ await wait(220);
+ /* L'éclair traverse la cible et perce un point précis, sans explosion de rayon. */
+ glow(P,100*s,"#d9f2ff",360);
+ fx(P.x,P.y,`width:${7*s}px;height:${7*s}px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 22px #bfe7ff`,"",
+  [{transform:at(0,0,.3,0),opacity:0},{transform:at(0,0,1.4,0),opacity:1,offset:.25},{transform:at(0,0,.2,0),opacity:0}],{duration:280});
+ ring(P,"#eaf8ff",48*s,300,0,2,2.8);
+ sparks(P,5,45*s,300,["#fff","#ccecff"]);
+ T.e.animate([{filter:"brightness(2.4) contrast(1.2)"},{filter:"brightness(1.35)"},{filter:"none"}],{duration:420});
+ shk(T.z,5,220);
+ await wait(330);
+ svg.animate([{opacity:1},{opacity:0}],{duration:100,fill:"forwards"}).onfinish=()=>svg.remove();
+ await wait(120);
+};
 
 /* ---------- Senbonzakura : prison de six rayons jaunes, puis vagues de pétales de tous les côtés ---------- */
 NV.byUlt=async u=>{const a=uEl(u),T=tgOf(u,"byUlt")[0];if(!a||!T)return;
@@ -295,7 +337,7 @@ async function libFx(u){const e=uEl(u);if(!e)return;
 function liberate(u){if(!isBy(u)||u.by1||u.hp<=0)return;
  u.by1=1;u.fst=u.fst||{};for(const k of["atk","spa","spd"])u.fst[k]=(u.fst[k]||1)*BUFF;   /* +15 % sauf les deux défenses */
  u.artO=bdSkin(u)?ART2B:tySkin(u)?ART2T:u.sh?ART2S:ART2;u.mv[0]={...LB};u.mv[1]={...LA,cd:u.mv[1]&&u.mv[1].cd!=null?u.mv[1].cd:LA.cd};
- u.ps=[...(u.ps||[]),...["pby2"].filter(x=>!(u.ps||[]).includes(x))];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
+ u.ps=[...(u.ps||[]).filter(x=>x!=="pby"&&x!=="pby2"),"pby2"];u.fx="🌸 Libération";u.libR=B?B.round:0;u.mv[4]={k:4,t:"s",nm:"Bankai",so:1,sup:1,self:1,fa:"bky",sm:"1×",ds:"Transformation (sans perdre son tour, 1 fois) : Senbonzakura Kageyoshi. Toutes les stats +30 % et nouvelle illustration. Disponible 2 tours après la libération."};
  lg(`🌸 ${u.n} libère son épée : Attaque, Att. spé et Vitesse +15 %, nouvelles attaques, 40 % de chances d’annuler une attaque reçue`);rb()}
 
 /* ---------- Bankai ---------- */
@@ -368,19 +410,19 @@ if(typeof btAI=="function"){const _ai=btAI;
 
 /* esquive : +30 % */
 if(typeof dgc=="function"){const _dgc=dgc;
- dgc=function(d){let v=_dgc.apply(this,arguments);if(isBy(d)&&!d._nd)v+=DODGE;return Math.min(.85,v)}}
+ dgc=function(d){let v=_dgc.apply(this,arguments);if(isBy(d)&&!d.by1&&!d._nd)v+=DODGE;return Math.min(.85,v)}}
 
 const _hit=hit;
 hit=function(a,d,mv){
  /* forme libérée : 40 % de chances d'annuler l'attaque (mur de pétales) puis contre */
- if(B&&isBy(d)&&d.by1&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&mv.pw>0&&Math.random()<BLOCK){
+ if(B&&isBy(d)&&d.by1&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&mv.pw>0&&Math.random()<BLOCK){
   hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌸 Annulé";(B.byBlk=B.byBlk||new Set()).add(d);
   lg(`🌸 ${d.n} : un mur de pétales annule l’attaque de ${a.n} !`);
   const dd=d,aa=a;Q({fn:()=>wall(dd,aa)});
   if(!dd.bkOn)Q({u:dd,k:3,t:aa,txt:`${dd.n} contre : ${CTR2.nm}`,mvx:{...CTR2}});
   return 0}
  const r=_hit.apply(this,arguments);
- try{if(B&&hit.dg&&isBy(d)&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
+ try{if(B&&hit.dg&&isBy(d)&&!d.by1&&!d.bkOn&&d.hp>0&&a&&a.side!==d.side&&mv&&!mv.byC&&d.byCR!==B.round){
   d.byCR=B.round;lg(`💨 ${d.n} esquive et contre !`);
   Q({u:d,k:3,t:a,txt:`${d.n} contre : ${CTR1.nm}`,mvx:{...CTR1}})}}
  catch(e){console.error("[byakuya] contre",e)}
@@ -404,11 +446,11 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
 /* =====================================================================
    BANKAI : Senbonzakura Kageyoshi — nouvelles attaques, terrain Senkei
    ===================================================================== */
-PS.pby3=["Kageyoshi","Bankai : toutes les stats +30 %. Ses attaques changent (vagues de pétales, Gokei, Senkei). Quand le terrain Senkei est actif, il perd son contre (il garde son esquive et son mur de pétales) et ses attaques deviennent offensives (Ikka senjinka, Hakuteiken)"];
+PS.pby3=["Kageyoshi","Bankai : toutes les stats +30 %. Ses attaques changent (vagues de pétales, Gokei, Senkei). Quand le terrain Senkei est actif, il perd son esquive, son contre et son mur de pétales et ses attaques deviennent offensives (Ikka senjinka, Hakuteiken)"];
 const BBw={k:0,t:"s",nm:"Vagues de pétales",pw:P(70),hits:3,so:1,pre:1,vfx:"byWave",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Des vagues de pétales viennent de la gauche, de la droite, puis le percent en ligne droite"};
 const BBs={...BBw,nm:"Lames de sakura",vfx:"byWaveS",ds:"Inflige 3 coups de 70 % de l’attaque spéciale à 1 ennemi<br>Terrain Senkei : les pétales sont remplacés par des épées de sakura"};
 const BG={k:1,t:"s",nm:"Gokei",pw:P(150),aoe:3,cd:2,so:1,pre:1,vfx:"byGokei",ds:"Inflige 150 % de l’attaque spéciale à 3 ennemis<br>Une sphère de lames les emprisonne puis se referme sur eux<br>Recharge : 2 tours"};
-const BS={k:2,t:"s",nm:"Senkei",pw:0,sup:1,self:1,so:1,pre:1,vfx:"bySenkei",bsk:1,ds:"Active le terrain Senkei pendant 3 tours : au début de chacun de ses tours, tous les ennemis subissent 50 % de l’attaque spéciale<br>Ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken<br>Il perd son contre pendant le terrain<br>La jauge d’ultime est rechargée"};
+const BS={k:2,t:"s",nm:"Senkei",pw:0,sup:1,self:1,so:1,pre:1,vfx:"bySenkei",bsk:1,ds:"Active le terrain Senkei pendant 3 tours : au début de chacun de ses tours, tous les ennemis subissent 50 % de l’attaque spéciale<br>Ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken<br>Il perd son esquive, son contre et son mur de pétales pendant le terrain<br>La jauge d’ultime est rechargée"};
 const IK={k:1,t:"s",nm:"Ikka senjinka",pw:P(350),once:1,so:1,pre:1,vfx:"byIkka",ds:"Inflige 350 % de l’attaque spéciale à 1 ennemi<br>Toutes les épées de Senkei le frappent en même temps<br>1 seule utilisation"};
 const HK={k:2,t:"s",nm:"Hakuteiken",pw:P(500),pen:.6,so:1,pre:1,vfx:"byHaku",ds:"Inflige 500 % de l’attaque spéciale à 1 ennemi et ignore 60 % de sa défense<br>Toutes les lames forment une épée blanche, des ailes et un halo"};
 const TICK={k:3,t:"s",nm:"Senkei",pw:P(50),aoe:9,so:1,pre:1,vfx:"byTick",byC:1,noTwo:1,chn:1,noCl:1};
@@ -419,7 +461,7 @@ function setForm(u,field){
  if(field){u.mv[0]={...BBs};u.mv[1]={...IK,cd:0};u.mv[2]={...HK};u.cd=0}
  else{u.mv[0]={...BBw};u.mv[1]={...BG,cd:BG.cd};u.mv[2]={...BS}}}
 function startField(u){u.bkOn=1;u.bkF=3;u.ikU=0;setForm(u,1);u.ch=u.need;u.fx="⚔️ Senkei";
- lg(`⚔️ ${u.n} déploie le terrain Senkei (3 tours) : il perd son contre, ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken`);rb()}
+ lg(`⚔️ ${u.n} déploie le terrain Senkei (3 tours) : il perd son esquive, son contre et son mur de pétales, ses attaques deviennent Lames de sakura, Ikka senjinka et Hakuteiken`);rb()}
 function endField(u){if(!u.bkOn)return;u.bkOn=0;u.bkF=0;setForm(u,0);hideField();lg(`⚔️ Le terrain Senkei se dissipe`);rb()}
 function fieldAlive(){return!!(B&&!B.over&&[...B.P,...B.E].some(x=>x.hp>0&&x.bkOn))}
 

@@ -25,7 +25,7 @@ const PTXT={
  cim:"Insensible au poison.<br>Se soigne de 5 % de ses PV max à chaque tour.",
  esq:"20 % de chances d’esquiver chaque attaque.",
  for:"La première fois qu’un allié passe sous 20 % de PV, il se soigne de 15 % de ses PV max.<br>1 fois par allié, tant qu’Eris est en vie.",
- aqp:"À chaque tour, soigne l’allié qui a le moins de PV : 10 % de ses PV max.<br>Si cet allié est du booster Konosuba ou une déesse : 25 % de soin et +5 % de vitesse (jusqu’à 3 fois).",
+ aqp:"À chaque tour, soigne l’allié qui a le moins de PV : 15 % de ses PV max.<br>Si cet allié est du booster Konosuba ou une déesse : 30 % de soin et +5 % de vitesse (jusqu’à 3 fois).",
  kzd:"15 % de chances d’esquiver.<br>Quand il attire une attaque sur lui, +30 % d’esquive contre cette attaque.",
  kzm:"Si Megumin est dans l’équipe : +25 % de vitesse.<br>Après l’ultime de Megumin, son immobilisation est réduite de moitié.<br>Kazuma attire sur lui la première attaque qui la vise.",
  kzs:"Si Darkness est dans l’équipe : +25 % de Défense et de Déf. spé.<br>Si Aqua est dans l’équipe : +20 % dans toutes ses stats.<br>(Effets appliqués au début du combat.)",
@@ -96,13 +96,13 @@ const MV={
   "Soigne 1 allié de 30 % de ses PV max<br>Lui donne +15 % de vitesse pendant 2 tours.",
   "Ressuscite 1 allié avec 40 % de ses PV max<br>1 seule fois par combat."],
  "Aqua":[
-  "Inflige 120 % de son Attaque à 1 ennemi.",
-  "Toute l’équipe inflige +25 % de dégâts (attaques physiques et spéciales) pendant 2 tours.",
-  "Inflige 350 % de son Attaque à 1 ennemi démon ou mort-vivant<br>(150 % si ce n’est pas le cas)."],
+  "Inflige 140 % de son Attaque à 1 ennemi.",
+  "Toute l’équipe inflige +30 % de dégâts (attaques physiques et spéciales) pendant 2 tours.",
+  "Inflige 400 % de son Attaque à 1 ennemi démon ou mort-vivant<br>(200 % si ce n’est pas le cas)."],
  "Satou Kazuma":[
   "Inflige 120 % de son Attaque<br>+50 % de dégâts si la cible est immobilisée.",
-  "Inflige 80 % de son Att. spé<br>Vole 20 % de toutes les stats de la cible pendant 2 tours.",
-  "Charge la jauge d’ultime d’un allié de 30 %<br>(50 % si c’est Megumin, Darkness ou Aqua)."],
+  "Inflige 100 % de son Att. spé<br>Vole 25 % de toutes les stats de la cible pendant 2 tours.",
+  "Charge la jauge d’ultime d’un allié de 40 %<br>(60 % si c’est Megumin, Darkness ou Aqua)."],
  "Wiz":[
   "Inflige 110 % de son Att. spé<br>20 % de chances de geler la cible "+GEL+".",
   "Inflige 170 % de son Att. spé<br>Gèle la cible "+GEL+".",
@@ -148,7 +148,7 @@ const MV={
  "Richter":[
   "Inflige 110 % de son Att. spé à 1 ennemi (il jette un rocher).",
   "Inflige 50 % de son Att. spé<br>Immobilise la cible pendant 2 tours.",
-  "Donne à toute l’équipe un bouclier égal à 35 % des PV max de Richter."],
+  "Donne à toute l’équipe un bouclier égal à 40 % des PV max de Richter."],
  "Ehre":[
   "Inflige 60 % de son Attaque à 3 ennemis.",
   "Charge son ultime d’autant de % que de PV perdus (maximum +50 %).<br>Exemple : à 70 % de PV, +30 %.",
@@ -166,9 +166,9 @@ const MV={
   "Sa Défense et sa Déf. spé augmentent de 40 % pendant 2 tours.",
   "Inflige 190 % de son Att. spé à 2 ennemis<br>50 % de chances de geler chacun "+GEL+"."],
  "Methode":[
-  "Inflige 50 % de son Att. spé<br>Rend la cible confuse pendant 1 tour (50 % de chances de ne pas attaquer).",
-  "Soigne 1 allié de 20 % de ses PV max.",
-  "Inflige 200 % de son Att. spé à 3 ennemis."],
+  "Inflige 50 % de son Att. spé<br>Rend la cible confuse pendant 1 tour (60 % de chances de ne pas attaquer).",
+  "Soigne 1 allié de 25 % de ses PV max.",
+  "Inflige 220 % de son Att. spé à 3 ennemis."],
  "Land":[
   "Inflige 70 % de son Att. spé à 1 ennemi.",
   "Son double apparaît derrière la cible et la frappe : 160 % de son Attaque.",

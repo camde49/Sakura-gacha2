@@ -40,7 +40,7 @@ const NAME="Chopper (PTS)",PID="pcp",
    · ATQ SPÉ −50 % : inutilisée (aucune attaque spéciale) ;
    · vitesse +5 % : ses formes Horn (+20 %) et Kung Fu (+50 %) ajoutent déjà de la vitesse ;
    · ULT_COST : coût de l'ultime ×1,15 (300 % sur toute l'équipe adverse, relancé gratuitement sous 30 % de PV). */
-const STAT_MULT={mh:1.25,atk:1.15,spa:.5,def:1.3,sdf:1.1,spd:1.05},ULT_COST=1.15;
+const STAT_MULT={mh:1.30,atk:1.20,spa:.70,def:1.30,sdf:1.15,spd:1.10},ULT_COST=1.15;
 const FORMS={heavy:HEAVY_ST,horn:HORN_ST,guard:GUARD_ST,kung:KUNG_ST,monster:{}};
 const CLS={heavy:"cpHeavy",horn:"cpHorn",guard:"cpGuard",kung:"cpKung",monster:"cpMonster"};
 

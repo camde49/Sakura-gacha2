@@ -53,14 +53,14 @@ const V_TRF="assets/video/freezer-transformation.mp4",V_TRF3="assets/video/freez
 
 /* ---------- Kit (stats à équilibrer ici) ---------- */
 const ST={mh:95,atk:80,spa:90,def:55,sdf:55,spd:75,nd:250};
-PS.pfz=["Armée de Freezer","Tant qu’il n’est pas transformé, à la fin de chaque tour : invoque 1 soldat de Freezer. Quand un allié utilise son attaque ultime, Freezer enchaîne aussitôt avec son attaque de base"];
+PS.pfz=["Armée de Freezer","Tant qu’il n’est pas transformé, à la fin de chaque tour : invoque 1 soldat de Freezer. Si Dodoria et Zarbon sont tous les deux dans son équipe, chaque ultime utilisé par un allié déclenche aussi une attaque de base de Freezer (s’il peut agir)."];
 PS.pfz2=["Seconde forme","À la fin du tour : se transforme en 2e forme (nouvelle apparence, +10 % dans toutes les stats). Si Dodoria et Zarbon sont dans l’équipe, il ne se transforme pas tant qu’il n’est pas seul (les soldats qu’il invoque ne comptent pas)"];
-PS.pfz3=["Chasseur implacable","Attaquer un ennemi qui a de la réduction de dégâts lui donne un coup critique garanti. Tuer un ennemi donne 10 % de réduction de dégâts pour le reste du combat (conservée à la transformation suivante)"];
+PS.pfz3=["Chasseur implacable","En 2e forme, attaquer un ennemi qui réduit les dégâts qu’il reçoit lui inflige un coup critique garanti. Tuer un ennemi lui donne 10 % de réduction de dégâts pour le reste du combat, bonus conservé lors des transformations suivantes."];
 PS.pfz4=["Troisième forme","À la fin du tour : se transforme en 3e forme (nouvelle apparence, nouvelles attaques, +10 % dans toutes les stats)"];
 PS.pfz5=["Dernière transformation","À la fin du tour : se transforme en forme finale (nouvelle apparence, +10 % dans toutes les stats)"];
 PS.pfz7=["Bouton « 100 % »","Action libre utilisable seulement en 1 contre 1 : libère 100 % de sa puissance (vidéo, nouvelle apparence, toutes les stats +20 %) sans perdre son tour. À partir de la forme finale, la musique de combat change"];
 PS.pfz8=["Orgueil de l’empereur","La première fois qu’il subirait des dégâts mortels : il survit avec 1 PV et inflige 70 % des dégâts reçus à l’ennemi qui a le moins de PV"];
-PS.pfz9=["Exécution télékinétique","Exécute tout ennemi (hors boss) qui passe sous 10 % de PV, puis se soigne de 30 % de ses PV"];
+PS.pfz9=["Exécution télékinétique","Quand sa résurrection inflige des dégâts, exécute la cible (hors boss) si ces dégâts la font passer sous 10 % de PV, puis se soigne de 30 % de ses PV"];
 PS.pfz10=["Prison psychique","Ses attaques de base et avancée donnent 1 stack de prison. À 3 stacks : lance automatiquement « Sphère de prison » sur l’ennemi le plus puissant (110 % de l’att. spé, immobilise 1 tour)"];
 PS.pfz11=["Instinct de tueur","20 % de chances de coup critique"];
 PS.pfz12=["Dernier souffle","Sous 15 % de ses PV, déclenche automatiquement (1 fois par combat) une attaque finale : vidéo, puis un rayon rose géant sur un ennemi (300 % de l’attaque spéciale)"];
@@ -108,15 +108,15 @@ function applyForm(u,f){
  boost(u);const ps=u.ps||[];
  if(f==2){u.artO=u.sh?ART2S:ART2;
   u.mv=u.mv.map((m,i)=>i==1?{...DF}:i==2?{...DS}:m);   /* Death fork + Death storm, la base ne change pas */
-  u.ps=[...ps.filter(x=>x!="pfz2"),...["pfz3","pfz4"].filter(x=>!ps.includes(x))];
+  u.ps=[...ps.filter(x=>x!="pfz"&&x!="pfz2"),...["pfz3","pfz4"].filter(x=>!ps.includes(x))];
   u.fx="👹 2e forme";lg(`👹 ${u.n} se transforme en 2e forme (toutes les stats +10 %) : Death fork et Death storm`)}
  else if(f==3){u.artO=u.sh?ART3S:ART3;
   u.mv=u.mv.map((m,i)=>i==1?{...AD3}:i==2?{...UL3}:m);  /* Barrage et boule de ki + Pluie de Death beams */
-  u.ps=[...ps.filter(x=>x!="pfz4"),...["pfz5","pfz6"].filter(x=>!ps.includes(x))];u.k3=1;
+  u.ps=[...ps.filter(x=>x!="pfz3"&&x!="pfz4"),...["pfz5","pfz6"].filter(x=>!ps.includes(x))];u.k3=1;
   u.fx="👹 3e forme";lg(`👹 ${u.n} se transforme en 3e forme (toutes les stats +10 %) : Barrage et boule de ki, Pluie de Death beams`)}
  else{u.artO=u.sh?ART4S:ART4;
   const kit=[{...PB},{...DW},{...DB}];kit[4]={...BTN};u.mv=kit;                      /* Psycho blast, Death Wave, Death ball + bouton « 100 % » */
-  u.ps=[...ps.filter(x=>x!="pfz5"&&x!="pfz6"),...["pfz11","pfz7","pfz8","pfz9","pfz10"].filter(x=>!ps.includes(x))];u.k4=1;u.prs=0;
+  u.ps=[...ps.filter(x=>x!="pfz3"&&x!="pfz4"&&x!="pfz5"&&x!="pfz6"),...["pfz11","pfz7","pfz8","pfz9","pfz10"].filter(x=>!ps.includes(x))];u.k4=1;u.prs=0;
   if(B)B.fzOst=1;                                                                             /* musique de combat de la forme finale (voir miku.js) */
   u.fx="👹 Forme finale";lg(`👹 ${u.n} atteint sa forme finale (toutes les stats +10 %) : Psycho blast, Death Wave, Death ball, bouton « 100 % »`)}}
 
@@ -178,7 +178,7 @@ hit=function(a,d,mv){const b=B;if(!b||!a||!d||!mv)return _hit.apply(this,argumen
  let m=mv;
  if(isFz(a)){let cr=m.crit||0,ch=false;
   if(a.k3){cr+=.2;ch=true}                                                        /* 3e forme : 20 % de chances de coup critique */
-  if(a.f2&&a!==d&&hasRed(d)){cr=1;ch=true}                                              /* coup critique garanti contre une cible avec réduction de dégâts */
+  if(a.f2&&!a.f3&&a!==d&&hasRed(d)){cr=1;ch=true}                                              /* coup critique garanti contre une cible avec réduction de dégâts */
   if(ch)m={...m,crit:Math.min(1,cr)}}
  if(isFz(d)&&d.fzRed>0)m={...m,pw:(m.pw||0)*(1-d.fzRed)};                        /* 10 % de réduction de dégâts après un kill */
  const prev=b.fzK;b.fzK=a;let n;if(isFz(d))d.fzHp0=d.hp;
@@ -192,7 +192,8 @@ function fzSurvive(x){const b=B,took=x.fzHp0!=null?Math.max(1,x.fzHp0-x.hp):Math
   if(t.shd>0){ab=Math.min(Math.round(t.shd),n);t.shd=Math.max(0,t.shd-ab);n-=ab}
   t.hp-=n;try{dfx(t,n,ab,0)}catch(e){}
   lg(`💥 ${x.n} aurait dû mourir : il survit avec 1 PV et renvoie ${dmg} dégâts (70 % de ${took}) à ${t.n}`);
-  Q({fn:()=>counterFx(x,t)});const prev=b.fzK;b.fzK=x;try{ko(t)}finally{b.fzK=prev}}
+  Q({fn:()=>counterFx(x,t)});const prev=b.fzK;b.fzK=x;try{ko(t)}finally{b.fzK=prev}
+  if(t.hp>0&&t.hp<t.mh*.1&&!t.boss&&!t.fzExe){t.fzExe=1;Q({fn:()=>execute(x,t)})}}
  else lg(`💥 ${x.n} survit avec 1 PV`)}
 ko=function(x){
  if(x&&isFz(x)&&x.k4&&!x.fzSurv&&!x.dead&&x.hp<=0&&B&&!B.over){fzSurvive(x);return}
@@ -241,7 +242,8 @@ doAct=function(u,k,t){const b=B,mv=u&&u.mv&&u.mv[k];
      lg(`💿 Le disque revient sur ${self?u.n+" lui-même":x.n} (−${n})`)}}}
   /* un allié utilise son ultime : Freezer enchaîne avec son attaque de base */
   if(mv&&k==2&&!isFz(u)&&b&&!b.over){
-   for(const fz of live(AL(u)).filter(isFz)){if(fz===u||fz.hp<=0||fz.imm>0||!fz.mv||!fz.mv[0])continue;
+   const team=live(AL(u)),hasZarbon=team.some(z=>/^(Zarbon|Super Zarbon|Dodoria et Zarbon)/.test(z.n)),hasDodoria=team.some(z=>/^Dodoria/.test(z.n));
+   if(hasZarbon&&hasDodoria)for(const fz of team.filter(isFz)){if(fz===u||fz.hp<=0||fz.imm>0||!fz.mv||!fz.mv[0])continue;
     const F=live(FO(u));if(!F.length)continue;
     Q({u:fz,k:3,t:rnd(F),txt:`${fz.n} : ${u.n} a utilisé son ultime, il enchaîne avec son attaque de base`,mvx:{...fz.mv[0],k:3,noTwo:1,chn:1}})}}
  }catch(e){console.error("[freezer] doAct",e)}
@@ -268,9 +270,7 @@ function autoCheck(){const b=B;if(!b||b.over)return;
   const F=live(FO(fz));if(!F.length)continue;
   if(fz.p100&&!fz.rageUsed&&fz.hp>0&&fz.hp<fz.mh*.15){                 /* 100 % : sous 15 % de PV → vidéo puis rayon rose géant (1 fois par combat) */
    fz.rageUsed=1;const x=F.reduce((m,z)=>(z.atk+z.spa+z.mh)>(m.atk+m.spa+m.mh)?z:m),o=fz;Q({fn:()=>rage(o,x)})}
-  if(fz.k4){                                           /* forme finale : exécute les ennemis (hors boss) sous 10 % de PV */
-   for(const x of F)if(x.hp<x.mh*.1&&!x.boss&&!x.fzExe){x.fzExe=1;const o=fz;Q({fn:()=>execute(o,x)})}
-   continue}
+  if(fz.k4)continue; /* L’exécution est réservée aux dégâts de la résurrection. */
   const l20=F.filter(x=>x.hp<x.mh*.2).sort((x,y)=>x.hp-y.hp)[0];
   if(l20&&!fz.autoUlt){fz.autoUlt=1;Q({u:fz,k:3,t:l20,txt:`${fz.n} : ${l20.n} est sous 20 % de PV, il lance aussitôt son attaque ultime sur lui !`,mvx:{...fz.mv[2],k:2,cd:0,auto:1}});continue}
   const l50=F.filter(x=>x.hp<x.mh*.5).sort((x,y)=>x.hp-y.hp)[0];
