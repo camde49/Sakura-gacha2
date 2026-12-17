@@ -80,7 +80,7 @@ const SD={
  "Min Byung-Gyu":{mh:90,atk:20,spa:70,def:55,sdf:75,spd:55,nd:130},
  "Ma Dongwook":{mh:110,atk:85,spa:20,def:80,sdf:55,spd:40,nd:150},
  "Choi Jong-in":{mh:90,atk:40,spa:90,def:50,sdf:65,spd:60,nd:160},
- "Baek Yoonho":{mh:100,atk:85,spa:45,def:60,sdf:55,spd:70,nd:150},
+ "Baek Yoonho":{mh:105,atk:90,spa:45,def:65,sdf:60,spd:70,nd:145},
  "Cha Hae-In":{mh:95,atk:100,spa:30,def:55,sdf:55,spd:90,nd:190},
  "Goto Ryuji":{mh:105,atk:100,spa:30,def:65,sdf:55,spd:65,nd:190},
  "Sung Jin Woo":{mh:100,atk:90,spa:90,def:60,sdf:60,spd:75,nd:260},
@@ -142,9 +142,9 @@ K("Choi Jong-in",["scj"],[
  M(1,"s","Cercle de combustion",170,{aoe:6,cb:[.75,2,3],cd:3,vfx:"sCj1",ds:"Inflige 170 % de l’attaque spéciale à tous les ennemis, 75 % de chances de brûler 2 à 3 tours"}),
  M(2,"p","Enfer incandescent",250,{aoe:6,xb:"burn2",vfx:"sCj2",ds:"Inflige 250 % de l’attaque à tous les ennemis. Un ennemi qui brûle perd sa brûlure : les dégâts qu’il subit sont doublés"})]);
 K("Baek Yoonho",["sby"],[
- M(0,"p","Griffes bestiales",100,{bld:.4,vfx:"sBy0",ds:"Inflige 100 % de l’attaque, 40 % de chances d’infliger saignement"}),
- M(1,"s","Rugissement du tigre blanc",70,{aoe:6,two:{t:"p",nm:"Bond du tigre blanc",pct:130,vfx:"sBy1b",tg:"one"},cd:3,vfx:"sBy1",ds:"Inflige 70 % de l’attaque spéciale à tous les ennemis (rugissement), puis 130 % de l’attaque à 1 ennemi"}),
- U(2,"Transformation du tigre blanc",{sf:"bytrans",vfx:"sBy2",ds:"Se transforme (nouvelle illustration) : toutes ses stats +35 % (permanent)"})]);
+ M(0,"p","Griffes bestiales",110,{bld:.45,vfx:"sBy0",ds:"Inflige 110 % de l’attaque, 45 % de chances d’infliger saignement"}),
+ M(1,"s","Rugissement du tigre blanc",80,{aoe:6,two:{t:"p",nm:"Bond du tigre blanc",pct:140,vfx:"sBy1b",tg:"one"},cd:3,vfx:"sBy1",ds:"Inflige 80 % de l’attaque spéciale à tous les ennemis (rugissement), puis 140 % de l’attaque à 1 ennemi"}),
+ U(2,"Transformation du tigre blanc",{sf:"bytrans",vfx:"sBy2",ds:"Se transforme (nouvelle illustration) : toutes ses stats +40 % (permanent)"})]);
 K("Cha Hae-In",["scx"],[
  M(0,"p","Lame lumineuse",70,{vfx:"sCh0",ds:"Inflige 70 % de l’attaque"}),
  M(1,"p","Danse de l’épée",40,{hits:5,sb:["spd",1.3,2],cd:3,vfx:"sCh1",ds:"Inflige 5 coups de 40 % de l’attaque sur 1 ennemi et augmente sa vitesse de 30 % (2 tours)"}),
@@ -267,7 +267,7 @@ const SF={
  mbheal(u,k,t,mv){const x=lowest(live(AL(u))),h=heal(x,x.mh*.35);FXS(u,mv,[x]);lg(`${u.n} → ${mv.nm} : ${x.n} récupère ${h} PV`)},
  mbmiracle(u,k,t,mv){const A=live(AL(u));let tot=0;A.forEach(x=>{tot+=heal(x,x.mh*.3);addB(x,"def",1.4,2);addB(x,"sdf",1.4,2)});FXS(u,mv,A);lg(`${u.n} → ${mv.nm} : toute l’équipe est soignée (+${tot} PV) et gagne +40 % de défenses (2 tours)`)},
  mdwall(u,k,t,mv){u.rdt=2;u.tnt=2;u.fx="Rempart";FXS(u,mv,[u]);lg(`${u.n} → ${mv.nm} : dégâts subis −25 % et les ennemis sont provoqués`)},
- bytrans(u,k,t,mv){if(u.trf){u.fx="Déjà transformé";return}u.trf=1;STK.forEach(q=>perm(u,q,1.35));u.artO="carSoByT";u.fx="Transformé";FXS(u,mv,[u]);lg(`${u.n} → ${mv.nm} : toutes ses stats +35 % (permanent)`)},
+ bytrans(u,k,t,mv){if(u.trf){u.fx="Déjà transformé";return}u.trf=1;STK.forEach(q=>perm(u,q,1.4));u.artO="carSoByT";u.fx="Transformé";FXS(u,mv,[u]);lg(`${u.n} → ${mv.nm} : toutes ses stats +40 % (permanent)`)},
  akray(u,k,t,mv){const A=live(AL(u));A.forEach(x=>{(x.kcs=x.kcs||[]).push({c:.3,t:2});x.fpen=2;x.fx="Critique +30 %"});FXS(u,mv,A);lg(`${u.n} → ${mv.nm} : l’équipe gagne +30 % de critique et +15 % de perforation (2 tours)`)},
  ironwall(u,k,t,mv){const A=live(AL(u));A.forEach(x=>shield(x,15));FXS(u,mv,A);lg(`${u.n} → ${mv.nm} : bouclier de 15 % pour toute l’équipe`)},
  sjwshadow(u,k,t,mv){u.fx="Invocation";lg(`${u.n} → Ombre : il ouvre le portail des ombres`);Q({fn:()=>shadowMenu(u)});
