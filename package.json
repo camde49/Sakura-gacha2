@@ -7,6 +7,7 @@
     "test": "npm run test:architecture && npm run check:syntax",
     "test:architecture": "node scripts/verify-architecture.cjs",
     "check:syntax": "node scripts/check-syntax.cjs",
-    "test:browser": "node scripts/browser-regression.cjs"
+    "test:browser": "node scripts/browser-regression.cjs",
+    "test:luffy": "node scripts/browser-luffy.cjs"
   }
 }
