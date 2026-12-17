@@ -52,21 +52,26 @@ av=function(u){const a=_av.apply(this,arguments);
   if(ok&&!a.includes(4))a.push(4)}
  return a};
 function video(){return new Promise(res=>{
- const box=document.createElement("div"),frame=document.createElement("div"),v=document.createElement("video");let done=0,tap=null,tm=0;
- box.style.cssText="position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden";
- const W=innerWidth,H=innerHeight;
- frame.style.cssText=H>W?`position:absolute;top:0;left:${W}px;width:${H}px;height:${W}px;transform-origin:0 0;transform:rotate(90deg)`:"position:absolute;inset:0";
- v.src=CFG.video;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain";
- frame.appendChild(v);box.appendChild(frame);document.body.appendChild(box);
- const end=()=>{if(done)return;done=1;clearTimeout(tm);v.pause();box.remove();res()};
- v.onended=v.onerror=end;
- const start=()=>{clearTimeout(tm);tm=setTimeout(end,20000);const p=v.play();
-  if(p&&p.catch)p.catch(()=>{if(tap)return end();tap=document.createElement("div");tap.textContent="Touche l’écran pour lancer le Bankai";
-   tap.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";
-   box.appendChild(tap);box.onclick=()=>{box.onclick=null;tap.remove();start()};tm=setTimeout(end,9000)})};
- box.addEventListener("dblclick",end);   /* double appui : passer */
- start()})}
-const show=()=>(window.SGHUSH||(f=>f()))(video);
+ const root=document.createElement("div"),frame=document.createElement("div"),v=document.createElement("video");
+ let done=0,tm=0,tap=null,started=0,fs=0;
+ root.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483647;background:#020208;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:manipulation";
+ root.innerHTML='<div class="icb-bg"></div><div class="icb-ring"></div><div class="icb-slash"></div><div class="icb-title">BANKAI</div><div class="icb-sub">Tensa Zangetsu</div><div class="icb-flash"></div>';
+ document.body.appendChild(root);
+ const enter=()=>{try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f){const p=f.call(root);if(p&&p.then)p.then(()=>{fs=1}).catch(()=>{})}}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock("landscape");if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+ enter();
+ const style=document.createElement("style");style.textContent=".icb-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#142b58 0,#080b19 38%,#000 78%);animation:icbPulse 1.4s ease-in-out infinite alternate}.icb-ring{position:absolute;width:min(78vw,65vh);aspect-ratio:1;border:2px solid #b9d9ff;border-radius:50%;box-shadow:0 0 25px #6aaaff,inset 0 0 35px #6aaaff;opacity:0;animation:icbRing 1.4s ease-out forwards}.icb-slash{position:absolute;width:150vw;height:3px;background:linear-gradient(90deg,transparent,#fff,#a9d8ff,transparent);box-shadow:0 0 22px #8acbff;transform:rotate(-28deg) scaleX(0);animation:icbSlash .7s .65s ease-out forwards}.icb-title{position:relative;color:#fff;font:1000 clamp(52px,15vw,120px)/1 system-ui;letter-spacing:.28em;text-shadow:0 0 18px #76baff,0 0 48px #287bff;opacity:0;transform:scale(1.35);animation:icbTitle .7s .25s ease-out forwards}.icb-sub{position:absolute;top:calc(50% + clamp(48px,12vw,90px));color:#d7eaff;font:700 clamp(13px,3.8vw,25px) system-ui;letter-spacing:.35em;opacity:0;animation:icbSub .6s .65s ease forwards}.icb-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:icbFlash .45s 1.45s ease-out forwards}@keyframes icbPulse{to{filter:brightness(1.8)}}@keyframes icbRing{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.8)}}@keyframes icbSlash{to{transform:rotate(-28deg) scaleX(1)}}@keyframes icbTitle{to{opacity:1;transform:scale(1);letter-spacing:.12em}}@keyframes icbSub{to{opacity:1}}@keyframes icbFlash{0%{opacity:0}35%{opacity:.95}100%{opacity:0}}";
+ document.head.appendChild(style);
+ const end=()=>{if(done)return;done=1;clearTimeout(tm);try{v.pause()}catch(e){}try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}root.remove();style.remove();res()};
+ const start=()=>{if(started||done)return;started=1;if(tap)tap.remove();root.innerHTML="";frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000";
+  const W=innerWidth,H=innerHeight; if(H>W)frame.style.cssText=`position:absolute;top:0;left:${W}px;width:${H}px;height:${W}px;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;background:#000`;
+  v.src=CFG.video;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.controls=false;v.style.cssText="display:block;width:100%;height:100%;object-fit:cover;background:#000";
+  frame.appendChild(v);root.appendChild(frame);
+  try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  v.onended=end;v.onerror=end;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch){tap=document.createElement("div");tap.textContent="Touche l’écran pour lancer le Bankai";tap.style.cssText="position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#000b;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";root.appendChild(tap);root.addEventListener("click",()=>{tap.remove();v.play().catch(end)},{once:true})}});
+  tm=setTimeout(end,30000);root.addEventListener("dblclick",end,{once:true})};
+ setTimeout(start,1900);
+ })}const show=()=>(window.SGHUSH||(f=>f()))(video);
 const _bm=btMove;
 btMove=function(k){const b=B;
  if(k==4&&b&&b.cur&&isI(b.cur)){const u=b.cur;if(!b.res||b.over||b.busy||!ready(u))return;
