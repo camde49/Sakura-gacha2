@@ -36,6 +36,23 @@ function menuScroll(t){let sc=false;
 const block=ev=>{if(locked()&&ev.cancelable&&!menuScroll(ev.target))ev.preventDefault()};
 addEventListener("wheel",block,{passive:false,capture:true});
 addEventListener("touchmove",block,{passive:false,capture:true});
+
+/* Pendant une animation, empêcher les clics/taps de traverser l'animation et
+   d'activer une carte, une attaque ou une fiche située derrière. Les vrais
+   contrôles de lecture (ex. bouton Passer du duo) restent utilisables. */
+function animationControl(t){
+ return !!(t&&t.closest&&t.closest(
+  "#duov, #ultv, #ult-video, .ult-video, .video-overlay, .animation-overlay, [data-animation-control]"
+ ))}
+const stopDuringAnimation=ev=>{
+ if(anim<=0||animationControl(ev.target))return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+};
+["pointerdown","mousedown","touchstart","click","dblclick","contextmenu"].forEach(type=>
+ addEventListener(type,stopDuringAnimation,{capture:true,passive:false}));
 const KEYS=[" ","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"];
-addEventListener("keydown",ev=>{if(KEYS.includes(ev.key)&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(ev.target.tagName))block(ev)},{capture:true});
+addEventListener("keydown",ev=>{if(anim>0&&!animationControl(ev.target)){ev.preventDefault();ev.stopImmediatePropagation();return}
+ if(KEYS.includes(ev.key)&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(ev.target.tagName))block(ev)},{capture:true});
 })();
