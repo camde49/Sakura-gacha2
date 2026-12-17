@@ -135,6 +135,7 @@ const CARD_TAGS={
  "Mr.3":["One Piece","Baroque Works","Fruit du démon"],
  "Arlong":["One Piece","Homme-poisson","Pirate","Capitaine","Pirates d'Arlong"],
  "Nico Robin (PTS)":["One Piece","Pirate","Équipage du Chapeau de paille","Archéologue","Fruit du démon"],
+ "Dracule Mihawk":["One Piece","Pirate","Grand Corsaire","Épéiste"],
  "Zoro (Enies Lobby)":["One Piece","Pirate","Équipage du Chapeau de paille","Épéiste"],
  "Sanji (Enies Lobby)":["One Piece","Pirate","Équipage du Chapeau de paille","Cuisinier"],
  "Luffy (Enies Lobby)":["One Piece","Pirate","Équipage du Chapeau de paille","Capitaine","Fruit du démon"],
