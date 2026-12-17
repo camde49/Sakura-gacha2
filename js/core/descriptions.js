@@ -31,8 +31,8 @@ const PTXT={
  kzs:"Si Darkness est dans l’équipe : +25 % de Défense et de Déf. spé.<br>Si Aqua est dans l’équipe : +20 % dans toutes ses stats.<br>(Effets appliqués au début du combat.)",
  kzf:"Quand un autre allié lance son ultime :<br>Kazuma enchaîne aussitôt avec son attaque de base sur la même cible (ou sur l’ennemi qui a le moins de PV si elle est morte).<br>Il le fait même s’il n’a pas encore joué ce tour-ci.",
  kzr:"1 fois par combat, s’il a au moins 2 autres alliés du booster Konosuba :<br>il revient à la vie avec 30 % de ses PV au lieu de mourir.",
- lic:"Se soigne de 10 % des dégâts spéciaux qu’elle inflige.",
- mas:"Quand il subit une attaque ultime, il renvoie 15 % des dégâts à son auteur.",
+ lic:"Se soigne de 12 % des dégâts spéciaux qu’elle inflige.",
+ mas:"Quand il subit une attaque ultime, il renvoie 20 % des dégâts à son auteur.",
  tal:"Après son attaque avancée, la prochaine attaque de son équipe inflige +10 % de dégâts.",
  riv:"Si Megumin est dans son équipe ou dans l’équipe adverse : +20 % dans chacune de ses stats.",
  duo:"Quand Yunyun et Megumin ont toutes les deux leur ultime prêt, leur illustration change.<br>Dès le tour suivant, si elles sont en vie et libres de leurs mouvements, l’une des deux peut lancer l’Attaque jointe (1 fois par combat) :<br>800 % de l’Att. spé de Megumin à tous les ennemis.<br>La jauge d’ultime des ennemis baisse de 15 %.<br>Ensuite, Yunyun et Megumin sont immobilisées 2 tours, et leur Défense et Déf. spé sont réduites de 50 %.",
@@ -104,13 +104,13 @@ const MV={
   "Inflige 100 % de son Att. spé<br>Vole 25 % de toutes les stats de la cible pendant 2 tours.",
   "Charge la jauge d’ultime d’un allié de 40 %<br>(60 % si c’est Megumin, Darkness ou Aqua)."],
  "Wiz":[
-  "Inflige 110 % de son Att. spé<br>20 % de chances de geler la cible "+GEL+".",
-  "Inflige 170 % de son Att. spé<br>Gèle la cible "+GEL+".",
-  "Inflige 240 % de son Att. spé à 2 ennemis<br>35 % de chances de geler chacun."],
+  "Inflige 120 % de son Att. spé<br>25 % de chances de geler la cible "+GEL+".",
+  "Inflige 190 % de son Att. spé<br>Gèle la cible "+GEL+".",
+  "Inflige 260 % de son Att. spé à 2 ennemis<br>40 % de chances de geler chacun."],
  "Vanir":[
-  "Inflige 110 % de son Att. spé à 1 ennemi.",
-  "Inflige 140 % de son Attaque<br>Révèle la cible pendant 2 tours : elle ne peut plus esquiver.",
-  "Inflige 250 % de son Att. spé à 3 ennemis<br>Baisse leur Déf. spé de 20 % pendant 2 tours."],
+  "Inflige 120 % de son Att. spé à 1 ennemi.",
+  "Inflige 160 % de son Attaque<br>Révèle la cible pendant 2 tours : elle ne peut plus esquiver.",
+  "Inflige 270 % de son Att. spé à 3 ennemis<br>Baisse leur Déf. spé de 20 % pendant 2 tours."],
  "Yunyun":[
   "Inflige 110 % de son Att. spé<br>20 % de chances de brûler la cible (10 % de ses PV max par tour pendant 2 tours).",
   "Inflige 150 % de son Att. spé<br>25 % de chances d’immobiliser la cible.",
@@ -174,17 +174,17 @@ const MV={
   "Son double apparaît derrière la cible et la frappe : 160 % de son Attaque.",
   "Se dédouble (1 fois par combat).<br>Le double a 60 % des PV de Land et 75 % de ses stats.<br>Il n’a pas d’ultime."],
  "Wirbel":[
-  "Inflige 100 % de son Attaque<br>Augmente sa vitesse de 10 % pendant 2 tours.",
+  "Inflige 110 % de son Attaque<br>Augmente sa vitesse de 10 % pendant 2 tours.",
   "Immobilise 1 ennemi pendant 2 tours<br>Wirbel est lui-même immobilisé 1 tour.",
-  "Inflige 230 % de son Attaque à 1 ennemi."],
+  "Inflige 250 % de son Attaque à 1 ennemi."],
  "Denken":[
   "Inflige 120 % de son Att. spé<br>10 % de chances de paralyser la cible.",
   "Inflige 100 % de son Att. spé à tous les ennemis.",
   "Inflige 250 % de son Att. spé à 1 ennemi<br>L’immobilise 1 tour."],
  "Genau":[
-  "Inflige 80 % de son Attaque à 1 ennemi.",
+  "Inflige 95 % de son Attaque à 1 ennemi.",
   "Des ailes noires apparaissent pendant 3 tours :<br>Attaque +100 %<br>25 % d’esquive",
-  "Utilisable seulement quand Digardnacht est actif.<br>Inflige 300 % de son Attaque à 1 ennemi<br>Le tue s’il est sous 7 % de PV."],
+  "Utilisable seulement quand Digardnacht est actif.<br>Inflige 330 % de son Attaque à 1 ennemi<br>Le tue s’il est sous 7 % de PV."],
  "Sense":[
   "Augmente de 10 % la stat la plus haute de 2 alliés au hasard pendant 2 tours.",
   "Soigne 1 allié de 70 % de ses PV max<br>Mais l’endort pendant 2 à 3 tours (il passe ses tours).",
@@ -195,12 +195,12 @@ const MV={
   "Charge de 15 % l’ultime de tous ses alliés."],
  "Fern":[
   "Inflige 100 % de son Attaque<br>Ignore 20 % de la défense et des réductions de dégâts de la cible.",
-  "Inflige 140 % de son Attaque à 3 ennemis<br>Ignore 30 % de leur défense et de leurs réductions de dégâts.",
-  "Inflige 350 % de son Attaque à 1 ennemi<br>Ignore 30 % de sa défense et de ses réductions de dégâts."],
+  "Inflige 150 % de son Attaque à 3 ennemis<br>Ignore 30 % de leur défense et de leurs réductions de dégâts.",
+  "Inflige 360 % de son Attaque à 1 ennemi<br>Ignore 30 % de sa défense et de ses réductions de dégâts."],
  "Ubel":[
-  "Inflige 100 % de son Attaque à 1 ennemi.",
-  "Inflige 120 % de son Attaque<br>Immobilise la cible 1 tour.",
-  "Inflige 150 % de son Attaque<br>Ignore 100 % de la défense et des réductions de dégâts de la cible."],
+  "Inflige 110 % de son Attaque à 1 ennemi.",
+  "Inflige 140 % de son Attaque<br>Immobilise la cible 1 tour.",
+  "Inflige 170 % de son Attaque<br>Ignore 100 % de la défense et des réductions de dégâts de la cible."],
  "Frieren":[
   "Inflige 130 % de son Att. spé<br>Ignore 20 % de la défense et des réductions de dégâts de la cible.",
   "Lance au hasard l’une de ces 2 attaques :<br>Judrajim : 170 % de son Att. spé à 3 ennemis, 50 % de chances de paralyser chacun<br>Vollzanbel : 230 % de son Att. spé à 1 ennemi, 50 % de chances de le brûler 3 tours",
