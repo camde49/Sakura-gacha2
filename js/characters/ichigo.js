@@ -31,7 +31,7 @@ mkU0=function(c,side,sh){const u=_mk.apply(this,arguments);
 /* ---------- Passif : la copie boostée de l'attaque ne vit que le temps de l'action ---------- */
 const _da=doAct;
 doAct=function(u,k,t){
- if(!isI(u)||!u.mv[k])return _da.apply(this,arguments);
+ if(!isI(u)||u.icBk||!u.mv[k])return _da.apply(this,arguments);
  const orig=u.mv[k];u.icZ=0;
  if(Math.random()<Math.min(CFG.zgMax,Math.max(0,1-u.hp/u.mh))){
   u.icZ=1;u.zgSeen=1;u.mv[k]={...orig,pw:orig.pw*CFG.zgBoost};lg(`🌙 Zangetsu apparaît derrière ${u.n} : dégâts +70 % !`)}
@@ -42,6 +42,7 @@ const ready=u=>isI(u)&&!!B&&!u.icBk&&u.zgSeen&&u.hp>0&&!(u.imm>0)&&B.round>=CFG.
 function bankai(u){if(u.icBk)return;u.icBk=1;u.fst=u.fst||{};
  for(const s of STK)u.fst[s]=(u.fst[s]||1)*(s=="spd"?CFG.bkSpd:CFG.bkStat);
  u.artO="icBk";u.fx="BANKAI";if(u.mv[4])u.mv[4]={...u.mv[4],sm:"Utilisé"};
+ bkKit(u);
  if(B){B.icOst=1;lg(`🌙 ${u.n} : BANKAI — Tensa Zangetsu !`)}}
 const _av=av;
 av=function(u){const a=_av.apply(this,arguments);
@@ -153,5 +154,136 @@ NV.icGetsu=async(u,v)=>{await zangetsu(u);const c=ctx(u,v);if(!c)return;const{a,
    g.save();g.globalAlpha=al;g.strokeStyle="#9fc2ff";g.lineWidth=7*s;g.beginPath();g.arc(T.x,T.y,(30+q*.45)*s,0,Math.PI*2);g.stroke();g.restore()}})};
 
 (window.FORMVIEW=window.FORMVIEW||{})[NAME]=[{n:"Bankai",apply:u=>{bankai(u);u.mv[4]=undefined}}];
-window.ICHIGO={CFG,bankai,ready};
+/* =====================================================================
+   Kit BANKAI (Tensa Zangetsu) : remplace les 3 attaques et le passif à l'activation
+   ===================================================================== */
+const BK={dodge:.4,gauge:.5,spa:.3,low:.3,boost:1.5,laugh:"assets/audio/ichigo-hollow-laugh.mp3"};
+const isB=u=>isI(u)&&!!u.icBk;
+const Q=e=>{(B.fr=B.fr||[]).push(e)};
+PS.pbk1=["Instinct du Bankai","40 % d’esquive. Attaque de base esquivée : contre-déplacement derrière l’ennemi, jauge d’ultime +50 % et Attaque spé +30 % (cumulable). 2 attaques esquivées d’affilée : attaque de base gratuite sur un ennemi au hasard."];
+PS.pbk2=["Masque Hollow","Sous 30 % de PV (1 fois par combat) : jusqu’à la fin de son prochain tour, toutes les stats +50 % et 2 attaques."];
+const B0={k:0,t:"p",nm:"Coup d’épée",pw:P(50),hits:3,so:1,pre:1,vfx:"icB3",ds:"Inflige 3 fois 50 % de l’attaque à 1 ennemi."};
+const B1={k:1,t:"s",nm:"Afterimage",pw:0,so:1,pre:1,vfx:"icAfter",ds:"Force 1 ennemi à n’utiliser que son attaque de base sur Ichigo pendant 2 tours."};
+const B2={k:2,t:"s",nm:"Getsuga Tensho",pw:P(340),so:1,pre:1,vfx:"icBGetsu",ds:"Inflige 340 % de l’attaque spéciale à 1 ennemi."};
+function bkKit(u){const cd=u.mv[1]&&u.mv[1].cd;u.mv[0]={...B0};u.mv[1]={...B1,cd:cd!=null?cd:2};u.mv[2]={...B2};u.ps=["pbk1","pbk2"];u.icSt=0;lowHp(u)}
+
+/* ---- Masque Hollow sous 30 % de PV ---- */
+const fstMul=(u,m)=>{u.fst=u.fst||{};for(const s of STK)u.fst[s]=(u.fst[s]||1)*m};
+function lowHp(u){if(!B||!isB(u)||u.icHol||u.hp<=0||u.hp>=u.mh*BK.low)return;
+ u.icHol=1;u.icBz=1;fstMul(u,BK.boost);u.artO="icHl";u.fx="👹";lg(`👹 ${u.n} : le masque Hollow apparaît ! Stats +50 % et 2 attaques à son prochain tour.`);hollowFx(u)}
+function endBoost(u){if(!u.icBz)return;u.icBz=0;fstMul(u,1/BK.boost);lg(`${u.n} : la poussée Hollow se dissipe.`)}
+async function extraAct(u){const b=B;if(!b||b.over||u.hp<=0||u.imm>0)return;
+ const prev={cur:b.cur,info:b.info};lg(`👹 ${u.n} attaque une seconde fois !`);
+ [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});b.cur=u;b.info=u;b.mv=null;rb();
+ try{if(u.side=="e"){await wait(700);if(B!==b||b.over)return;btAI(u);if(b.pend){const f=b.pend;b.pend=null;await ultIntro(u,u.mv[2]);if(B!==b)return;f()}
+   const po=await castAnim();if(B!==b)return;rb();po&&po();await kzChain()}
+  else if(av(u).length)await new Promise(r=>{b.res=r;rb()})}
+ catch(e){console.error("[ichigo]",e)}
+ finally{if(B===b){endBoost(u);b.cur=prev.cur;b.info=prev.info;b.mv=null;rb()}}}
+
+/* ---- Esquive et contre ---- */
+if(typeof dgc=="function"){const _dg=dgc;dgc=function(d){let v=_dg.apply(this,arguments);if(isB(d))v=Math.min(.85,v+BK.dodge);return v}}
+const _hit=hit;
+hit=function(a,d,mv){const n=_hit.apply(this,arguments);
+ if(isB(d)){if(hit.dg)d.icDg=1;else d.icGot=1;const g=hit.dg,c=hit.crit,ab=hit.ab;lowHp(d);hit.dg=g;hit.crit=c;hit.ab=ab}
+ return n};
+function counter(d,a,basic){
+ if(basic)Q({fn:async()=>{if(d.hp<=0||d.imm>0)return;d.ch=Math.min(d.need,d.ch+Math.round(d.need*BK.gauge));
+  const n=d.icSp=(d.icSp||0)+1;d.fst.spa*=(1+BK.spa*n)/(1+BK.spa*(n-1));d.fx="⚡+50 %";
+  lg(`💨 ${d.n} contre ${a.n} : jauge d’ultime +50 %, Attaque spé +${30*n} %`);rb();await counterFx(d,a)}});
+ if(++d.icSt>=2){d.icSt=0;const F=FO(d).filter(x=>x.hp>0);
+  if(F.length)Q({u:d,k:3,t:F[Math.random()*F.length|0],txt:`🗡️ ${d.n} : 2 esquives d’affilée, il riposte !`,mvx:{...B0,k:3}})}}
+
+/* ---- Actions : Afterimage, contre, 2e attaque ---- */
+const _act=doAct;
+doAct=function(u,k,t){
+ const mv=u.mv[k],own=!!(B&&B.cur===u&&k<3),forced=u.tzm>0;
+ const bz=own&&isB(u)?u.icBz:0;
+ if(bz==1){u.icBz=2;Q({fn:()=>extraAct(u)})}
+ [...B.P,...B.E].forEach(x=>{x.icDg=x.icGot=0});
+ if(isB(u)&&k==1&&mv&&mv.vfx=="icAfter"){
+  B.la=null;t=tauntOf(u)||t;u.cd=mv.cd;t.tzm=2;t.tzs=u;t.fx="🌀";u.vs=mv.vfx;t.va=mv.vfx;B.la={u,mv};
+  lg(`${u.e} ${u.n} → Afterimage sur ${t.e} ${t.n} : attaque de base sur Ichigo pendant 2 tours`)}
+ else _act.apply(this,arguments);
+ if(forced&&own&&k==0)u.tzm--;
+ for(const d of[...B.P,...B.E])if(isB(d)&&d!==u){
+  if(d.icGot)d.icSt=0;else if(d.icDg&&d.hp>0&&d.side!==u.side)counter(d,u,!!(mv&&(mv.k===0||k===0)));}
+ if(bz==2)endBoost(u)};
+
+/* ---- Provocation d'Afterimage ---- */
+const held=u=>u&&u.tzm>0&&u.tzs&&u.tzs.hp>0&&u.tzs.side!==u.side;
+if(typeof tauntOf=="function"){const _to=tauntOf;tauntOf=function(u){return held(u)?u.tzs:_to.apply(this,arguments)}}
+const _av2=av;av=function(u){const a=_av2.apply(this,arguments);return held(u)?[0]:a};
+const _tick=kzTick;
+kzTick=function(){_tick.apply(this,arguments);if(!B)return;for(const u of[...B.P,...B.E])if(isB(u)){if(u.icBz==2)endBoost(u);lowHp(u)}};
+
+/* ---------- Animations Bankai ---------- */
+const st2=document.createElement("style");
+st2.textContent=".icHl{background-image:url(assets/images/ichigo-hollow.webp);background-size:cover;background-position:center top}";
+document.head.appendChild(st2);
+const RED="#e0001f",DARK="#070006";
+function look(a){const el=a.querySelector(".ca")||a,c=getComputedStyle(el);return`background-image:${c.backgroundImage};background-size:${c.backgroundSize};background-position:${c.backgroundPosition};background-color:#111`}
+/* double de la carte (image fixe) centré sur p */
+function twin(a,p,al){const r=a.getBoundingClientRect(),d=document.createElement("div");d.style.cssText=look(a);
+ Object.assign(d.style,{position:"fixed",left:p.x-r.width/2+"px",top:p.y-r.height/2+"px",width:r.width+"px",height:r.height+"px",borderRadius:"10px",pointerEvents:"none",zIndex:9050,opacity:al,boxShadow:`0 0 16px ${RED}`});
+ document.body.appendChild(d);return d}
+const cut=(g,T,ang,s,q)=>{if(q<0||q>1)return;g.save();g.translate(T.x,T.y);g.rotate(ang);g.globalAlpha=1-q*q;const L=(70+120*ease(q*2))*s;
+ g.shadowColor=RED;g.shadowBlur=22;for(const[w,c]of[[17,RED],[8,DARK]]){g.fillStyle=c;g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-w*s*(1-q*.6),L,0);g.quadraticCurveTo(0,w*s*(1-q*.6),-L,0);g.fill()}g.restore()};
+
+NV.icB3=async(u,v)=>{const c=ctx(u,v);if(!c)return;const{a,e,A,T,s}=c,dx=T.x-A.x,dy=T.y-A.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,g0=80*s;
+ const pts=[{x:T.x-ux*g0,y:T.y-uy*g0},{x:T.x+ux*g0,y:T.y+uy*g0},{x:T.x,y:T.y-130*s}],ang=[-.5,.6,1.45],w=twin(a,A,0);
+ const vis=a.style.opacity;a.style.opacity=0;const hitAt=[260,620,1000];let n=0;
+ await stage(1500,(g,t)=>{const i=t<430?0:t<800?1:t<1300?2:3,from=i==0?A:i<3?pts[i-1]:pts[2],to=i<3?pts[i]:A,t0=[0,430,800,1300][i],q=ease((t-t0)/150);
+  const x=from.x+(to.x-from.x)*q,y=from.y+(to.y-from.y)*q;w.style.opacity=1;w.style.transform=`translate(${x-A.x}px,${y-A.y}px)`;
+  if(q<1){g.save();g.strokeStyle=RED;g.lineWidth=10*s;g.globalAlpha=.5;g.beginPath();g.moveTo(from.x,from.y);g.lineTo(x,y);g.stroke();g.restore()}
+  hitAt.forEach((h,j)=>cut(g,T,ang[j],s,(t-h)/380));
+  if(n<3&&t>=hitAt[n]){n++;hurt(e,16);nz(0,.12,.4);snd(1900-n*300,0,.1,"sawtooth",.1,300)}});
+ w.remove();a.style.opacity=vis};
+
+NV.icAfter=async(u,v)=>{const c=ctx(u,v);if(!c)return;const{a,e,A,T,s}=c,N=10+(Math.random()*4|0),R0=82*s,list=[twin(a,A,1)];
+ const vis=a.style.opacity;a.style.opacity=0;let turn=0,last=0;snd(200,0,2.2,"sawtooth",.05,1400);
+ await stage(3000,(g,t)=>{const q=ease(t/320),back=ease((t-2720)/260);turn+=(t-last)*(.006+Math.min(t,2400)*.000007);last=t;
+  const want=t<2450?Math.min(N,1+Math.floor(cl((t-350)/1800)*(N-1))):list.length;
+  while(list.length<want){list.push(twin(a,A,.75));nz(0,.06,.2)}
+  list.forEach((w,i)=>{const an=turn+i*Math.PI*2/list.length;let x=T.x+Math.cos(an)*R0,y=T.y+Math.sin(an)*R0*.6;
+   x=A.x+(x-A.x)*q;y=A.y+(y-A.y)*q;w.style.transform=`translate(${x-A.x}px,${y-A.y}px) scale(.72)`;w.style.zIndex=Math.sin(an)>0?9052:9048;
+   if(t>2400){if(i){w.style.opacity=.75*cl(1-(t-2400)/150)}else{w.style.transform=`translate(${(x-A.x)*(1-back)}px,${(y-A.y)*(1-back)}px) scale(${.72+.28*back})`}}});
+  if(t>300&&t<2450){g.save();g.strokeStyle=RED;g.globalAlpha=.35;g.lineWidth=14*s;g.beginPath();g.ellipse(T.x,T.y,R0,R0*.6,0,0,7);g.stroke();g.restore()}
+  if(t>2400)glow(g,T.x,T.y,120*s,"rgba(224,0,31,.8)",1-(t-2400)/300)});
+ list.forEach(w=>w.remove());a.style.opacity=vis;hurt(e,8)};
+
+async function counterFx(d,a0){const a=uEl(d),e=uEl(a0);if(!a||!e)return;const A=ctr(a),T=ctr(e),dx=T.x-A.x,dy=T.y-A.y,m=Math.hypot(dx,dy)||1,s=1;
+ const to={x:T.x+dx/m*75,y:T.y+dy/m*75},vis=a.style.opacity;
+ await a.animate([{opacity:1,filter:"none"},{opacity:0,filter:"blur(5px)"}],{duration:520,fill:"forwards"}).finished.catch(()=>{});
+ a.style.opacity=0;a.getAnimations().forEach(x=>x.cancel());
+ const w=twin(a,to,0);w.animate([{opacity:0},{opacity:1,offset:.4},{opacity:1,offset:.8},{opacity:0}],{duration:900,fill:"forwards"});
+ let h=0;await stage(900,(g,t)=>{cut(g,T,-.7,s,(t-380)/380);if(!h&&t>400){h=1;hurt(e,14);nz(0,.12,.4)}});
+ w.remove();a.style.opacity=vis;a.animate([{opacity:0},{opacity:1}],{duration:200})}
+
+NV.icBGetsu=async(u,v)=>{const c=ctx(u,v);if(!c)return;const{a,e,A,T,s}=c,ang=Math.atan2(T.y-A.y,T.x-A.x),ux=Math.cos(ang),uy=Math.sin(ang),D=Math.hypot(T.x-A.x,T.y-A.y);
+ const S={x:A.x+ux*D*.3,y:A.y+uy*D*.3},far=Math.hypot(innerWidth,innerHeight),fl=Array.from({length:90},()=>({x:R(-1,1),t:R(0,900),h:R(70,210),r:R(12,34),k:Math.random()<.5}));
+ let w=null,cutS=0,boom=0;const vis=a.style.opacity;snd(55,0,1.6,"sawtooth",.12,280);
+ await stage(3300,(g,t)=>{
+  g.save();g.globalAlpha=.7*cl(t/300)*cl((3300-t)/400);g.fillStyle="#0a0004";g.fillRect(0,0,innerWidth,innerHeight);g.restore();
+  if(t<1200){const al=cl(t/700);for(const f of fl){const k=((t+f.t)%900)/900;glow(g,A.x+f.x*65*s*(.5+al*.5),A.y+60*s-k*f.h*s,f.r*s,f.k?"rgba(5,0,6,1)":"rgba(224,0,31,.85)",al*Math.sin(k*Math.PI))}
+   blade(g,A.x,A.y-20*s,-Math.PI/2,140*s,RED)}
+  if(t>=1200&&!w){w=twin(a,S,1);a.style.opacity=0;nz(0,.15,.4)}
+  if(t>=1200&&t<1400){g.save();g.strokeStyle="#fff";g.lineWidth=(1400-t)/14;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(S.x,S.y);g.stroke();g.restore()}
+  if(t>=1300&&t<1750)blade(g,S.x,S.y,ang-2+ease((t-1450)/130)*3.6,150*s,RED);
+  if(t>=1500){if(!cutS){cutS=1;nz(0,.6,.6);snd(1200,0,.35,"sawtooth",.16,90)}
+   const q=cl((t-1500)/800),dist=far*q*q*.5+D*.7*ease(q*1.6),al=cl((2500-t)/250);
+   for(let i=7;i>=0;i--){const k=dist-i*24*s;if(k<0)continue;moon(g,S.x+ux*k,S.y+uy*k,ang,(95+80*q)*s,(48+30*q)*s,i%2?"#8d0014":RED,DARK,al*(1-i/9))}
+   if(!boom&&dist>=D*.7){boom=t;hurt(e,34);nz(0,.9,.7);snd(48,0,.9,"sine",.45,18)}}
+  if(boom){const q=t-boom,al=cl(1-q/900);glow(g,T.x,T.y,(150+q*.45)*s,"rgba(224,0,31,.95)",al);glow(g,T.x,T.y,100*s,"rgba(5,0,6,1)",al);
+   for(let i=0;i<14;i++){const an=i*.449;g.save();g.globalAlpha=al;g.strokeStyle=i%2?RED:DARK;g.lineWidth=(i%2?5:9)*s;g.beginPath();g.moveTo(T.x+Math.cos(an)*q*.12,T.y+Math.sin(an)*q*.12);g.lineTo(T.x+Math.cos(an)*(40+q*.38)*s,T.y+Math.sin(an)*(40+q*.38)*s);g.stroke();g.restore()}}});
+ if(w)w.remove();a.style.opacity=vis};
+
+/* transformation Hollow : rire + secousse de la carte */
+function hollowFx(u){try{if(!(typeof mute!="undefined"&&mute)){const au=new Audio(BK.laugh);const p=au.play();if(p&&p.catch)p.catch(()=>{})}}catch(x){}
+ setTimeout(()=>{rb();const a=uEl(u);if(!a)return;const A=ctr(a),s=1;
+  a.animate([{transform:"scale(1)",filter:"brightness(3)"},{transform:"scale(1.3) rotate(-3deg)",filter:"sepia(1) saturate(6) hue-rotate(-40deg)",offset:.2},{transform:"scale(1.25) rotate(3deg)",filter:"none",offset:.45},{transform:"scale(1.2) rotate(-2deg)",offset:.7},{transform:"scale(1)",filter:"none"}],{duration:1600});
+  stage(1600,(g,t)=>{const al=cl((1600-t)/600);glow(g,A.x,A.y,150*s,"rgba(224,0,31,.7)",al*(.7+.3*Math.sin(t/60)));
+   for(let i=0;i<8;i++){const an=i*.785+t/500,r=(45+t*.06)*s;g.save();g.globalAlpha=al;g.strokeStyle=i%2?RED:DARK;g.lineWidth=4;g.beginPath();g.arc(A.x,A.y,r,an,an+.35);g.stroke();g.restore()}})},0)}
+
+window.ICHIGO={CFG,BK,bankai,ready,lowHp};
 })();
