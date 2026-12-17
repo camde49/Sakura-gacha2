@@ -30,7 +30,7 @@ mkU0=function(c){
   u.zkK=1;u.zkCounterReady=0;u.zkCounterSpent=0;u.zkAwakened=0;
   for(const [k,m] of Object.entries({mh:1.1,atk:1.1,spa:1.1,def:1.15,sdf:1.15})){
    u[k]=Math.round(u[k]*m)}
-  u.hp=Math.min(u.hp,u.mh);
+  u.hp=u.mh;
   const cd=u.mv[1]&&u.mv[1].cd;
   u.mv=[{...M0},{...M1,cd:cd!=null?cd:2},{...M2}];
   u.ps=["pzk"];
