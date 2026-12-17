@@ -27,7 +27,7 @@
 .cb-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
 
 /* ----- carte d'unité : l'illustration prend toute la place ----- */
-.cbt .u{box-sizing:border-box;position:relative;flex:0 0 calc((100% - 24px) / 4);height:clamp(124px,calc((100vh - 500px) / 2),300px);padding:0;border-radius:14px;border:2px solid rgba(255,255,255,.28);background:#20123f;overflow:hidden;
+.cbt .u{box-sizing:border-box;position:relative;z-index:2;flex:0 0 calc((100% - 24px) / 4);height:clamp(124px,calc((100vh - 500px) / 2),300px);padding:0;border-radius:14px;border:2px solid rgba(255,255,255,.28);background:#20123f;overflow:hidden;
  box-shadow:0 6px 16px rgba(0,0,0,.45);transition:box-shadow .2s,border-color .2s,filter .2s}
 .cb-side.e .u{border-color:rgba(255,110,130,.7)}
 .cb-side.p .u{border-color:rgba(110,180,255,.7)}
