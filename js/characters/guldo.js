@@ -48,7 +48,13 @@ const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"gfu",sm:"prêt",
 const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
  return{mh:S.mh,atk:S.atk,spa:S.spa,def:S.def,sdf:S.sdf,spd:S.spd,ps:["pgld"],mv}};
 KITS[card.n]=mk(ST,true);
-KITS[FUSED]=mk(STF,false);
+const fusedMoves=[
+ {k:0,t:"p",nm:"Double frappe",pw:P(100),so:1,pre:1,rg:"base",vfx:"rgBase",ds:"Inflige 100 % de l’attaque puis 90 % de l’attaque spéciale à 1 ennemi"},
+ {k:1,t:"s",nm:"Guldo et Recoome",so:1,pre:1,sup:1,rg:"pose",vfx:"rgPose",ds:"Augmente toutes ses stats de 20 %, puis sa défense et sa défense spéciale de 50 %"},
+ {k:2,t:"s",nm:"Arrêt du temps : Eraser Canon",pw:P(250),aoe:2,so:1,pre:1,rg:"ult",vfx:"rgUlt",ds:"Immobilise tous les combattants sauf lui-même et inflige 250 % de l’attaque spéciale à 2 ennemis"}
+];
+PS.prg=["Duo du commando","À chaque attaque reçue : +20 % de défense et de défense spéciale. S’il survit à une attaque ultime, récupère sa jauge d’ultime et gagne +150 % d’attaque spéciale. Quand il lance son ultime, toute son équipe gagne +20 % dans toutes ses stats."];
+KITS[FUSED]={mh:STF.mh,atk:STF.atk,spa:STF.spa,def:STF.def,sdf:STF.sdf,spd:STF.spd,ps:["prg"],mv:fusedMoves};
 card.kit=1;
 if(recoomCard){
  const RMV=[
@@ -165,10 +171,15 @@ if(typeof render=="function"){const _r=render;render=function(){try{labels()}cat
 const _hitRecoome=hit;
 hit=function(a,d,mv){
  const n=_hitRecoome.apply(this,arguments);
- if(d&&d.n=="Recoome"&&(n>0||(hit.ab||0)>0)){
+ if(d&&(d.n=="Recoome"||d.n==FUSED)&&(n>0||(hit.ab||0)>0)){
   if(!d.rcHitReact){
    d.rcHitReact=1;
-   if(mv.t=="p"){
+   if(d.n==FUSED){
+    d.def=Math.round(d.def*1.2);d.sdf=Math.round(d.sdf*1.2);
+    if(d.o){d.o.def=d.def;d.o.sdf=d.sdf}
+    d.fx="🛡️ Défense et défense spéciale +20 %";
+    lg("🛡️ Recoome et Guldo : défense et défense spéciale +20 % (attaque reçue)");
+   }else if(mv.t=="p"){
     d.def=Math.round(d.def*1.2);if(d.o)d.o.def=d.def;
     d.fx="🛡️ Défense +20 %";
     lg("🛡️ Recoome : défense +20 % (attaque physique reçue)");
@@ -181,16 +192,53 @@ hit=function(a,d,mv){
   if(mv.k==2&&d.hp>0&&!d.rcUltReact){
    d.rcUltReact=1;
    d.ch=d.need;
-   d.spa=Math.round(d.spa*2);if(d.o)d.o.spa=d.spa;
-   d.fx="⚡ Ultime récupéré · ATQ spé +100 %";
-   lg("💥 Recoome survit à une attaque ultime : sa jauge d’ultime est remplie et son attaque spéciale augmente de 100 %");
+   const boost=d.n==FUSED?2.5:2;
+   d.spa=Math.round(d.spa*boost);if(d.o)d.o.spa=d.spa;
+   d.fx=d.n==FUSED?"⚡ Ultime récupéré · ATQ spé +150 %":"⚡ Ultime récupéré · ATQ spé +100 %";
+   lg(d.n==FUSED?"💥 Recoome et Guldo survivent à une attaque ultime : jauge remplie et attaque spéciale +150 %":"💥 Recoome survit à une attaque ultime : sa jauge d’ultime est remplie et son attaque spéciale augmente de 100 %");
   }
  }
  return n;
 };
 const _doActRecoome=doAct;
 doAct=function(u,k,t){
- if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome"){z.rcUltReact=0;z.rcHitReact=0;}
+ if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome"||z.n==FUSED){z.rcUltReact=0;z.rcHitReact=0;}
+ if(u&&u.n==FUSED&&mv&&mv.rg){
+  if(mv.rg=="base"){
+   const target=t&&t.hp>0?t:live(FO(u))[0];if(!target)return;
+   const old=u.mv[k];
+   try{
+    u.mv[k]={...old,rg:null,t:"p",pw:P(100),aoe:0,vfx:"rgBase",pre:1};
+    _doActRecoome.call(this,u,k,target);
+    if(target.hp>0&&!B.over){
+     u.mv[k]={...old,rg:null,t:"s",pw:P(90),aoe:0,vfx:"rgBase",pre:1};
+     _doActRecoome.call(this,u,k,target);
+    }
+   }finally{u.mv[k]=old}
+   return;
+  }
+  if(mv.rg=="pose"){
+   STK.forEach(q=>perm(u,q,1.2));
+   perm(u,"def",1.5);perm(u,"sdf",1.5);
+   u.fx="✨ Toutes les stats +20 % · Défenses +50 %";
+   u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};
+   lg("💥 Recoome et Guldo : toutes les stats +20 %, défense et défense spéciale +50 %");
+   return;
+  }
+  if(mv.rg=="ult"){
+   const foes=live(FO(u));if(!foes.length)return;
+   const target=foes[Math.random()*foes.length|0];
+   stop(u,k,mv);
+   for(const ally of live(AL(u))){permAll(ally,1.2);ally.fx="⚡ Toutes les stats +20 %"}
+   lg("💥 Recoome et Guldo : toute l’équipe gagne +20 % dans toutes ses stats");
+   const old=u.mv[k];
+   try{
+    u.mv[k]={...old,rg:null,t:"s",pw:P(250),aoe:2,pre:1,sup:0,vfx:"rgUlt"};
+    _doActRecoome.call(this,u,k,target);
+   }finally{u.mv[k]=old}
+   return;
+  }
+ }
  if(u&&u.n=="Recoome"){
   const mv=u.mv&&u.mv[k];
   if(mv&&mv.rco=="pose"){
