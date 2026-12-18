@@ -229,7 +229,7 @@ doAct=function(u,k,t){
   }
   if(mv.rg=="ult"){
    const foes=live(FO(u));if(!foes.length)return;
-   const target=foes[Math.random()*foes.length|0];
+   const target=t&&t.hp>0&&foes.includes(t)?t:foes[Math.random()*foes.length|0];
    stop(u,k,mv);
    for(const ally of live(AL(u))){permAllStats(ally,1.2);ally.fx="⚡ Toutes les stats +20 %"}
    lg("💥 Recoome et Guldo : toute l’équipe gagne +20 % dans toutes ses stats");
