@@ -75,6 +75,7 @@ const FULL_NAMES=["Ginyu","Jeice","Burta","Recoome","Guldo"];
 const fullSquad=A=>FULL_NAMES.every(n=>A.some(u=>u.n===n));
 function ginyuIntro(){
  const b=B;if(!b||b.over)return Promise.resolve();
+ b.gnyIntro=1;b.gnyOst=0;
  return new Promise(resolve=>{
   const wrap=document.createElement("div");wrap.id="ginyu-force-intro";
   wrap.style.cssText="position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center";
@@ -85,7 +86,7 @@ function ginyuIntro(){
   wrap.append(v,skip);document.body.appendChild(wrap);
   const fsOn=()=>{try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
   const fsOff=()=>{try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
-  let done=false;const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}wrap.remove();fsOff();if(typeof window.setGinyuBattleMusic==="function")window.setGinyuBattleMusic(b,false);resolve()};
+  let done=false;const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}wrap.remove();fsOff();if(B===b){b.gnyIntro=0;b.gnyOst=!b.over}resolve()};
   v.onended=end;v.onerror=end;skip.onclick=end;fsOn();
   const vp=v.play();if(vp&&vp.catch)vp.catch(()=>{v.muted=true;v.play().catch(end)});
  });
