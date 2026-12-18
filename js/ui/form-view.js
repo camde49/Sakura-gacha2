@@ -24,7 +24,7 @@ function build(u){
   if(regs){for(const f of regs){try{f.apply(P);out.push({n:f.n,...clone(P)})}catch(e){console.error("[formes]",u.n,f.n,e);break}}}
   else{const I=window.trfInfo&&trfInfo(u);if(!I)return null;
    out[0].n=I.from.n;out[0].ps=[...(I.from.ps||[])];
-   const tm=I.to.mv?I.to.mv.map(m=>m?{...m}:m):out[0].mv.map(m=>m?{...m}:m),tp=[...(I.to.ps||[])],tu={...P,n:I.to.n,mv:tm.map(m=>m?{...m}:m),ps:[...tp],fst:{...(P.fst||{})}};out.push({n:I.to.n,unit:tu,art:null,mv:tm,ps:tp,fst:{...(tu.fst||{})},note:I.to.note})}}
+   const tc=POOL.find(x=>x.n==I.to.n),baseTo=tc?mkU(tc,"p",u.sh):P,tm=I.to.mv?I.to.mv.map(m=>m?{...m}:m):(baseTo.mv||out[0].mv).map(m=>m?{...m}:m),tp=[...(I.to.ps||baseTo.ps||[])],tu={...baseTo,n:I.to.n,mv:tm.map(m=>m?{...m}:m),ps:[...tp],fst:{...(baseTo.fst||{})}};out.push({n:I.to.n,unit:tu,art:null,mv:tm,ps:tp,fst:{...(tu.fst||{})},note:I.to.note})}}
  catch(e){console.error("[formes]",e);return null}
  finally{B=svB;rb=svR}
  return out}
