@@ -24,11 +24,13 @@ const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);if(c&&c.n==NAME&&u.mv){u.need=Math.round(CFG.stats.nd*NDM);u.ndr=u.need/u.mh;u.gpForm=0;u.gpReturn=0;u.gpFormTurns=0;u.gpUltReady=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fbf=u.fbf||[];u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...u.fbf];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}}return u};
 function transform(u){if(u.gpForm)return;u.gpForm=1;u.gpReturn=0;u.gpFormTurns=0;u.gpUltReady=0;u.gpNoHeal=1;u.mv=[{...GB},{...GA},{...GU}];u.gpGuard=0;u.gpHits=0;u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...(u.fbf||[])];perm(u,"def",1.5);perm(u,"sdf",1.5);u.fx="🟠 Goku";lg("🟠 Piccolo se transforme en Goku !") }
 function returnPiccolo(u){if(!u||!u.gpForm)return;u.gpForm=0;u.gpReturn=1;u.gpFormTurns=0;u.gpUltReady=0;u.gpNoHeal=0;u.artO="";u.mv=[{...B0},{...A0},{...U0}];u.fst={...(u.gpBaseFst||{})};u.fbf=[...(u.gpBaseFbf||[])];u.prd=0;u.prv=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fx="🟢 Piccolo";lg("🟢 Le Makankosappo est terminé : Piccolo reprend sa place.") }
+const _av=av;
+av=function(u){const a=_av.apply(this,arguments);return isGP(u)&&u.gpReturn?a.filter(k=>k!==2):a};
 const _bacl=bacl;
 bacl=function(u){if(isGP(u)&&u.gpReturn)return "gpPiccoloReturn";return _bacl.apply(this,arguments)};
 if(!document.getElementById("gp-piccolo-return-art")){const st=document.createElement("style");st.id="gp-piccolo-return-art";st.textContent='.ca.gpPiccoloReturn{background-image:url("assets/images/piccolo-return.webp?v=1")!important;background-size:cover!important;background-position:center 12%!important;background-repeat:no-repeat!important}';document.head.appendChild(st)}
 const _da=doAct;
-doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
+doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&u.gpReturn&&k===2){lg("Piccolo ne peut plus utiliser son ultime après le retour de Goku.");return}if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
  const r=_da.apply(this,arguments);
  if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
  if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];if(x&&x.hp>0){const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");if(B&&!B.over&&!B.E.some(z=>z.hp>0)){B.over="p";sfx("win");(B.tw?twWin:frWin)()}}}}
