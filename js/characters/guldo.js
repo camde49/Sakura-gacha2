@@ -1,7 +1,7 @@
 /* =====================================================================
    GULDO (R, booster Permanent) — kit, passif, Tag et fusion « Recoome et Guldo »
    Chargement : js/loader-manifest.js, liste "game", après ichigo-fx.js et avant core/buffs.js.
-   Les animations sont dans guldo-fx.js (chargé juste après ce fichier).
+   Les animations de Guldo et de la fusion sont dans guldo-fx.js ; les animations propres à Recoome sont dans recoome-fx.js (les deux sont chargés juste après ce fichier dans le manifeste).
 
    Pour équilibrer : ST / STF (stats, coût d'ultime) et l'objet CFG juste en dessous.
    Convention : 100 % de l'attaque = pw 60 (P(100)), comme les autres kits.
