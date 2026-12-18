@@ -208,6 +208,7 @@ doAct=function(u,k,t){
  if(u&&u.n==FUSED&&mv&&mv.rg){
   if(mv.rg=="base"){
    const target=t&&t.hp>0?t:live(FO(u))[0];if(!target)return;
+   u.rgTarget=target;
    const old=u.mv[k];
    try{
     u.mv[k]={...old,rg:null,t:"p",pw:P(100),aoe:0,vfx:"rgBase",pre:1};
@@ -230,6 +231,7 @@ doAct=function(u,k,t){
   if(mv.rg=="ult"){
    const foes=live(FO(u));if(!foes.length)return;
    const target=t&&t.hp>0&&foes.includes(t)?t:foes[Math.random()*foes.length|0];
+   u.rgTarget=target;
    stop(u,k,mv);
    for(const ally of live(AL(u))){permAllStats(ally,1.2);ally.fx="⚡ Toutes les stats +20 %"}
    lg("💥 Recoome et Guldo : toute l’équipe gagne +20 % dans toutes ses stats");
