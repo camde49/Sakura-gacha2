@@ -51,9 +51,9 @@ KITS[FUSED]=mk(STF,false);
 card.kit=1;
 if(recoomCard){
  const RMV=[
-  {k:0,t:"p",nm:"Coup puissant",pw:P(100),so:1,pre:1,ds:"Inflige 100 % de l’attaque à 1 ennemi"},
-  {k:1,t:"s",nm:"Posture de Ginyu",so:1,pre:1,sup:1,self:1,rco:"pose",vfx:"rcPose",ds:"Gagne +50 % de défense et +50 % de défense spéciale"},
-  {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcEraser",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
+  {k:0,t:"p",nm:"Coup puissant",pw:P(100),so:1,pre:1,vfx:"rcmPunch",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
+  {k:1,t:"s",nm:"Posture de Ginyu",so:1,pre:1,sup:1,self:1,rco:"pose",vfx:"rcmPose",ds:"Gagne +50 % de défense et +50 % de défense spéciale"},
+  {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcmBeam",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
  ];
  RMV[4]={...TAG};
  const rStats=mkU0(recoomCard,"p",0);KITS[recoomCard.n]={mh:rStats.mh,atk:rStats.atk,spa:rStats.spa,def:rStats.def,sdf:rStats.sdf,spd:rStats.spd,ps:["prco"],mv:RMV};recoomCard.kit=1;
