@@ -85,11 +85,8 @@ function ginyuIntro(){
   wrap.append(v,skip);document.body.appendChild(wrap);
   const fsOn=()=>{try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
   const fsOff=()=>{try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
-  const music=new Audio("assets/audio/GinyuForce.mp3");music.loop=false;
-  try{music.volume=typeof MUV==="function"?Math.max(0,Math.min(1,MUV())):.35;if(typeof mute!=="undefined"&&mute)music.volume=0}catch(e){}
-  let done=false;const end=()=>{if(done)return;done=true;try{v.pause();music.pause();music.currentTime=0}catch(e){}wrap.remove();fsOff();resolve()};
+  let done=false;const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}wrap.remove();fsOff();if(typeof window.setGinyuBattleMusic==="function")window.setGinyuBattleMusic(b,false);resolve()};
   v.onended=end;v.onerror=end;skip.onclick=end;fsOn();
-  const ap=music.play();if(ap&&ap.catch)ap.catch(()=>{});
   const vp=v.play();if(vp&&vp.catch)vp.catch(()=>{v.muted=true;v.play().catch(end)});
  });
 }
