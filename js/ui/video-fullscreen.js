@@ -25,20 +25,5 @@ function fitVideo(v){
   }
  }catch(e){}
 }
-function bindSkip(v){
- let root=null;
- for(let p=v.parentElement;p&&p!==document.body;p=p.parentElement){try{if(getComputedStyle(p).position==="fixed"){root=p;break}}catch(e){}}
- if(!root||v.dataset.sgSkipBound==="1")return;
- v.dataset.sgSkipBound="1";
- let b=[...root.querySelectorAll("button")].find(x=>/passer|skip|sauter/i.test((x.textContent||"")+" "+(x.getAttribute("aria-label")||"")));
- if(!b)b=[...root.querySelectorAll("button")][0];
- if(!b){b=document.createElement("button");root.appendChild(b)}
- if(!b.textContent.trim())b.textContent="Passer ⏭";
- b.setAttribute("aria-label","Passer la vidéo");
- b.style.cssText+=";position:absolute;right:12px;top:12px;z-index:2147483647;padding:9px 14px;border:0;border-radius:10px;background:#000b;color:#fff;font:600 14px system-ui;cursor:pointer;pointer-events:auto";
- if(b.dataset.sgSkipBound==="1")return;
- b.dataset.sgSkipBound="1";
- b.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();try{v.pause()}catch(e){}try{v.currentTime=Number.isFinite(v.duration)?v.duration:0}catch(e){}try{v.dispatchEvent(new Event("ended"))}catch(e){}},{once:false});
-}
-document.addEventListener("play",ev=>{fitVideo(ev.target);bindSkip(ev.target)},true);
+document.addEventListener("play",ev=>fitVideo(ev.target),true);
 })();
