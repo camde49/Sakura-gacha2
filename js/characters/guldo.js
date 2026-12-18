@@ -13,6 +13,7 @@
 "use strict";
 if(typeof KITS=="undefined"||typeof POOL=="undefined"||typeof PS=="undefined"||!window.SOLO)return;
 const card=POOL.find(c=>c.n=="Guldo");if(!card)return;                 /* carte absente : rien à faire */
+const recoomCard=POOL.find(c=>c.n=="Recoome");
 const {AL,FO,live,rnd}=window.SOLO;
 const STK=window.SOLO.STK||["atk","spa","def","sdf","spd"];
 const P=p=>Math.round(p*.6);
@@ -34,6 +35,7 @@ const STF={mh:110,atk:45,spa:75,def:50,sdf:55,spd:55,nd:130};    /* « Recoome e
 
 /* ---------- Passif ---------- */
 PS.pgld=["Maître du temps",`Quand il lance son ultime, toute son équipe gagne +${CFG.allyPct} % dans toutes ses stats`];
+PS.prco=["Force du commando","À chaque attaque physique reçue : +20 % de défense. À chaque attaque spéciale reçue : +20 % de défense spéciale. S’il survit à une attaque ultime, récupère immédiatement sa jauge d’ultime et gagne +100 % d’attaque spéciale."];
 
 /* ---------- Kit ---------- */
 const baseMv=()=>[
@@ -47,6 +49,15 @@ const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
 KITS[card.n]=mk(ST,true);
 KITS[FUSED]=mk(STF,false);
 card.kit=1;
+if(recoomCard){
+ const RMV=[
+  {k:0,t:"p",nm:"Coup puissant",pw:P(100),so:1,pre:1,ds:"Inflige 100 % de l’attaque à 1 ennemi"},
+  {k:1,t:"s",nm:"Posture de Ginyu",so:1,pre:1,sup:1,self:1,rco:"pose",vfx:"rcPose",ds:"Gagne +50 % de défense et +50 % de défense spéciale"},
+  {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcEraser",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
+ ];
+ RMV[4]={...TAG};
+ KITS[recoomCard.n]={ps:["prco"],mv:RMV};recoomCard.kit=1;
+}
 
 /* ---------- Carte spéciale (non obtenable au gacha) ---------- */
 const SPC={n:FUSED,e:"💥",r:"R",a:5,h:5,b:card.b,kit:1,s:""};
@@ -94,7 +105,7 @@ doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k];
  if(mv.gld=="pose")pose(u,k,mv);else if(mv.gld=="stop")stop(u,k,mv)};
 
 /* ---------- Tag : fusion avec Recoome ---------- */
-const mate=u=>live(AL(u)).find(z=>z!==u&&z.n=="Recoome"&&!z.isCl);
+const mate=u=>live(AL(u)).find(z=>z!==u&&((u.n=="Guldo"&&z.n=="Recoome")||(u.n=="Recoome"&&z.n=="Guldo"))&&!z.isCl);
 function gfuOK(u){const m=u&&u.mv&&u.mv[4];
  if(!m||m.fa!="gfu"||!B||B.over||u.hp<=0||u.imm>0||u.isCl)return false;
  const R=mate(u);return !!(R&&!(R.imm>0)&&(u.gfT||0)>=CFG.tagTurns)}
@@ -143,8 +154,55 @@ kzTick=function(){const b=B,r=_kzTick.apply(this,arguments);if(!b||B!==b)return 
 /* ---------- Affichage : libellé du bouton Tag ---------- */
 function labels(){const b=B;if(!b)return;
  for(const u of[...b.P,...b.E]){const m=u.mv&&u.mv[4];if(!m||m.fa!="gfu")continue;
-  m.sm=gfuOK(u)?"prêt":mate(u)?Math.min(CFG.tagTurns,u.gfT||0)+"/"+CFG.tagTurns:"Recoome"}}
+  m.sm=gfuOK(u)?"prêt":mate(u)?Math.min(CFG.tagTurns,u.gfT||0)+"/"+CFG.tagTurns:(u.n=="Guldo"?"Recoome":"Guldo")}}
 if(typeof render=="function"){const _r=render;render=function(){try{labels()}catch(e){}return _r.apply(this,arguments)}}
 
+/* ---------- Recoome : posture, Eraser Canon et passif cumulatif ---------- */
+const _hitRecoome=hit;
+hit=function(a,d,mv){
+ const n=_hitRecoome.apply(this,arguments);
+ if(d&&d.n=="Recoome"&&n>0){
+  d.fst=d.fst||{};
+  if(mv.t=="p"){
+   d.fst.def=(d.fst.def||1)*1.2;
+   d.fx="🛡️ Défense +20 %";
+   lg("🛡️ Recoome : défense +20 % (attaque physique reçue)");
+  }else if(mv.t=="s"){
+   d.fst.sdf=(d.fst.sdf||1)*1.2;
+   d.fx="🛡️ Défense spéciale +20 %";
+   lg("🛡️ Recoome : défense spéciale +20 % (attaque spéciale reçue)");
+  }
+  if(mv.k==2&&d.hp>0&&!d.rcUltReact){
+   d.rcUltReact=1;
+   d.ch=d.need;
+   d.fst.spa=(d.fst.spa||1)*2;
+   d.fx="⚡ Ultime récupéré · ATQ spé +100 %";
+   lg("💥 Recoome survit à une attaque ultime : sa jauge d’ultime est remplie et son attaque spéciale augmente de 100 %");
+  }
+ }
+ return n;
+};
+const _doActRecoome=doAct;
+doAct=function(u,k,t){
+ if(u&&u.n=="Recoome"){
+  for(const z of [...B.P,...B.E])if(z.n=="Recoome")z.rcUltReact=0;
+  const mv=u.mv&&u.mv[k];
+  if(mv&&mv.rco=="pose"){
+   B.la=null;B.ht=new Set();u.fst=u.fst||{};
+   u.fst.def=(u.fst.def||1)*1.5;u.fst.sdf=(u.fst.sdf||1)*1.5;
+   u.fx="🛡️ Défense et défense spéciale +50 %";
+   u.vs=mv.vfx;u.va=mv.vfx;if(mv.pre)B.la={u,mv};
+   lg("🛡️ Recoome utilise Posture de Ginyu : défense et défense spéciale +50 %");
+   return;
+  }
+  if(mv&&mv.rco=="eraser"){
+   const foes=live(FO(u));if(!foes.length)return;
+   t=foes[Math.random()*foes.length|0];
+   const old=u.mv[k];u.mv[k]={...old,aoe:Math.random()<.5?2:0};
+   try{return _doActRecoome.call(this,u,k,t)}finally{u.mv[k]=old}
+  }
+ }
+ return _doActRecoome.apply(this,arguments);
+};
 window.GULDO={CFG,ST,STF,FUSED,mate,gfuOK,fuse};
 })();
