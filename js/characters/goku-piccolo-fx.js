@@ -28,6 +28,10 @@
 if(typeof NV=="undefined"||typeof uEl!="function"||typeof ctr!="function"||typeof hit!="function"||typeof doAct!="function"||!window.GOKU_PICCOLO)return;
 const NAME="Goku et Piccolo";
 const CFG={videoRelay:"assets/video/gp-relais.mp4",videoFinish:"assets/video/gp-makankosappo.mp4"};
+CFG.art="assets/images/permGpGoku.webp";CFG.artPiccolo="assets/images/piccolo-return.webp";
+/* illustration de la forme Goku (classe appliquée via u.artO, comme Zaraki) */
+(function(){const st=document.createElement("style");st.textContent=".gpGokuArt{background-image:url("+CFG.art+"),url(assets/images/permGp.webp)!important;background-size:cover;background-position:center top}";document.head.appendChild(st)})();
+const gokuArt=u=>{if(u&&u.gpForm&&u.artO!=="gpGokuArt"){u.artO="gpGokuArt";u.gpArtWait=0;if(typeof rb=="function")rb()}};
 const cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-cl(x),3),easeIO=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const h1=i=>{const s=Math.sin(i*12.9898+.5)*43758.5453;return s-Math.floor(s)};
 const snd=(...a)=>{try{tone(...a)}catch(e){}},nz=(...a)=>{try{noise(...a)}catch(e){}};
@@ -149,7 +153,7 @@ NV.gpRelayVideo=async(u,v)=>{
  const c=selfCtx(u);
  if(c){tint(c.a,700,"#b6ff4a",24);snd(60,0,.7,"sawtooth",.1,300);await stage(500,(g,t)=>{const k=ease(t/350);flash(g,.7*k*cl((500-t)/150),"#e8ffb0")})}
  try{await hush(()=>video(CFG.videoRelay,"Touche l’écran pour lancer la vidéo"))}catch(e){console.error("[goku-piccolo-fx]",e)}
- const a=uEl(u);if(a)a.animate([{filter:"brightness(3)"},{filter:"none"}],{duration:600})};
+ gokuArt(u);const a=uEl(u);if(a)a.animate([{filter:"brightness(3)"},{filter:"none"}],{duration:600})};
 
 /* ===================== GOKU — BASE : Kamehameha ondulant ===================== */
 NV.gpKamehameha=async(u,v)=>{const c=ctx(u,v);if(!c)return;const{a,e,T,ux,uy,s}=c,z=a.style.zIndex;a.style.zIndex=10;
@@ -188,25 +192,25 @@ NV.gpGuardPose=async(u,v)=>{const c=selfCtx(u);if(!c)return;const{a,A,s}=c,tot=1
  })};
 
 /* ===================== GOKU — ULTIME : Goku retient la cible, Piccolo tire ===================== */
-function ghost(a,filter){const r=a.getBoundingClientRect(),c=a.cloneNode(true);c.removeAttribute("data-u");c.removeAttribute("id");
- c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));c.querySelectorAll("[data-u]").forEach(x=>x.removeAttribute("data-u"));
- c.style.cssText+=";position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;pointer-events:none;z-index:9050;transform:none;filter:"+filter;
- document.body.appendChild(c);return c}
+/* sprite plein cadre posé sur la carte (illustration choisie, indépendante de l'illustration de la carte) */
+function sprite(a,src,size,pos,filter){const r=a.getBoundingClientRect(),d=document.createElement("div");
+ d.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;pointer-events:none;z-index:9050;border-radius:"+(getComputedStyle(a).borderRadius||"10px")+";background:#000 url("+src+") "+pos+" / "+size+" no-repeat;filter:"+filter;
+ document.body.appendChild(d);return d}
 NV.gpSpecialBeam=async(u,v)=>{let c=ctx(u,v);if(!c)return;
  const kill=c.t.hp<=0;
  /* la cible meurt : la vidéo passe d'abord, puis l'animation reprend au tir (début sauté) */
  if(kill){try{await hush(()=>video(CFG.videoFinish,"Touche l’écran pour lancer la vidéo"))}catch(e){console.error("[goku-piccolo-fx]",e)}c=ctx(u,v);if(!c)return}
  const{a,e,A,T,ux,uy,s}=c,z=a.style.zIndex;a.style.zIndex=10;
  const GRAB=1150,FIRE=2150,END=4700,skip=kill?FIRE:0,tot=END-skip,far=1.7;
- const gh=ghost(a,"drop-shadow(0 0 16px #ff9a1a) brightness(1.15) saturate(1.2)");
+ const op=a.style.opacity,pic=sprite(a,CFG.artPiccolo,"112% auto","50% 6%","drop-shadow(0 0 18px #9aff4a)"),gh=sprite(a,CFG.art,"cover","center top","drop-shadow(0 0 16px #ff9a1a)");
+ pic.style.zIndex=9049;a.style.opacity=0;
  let bx=T.x+ux*T.h*.5,by=T.y+uy*T.h*.5;bx=Math.max(A.w/2,Math.min(innerWidth-A.w/2,bx));by=Math.max(A.h/2,Math.min(innerHeight-A.h/2,by));
  const ddx=bx-A.x,ddy=by-A.y,mx=ddx/2-uy*170*s,my=ddy/2+ux*170*s;let pin=null,hitD=0,hitAt=0,rel=0,fired=0;
- const cleanup=()=>{try{gh.remove()}catch(_){}try{pin&&pin.cancel()}catch(_){}a.style.zIndex=z};
+ const cleanup=()=>{try{gh.remove()}catch(_){}try{pic.remove()}catch(_){}try{pin&&pin.cancel()}catch(_){}a.style.opacity=op;a.style.zIndex=z};
  try{
   if(skip){gh.style.transform=`translate(${ddx}px,${ddy}px)`}
   else{gh.style.opacity=0;gh.animate([{transform:"none",opacity:0,offset:0},{transform:"none",opacity:1,offset:.12},{transform:`translate(${mx}px,${my}px)`,opacity:1,offset:.55},{transform:`translate(${ddx}px,${ddy}px)`,opacity:1,offset:1}],{duration:GRAB-250,delay:250,easing:"ease-in-out",fill:"forwards"});
    snd(55,0,2,"sawtooth",.09,300);snd(100,.5,1.4,"sine",.07,420)}
-  tint(a,tot,"#b6ff4a",26);
   const F=()=>{const r=ctr(a);return{x:r.x,y:r.y-r.h*.28}};
   await stage(tot,(g,t)=>{const tt=t+skip,r=ctr(a),f=F(),pinned=tt>=GRAB&&tt<FIRE+300;
    dim(g,.4*cl(tt/500)*cl((END-tt)/600));
@@ -220,7 +224,7 @@ NV.gpSpecialBeam=async(u,v)=>{let c=ctx(u,v);if(!c)return;
     g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.8*al;g.strokeStyle=ORA.ring;g.lineWidth=4*s;g.shadowColor="#ffa31a";g.shadowBlur=14;g.setLineDash([16,10]);g.lineDashOffset=-tt*.06;
     g.beginPath();g.ellipse(T.x,T.y,T.w*.62,T.h*.62,0,0,Math.PI*2);g.stroke();g.restore();
     g.save();g.globalAlpha=.9*al;g.strokeStyle="#ffd27a";g.lineWidth=7*s;g.lineCap="round";g.shadowColor="#ff9a1a";g.shadowBlur=12;
-    for(const sd of[-1,1]){g.beginPath();g.moveTo(gx+sd*gh.offsetWidth*.32,gy-gh.offsetHeight*.05);g.lineTo(T.x+sd*T.w*.34,T.y+T.h*.12);g.stroke()}g.restore()}
+    for(const sd of[-1,1]){g.beginPath();g.moveTo(gx+sd*A.w*.32,gy-A.h*.05);g.lineTo(T.x+sd*T.w*.34,T.y+T.h*.12);g.stroke()}g.restore()}
    /* tir : spirale jaune/violette */
    if(tt>=FIRE){const q=tt-FIRE,p=ease(q/520),Bf={x:f.x+(T.x-f.x)*far,y:f.y+(T.y-f.y)*far},fade=cl((3500-tt)/700);
     if(!fired){fired=1;nz(0,.6,.7);snd(900,0,.5,"sawtooth",.12,120);snd(70,0,1.2,"sine",.4,30)}
@@ -271,7 +275,10 @@ NV.gpMeteorCombo=async(u,v,t)=>{const c=ctx(u,v,t);if(!c)return;const{a,e,T,dx,d
 /* 1) vfx : posé sur l'attaque juste avant doAct, d'après les marqueurs du kit */
 const KEYS=m=>m.gpBase?"gpKiBlast":m.gpAdv?"gpRushBlast":m.gpTransform?"gpRelayVideo":m.gpGBase?"gpKamehameha":m.gpGuard?"gpGuardPose":m.gpUlt?"gpSpecialBeam":null;
 const _da=doAct;
-doAct=function(u,k,t){try{const mv=isGP(u)&&u.mv[k];if(mv&&!mv.vfx){const key=KEYS(mv);if(key)mv.vfx=key}}catch(e){console.error("[goku-piccolo-fx]",e)}return _da.apply(this,arguments)};
+doAct=function(u,k,t){try{const mv=isGP(u)&&u.mv[k];if(mv&&!mv.vfx){const key=KEYS(mv);if(key)mv.vfx=key}}catch(e){console.error("[goku-piccolo-fx]",e)}
+ const was=isGP(u)&&u.gpForm,r=_da.apply(this,arguments);
+ try{if(isGP(u)&&u.gpForm&&!was){const w=B&&B.la&&B.la.mv&&B.la.mv.vfx=="gpRelayVideo";if(w)u.gpArtWait=1;else gokuArt(u)}}catch(e){console.error("[goku-piccolo-fx]",e)}
+ return r};
 /* 2) passif : le kit déclenche le contre dans hit() — on repère le déclenchement, l'animation est jouée à la fin de castAnim */
 let pending=null;
 const _hit=hit;
