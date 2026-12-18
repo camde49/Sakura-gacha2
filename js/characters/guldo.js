@@ -26,7 +26,7 @@ const CFG={
  advPct:20,        /* « Guldo ! » : bonus de stats (%) */
  advTurns:3,       /* durée du bonus de « Guldo ! » (tours) */
  advCd:3,          /* recharge de « Guldo ! » (tours) */
- rcoAdvCd:2,       /* recharge de « Posture de Ginyu » (tours) */
+ rcoAdvCd:3,       /* recharge de « Posture de Ginyu » (tours) */
  allyPct:10,       /* passif : bonus de stats des alliés quand il lance son ultime (%) */
  tagTurns:3,       /* tours passés ensemble avant que le Tag soit disponible */
  fuseMult:1.5      /* fusion : bonus de stats (+50 %) appliqué à la moyenne des deux cartes */
@@ -92,9 +92,11 @@ function pose(u,k,mv){const b=B;if(mv.cd!=null)u.cd=mv.cd;sfx("click");
    Le moteur retire déjà un tour à chaque unité immobilisée (u.imm) : chacune passe donc exactement 1 tour.
    u.tst sert uniquement à l'affichage noir et blanc (guldo-fx.js). */
 function stop(u,k,mv){const b=B;u.ch=0;sfx("ult");
- const all=live([...b.P,...b.E]);
- for(const x of all){if(x===u)continue;x.imm=Math.max(x.imm||0,1);x.tst=1;x.fx="⏸️ Temps arrêté"}
- u.vs=mv.vfx;all.forEach(x=>{x.va=mv.vfx});if(mv.pre)b.la={u,mv};
+ const all=live([...b.P,...b.E]),targets=all.filter(x=>x!==u);
+ /* Guldo lance l’arrêt du temps sans se bloquer lui-même. */
+ u.imm=0;u.tst=0;
+ for(const x of targets){x.imm=Math.max(x.imm||0,1);x.tst=1;x.fx="⏸️ Temps arrêté"}
+ u.vs=mv.vfx;targets.forEach(x=>{x.va=mv.vfx});if(mv.pre)b.la={u,mv};
  lg(`${u.e} ${u.n} → ${mv.nm} (⏸️ le temps s’arrête pour tous les combattants pendant 1 tour)`);
  if(has(u,"pgld")){
   for(const a of live(AL(u))){permAll(a,1+CFG.allyPct/100);a.fx="⏸️ · +"+CFG.allyPct+" %"}
