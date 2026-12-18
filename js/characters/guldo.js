@@ -163,14 +163,17 @@ const _hitRecoome=hit;
 hit=function(a,d,mv){
  const n=_hitRecoome.apply(this,arguments);
  if(d&&d.n=="Recoome"&&(n>0||(hit.ab||0)>0)){
-  if(mv.t=="p"){
-   d.def=Math.round(d.def*1.2);if(d.o)d.o.def=d.def;
-   d.fx="🛡️ Défense +20 %";
-   lg("🛡️ Recoome : défense +20 % (attaque physique reçue)");
-  }else if(mv.t=="s"){
-   d.sdf=Math.round(d.sdf*1.2);if(d.o)d.o.sdf=d.sdf;
-   d.fx="🛡️ Défense spéciale +20 %";
-   lg("🛡️ Recoome : défense spéciale +20 % (attaque spéciale reçue)");
+  if(!d.rcHitReact){
+   d.rcHitReact=1;
+   if(mv.t=="p"){
+    d.def=Math.round(d.def*1.2);if(d.o)d.o.def=d.def;
+    d.fx="🛡️ Défense +20 %";
+    lg("🛡️ Recoome : défense +20 % (attaque physique reçue)");
+   }else if(mv.t=="s"){
+    d.sdf=Math.round(d.sdf*1.2);if(d.o)d.o.sdf=d.sdf;
+    d.fx="🛡️ Défense spéciale +20 %";
+    lg("🛡️ Recoome : défense spéciale +20 % (attaque spéciale reçue)");
+   }
   }
   if(mv.k==2&&d.hp>0&&!d.rcUltReact){
    d.rcUltReact=1;
@@ -184,7 +187,7 @@ hit=function(a,d,mv){
 };
 const _doActRecoome=doAct;
 doAct=function(u,k,t){
- if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome")z.rcUltReact=0;
+ if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome"){z.rcUltReact=0;z.rcHitReact=0;}
  if(u&&u.n=="Recoome"){
   const mv=u.mv&&u.mv[k];
   if(mv&&mv.rco=="pose"){
