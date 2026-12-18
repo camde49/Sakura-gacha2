@@ -96,12 +96,13 @@ function ginyuIntro(){
 const _ki=kzInit;
 kzInit=function(b){_ki.apply(this,arguments);
  for(const A of[b.P,b.E]){
+  const startedFull=fullSquad(A);
   const g=A.find(u=>u.ps&&u.ps.includes("pgi"));if(!g)continue;
   if(A.every(inSquad))for(const r of SQUAD){if(A.some(u=>r.test(u.n)))continue;
    const c=POOL.find(z=>r.test(z.n));if(!c)continue;
    const u=mkU(c,g.side,0);u.fbf=u.fbf||[];A.push(u);if(b.order)b.order.push(u);lg(`🦎 ${g.n} appelle ${u.n} !`)}
   const S=A.filter(inSquad);
-  if(fullSquad(A))g.gnyFullSquad=1;
+  if(startedFull)g.gnyFullSquad=1;
   if(!A.length||!A.every(inSquad)||S.length<2)continue;
   for(const u of S){u.fst=u.fst||{};for(const q of["atk","spa","def","sdf","spd"])u.fst[q]=(u.fst[q]||1)*1.3;u.fx="+30 %";
    const F=live(FO(u));if(F.length&&u.mv[1])Q({u,k:3,t:rnd(F),txt:`${u.n} : le commando Ginyu exécute sa pose spéciale !`,mvx:{...u.mv[1],k:3,cd:0}})}
