@@ -693,17 +693,19 @@ function playVideo(root,src,port,label){return new Promise(res=>{
  const finish=()=>{if(end)return;end=true;clearTimeout(tm);removeEventListener("resize",fit);try{vd.pause()}catch(e){}res()};
  vd.onended=finish;vd.onerror=finish;vd.addEventListener("webkitendfullscreen",()=>{if(native)finish()});
  /* lecture + plein écran : appelé dans le geste du toucher pour que le navigateur l'accepte */
- const go=()=>{if(started||end)return;started=true;if(pr)pr.remove();
+ const go=(ev)=>{if(started||end)return;if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation()}started=true;if(pr)pr.remove();
   const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.muted=true;const r=vd.play();if(r&&r.catch)r.catch(finish)});
   enterFs(root,vd,port).then(ok=>{native=ok&&!inFs();fit()}).catch(()=>{});
   tm=setTimeout(finish,16000);setTimeout(()=>{root.onclick=finish},600)};
  if(MOBILE()&&!inFs()){
   pr=document.createElement("div");
-  pr.style.cssText="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle,#3a1366,#000);color:#fff;font:700 clamp(18px,5vw,30px) system-ui,sans-serif";
+  pr.style.cssText="position:absolute;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle,#3a1366,#000);color:#fff;font:700 clamp(18px,5vw,30px) system-ui,sans-serif;pointer-events:auto;touch-action:manipulation;cursor:pointer";
   pr.innerHTML='<div style="font-size:clamp(44px,13vw,76px)">👆</div><div>Touche l’écran pour lancer '+(label||'la transformation')+'</div><div style="font-weight:400;font-size:.55em;opacity:.8">(lecture en plein écran)</div>';
+  const startFromMenu=ev=>go(ev);
+  pr.addEventListener("pointerup",startFromMenu,{passive:false});
+  pr.addEventListener("click",startFromMenu,{passive:false});
   pr.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:1200,iterations:Infinity});root.appendChild(pr);
-  root.addEventListener("click",go,{once:true});
-  tm=setTimeout(go,9000)                       /* sans toucher : la vidéo se lance quand même après 9 s */
+  tm=setTimeout(()=>go(),9000)               /* sans toucher : la vidéo se lance quand même après 9 s */
  }else go()})}
 async function scene(f){const root=openStage(f),q=s=>root.querySelector(s),bg=q(".fz-bg"),tx=q(".fz-t"),sb=q(".fz-s"),fl=q(".fz-f");
  try{
