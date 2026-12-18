@@ -4,11 +4,11 @@
 "use strict";
 if(typeof NV=="undefined"||typeof mkU0!="function"||typeof hit!="function"||typeof doAct!="function")return;
 const NAME="Dracule Mihawk";
-const CFG={base:120,slashPct:9,slashHits:22,slashTargets:2,ult:300,upTargets:3,crit:.5,stacks:15,swordStats:1.5,lockDmg:1.25};
+const CFG={base:120,slashPct:9,slashHits:22,slashTargets:2,ult:300,upTargets:3,crit:.5,stacks:25,swordStats:1.5,lockDmg:1.25};
 const P=p=>Math.round(p*.6*100)/100;
 const M0={k:0,t:"p",nm:"Nightfall Rush",pw:P(CFG.base),so:1,pre:1,vfx:"mhRush",tr:1,ds:"Inflige 120 % de l’attaque à 1 ennemi<br>Il fonce, projette l’ennemi en l’air d’une entaille puis l’envoie voler d’une seconde."};
 const M1={k:1,t:"p",nm:"Thousand Slices",pw:P(CFG.slashPct),hits:CFG.slashHits,aoe:CFG.slashTargets,so:1,pre:1,vfx:"mhSlices",tr:1,ds:"Inflige 22 × 9 % de l’attaque à 2 ennemis<br>Une entaille, puis un déluge de lames."};
-const M2={k:2,t:"p",nm:"World’s Strongest Slash",pw:P(CFG.ult),so:1,pre:1,vfx:"mhWorld",tr:1,ds:"Inflige 300 % de l’attaque à 1 ennemi<br>À 15 cumuls de Hawk Eyes : 3 ennemis, coup critique garanti."};
+const M2={k:2,t:"p",nm:"World’s Strongest Slash",pw:P(CFG.ult),so:1,pre:1,vfx:"mhWorld",tr:1,ds:"Inflige 300 % de l’attaque à 1 ennemi<br>À 25 cumuls de Hawk Eyes : 3 ennemis, coup critique garanti."};
 const MU={...M2,aoe:CFG.upTargets,mhUp:1};
 
 PS.pmh1=["Hawk Eyes","50 % de chances de coup critique. Chaque coup critique donne 1 cumul. À "+CFG.stacks+" cumuls, l’ultime touche "+CFG.upTargets+" ennemis avec critique garanti."];
