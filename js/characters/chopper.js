@@ -1,7 +1,7 @@
 /* =====================================================================
    CHOPPER (PTS) — kit : Coup de sabot, Rumble Ball (4 « points » au hasard), Monster point, passifs et animations
    Chargé APRÈS permanent-kits.js / permanent-fx.js (voir la liste FILES de accounts.js).
-   STATS : les stats générées d'après la rareté sont multipliées par STAT_MULT (voir « Réglages ») ; le bonus shiny, les niveaux et les étoiles restent appliqués.
+   STATS : statistiques N fixes définies dans FIXED_STATS ; le Talisman Normal et les bonus d'équipement s'appliquent normalement.
 
    ATTAQUES
      Base      « Coup de sabot » : 40 % de l'Attaque sur 1 ennemi (animation NV.cpHoof : un petit coup de sabot)
@@ -33,15 +33,9 @@ const NAME="Chopper (PTS)",PID="pcp",
  MONSTER_PCT=300,                                    /* Monster point : tous les ennemis */
  TEAM_HEAL=.05,                                      /* forme de base : soin d'équipe en fin de tour */
  AUTO_HP=.3;                                         /* seuil de PV du lancement automatique de l'ultime */
-/* Stats adaptées au kit (coefficients sur les stats générées, 1 = inchangé) :
-   · PV +25 % et DÉF +30 % : il soigne l'équipe en fin de tour, doit tenir longtemps et ses formes ajoutent de la défense ;
-   · DÉF SPÉ +10 % : la magie passe mieux que le physique, mais il reste un peu protégé ;
-   · ATQ +15 % : toutes ses attaques sont physiques et sa base ne fait que 40 % ;
-   · ATQ SPÉ −50 % : inutilisée (aucune attaque spéciale) ;
-   · vitesse +5 % : ses formes Horn (+20 %) et Kung Fu (+50 %) ajoutent déjà de la vitesse ;
-   · ULT_COST : coût de l'ultime ×1,15 (300 % sur toute l'équipe adverse, relancé gratuitement sous 30 % de PV). */
-/* +10 % sur toutes les stats par rapport à la base adaptée au kit, sans modifier les bonus de forme. */
-const STAT_MULT={mh:1.43,atk:1.32,spa:.77,def:1.43,sdf:1.265,spd:1.21},ULT_COST=1.15;
+/* Statistiques fixes N : soutien résistant, ATQ correcte pour les formes Heavy/Kung Fu.
+   Le Talisman Normal applique ensuite son +100 % normalement. */
+const FIXED_STATS={mh:78,atk:42,spa:18,def:62,sdf:52,spd:42},ULT_COST=1.15;
 const FORMS={heavy:HEAVY_ST,horn:HORN_ST,guard:GUARD_ST,kung:KUNG_ST,monster:{}};
 const CLS={heavy:"cpHeavy",horn:"cpHorn",guard:"cpGuard",kung:"cpKung",monster:"cpMonster"};
 
@@ -72,8 +66,8 @@ const ADV={
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv&&!u.cpA){u.cpA=1;u.ps=[PID];u.cpAbove=true;
-  for(const [k,m] of Object.entries(STAT_MULT))if(u[k]>0){u[k]=Math.max(1,Math.round(u[k]*m));if(u.o&&u.o[k]>0)u.o[k]=u[k]}
-  u.hp=u.mh;if(u.need>0&&u.need<1e8)u.need=Math.round(u.need*ULT_COST);
+  Object.assign(u,FIXED_STATS);u.hp=u.mh;
+  u.o={...(u.o||{}),atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};if(u.need>0&&u.need<1e8)u.need=Math.round(u.need*ULT_COST);
   u.mv[0]={k:0,t:"p",nm:"Coup de sabot",pw:P(BASE_PCT),...V("cpHoof"),ds:DS0};
   u.cpAdv={k:1,t:"p",nm:"Rumble Ball",pw:P(HEAVY_PCT),cd:0,...V("cpHeavy"),ds:DS1};
   u.mv[1]=u.cpAdv;

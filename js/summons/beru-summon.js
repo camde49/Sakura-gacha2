@@ -91,7 +91,7 @@ function startFx(root,cv,slot,calm){
   for(let i=0;i<n;i++){const side=i%4,u=(Math.floor(i/4)+R(.15,.85))/Math.ceil(n/4),
    x=side==0?u*W:side==1?W:side==2?(1-u)*W:0,y=side==0?0:side==1?u*H:side==2?H:(1-u)*H;
    crack(x,y,Math.atan2(H*.46-y,W/2-x)+R(-.45,.45),m*R(.22,.46),R(1.4,2.6),T.CRACK+R(0,.8))}}
- const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1.5:2);
+ const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1:2);
   W=r.width;H=r.height;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;
   cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);makeCracks()};
  const embers=Array.from({length:N(80)},()=>({x:Math.random(),o:Math.random(),v:R(.07,.22),s:R(1.2,3.6),w:R(0,TAU)}));

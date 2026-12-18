@@ -51,7 +51,7 @@ function startFx(root,cv,slot,calm){
  const small=Math.min(innerWidth,innerHeight)<600,N=n=>Math.round(n*(calm?.4:small?.6:1));
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
  let W=0,H=0,cx=0,cy=0,cw=0,ch=0,bolts=[],next=T.BLUE;
- const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,small?1.5:2);
+ const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,small?1:2);
   W=r.width;H=r.height;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;
   cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
  size();

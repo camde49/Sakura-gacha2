@@ -95,7 +95,7 @@ function startFx(root,cv,slot,calm){
  const sprite=(c0,c1)=>{const s=document.createElement("canvas");s.width=s.height=64;const x=s.getContext("2d"),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,c0);gr.addColorStop(.35,c1);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,64,64);return s};
  const glow=sprite("#fff","rgba(155,77,255,.75)"),dark=sprite("rgba(8,0,18,.95)","rgba(38,6,80,.6)");
  let W=0,H=0,cx=0,cy=0,cw=0,ch=0;
- const size=()=>{const r=root.getBoundingClientRect(),s=slot.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1.5:2);
+ const size=()=>{const r=root.getBoundingClientRect(),s=slot.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1:2);
   W=r.width;H=r.height;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=s.left-r.left+s.width/2;cy=s.top-r.top+s.height/2;
   cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
  size();

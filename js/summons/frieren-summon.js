@@ -89,7 +89,7 @@ function startFx(root,cv,slot,calm){
   fil=Array.from({length:N(18)},(_,i)=>{const a=i/N(18)*TAU+R(-.15,.15),d=Math.hypot(W,H)*.62,sx=cx+Math.cos(a)*d,sy=cy+Math.sin(a)*d,ex=cx+Math.cos(a)*cw*.3,ey=cy+Math.sin(a)*cw*.3,
    bend=R(.25,.5)*d*(i%2?1:-1),mx=(sx+ex)/2-Math.sin(a)*bend,my=(sy+ey)/2+Math.cos(a)*bend;
    return{sx,sy,mx,my,ex,ey,o:Math.random(),v:R(.18,.34),c:i%2?BLUE:GOLD}})}
- const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1.5:2);
+ const size=()=>{const r=root.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,small?1:2);
   W=r.width;H=r.height;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);build()};
  const dust=Array.from({length:N(90)},(_,i)=>({x:Math.random(),y:Math.random(),v:R(.01,.035),s:R(1.6,5),w:R(0,TAU),f:R(1,3),c:i%3?(i%3==1?BLUE:GOLD):WHITE}));
  const orb=Array.from({length:N(50)},(_,i)=>({a:R(0,TAU),r:R(.62,1.2),v:R(.14,.38)*(i%2?1:-1),y:R(-.6,.6),s:R(3,8),w:R(0,TAU),c:i%3?(i%3==1?WHITE:BLUE):GOLD}));

@@ -2,7 +2,8 @@
    GULDO — animations et effets visuels (aucune règle de combat ici)
    Chargement : js/loader-manifest.js, JUSTE APRÈS js/characters/guldo.js.
    Fournit : NV.gldRock (Télékinésie), NV.gldPose (Guldo !), NV.gldStop (Arrêt du temps),
-             window.GULDO_FX = { fuse, fuseEnd } (appelées par guldo.js pour le Tag),
+             window.GULDO_FX = { fuse, fuseEnd } (appelées par guldo.js pour le Tag).
+   Les animations de Recoome sont séparées dans recoome-fx.js.
              et le rendu noir et blanc des cartes dont le temps est arrêté (u.tst, posé par guldo.js).
    ===================================================================== */
 (function(){

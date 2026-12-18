@@ -12,6 +12,9 @@ PS[PID]=["Équipage du Chapeau de Paille","Au début du combat : toutes ses stat
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){u.ps=[PID];
+  /* Statistiques fixes N : bruiser physique robuste, lent et peu spécialisé en ATQ SPÉ. */
+  Object.assign(u,{mh:76,atk:62,spa:20,def:54,sdf:44,spd:38});u.hp=u.mh;
+  u.o={...(u.o||{}),atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};
   u.mv[0]={k:0,t:"p",nm:"Coup de Boo",pw:P(120),vfx:"frBoo",pre:1,ds:"Inflige 120 % de l’attaque"};
   u.mv[1]={k:1,t:"p",nm:"Marteau ultime",pw:P(200),cd:u.mv[1].cd,vfx:"frHammer",pre:1,ds:"Inflige 200 % de l’attaque"};
   u.mv[2]={k:2,t:"p",nm:"Coup de Vent",pw:P(220),aoe:2,vfx:"frWind",pre:1,ds:"Inflige 220 % de l’attaque à 2 ennemis"}}

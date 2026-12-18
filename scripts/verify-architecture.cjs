@@ -417,7 +417,7 @@ if (!(guldoIndex >= 0 && guldoFxIndex === guldoIndex + 1 &&
 } else pass("Ordre de chargement de Guldo valide.");
 const guldoSource = read("js/characters/guldo.js");
 const guldoFxSource = read("js/characters/guldo-fx.js");
-for (const declaration of ["KITS[card.n]=mk(ST,true);", "KITS[FUSED]=mk(STF,false);", "const _kzTick=kzTick;", "window.GULDO={"]) {
+for (const declaration of ["KITS[card.n]=mk(ST,true);", "KITS[FUSED]={mh:STF.mh,", "const _kzTick=kzTick;", "window.GULDO={"]) {
   if (!guldoSource.includes(declaration)) fail("Mécanique absente de guldo.js : " + declaration);
 }
 for (const declaration of ["NV.gldRock=async", "NV.gldPose=async", "NV.gldStop=async", "window.GULDO_FX={fuse,fuseEnd};"]) {

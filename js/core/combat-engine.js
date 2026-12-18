@@ -148,9 +148,21 @@ async function btRun(){const b=B;
   b.round++;b.log.push(`— Tour ${b.round} —`)}}
 function btDo(i){const b=B;if(!b||!b.res||b.mv==null)return;const t=(b.cur.mv[b.mv].sup?b.P:b.E)[i];if(!t||(b.cur.mv[b.mv].ex&&t===b.cur)||(b.cur.mv[b.mv].rez?t.hp>0:t.hp<=0))return;
  const u=b.cur,k=b.mv,r=b.res;b.mv=null;b.res=null;
- const go=()=>{if(B!==b)return;doAct(u,k,t);
-  if(b.la)castAnim().then(async po=>{if(B===b){rb();po&&po()}await kzChain();r()});else{rb();kzChain().then(r)}};
- if(k==2)ultIntro(u,u.mv[2]).then(go);else go()}
+ const go=async()=>{if(B!==b)return;
+  try{
+   doAct(u,k,t);
+   if(b.la){
+    let po=null;
+    try{po=await Promise.race([castAnim(),new Promise(resolve=>setTimeout(()=>resolve(null),12000))])}
+    catch(e){console.error("[combat] animation d’attaque",e)}
+    if(B!==b)return;rb();if(typeof po==="function")po();
+   }else rb();
+   try{await Promise.race([kzChain(),new Promise(resolve=>setTimeout(resolve,15000))])}
+   catch(e){console.error("[combat] chaîne d’actions",e)}
+  }catch(e){console.error("[combat] action",e)}
+  finally{if(B===b){rb();r()}}
+ };
+ if(k==2)ultIntro(u,u.mv[2]).then(go).catch(e=>{console.error("[combat] intro ultime",e);if(B===b){rb();r()}});else go()}
 function btMove(k){const b=B;if(!b||!b.res||b.over)return;if(b.mv===k){sfx("click");b.mv=null;rb();return}/* re-cliquer sur l’attaque choisie = la désélectionner */
  if(!av(b.cur).includes(k))return;sfx("click");b.mv=k;
  const mm=b.cur.mv[k];if(mm.self){btDo(b.P.indexOf(b.cur));return}if(!mm.sup&&!mm.all){const tk=tauntOf(b.cur);if(tk){btDo(b.E.indexOf(tk));return}}

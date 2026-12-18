@@ -11,7 +11,7 @@ const {AL,FO,live,rnd}=window.SOLO;
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 /* Noms reconnus comme membres du commando (nom de la carte) */
-const SQUAD=[/^Ginyu/,/^(Recoome|Reacum|Rikum)/,/^(Burter|Butta)/,/^(Jeice|Jeece)/,/^(Guldo|Gurdo)/];
+const SQUAD=[/^Ginyu/,/^(Recoome|Reacum|Rikum)/,/^(Burter|Burta|Butta)/,/^(Jeice|Jeece)/,/^(Guldo|Gurdo)/];
 const inSquad=u=>SQUAD.some(r=>r.test(u.n));
 const power=x=>x.atk+x.spa+x.mh;
 const strongest=a=>a.reduce((m,x)=>power(x)>power(m)?x:m);
@@ -70,7 +70,7 @@ av=function(u){const a=_av.apply(this,arguments);
 const _ki=kzInit;
 kzInit=function(b){_ki.apply(this,arguments);
  for(const A of[b.P,b.E]){const g=A.find(u=>u.ps&&u.ps.includes("pgi"));if(!g)continue;
-  if(A.every(inSquad))for(const r of SQUAD){if(A.length>=6||A.some(u=>r.test(u.n)))continue;
+  if(A.every(inSquad))for(const r of SQUAD){if(A.some(u=>r.test(u.n)))continue;
    const c=POOL.find(z=>r.test(z.n));if(!c)continue;
    const u=mkU(c,g.side,0);u.fbf=u.fbf||[];A.push(u);if(b.order)b.order.push(u);lg(`🦎 ${g.n} appelle ${u.n} !`)}
   const S=A.filter(inSquad);if(S.length<2)continue;

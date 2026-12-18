@@ -11,7 +11,10 @@ POOL.forEach(c=>{if(!MAP[c.n])return;c.e0=c.e;c.e=mk(c.n,0);if(c.s)c.s=mk(c.n,1)
 if(typeof ALT!="undefined")for(const n in MAP)ALT[n]=mk(n,1);
 Object.values(MAP).forEach(s=>{const i=new Image();i.src="assets/icons/"+s+".svg"});
 /* filet de sécurité : si un texte brut (textContent…) reçoit la balise, on la transforme en vraie icône */
-const fix=root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(w.currentNode.nodeValue.indexOf("<ico-c")>=0)L.push(w.currentNode);
+const fix=root=>{if(!root)return;
+ /* perf : test natif d'abord (cas courant : aucun texte brut « <ico-c »). Le parcours texte par texte en JS, relancé à chaque mutation du DOM pendant les combats, n'a lieu que si la balise est vraiment présente. */
+ if(root.nodeType==3?root.nodeValue.indexOf("<ico-c")<0:(root.textContent||"").indexOf("<ico-c")<0)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(w.currentNode.nodeValue.indexOf("<ico-c")>=0)L.push(w.currentNode);
  L.forEach(t=>{const p=t.parentNode;if(!p||p.nodeName=="SCRIPT"||p.nodeName=="STYLE"||p.nodeName=="TEXTAREA")return;const s=document.createElement("span");s.innerHTML=t.nodeValue;p.replaceChild(s,t)})};
 new MutationObserver(ms=>{for(const m of ms){if(m.type=="characterData"){if(m.target.nodeValue.indexOf("<ico-c")>=0)fix(m.target.parentNode)}else m.addedNodes.forEach(n=>{if(n.nodeType==3){if(n.nodeValue.indexOf("<ico-c")>=0)fix(n.parentNode)}else if(n.nodeType==1)fix(n)})}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();

@@ -23,10 +23,9 @@ const DS0="Inflige "+BASE_PCT+" % de l’attaque. "+pc(HEAT)+" % de chances d’
 const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){u.nmA=1;u.ps=[PID];
-  /* stats adaptées au kit (en coefficients : bonus shiny, niveaux et étoiles restent appliqués) :
-     ATQ relevée pour le coup de bâton, ATQ SPÉ la plus haute (cyclone, foudre, éclair), VIT pour poser Chaleur / Froid tôt. */
-  /* +10 % sur toutes les stats : Nami conservait encore une base générique trop faible pour une carte N. */
-  for(const [k,c] of Object.entries({mh:1.10,atk:22/14*1.10,spa:26/22*1.10,def:1.10,sdf:22/26*1.10,spd:64/56*1.10}))u[k]=Math.round(u[k]*c);
+  /* Statistiques fixes N : mage rapide, ATQ SPÉ prioritaire, défenses modestes. */
+  Object.assign(u,{mh:55,atk:38,spa:65,def:32,sdf:42,spd:62});u.hp=u.mh;
+  u.o={...(u.o||{}),atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};
   u.mv[0]={k:0,t:"p",nm:"Coup de bâton",pw:P(BASE_PCT),nmS:1,vfx:"nmStick",pre:1,ds:DS0};
   u.mv[1]={k:1,t:"s",nm:"Cyclone tempo",pw:P(ADV_PCT),aoe:2,imm:ADV_IMM,cd:u.mv[1].cd,vfx:"nmTempo",pre:1,ds:DS1};
   u.mv[2]={k:2,t:"s",nm:"Fata Morgana",pw:P(FINAL_PCT),nmF:1,vfx:"nmFata",pre:1,ds:DS2}}
