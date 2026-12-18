@@ -45,21 +45,40 @@ function cfBar(){
 function cfGrid(){
  const l=cl(),n=cfAct();
  const info=`<div class="cfi"><span>${l.length} carte${l.length>1?"s":""}</span>${n?`<button onclick="cfRz()">↺ Réinitialiser</button>`:""}</div>`;
- const tok=++cfTok;cfRest=null;
+ const tok=++cfTok;cfRest=null;if(cfObserver){cfObserver.disconnect();cfObserver=null}
  if(!l.length)return info+(FIL=="sh"&&!n?`<p class="hint">Aucune carte shiny pour l’instant (0,1 % par carte tirée).</p>`:`<p class="hint">Aucune carte ne correspond à tes filtres.</p>`);
  /* perf : seules les premières cartes sont construites tout de suite, la suite est ajoutée par lots (cfMore). Les index op(i) restent ceux de cl(). */
  const bh=cfS=="def",e=Math.min(l.length,CF_FIRST);let h="";
  for(let i=0;i<e;i++)h+=cfItem(l,i,bh);
  if(e<l.length)cfRest={l,i:e,bh,tok};
  return info+`<div class="grid">${h}</div>`}
-const CF_FIRST=36,CF_STEP=36;let cfTok=0,cfRest=null;
-function cfItem(l,i,bh){const c=l[i];return(bh&&!(i&&(c.b||0)==(l[i-1].b||0))?`<h4 class="bh">${bi(BN[c.b||0])} ${BN[c.b||0].n}</h4>`:"")+`<div onclick="op(${i})">${kard(c,0,S.col[c.n]?"":"lock")}</div>`}
-function cfMore(){const s=cfRest;if(!s)return;requestAnimationFrame(()=>{
- if(cfRest!==s||s.tok!==cfTok)return;
+const CF_FIRST=18,CF_STEP=18;let cfTok=0,cfRest=null,cfObserver=null,cfBusy=false;
+function cfItem(l,i,bh){const c=l[i];let group="";try{if(bh&&!(i&&(c.b||0)==(l[i-1].b||0)))group=`<h4 class="bh">${bi(BN[c.b||0])} ${BN[c.b||0].n}</h4>`}catch(e){}
+ try{return group+`<div onclick="op(${i})">${kard(c,0,S.col[c.n]?"":"lock")}</div>`}
+ catch(e){return group+`<div class="kcard-error" title="Erreur d’affichage : ${String(e.message||e).replace(/["<>]/g," ")}"><span>⚠️</span><b>${String(c&&c.n||"Carte inconnue")}</b><small>Carte temporairement indisponible</small><button onclick="op(${i})">Ouvrir</button></div>`}}
+function cfMore(){
+ const s=cfRest;if(!s||cfBusy)return;
  const g=document.querySelector("#cfres .grid");if(!g){cfRest=null;return}
- let h="";const e=Math.min(s.l.length,s.i+CF_STEP);for(;s.i<e;s.i++)h+=cfItem(s.l,s.i,s.bh);
- g.insertAdjacentHTML("beforeend",h);
- if(s.i>=s.l.length)cfRest=null;else cfMore()})}
+ let sentinel=g.querySelector(".cf-sentinel");
+ if(!sentinel){sentinel=document.createElement("div");sentinel.className="cf-sentinel";sentinel.setAttribute("aria-hidden","true");g.appendChild(sentinel)}
+ if(typeof IntersectionObserver==="function"){
+  if(cfObserver)cfObserver.disconnect();
+  cfObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))cfAppend(s)}, {root:null,rootMargin:"500px 0px"});
+  cfObserver.observe(sentinel);
+ }else setTimeout(()=>cfAppend(s),80)
+}
+function cfAppend(s){
+ if(cfRest!==s||s.tok!==cfTok||cfBusy)return;
+ const g=document.querySelector("#cfres .grid");if(!g){cfRest=null;return}
+ cfBusy=true;const sentinel=g.querySelector(".cf-sentinel");let h="";
+ const end=Math.min(s.l.length,s.i+CF_STEP);
+ for(;s.i<end;s.i++)h+=cfItem(s.l,s.i,s.bh);
+ if(sentinel)sentinel.insertAdjacentHTML("beforebegin",h);else g.insertAdjacentHTML("beforeend",h);
+ cfBusy=false;
+ if(s.i>=s.l.length){cfRest=null;if(cfObserver)cfObserver.disconnect();cfObserver=null;const x=g.querySelector(".cf-sentinel");if(x)x.remove()}
+ else if(cfObserver){const x=g.querySelector(".cf-sentinel");if(x)cfObserver.observe(x)}
+ else setTimeout(()=>cfAppend(s),80)
+}
 
 /* mises à jour partielles (pas de re-render complet : pas de rejeu des animations, le champ de recherche garde le focus) */
 function cfRe(){const b=document.getElementById("cfbox");if(!b)return render();
