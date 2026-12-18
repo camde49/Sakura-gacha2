@@ -26,8 +26,8 @@ const burtaMoves=[
  {k:2,t:"p",nm:"High speed rush",pw:P(250),so:1,pre:1,vfx:"jbRush",ds:"Inflige 250 % de l’attaque à 1 ennemi"}
 ];
 const TAG={k:3,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"jbFuse",sm:"prêt",ds:"Après 3 tours passés ensemble avec Jeice et Burta : fusionne en une seule carte spéciale"};
-KITS.Jeice={mh:jeice.h*20,atk:jeice.a*20,spa:jeice.a*20,def:55,sdf:55,spd:65,ps:["pjce"],mv:[...jeiceMoves,{k:4,...TAG}]};
-KITS[burta.n]={mh:burta.h*20,atk:burta.a*20,spa:55,def:55,sdf:55,spd:burta.a*20,ps:["pbur"],mv:[...burtaMoves,{k:4,...TAG}]};
+KITS.Jeice={mh:jeice.h*20,atk:jeice.a*20,spa:jeice.a*20,def:55,sdf:55,spd:65,ps:["pjce"],mv:[...jeiceMoves,{...TAG}]};
+KITS[burta.n]={mh:burta.h*20,atk:burta.a*20,spa:55,def:55,sdf:55,spd:burta.a*20,ps:["pbur"],mv:[...burtaMoves,{...TAG}]};
 jeice.kit=1;burta.kit=1;
 const fusedMoves=[
  {k:0,t:"p",nm:"Assaut synchronisé",pw:P(160),so:1,pre:1,vfx:"jbCombo",ds:"Jeice et Burta frappent ensemble : inflige 160 % de l’attaque à 1 ennemi"},
