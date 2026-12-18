@@ -99,7 +99,7 @@ function startFx(root,cv,slot,calm){
  const sprite=(a,b)=>{const s=document.createElement("canvas");s.width=s.height=96;const x=s.getContext("2d"),gr=x.createRadialGradient(48,48,0,48,48,48);gr.addColorStop(0,a);gr.addColorStop(.4,b);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,96,96);return s};
  const RED=sprite("rgba(255,170,180,1)","rgba(255,20,55,.7)"),PINK=sprite("rgba(255,225,242,1)","rgba(255,50,165,.7)"),WHT=sprite("#fff","rgba(255,190,205,.8)"),SPR=[RED,PINK,WHT,RED];
  let W=0,H=0,cx=0,cy=0,cw=0,ch=0,d=1,lw=0,lh=0;
- const size=()=>{d=Math.min(window.devicePixelRatio||1,small?1.5:2);W=root.clientWidth;H=root.clientHeight;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+ const size=()=>{d=Math.min(window.devicePixelRatio||1,small?1:2);W=root.clientWidth;H=root.clientHeight;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
  const dot=(s,x,y,r,al)=>{if(al<=0||r<=0)return;g.globalAlpha=Math.min(1,al);g.drawImage(s,x-r,y-r,r*2,r*2)};
  const LT=()=>{g.globalCompositeOperation="lighter"},SO=()=>{g.globalCompositeOperation="source-over"};
  const beat=t=>t<T.MUS?0:Math.pow(1-(((t-T.MUS)%BEAT)/BEAT),3);

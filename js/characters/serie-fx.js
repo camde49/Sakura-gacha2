@@ -42,7 +42,9 @@ const isS=r=>!!(r&&r.some(c=>c.n=="Serie"));
 const isOther=r=>(typeof isW=="function"&&isW(r))||(typeof isM=="function"&&isM(r));
 
 /* Appareil faible / « réduire les animations » : on démarre directement en mode allégé (classe srlo) */
-const WEAK=(()=>{try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4}catch(e){return false}})();
+const WEAK=(()=>{try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4
+ /* téléphones / petites tablettes tactiles : iOS n'expose pas deviceMemory et beaucoup d'Android affichent 6-8 cœurs, le test ci-dessus les rate */
+ ||(!!window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width||9999,screen.height||9999)<=820)}catch(e){return false}})();
 
 /* ---------- Générateurs SVG : cercles magiques et runes (sans police, tout est dessiné) ---------- */
 const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
@@ -198,6 +200,12 @@ const CSS=`
 .srlo .srcir{filter:none}
 .srlo .srsil{filter:drop-shadow(0 0 10px #ffb43a)}
 .srlo .srban b{filter:none}
+/* + mode allégé : on retire les calques les plus coûteux en mémoire GPU / repeinture
+   - 3e bande d'inscriptions (la plus grande : 2× la taille du cercle), mèches de cheveux masquées (2 calques masqués animés en continu),
+   - l'illustration n'anime plus filter:brightness/saturate (re-rasterisation d'un calque masqué à chaque image) : fondu d'opacité seul */
+.srlo .srbd:nth-child(3),.srlo .srh{display:none}
+.srlo .srart{animation-name:srArtLo}
+@keyframes srArtLo{0%,${p(6)}{opacity:0}${p(7.6)}{opacity:1}100%{opacity:1}}
 `;
 const st=document.createElement("style");st.id="sr-style";st.textContent=CSS;document.head.appendChild(st);
 

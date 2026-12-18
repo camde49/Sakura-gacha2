@@ -98,7 +98,7 @@ function startFx(root,cv,slot,calm){
  const sprite=(a,b)=>{const s=document.createElement("canvas");s.width=s.height=96;const x=s.getContext("2d"),gr=x.createRadialGradient(48,48,0,48,48,48);gr.addColorStop(0,a);gr.addColorStop(.4,b);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,96,96);return s};
  const RED=sprite("rgba(255,170,150,1)","rgba(225,15,40,.65)"),ORA=sprite("rgba(255,250,210,1)","rgba(255,110,10,.75)"),VIO=sprite("rgba(235,200,255,1)","rgba(135,30,235,.65)"),HOT=sprite("#fff","rgba(255,215,110,.85)"),COL=[RED,ORA,VIO];
  let W=0,H=0,cx=0,cy=0,cw=0,ch=0,lw=0,lh=0;
- const size=()=>{const d=Math.min(window.devicePixelRatio||1,small?1.5:2);W=root.clientWidth;H=root.clientHeight;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+ const size=()=>{const d=Math.min(window.devicePixelRatio||1,small?1:2);W=root.clientWidth;H=root.clientHeight;cw=slot.offsetWidth;ch=slot.offsetHeight;cx=W/2;cy=H*.46;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
  const conv=Array.from({length:N(130)},(_,i)=>({a:R(0,TAU),o:Math.random(),v:R(.45,1),r:R(.45,1),s:R(3,9),c:i%3?(i%3==1?RED:VIO):ORA}));
  const fire=Array.from({length:N(90)},(_,i)=>({a:R(0,TAU),d:Math.pow(Math.random(),.6),s:R(.18,.42),w:R(0,.25),c:COL[i%3]}));
  const debris=Array.from({length:N(150)},()=>({a:R(0,TAU),v:R(.25,1),l:R(10,46),w:R(1.5,4),col:["#fff1c0","#ff9a1f","#ff3b30","#b768ff"][Math.random()*4|0]}));
