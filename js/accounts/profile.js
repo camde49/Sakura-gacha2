@@ -223,4 +223,34 @@ function cusBuy(id){const x=cusFind(id);if(!x||x.free||owned(x))return;if((S.em|
  S.em-=x.p;P();S.cus[id]=1;save();try{coin()}catch(e){}try{window.SGQ&&SGQ.emit("buy")}catch(e){}render()}
 function cusEq(kind,id){const x=cusFind(id);if(!x||!owned(x))return;const p=P();if(kind=="bn")p.bn=id;else p.ic=id;save();clk();render()}
 Object.assign(window,{cusBuy,cusEq});
+
+/* ---------- Inventaire complet du compte administrateur ---------- */
+/* Réappliqué à chaque connexion : ne concerne que le compte ADM (camde49). */
+function grantAdminEverything(){
+ if(typeof ADM!=="function"||!ADM())return;
+ try{
+  S.col=S.col&&typeof S.col==="object"?S.col:{};
+  S.sh=S.sh&&typeof S.sh==="object"?S.sh:{};
+  S.lv=S.lv&&typeof S.lv==="object"?S.lv:{};
+  S.sk=S.sk&&typeof S.sk==="object"?S.sk:{};
+  S.it=S.it&&typeof S.it==="object"?S.it:{};
+  S.cus=S.cus&&typeof S.cus==="object"?S.cus:{};
+  (POOL||[]).forEach(c=>{
+   if(!c||!c.n)return;
+   S.col[c.n]=Math.max(1,+S.col[c.n]||0);
+   S.sh[c.n]=Math.max(1,+S.sh[c.n]||0);
+   S.lv[c.n]={l:100,x:0};
+  });
+  (SKINS||[]).forEach(k=>{if(k&&k.id)S.sk[k.id]=1});
+  (ITEMS||[]).forEach(i=>{if(i&&i.id)S.it[i.id]=99});
+  [...SGCUS.icons,...SGCUS.banners].forEach(x=>{if(x&&x.id)S.cus[x.id]=1});
+  S.d=999999999;
+  S.em=999999999;
+  if(S.rt&&typeof S.rt==="object")Object.keys(S.rt).forEach(k=>S.rt[k]=999999);
+  if(typeof save==="function")save();
+  if(typeof window.qAdmin==="function")window.qAdmin();
+ }catch(e){console.error("[admin] attribution des contenus",e)}
+}
+grantAdminEverything();
+
 })();
