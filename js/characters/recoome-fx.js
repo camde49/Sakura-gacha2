@@ -72,7 +72,7 @@ NV.rcmPose=async u=>{const a=uEl(u);if(!a)return;const A=ctr(a);
  for(let i=0;i<18;i++){const ang=R(0,6.28),d=R(70,210),s=R(16,34);
   fx(A.x,A.y,`width:${s}px;height:${s}px;background:${i%3?"#ffe3a0":"#ff8a5c"};clip-path:${STAR};filter:drop-shadow(0 0 6px #ff9a3c)`,
    [{transform:at(0,0,.1,0),opacity:0},{transform:at(Math.cos(ang)*d*.6,Math.sin(ang)*d*.6,1.2,60),opacity:1,offset:.35},{transform:at(Math.cos(ang)*d,Math.sin(ang)*d,.2,160),opacity:0}],R(900,1500),R(0,500))}
- fx(A.x,A.y-95,"font:900 40px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #a31a12;text-shadow:0 0 14px #ffb04a,0 0 30px #e23b2e;white-space:nowrap;letter-spacing:2px",
+ fx(A.x,A.y-95,"font:900 26px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #a31a12;text-shadow:0 0 14px #ffb04a,0 0 30px #e23b2e;white-space:nowrap;letter-spacing:2px",
   [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.25),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-20,1),opacity:0}],1500,200,u.n=="Recoome et Guldo"?"GULDO ET RECOOME !":"RECOOME !");
  await wait(1750)};
 
@@ -121,18 +121,23 @@ NV.rcmBeam=async u=>{const a=uEl(u),Ts=tgOf(u,"rcmBeam");if(!a||!Ts.length)retur
 
 /* Animations combinées : orchestration des animations existantes, sans nouveaux effets visuels. */
 NV.rgBase=async u=>{
- let T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="rcmPunch");
- if(NV.rcmPunch)await NV.rcmPunch(u);
- const a=uEl(u);
- if(a){a.animate([{transform:"none"},{transform:"translateX(-16px) scale(.96)"},{transform:"none"}],{duration:360,easing:"ease-out"});await wait(360)}
- T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="gldRock");
- if(NV.gldRock)await NV.gldRock(u);
+ const T=u.rgTarget&&u.rgTarget.hp>0?[u.rgTarget]:[];
+ try{
+  T.forEach(x=>x.va="rcmPunch");
+  if(NV.rcmPunch)await NV.rcmPunch(u);
+  const a=uEl(u);
+  if(a){a.animate([{transform:"none"},{transform:"translateX(-16px) scale(.96)"},{transform:"none"}],{duration:360,easing:"ease-out"});await wait(360)}
+  T.filter(x=>x.hp>0).forEach(x=>x.va="gldRock");
+  if(NV.gldRock)await NV.gldRock(u);
+ }finally{if(u.rgTarget)delete u.rgTarget}
 };
 NV.rgPose=async u=>{if(NV.rcmPose)await NV.rcmPose(u)};
 NV.rgUlt=async u=>{
- let T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="gldStop");
- if(NV.gldStop)await NV.gldStop(u);
- T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="rcmBeam");
- if(NV.rcmBeam)await NV.rcmBeam(u);
+ const T=FO(u).filter(x=>x.hp>0),target=u.rgTarget&&u.rgTarget.hp>0?u.rgTarget:null;
+ try{
+  T.forEach(x=>x.va="gldStop");
+  if(NV.gldStop)await NV.gldStop(u);
+  if(target&&target.hp>0){target.va="rcmBeam";if(NV.rcmBeam)await NV.rcmBeam(u)}
+ }finally{if(u.rgTarget)delete u.rgTarget}
 };
 })();
