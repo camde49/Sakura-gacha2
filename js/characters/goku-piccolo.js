@@ -13,9 +13,9 @@ PS.pg1=["Ki partagé","En forme Piccolo uniquement : récupère 10 % de sa jauge
 PS.pg2=["Défense implacable","En forme Goku, son attaque avancée augmente sa défense et sa défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. S’il reçoit 2 attaques pendant cette posture, il déclenche automatiquement « Combinaison du météore » : 100 % de l’attaque puis 150 % de l’attaque spéciale sur l’assaillant."];
 const B0={k:0,t:"s",nm:"Kikoha",pw:P(90),so:1,pre:1,gpBase:1,ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi."};
 const A0={k:1,t:"p",nm:"Enchaînement de ki",pw:P(40),so:1,pre:1,gpAdv:1,ds:"Inflige 40 % de l’attaque puis 110 % de l’attaque spéciale à 1 ennemi."};
-const U0={k:2,t:"s",nm:"Relais du combattant",so:1,pre:1,sup:1,self:1,gpTransform:1,ds:"Piccolo transmet le combat à Goku et change de forme."};
+const U0={k:2,t:"s",nm:"Relais du combattant",so:1,pre:1,sup:1,self:1,heal:50,gpTransform:1,ds:"Piccolo transmet le combat à Goku et change de forme."};
 const GB={k:0,t:"s",nm:"Kamehameha",pw:P(100),so:1,pre:1,gpGBase:1,ds:"Inflige 100 % de l’attaque spéciale à 1 ennemi."};
-const GA={k:1,t:"s",nm:"Posture défensive",pw:0,cd:0,so:1,pre:1,sup:1,self:1,gpGuard:1,ds:"Augmente la défense et la défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. Après 2 attaques reçues pendant cette posture, déclenche automatiquement Combinaison du météore."};
+const GA={k:1,t:"s",nm:"Posture défensive",pw:0,cd:0,so:1,pre:1,sup:1,gpGuard:1,ds:"Augmente la défense et la défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. Après 2 attaques reçues pendant cette posture, déclenche automatiquement Combinaison du météore."};
 const GU={k:2,t:"s",nm:"Makankosappo",pw:P(350),pen:1,so:1,pre:1,gpUlt:1,ds:"Inflige 350 % de l’attaque spéciale à 1 ennemi en ignorant entièrement sa défense."};
 const COUNTER={k:3,t:"s",nm:"Combinaison du météore",pw:P(CFG.counterAtk),noCl:1,gpCounter:1};
 KITS[NAME]={mh:CFG.stats.mh,atk:CFG.stats.atk,spa:CFG.stats.spa,def:CFG.stats.def,sdf:CFG.stats.sdf,spd:CFG.stats.spd,ps:["pg1","pg2"],mv:[B0,A0,U0]};
@@ -32,7 +32,7 @@ if(!document.getElementById("gp-piccolo-return-art")){const st=document.createEl
 const _da=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&u.gpReturn&&k===2){lg("Piccolo ne peut plus utiliser son ultime après le retour de Goku.");return}if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
  const r=_da.apply(this,arguments);
- if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
+ if(gp&&mv&&mv.gpGuard&&t!==u){lg("Goku doit être choisi comme cible de sa posture défensive.");return}if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
  if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];if(x&&x.hp>0){const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");if(B&&!B.over&&!B.E.some(z=>z.hp>0)){B.over="p";sfx("win");(B.tw?twWin:frWin)()}}}}
  if(gp&&mv&&mv.gpBase&&u.hp>0){/* 90 % special base is handled by the primary move */}
  return r};
@@ -41,7 +41,7 @@ hit=function(a,d,mv){const r=_hit.apply(this,arguments);try{
  if(isGP(d)&&a!==d&&mv&&!mv.gpCounter&&!mv.noCl&&d.hp>0){
   if(!d.gpForm&&!d.gpNoHeal){const h=Math.min(d.mh-d.hp,Math.round(d.mh*CFG.hitHeal));if(h>0){d.hp+=h;d.fx="💚 +"+h}
    if(!(d.ut>0)&&d.need>0)d.ch=Math.min(d.need,d.ch+Math.round(d.need*CFG.hitUlt/100))}
-  if(d.gpForm&&d.gpGuard>0){d.gpHits=(d.gpHits||0)+1;if(d.gpHits>=2&&!d.gpCountering){d.gpCountering=1;const n1=hit(d,a,{...COUNTER,t:"p",pw:P(CFG.counterAtk)});let n2=0;if(a.hp>0)n2=hit(d,a,{...COUNTER,t:"s",pw:P(CFG.counterSpa)});lg("⚡ Goku déclenche Combinaison du météore sur "+a.n+" : 100 % attaque + 150 % attaque spéciale (−"+(n1+n2)+").");d.gpGuard=0;d.gpHits=0;d.gpCountering=0;rb()}}
+  if(d.gpForm&&d.gpGuard>0){d.gpHits=(d.gpHits||0)+1;if(d.gpHits>=2&&!d.gpCountering){d.gpCountering=1;const n1=hit(d,a,{...COUNTER,t:"p",pw:CFG.counterAtk});let n2=0;if(a.hp>0)n2=hit(d,a,{...COUNTER,t:"s",pw:CFG.counterSpa});lg("⚡ Goku déclenche Combinaison du météore sur "+a.n+" : 100 % attaque + 150 % attaque spéciale (−"+(n1+n2)+").");d.gpMeteorPending=1;d.gpGuard=0;d.gpHits=0;d.gpCountering=0;rb()}}
  } }catch(e){console.error("[goku-piccolo] hit",e)}return r};
 const _kt=kzTick;
 kzTick=function(){const b=B;_kt.apply(this,arguments);if(!b||B!==b)return;for(const u of[...b.P,...b.E])if(isGP(u)&&u.hp>0){if(!u.gpForm&&!(u.ut>0)){const g=Math.round(u.need*CFG.turnUlt/100);u.ch=Math.min(u.need,u.ch+g);u.fx="⚡ +10 % ultime"}if(u.gpForm&&!u.gpUltReady){u.gpFormTurns=(u.gpFormTurns||0)+1;if(u.gpFormTurns>=3){u.ch=u.need;u.gpUltReady=1;u.fx="⚡ Ultime chargé à 100 %";lg("⚡ Après 3 tours sous sa forme Goku, sa jauge d’ultime est remplie à 100 % !")}}if(u.gpGuard>0){u.gpGuard--;if(u.gpGuard<=0){u.prd=0;u.gpHits=0}}}};
