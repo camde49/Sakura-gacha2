@@ -21,7 +21,7 @@ function build(u){
  const svB=B,svR=rb;
  try{B=null;rb=()=>{};
   const P=mkU(c||POOL.find(x=>x.n=="Sung Jin Woo"),"p",u.sh);out.push({n:"Forme de base",...clone(P)});
-  if(u.n==="Sung Jin Woo"&&window.SOLO&&window.SOLO.SCOST){Object.keys(window.SOLO.SCOST).forEach(n=>{try{const sh=mkU({n,e:"",r:"SR",b:2,kit:1,s:""},"p",0);sh.isSh=1;sh.owner=P;out.push({n,...clone(sh)})}catch(e){console.error("[ombres]",n,e)}})}else if(regs){for(const f of regs){try{f.apply(P);out.push({n:f.n,...clone(P)})}catch(e){console.error("[formes]",u.n,f.n,e);break}}}
+  if(u.n==="Sung Jin Woo"&&window.SOLO&&window.SOLO.SCOST){Object.keys(window.SOLO.SCOST).forEach(n=>{try{const shadowCard=window.SOLO&&window.SOLO.SHC&&window.SOLO.SHC[n]||{n,e:"",r:"SR",a:5,h:5,b:2,kit:1,s:""};const sh=mkU({...shadowCard},"p",0);sh.isSh=1;sh.owner=P;out.push({n,...clone(sh)})}catch(e){console.error("[ombres]",n,e)}})}else if(regs){for(const f of regs){try{f.apply(P);out.push({n:f.n,...clone(P)})}catch(e){console.error("[formes]",u.n,f.n,e);break}}}
   else{const I=window.trfInfo&&trfInfo(u);if(!I)return null;
    out[0].n=I.from.n;out[0].ps=[...(I.from.ps||[])];
    const tc=POOL.find(x=>x.n==I.to.n),baseTo=tc?mkU(tc,"p",u.sh):mkU({n:I.to.n,e:"",r:u.r||"R",b:2,kit:1,s:""},"p",u.sh),tm=I.to.mv?I.to.mv.map(m=>m?{...m}:m):(baseTo.mv||out[0].mv).map(m=>m?{...m}:m),tp=[...(I.to.ps||baseTo.ps||[])],tu={...baseTo,n:I.to.n,mv:tm.map(m=>m?{...m}:m),ps:[...tp],artO:I.to.art||baseTo.artO||bacl(baseTo)||bacl(P),fst:{...(baseTo.fst||{})}};out.push({n:I.to.n,unit:tu,art:null,mv:tm,ps:tp,fst:{...(tu.fst||{})},note:I.to.note})}}
