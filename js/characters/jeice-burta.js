@@ -32,7 +32,7 @@ jeice.kit=1;burta.kit=1;
 const fusedMoves=[
  {k:0,t:"p",nm:"Assaut synchronisé",pw:P(160),so:1,pre:1,vfx:"jbCombo",ds:"Jeice et Burta frappent ensemble : inflige 160 % de l’attaque à 1 ennemi"},
  {k:1,t:"s",nm:"Vitesse écarlate",so:1,pre:1,sup:1,self:1,jb:"fusedPose",vfx:"jbPose",ds:"Augmente son attaque et sa vitesse de 40 % pendant 3 tours"},
- {k:2,t:"s",nm:"Crusher Meteor",pw:P(360),aoe:2,so:1,pre:1,vfx:"jbMeteor",ds:"Jeice et Burta combinent leurs attaques : inflige 360 % de l’attaque spéciale à tous les ennemis"}
+ {k:2,t:"s",nm:"Crusher Meteor",pw:P(360),aoe:2,so:1,pre:1,vfx:"jbMeteor",ds:"Jeice et Burta combinent leurs attaques : inflige 360 % de l’attaque spéciale à 2 ennemis"}
 ];
 KITS[FUSED]={mh:110,atk:90,spa:100,def:65,sdf:65,spd:110,ps:["pjb"],mv:fusedMoves};
 const SPC={n:FUSED,e:"💥",r:"SR",a:5,h:5,b:jeice.b,kit:1,s:""};
