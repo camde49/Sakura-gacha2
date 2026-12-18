@@ -25,7 +25,7 @@ mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){u.nmA=1;u.ps=[PID];
   /* stats adaptées au kit (en coefficients : bonus shiny, niveaux et étoiles restent appliqués) :
      ATQ relevée pour le coup de bâton, ATQ SPÉ la plus haute (cyclone, foudre, éclair), VIT pour poser Chaleur / Froid tôt. */
-  /* +10 % sur toutes les stats : Nami conservait encore une base générique trop faible pour une carte N. */
+  /* Base N volontairement basse ; priorité à l'ATQ et à l'ATQ SPÉ, sans gonfler ses défenses. */
   for(const [k,c] of Object.entries({mh:.85,atk:22/14,spa:26/22,def:1.0,sdf:22/26,spd:64/56}))u[k]=Math.round(u[k]*c);
   u.mv[0]={k:0,t:"p",nm:"Coup de bâton",pw:P(BASE_PCT),nmS:1,vfx:"nmStick",pre:1,ds:DS0};
   u.mv[1]={k:1,t:"s",nm:"Cyclone tempo",pw:P(ADV_PCT),aoe:2,imm:ADV_IMM,cd:u.mv[1].cd,vfx:"nmTempo",pre:1,ds:DS1};
