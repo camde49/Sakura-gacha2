@@ -11,7 +11,7 @@ const {AL,FO,live,rnd}=window.SOLO;
 const P=p=>Math.round(p*.6),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lg=s=>{if(B)B.log.push(s)},Q=e=>{(B.fr=B.fr||[]).push(e)};
 /* Noms reconnus comme membres du commando (nom de la carte) */
-const SQUAD=[/^Ginyu/,/^(Recoome|Reacum|Rikum)/,/^(Burter|Butta)/,/^(Jeice|Jeece)/,/^(Guldo|Gurdo)/];
+const SQUAD=[/^Ginyu/,/^(Recoome|Reacum|Rikum)/,/^(Burter|Burta|Butta)/,/^(Jeice|Jeece)/,/^(Guldo|Gurdo)/];
 const inSquad=u=>SQUAD.some(r=>r.test(u.n));
 const power=x=>x.atk+x.spa+x.mh;
 const strongest=a=>a.reduce((m,x)=>power(x)>power(m)?x:m);
