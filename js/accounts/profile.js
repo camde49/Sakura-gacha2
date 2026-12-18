@@ -237,8 +237,9 @@ function grantAdminEverything(){
   S.cus=S.cus&&typeof S.cus==="object"?S.cus:{};
   (POOL||[]).forEach(c=>{
    if(!c||!c.n)return;
-   S.col[c.n]=Math.max(1,+S.col[c.n]||0);
    S.sh[c.n]=Math.max(1,+S.sh[c.n]||0);
+   /* S.col compte le stock total, shiny inclus : +1 garantit une version normale. */
+   S.col[c.n]=Math.max(2,+S.col[c.n]||0,S.sh[c.n]+1);
    S.lv[c.n]={l:100,x:0};
   });
   (SKINS||[]).forEach(k=>{if(k&&k.id)S.sk[k.id]=1});
