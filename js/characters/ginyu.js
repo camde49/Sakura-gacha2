@@ -105,7 +105,10 @@ kzInit=function(b){_ki.apply(this,arguments);
   if(startedFull)g.gnyFullSquad=1;
   if(!A.length||!A.every(inSquad)||S.length<2)continue;
   for(const u of S){u.fst=u.fst||{};for(const q of["atk","spa","def","sdf","spd"])u.fst[q]=(u.fst[q]||1)*1.3;u.fx="+30 %";
-   const F=live(FO(u));if(F.length&&u.mv[1])Q({u,k:3,t:rnd(F),txt:`${u.n} : le commando Ginyu exécute sa pose spéciale !`,mvx:{...u.mv[1],k:3,cd:0}})}
+   /* Les quatre équipiers jouent leur attaque avancée en action bonus ; Ginyu garde son tour normal et ne lance pas cette attaque. */
+   if(u===g||u.n==="Ginyu")continue;
+   const F=live(FO(u));if(F.length&&u.mv[1])Q({u,k:3,t:rnd(F),txt:`${u.n} : pose spéciale (attaque avancée bonus) !`,mvx:{...u.mv[1],k:3,cd:0}})}
+  /* L'intro est ajoutée après les quatre attaques bonus : Ginyu ne fait pas son attaque avancée. */
   Q({fn:()=>ginyuIntro()});
  }
 };
