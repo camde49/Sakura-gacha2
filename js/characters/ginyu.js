@@ -70,7 +70,7 @@ av=function(u){const a=_av.apply(this,arguments);
 const _ki=kzInit;
 kzInit=function(b){_ki.apply(this,arguments);
  for(const A of[b.P,b.E]){const g=A.find(u=>u.ps&&u.ps.includes("pgi"));if(!g)continue;
-  if(A.every(inSquad))for(const r of SQUAD){if(A.length>=6||A.some(u=>r.test(u.n)))continue;
+  if(A.every(inSquad))for(const r of SQUAD){if(A.some(u=>r.test(u.n)))continue;
    const c=POOL.find(z=>r.test(z.n));if(!c)continue;
    const u=mkU(c,g.side,0);u.fbf=u.fbf||[];A.push(u);if(b.order)b.order.push(u);lg(`🦎 ${g.n} appelle ${u.n} !`)}
   const S=A.filter(inSquad);if(S.length<2)continue;
