@@ -49,5 +49,11 @@ const _ca=castAnim;
 castAnim=async function(){const la=B&&B.la,returnAfter=!!(la&&isGP(la.u)&&la.mv&&la.mv.gpUlt);const r=await _ca.apply(this,arguments);if(returnAfter&&B&&la.u.hp>0){returnPiccolo(la.u);rb()}return r};
 const _stx=stx;
 stx=function(u){let h=_stx.apply(this,arguments);if(!isGP(u))return h;const info=[];if(u.gpForm)info.push("Goku : défenses +50 % permanent");if(u.gpGuard>0)info.push("Posture défensive : dégâts reçus −20 %, attaques encaissées "+(u.gpHits||0)+"/2");if(!info.length)return h;const i=h.indexOf('<h4>⚠️ Malus actuels</h4>');return i>=0?h.slice(0,i)+info.map(x=>"<p>"+x+"</p>").join("")+h.slice(i):h+"<p>"+info.join("</p><p>")+"</p>"};
-window.GOKU_PICCOLO={CFG,transform};
+/* Aperçu des deux formes dans la fiche « Formes » : Piccolo → Goku → retour de Piccolo après le Makankosappo. */
+(window.FORMVIEW=window.FORMVIEW||{})[NAME]=[
+ {n:"Piccolo",apply:P=>{}},
+ {n:"Goku",apply:P=>{transform(P)}},
+ {n:"Piccolo (après l’ultime)",apply:P=>{transform(P);returnPiccolo(P)}}
+];
+window.GOKU_PICCOLO={CFG,transform,returnPiccolo};
 })();
