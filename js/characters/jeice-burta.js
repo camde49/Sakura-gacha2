@@ -61,9 +61,9 @@ function fuse(u){const b=B,A=AL(u),r=mate(u);if(!r)return null;
 async function runFuse(u){const b=B;if(!fuseOK(u)||b.busy)return;b.busy=1;
  try{await fxFuse(u,mate(u));if(B!==b||b.over)return;const F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxFuseEnd(F)}}catch(e){console.error("[Jeice/Burta] fusion",e)}finally{if(B===b)b.busy=0;rb()}}
 const _av=av;
-av=function(u){const a=_av.apply(this,arguments);try{if(u&&u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&fuseOK(u)&&!a.includes(3))a.push(4)}catch(e){}return a};
+av=function(u){const a=_av.apply(this,arguments);try{if(u&&u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&fuseOK(u)&&!a.includes(3))a.push(3)}catch(e){}return a};
 const _btMove=btMove;
-btMove=function(k){const b=B;if(k===3&&b&&b.cur&&b.cur.mv&&b.cur.mv[4]&&b.cur.mv[4].fa==="jbFuse"){if(!b.res||b.over||b.busy||!av(b.cur).includes(3))return;sfx("click");runFuse(b.cur);return}return _btMove.apply(this,arguments)};
+btMove=function(k){const b=B;if(k===3&&b&&b.cur&&b.cur.mv&&b.cur.mv[3]&&b.cur.mv[3].fa==="jbFuse"){if(!b.res||b.over||b.busy||!av(b.cur).includes(3))return;sfx("click");runFuse(b.cur);return}return _btMove.apply(this,arguments)};
 const _btAI=btAI;
 btAI=function(u){if(u&&u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&fuseOK(u)){Q({fn:()=>runFuse(u)});return}return _btAI.apply(this,arguments)};
 const _kzInit=kzInit;
