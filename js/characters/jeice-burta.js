@@ -102,5 +102,34 @@ async function fxFuse(a,b){const x=uEl(a),y=uEl(b);if(!x||!y)return;const A=ctr(
  fxNode(M.x,M.y,"width:300px;height:300px;border-radius:50%;background:radial-gradient(#fff,#ff4141 30%,#258dff 55%,transparent 72%);box-shadow:0 0 90px #fff",[{transform:"translate(-50%,-50%) scale(.1)",opacity:0},{transform:"translate(-50%,-50%) scale(1.5)",opacity:1,offset:.65},{transform:"translate(-50%,-50%) scale(2)",opacity:0}],1500);
  await wait(1450)}
 async function fxFuseEnd(F){const e=uEl(F);if(!e)return;const p=ctr(e);fxNode(p.x,p.y,"width:380px;height:380px;border-radius:50%;background:radial-gradient(#fff,#ff4646 35%,#287dff 58%,transparent 72%);box-shadow:0 0 80px #fff",[{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1.5)",opacity:1,offset:.4},{transform:"translate(-50%,-50%) scale(2)",opacity:0}],1000);e.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1.2)",opacity:1,offset:.5},{transform:"none"}],{duration:850});await wait(850)}
+
+/* Effets 2D des attaques : rouge pour Jeice, bleu pour Burta, violet pour leur duo. */
+if(typeof NV!=="undefined"){
+ const fxTargets=(u,key)=>FO(u).filter(z=>z.va===key&&z.hp>0).map(z=>uEl(z)).filter(Boolean);
+ const center=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ const burst=(p,color,size=150)=>fxNode(p.x,p.y,"width:"+size+"px;height:"+size+"px;border-radius:50%;background:radial-gradient(#fff,"+color+" 42%,transparent 72%);box-shadow:0 0 32px "+color,
+  [{transform:"translate(-50%,-50%) scale(.15)",opacity:0},{transform:"translate(-50%,-50%) scale(1.3)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.8)",opacity:0}],620);
+ const poseFX=async(u,color,label)=>{const e=uEl(u);if(!e)return;const p=center(e);
+  burst(p,color,250);fxNode(p.x,p.y,"width:330px;height:330px;border-radius:50%;border:5px solid "+color+";box-shadow:0 0 35px "+color,
+   [{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1.2)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.5)",opacity:0}],1000);
+  e.animate([{transform:"none"},{transform:"scale(1.2) rotate(-5deg)",offset:.25},{transform:"scale(1.15) rotate(4deg)",offset:.65},{transform:"none"}],{duration:950});
+  fxNode(p.x,p.y-95,"font:900 28px system-ui;color:#fff;text-shadow:0 0 14px "+color+";white-space:nowrap",
+   [{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) scale(1.2)",opacity:1,offset:.3},{transform:"translate(-50%,-70%) scale(1)",opacity:0}],1100,label);
+  await wait(850)};
+ const attackFX=async(u,key,color,label,wide=false)=>{const a=uEl(u),T=fxTargets(u,key);if(!a||!T.length)return;const A=center(a);
+  for(const t of T){const p=center(t),dx=p.x-A.x,dy=p.y-A.y,d=Math.hypot(dx,dy)||1;
+   fxNode(A.x,A.y,"width:"+d+"px;height:"+(wide?62:28)+"px;transform-origin:0 50%;border-radius:40px;background:linear-gradient(transparent,"+color+",#fff,"+color+",transparent);box-shadow:0 0 24px "+color,
+    [{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(.05)",opacity:0},{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(1)",opacity:1,offset:.25},{transform:"rotate("+Math.atan2(dy,dx)+"rad) scaleX(1)",opacity:0}],520);
+   setTimeout(()=>{burst(p,color,wide?280:170);t.animate([{transform:"none"},{transform:"translate("+dx/d*24+"px,"+dy/d*24+"px) scale(.9)"},{transform:"none"}],{duration:420})},300)}
+  a.animate([{transform:"none"},{transform:"translateX(12px) scale(1.08)",offset:.35},{transform:"none"}],{duration:650});
+  await wait(700)};
+ NV.jbPunch=u=>attackFX(u,"jbPunch","#ff4949","Coup");
+ NV.jbPose=u=>poseFX(u,u.n==="Burta"||u.n==="Burter"?"#329cff":"#ff4545","POSE SPÉCIALE !");
+ NV.jbCrusher=u=>attackFX(u,"jbCrusher","#ff4040","CRUSHER BALL",true);
+ NV.jbRush=u=>attackFX(u,"jbRush","#35a6ff","HIGH SPEED RUSH");
+ NV.jbCombo=u=>attackFX(u,"jbCombo","#b35cff","ASSAUT SYNCHRONISÉ",true);
+ NV.jbMeteor=u=>attackFX(u,"jbMeteor","#9c5bff","CRUSHER METEOR",true);
+}
+
 window.JEICE_BURTA={CFG,FUSED,fuseOK,fuse};
 })();
