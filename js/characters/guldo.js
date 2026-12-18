@@ -56,7 +56,7 @@ if(recoomCard){
   {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcEraser",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
  ];
  RMV[4]={...TAG};
- KITS[recoomCard.n]={mh:100,atk:70,spa:35,def:55,sdf:40,spd:45,ps:["prco"],mv:RMV};recoomCard.kit=1;
+ const rStats=mkU0(recoomCard,"p",0);KITS[recoomCard.n]={mh:rStats.mh,atk:rStats.atk,spa:rStats.spa,def:rStats.def,sdf:rStats.sdf,spd:rStats.spd,ps:["prco"],mv:RMV};recoomCard.kit=1;
 }
 
 /* ---------- Carte spéciale (non obtenable au gacha) ---------- */
@@ -75,7 +75,7 @@ const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);
  if(c.n==card.n||c.n==FUSED){const d=c.n==FUSED?STF:ST;
   u.need=Math.round(d.nd*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
- if(c.n=="Recoome"){u.need=Math.round(140*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
+ if(c.n=="Recoome"){u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
  return u};
 
 /* ---------- Animations (guldo-fx.js) : sans animation, la mécanique continue ---------- */
