@@ -76,6 +76,9 @@
 .cbt .u .fx{top:30%;left:0;right:0;text-align:center;z-index:8;font-size:clamp(22px,6vw,34px);font-weight:900;color:#fff;-webkit-text-stroke:1.5px rgba(0,0,0,.85);paint-order:stroke fill;text-shadow:0 0 10px currentColor,0 2px 4px #000;animation:cbFy 1.1s ease-out forwards}
 .cbt .u .fx{white-space:pre-line;line-height:1.05}.cbt .u .fx.mh{font-size:clamp(14px,3.6vw,22px)}
 .cbt .u .fx.bad{color:#ff5a6e}.cbt .u .fx.good{color:#6dff9c}.cbt .u .fx.buff{color:#ffd86a}.cbt .u .fx.oth{color:#e9d6ff}
+/* Les textes de buffs/statuts sur les cartes recouvrent l’interface sans apporter d’information utile.
+   Les nombres de dégâts et de soins (.bad/.good) restent affichés. */
+.cbt .u .fx.buff,.cbt .u .fx.oth{display:none!important}
 @keyframes cbFy{0%{transform:translateY(8px) scale(.5);opacity:0}15%{transform:translateY(0) scale(1.25);opacity:1}70%{opacity:1}100%{transform:translateY(-34px) scale(1);opacity:0}}
 
 /* ----- bandeau central : dernières actions ----- */
