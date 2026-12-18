@@ -12,7 +12,7 @@ const CFG={stats:{mh:100,atk:72,spa:88,def:62,sdf:62,spd:72,nd:180},turnUlt:10,h
 PS.pg1=["Ki partagé","À chaque tour, récupère 10 % de sa jauge d’ultime. Chaque attaque reçue lui rend 5 % de jauge et soigne 5 % de ses PV max. Après sa transformation, la défense et la défense spéciale de Goku sont augmentées de 50 % (bonus permanent)."];
 PS.pg2=["Défense implacable","En forme Goku, son attaque avancée augmente sa défense et sa défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. S’il reçoit 2 attaques pendant cette posture, il déclenche automatiquement « Combinaison du météore » : 100 % de l’attaque puis 150 % de l’attaque spéciale sur l’assaillant."];
 const B0={k:0,t:"s",nm:"Kikoha",pw:P(90),so:1,pre:1,gpBase:1,ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi."};
-const A0={k:1,t:"s",nm:"Enchaînement de ki",pw:P(110),so:1,pre:1,gpAdv:1,ds:"Inflige 40 % de l’attaque puis 110 % de l’attaque spéciale à 1 ennemi."};
+const A0={k:1,t:"p",nm:"Enchaînement de ki",pw:P(40),so:1,pre:1,gpAdv:1,ds:"Inflige 40 % de l’attaque puis 110 % de l’attaque spéciale à 1 ennemi."};
 const U0={k:2,t:"s",nm:"Relais du combattant",so:1,pre:1,sup:1,self:1,gpTransform:1,ds:"Piccolo transmet le combat à Goku et change de forme."};
 const GB={k:0,t:"s",nm:"Kamehameha",pw:P(100),so:1,pre:1,gpGBase:1,ds:"Inflige 100 % de l’attaque spéciale à 1 ennemi."};
 const GA={k:1,t:"s",nm:"Posture défensive",so:1,pre:1,sup:1,self:1,gpGuard:1,ds:"Augmente la défense et la défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. Après 2 attaques reçues pendant cette posture, déclenche automatiquement Combinaison du météore."};
@@ -27,7 +27,7 @@ const _da=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
  const r=_da.apply(this,arguments);
  if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
- if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];const n=hit(u,x,{k:3,t:"p",pw:P(40),nm:"Enchaînement de ki (coup physique)",noCl:1});lg("Goku et Piccolo : premier coup physique (40 % de l’attaque) : "+x.n+" (−"+n+")");}}
+ if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");}}
  if(gp&&mv&&mv.gpBase&&u.hp>0){/* 90 % special base is handled by the primary move */}
  return r};
 const _hit=hit;
