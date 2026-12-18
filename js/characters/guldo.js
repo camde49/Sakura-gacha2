@@ -50,7 +50,7 @@ const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
 KITS[card.n]=mk(ST,true);
 const fusedMoves=[
  {k:0,t:"p",nm:"Double frappe",pw:P(100),so:1,pre:1,rg:"base",vfx:"rgBase",ds:"Inflige 100 % de l’attaque puis 90 % de l’attaque spéciale à 1 ennemi"},
- {k:1,t:"s",nm:"Guldo et Recoome",so:1,pre:1,sup:1,rg:"pose",vfx:"rgPose",ds:"Augmente toutes ses stats de 20 %, puis sa défense et sa défense spéciale de 50 %"},
+ {k:1,t:"s",nm:"Guldo et Recoome",so:1,pre:1,sup:1,self:1,rg:"pose",vfx:"rgPose",ds:"Augmente toutes ses stats de 20 %, puis sa défense et sa défense spéciale de 50 %"},
  {k:2,t:"s",nm:"Arrêt du temps : Eraser Canon",pw:P(250),aoe:2,so:1,pre:1,rg:"ult",vfx:"rgUlt",ds:"Immobilise tous les combattants sauf lui-même et inflige 250 % de l’attaque spéciale à 2 ennemis"}
 ];
 PS.prg=["Duo du commando","À chaque attaque reçue : +20 % de défense et de défense spéciale. S’il survit à une attaque ultime, récupère sa jauge d’ultime et gagne +150 % d’attaque spéciale. Quand il lance son ultime, toute son équipe gagne +20 % dans toutes ses stats."];
@@ -127,7 +127,7 @@ function fuse(G){const b=B,A=AL(G),Rc=mate(G);if(!Rc)return null;
  for(const q of["atk","spa","def","sdf","spd"])F[q]=av2(q);
  F.need=Math.round(STF.nd*NDM);F.ndr=F.need/F.mh;F.ch=Math.min(F.need,Math.round((G.ch+Rc.ch)/2));
  F.fbf=[];F.o={atk:F.atk,spa:F.spa,def:F.def,sdf:F.sdf,spd:F.spd};F.gfT=0;
- F.fx="💚 Fusion · +"+Math.round((M-1)*100)+" %";
+ F.fx="💚 PV entièrement restaurés";
  A[A.indexOf(G)]=F;A.splice(A.indexOf(Rc),1);
  [G,Rc].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});
  if(b.order){const i=b.order.indexOf(G);if(i>=0)b.order[i]=F;else b.order.push(F)}  /* F reprend la place de Guldo dans l'ordre : pas de tour en plus */
