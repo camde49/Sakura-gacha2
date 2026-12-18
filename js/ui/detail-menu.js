@@ -115,7 +115,7 @@ fiche=function(u){
    <div class="dmt">Compétences <small>· touche pour le détail</small></div><div class="dmsk">${sk}${pas}${trf}</div>
   </div>
   <div class="dmft"><button class="dmc" onclick="dc()">Fermer</button></div>`);
- const p=document.querySelector("#dt .dp");if(p)p.classList.add("dpx")};
+ const p=document.querySelector("#dt .dp");if(p){p.classList.add("dpx");p.classList.toggle("shine-sheet",!!u.sh)}};
 
 /* ---------- Détail d'une attaque / des passifs ---------- */
 dt=function(s,k){
@@ -228,6 +228,9 @@ const css=document.createElement("style");css.id="dmcss";css.textContent=`
 @keyframes dmFade{from{opacity:0}to{opacity:1}}
 @keyframes dmPop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:none}}
 @keyframes dmPulse{to{filter:brightness(1.35)}}
+.dp.dpx.shine-sheet{isolation:isolate;position:relative}
+.dp.dpx.shine-sheet::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.02) 38%,rgba(255,255,255,.28) 46%,rgba(120,255,255,.18) 50%,rgba(255,120,255,.16) 54%,transparent 66%);background-size:240% 100%;animation:dmShine 4s linear infinite;mix-blend-mode:screen}
+@keyframes dmShine{from{background-position:100% 0}to{background-position:-140% 0}}
 @media (prefers-reduced-motion:reduce){.dp.dpx,#dt,.bar2.ult.rdy,.dmk u.up{animation:none!important}}
 `;
 if(!document.getElementById("dmcss"))document.head.appendChild(css);
