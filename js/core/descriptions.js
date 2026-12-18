@@ -104,6 +104,61 @@ PS.wso=["Dernière survivante","Quand elle est la seule survivante de son équip
 PS.wso2=["Pouvoir de la dernière lune","Après avoir déclenché son effet de dernière survivante, toutes ses stats augmentent de 15 %."];
 KITS.Wolbach.ps=["wlu","wsa","wso","wso2"];
 
+/* ---------- Passifs Frieren : 1 idée = 1 passif = 1 nom ---------- */
+/* Les clés d'origine restent présentes pour préserver les déclencheurs du combat.
+   Les nouvelles clés ne servent qu'à l'affichage et ne portent aucune mécanique. */
+PS.lfp=["Vitesse transcendante","Chaque bonus de vitesse augmente ses dégâts (jusqu’à +50 %) et ses chances d’esquive (jusqu’à 35 %). Un bonus de +100 % de vitesse atteint les deux plafonds."];
+PS.rip=["Évolution minérale","À la fin de chaque tour, une statistique aléatoire augmente de 10 % (+15 % si Denken est dans l’équipe)."];
+PS.rip2=["Affinité aquatique","Face à un adversaire qui utilise l’eau, toutes ses stats augmentent de 5 % au début du combat."];
+KITS.Richter.ps=["rip","rip2"];
+PS.ehp=["Recharge défensive","Avec un bouclier et moins de 30 % de PV, passe son tour pour gagner un bouclier de 20 % de ses PV max et charger son ultime de 15 %. Peut se déclencher au maximum tous les 2 tours."];
+PS.sch=["Œil de fleuriste","Possède 25 % de chances de faire un coup critique."];
+PS.sch2=["Champ de fleur","Quand Champ de fleur est actif, ses alliés profitent aussi de son bonus de dégâts."];
+KITS.Scharf.ps=["sch","sch2"];
+PS.mtd=["Barrière anti-statut","La première fois qu’un allié subit un statut, celui-ci est annulé. La barrière se réarme quand Methode utilise son attaque avancée ou son ultime."];
+PS.mtd2=["Miroir magique","Après 3 annulations de statut, Methode renvoie la prochaine attaque qu’elle reçoit sur son auteur."];
+KITS.Methode.ps=["mtd","mtd2"];
+PS.law=["Duo de glace et d’eau","Si Kanne est dans l’équipe, toutes les stats de Lawine augmentent de 50 %."];
+PS.law2=["Enchaînement glacé","Quand Kanne lance son ultime, Lawine enchaîne avec une attaque de base sur un ennemi au hasard, si elle n’est pas immobilisée."];
+KITS.Lawine.ps=["law","law2"];
+PS.kan=["Duo d’eau et de glace","Si Lawine est dans l’équipe, toutes les stats de Kanne augmentent de 50 %."];
+PS.kan2=["Coordination glaciale","Quand Lawine utilise son attaque avancée ou son ultime, Kanne gagne +30 % de chances de coup critique pendant 2 tours. Cumulable."];
+PS.kan3=["Pluie bienfaitrice","Sous la pluie, l’Att. spé de Kanne augmente de 50 % et sa jauge d’ultime se charge de 50 % quand la pluie commence."];
+KITS.Kanne.ps=["kan","kan2","kan3"];
+PS.den=["Seconde forme","Une fois par combat, quand Denken passe sous 20 % de PV sans mourir, il passe en forme corps à corps et change d’illustration."];
+PS.den2=["Volonté de fer","Lorsqu’il passe en forme corps à corps, Denken récupère 30 % de ses PV max."];
+KITS.Denken.ps=["den","den2"];
+PS.wir=["Instinct du chasseur","Chaque tour où au moins un adversaire est immobilisé, ses chances de coup critique augmentent de 10 %. Cumulable jusqu’à +50 %."];
+PS.wir2=["Exécution des proies","Inflige +100 % de dégâts aux adversaires immobilisés."];
+KITS.Wirbel.ps=["wir","wir2"];
+PS.lnd=["Double sacrificiel","Si Land meurt alors que son double est encore en vie, le double meurt à sa place et Land se relève avec 15 % de ses PV max."];
+PS.lnd2=["Lien avec Ubel","Si Ubel est dans l’équipe, Land commence le combat avec 25 % de sa jauge d’ultime."];
+KITS.Land.ps=["lnd","lnd2"];
+PS.edp=["Dernier souvenir","Quand un allié meurt alors que son ultime était prêt, Edel lance une attaque supplémentaire : 150 % de son Attaque sur 2 ennemis."];
+PS.sen=["Mage de soutien","Chaque fois que Mage passif renforce un allié, Sense gagne +5 % d’Attaque. Cumulable jusqu’à 10 fois."];
+PS.sen2=["Dernière mage debout","Si Sense est la dernière survivante de son équipe, sa jauge d’ultime se charge de 40 % à chaque tour."];
+KITS.Sense.ps=["sen","sen2"];
+PS.gen=["Plume noire","Chaque esquive augmente de 10 % la perforation de son ultime. Cumulable jusqu’à 3 fois (+30 %)."];
+PS.gen2=["Protection ailée","Quand Digardnacht est actif, Genau a 10 % de chances d’esquiver une attaque à la place d’un allié."];
+KITS.Genau.ps=["gen","gen2"];
+PS.mgb=["Barrière magique","La première attaque reçue à chaque tour inflige 40 % de dégâts en moins. Cette réduction peut être diminuée par la perforation de l’attaquant."];
+PS.frn=["Chasseur de boss","Inflige +20 % de dégâts perforants contre les boss."];
+PS.frn2=["Réaction anti-bouclier","Quand un ennemi gagne un bouclier, Fern utilise immédiatement son attaque avancée contre lui (une fois par tour)."];
+PS.frn3=["Zoltraak accumulé","Chaque attaque de Fern donne 1 stack de Zoltraak. À 5 stacks, elle lance automatiquement son ultime."];
+KITS.Fern.ps=["frn","frn2","frn3","mgb"];
+PS.ubl=["Adaptation aux malus","Chaque malus subi augmente toutes ses stats de 5 %, jusqu’à +25 %."];
+PS.ubl2=["Copie de combat","Quand une attaque ennemie admissible a été utilisée plus de 3 fois, Ubel la copie sur un ennemi au hasard. Une copie maximum par attaque ennemie. Les ultimes et les attaques visant les alliés ne sont pas copiés."];
+KITS.Ubel.ps=["ubl","ubl2"];
+PS.frp=["Instinct anti-démon","Si l’équipe adverse contient un démon, toutes les stats de Frieren augmentent de 100 % au début du combat."];
+PS.frp2=["Pression magique","Avec au moins 3 autres alliés du booster Frieren, Frieren lance une attaque de base à 65 % sur un ennemi au hasard à la fin de chaque tour."];
+PS.frp3=["Zoltraak ultime","Chaque attaque de base donne 1 stack de Zoltraak. À 5 stacks, elle lance automatiquement Zoltraak ultime : 400 % de son Att. spé, en ignorant 40 % de la défense."];
+PS.frp4=["Height of the magic","Après avoir lancé son ultime, si Frieren subit un coup mortel, elle renvoie 150 % des dégâts reçus à l’attaquant. Si celui-ci meurt, il est effacé. Une seule activation."];
+PS.frp5=["Pluie annoncée","Si Kanne est dans l’équipe, Frieren déclenche la pluie après 2 tours. Elle dure 4 tours."];
+KITS.Frieren.ps=["frp","frp2","frp3","frp4","frp5","mgb"];
+PS.ser=["Grimoire de soutien","À la fin de chaque tour, un allié au hasard reçoit un effet aléatoire : bouclier de 30 % de ses PV max, +15 % de perforation, soin de 25 % de ses PV max ou +30 % de chances de coup critique."];
+PS.ser2=["Puissance grandissante","Quand un allié élimine un ennemi, toutes les stats de Serie augmentent de 10 %."];
+KITS.Serie.ps=["ser","ser2"];
+
 /* ---------- Attaques : [base, avancée, ultime] ---------- */
 const GEL="(immobilisé 1 à 2 tours, puis vitesse −25 % pendant 1 tour)";
 const MV={
