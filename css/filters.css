@@ -21,4 +21,4 @@
 .cfi button{background:var(--pn);color:var(--tx);font-size:12px;padding:5px 10px;border-radius:10px}
 .cfna .k{animation:none}
 /* perf : les cartes hors écran ne sont ni mises en page ni peintes (ni animées). Le padding/marge négatif évite que la lueur et le badge NEW soient rognés. */
-#cfres .grid>div{content-visibility:auto;contain-intrinsic-size:auto 170px;padding:8px;margin:-8px}
+#cfres .grid>div{content-visibility:auto;contain-intrinsic-height:auto 170px;padding:8px;margin:-8px}
