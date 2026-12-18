@@ -80,6 +80,9 @@ SKINS.push(
 {id:"vegeta-namek-capsule",name:"Prince sur Namek",c:"Vegeta (Namek Saga)",n:"skVn",p:2000},
 {id:"vegeta-saiyan-eclat",name:"Coup Explosif",c:"Vegeta (Saiyan Saga)",n:"skVs1",p:2000},
 {id:"vegeta-saiyan-blesse",name:"Prince Blessé",c:"Vegeta (Saiyan Saga)",n:"skVs2",p:2000},
+/* Temari (fixe) et Orihime (animé, GIF « leekspin ») */
+{id:"temari-clin-doeil",name:"Clin d’Œil Espiègle",c:"Temari",n:"skTm",p:2000},
+{id:"orihime-poireau",name:"Danse du Poireau",c:"Orihime Inoue",n:"skOrA",p:10000,a:1},
 /* Skins de succès : nb:1 = jamais vendus au shop, uniquement gagnés en récompense */
 {id:"megumin-punk",name:"Explosion Punk",c:"Megumin",n:"skMe2",p:0,nb:1},
 {id:"frieren-rose",name:"Rose Noire",c:"Frieren",n:"skFr2",p:0,nb:1},
