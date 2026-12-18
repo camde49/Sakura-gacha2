@@ -76,7 +76,7 @@ function cfAppend(s){
  if(sentinel)sentinel.insertAdjacentHTML("beforebegin",h);else g.insertAdjacentHTML("beforeend",h);
  cfBusy=false;
  if(s.i>=s.l.length){cfRest=null;if(cfObserver)cfObserver.disconnect();cfObserver=null;const x=g.querySelector(".cf-sentinel");if(x)x.remove()}
- else if(cfObserver){const x=g.querySelector(".cf-sentinel");if(x)cfObserver.observe(x)}
+ else if(cfObserver){const x=g.querySelector(".cf-sentinel");if(x){cfObserver.unobserve(x);requestAnimationFrame(()=>{if(cfRest===s&&cfObserver)cfObserver.observe(x)})}}
  else setTimeout(()=>cfAppend(s),80)
 }
 
