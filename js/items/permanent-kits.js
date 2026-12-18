@@ -62,21 +62,21 @@ const M=(k,t,n,pct,o)=>({k,t,nm:n,pw:P(pct),so:1,pre:1,...o});
 const U=(k,n,o)=>({k,t:"s",nm:n,so:1,pre:1,sup:1,pk:"gen",...o});            /* sur un allié choisi */
 const S=(k,n,o)=>U(k,n,{self:1,...o});                                     /* sur soi-même */
 const SD={
- "Dende":{mh:70,atk:15,spa:50,def:40,sdf:60,spd:55,nd:70},
- "Nail":{mh:85,atk:30,spa:65,def:55,sdf:55,spd:55,nd:100},
- "Cui":{mh:70,atk:25,spa:60,def:40,sdf:40,spd:70,nd:90},
- "Dodoria":{mh:95,atk:65,spa:55,def:55,sdf:45,spd:40,nd:110},
- "Zarbon":{mh:85,atk:65,spa:55,def:50,sdf:45,spd:70,nd:110},
- "Bulma":{mh:85,atk:25,spa:40,def:50,sdf:55,spd:50,nd:100},
- "Soldat de Freezer":{mh:75,atk:55,spa:55,def:45,sdf:40,spd:55,nd:100},
- "Saibamen":{mh:60,atk:30,spa:55,def:30,sdf:30,spd:65,nd:100},
- "Chaozu":{mh:65,atk:20,spa:60,def:35,sdf:50,spd:60,nd:100},
- "Yajirobe":{mh:90,atk:55,spa:25,def:55,sdf:45,spd:50,nd:110},
- "Fishbone":{mh:85,atk:65,spa:40,def:45,sdf:45,spd:65,nd:110},
- "Haruno Sakura (PTS)":{mh:80,atk:60,spa:60,def:45,sdf:45,spd:65,nd:110},
- "Ino Yamanaka":{mh:70,atk:35,spa:55,def:40,sdf:50,spd:55,nd:100},
- "Tenten":{mh:70,atk:55,spa:20,def:40,sdf:40,spd:65,nd:110},
- "Temari":{mh:78,atk:38,spa:68,def:42,sdf:55,spd:62,nd:100},
+ "Dende":{mh:82,atk:12,spa:48,def:48,sdf:65,spd:55,nd:70},
+ "Nail":{mh:82,atk:28,spa:55,def:60,sdf:58,spd:55,nd:100},
+ "Cui":{mh:65,atk:20,spa:50,def:35,sdf:35,spd:68,nd:90},
+ "Dodoria":{mh:90,atk:52,spa:42,def:65,sdf:48,spd:38,nd:110},
+ "Zarbon":{mh:80,atk:52,spa:48,def:45,sdf:42,spd:65,nd:110},
+ "Bulma":{mh:72,atk:18,spa:38,def:45,sdf:55,spd:55,nd:100},
+ "Soldat de Freezer":{mh:72,atk:45,spa:45,def:42,sdf:38,spd:52,nd:100},
+ "Saibamen":{mh:55,atk:25,spa:42,def:28,sdf:28,spd:62,nd:100},
+ "Chaozu":{mh:60,atk:15,spa:50,def:35,sdf:48,spd:58,nd:100},
+ "Yajirobe":{mh:82,atk:42,spa:20,def:52,sdf:45,spd:50,nd:110},
+ "Fishbone":{mh:80,atk:55,spa:35,def:42,sdf:42,spd:62,nd:110},
+ "Haruno Sakura (PTS)":{mh:75,atk:48,spa:48,def:42,sdf:45,spd:62,nd:110},
+ "Ino Yamanaka":{mh:68,atk:28,spa:50,def:38,sdf:50,spd:56,nd:100},
+ "Tenten":{mh:65,atk:50,spa:18,def:38,sdf:38,spd:62,nd:110},
+ "Temari":{mh:72,atk:30,spa:58,def:40,sdf:50,spd:60,nd:100},
  "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
