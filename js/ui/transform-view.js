@@ -15,6 +15,7 @@ function trfInfo(u){if(!u)return null;const n=u.n;
  if(n=="Sasuke Uchiha"){const m=u.mv&&u.mv[4];return{from:{n:"Sasuke Uchiha",ps:u.ps},to:{n:"Sharingan",ps:u.ps,note:m&&m.ds?m.ds:"Active le Sharingan (bouton dans le combat, 1 fois)."}}}
  if(n=="Byakuya Kuchiki"){const m=u.mv&&u.mv[4];return{from:{n:"Byakuya Kuchiki",ps:u.ps},to:{n:"Bankai",ps:(u.ps||[]).includes("pby3")?u.ps:[...(u.ps||[]),"pby3"],mv:window.BYK&&BYK.BK_MV,note:m&&m.ds?m.ds:"Bankai : toutes les stats +30 % (disponible 2 tours après la libération)."}}}
  if(n=="Baek Yoonho"){const m=u.mv&&u.mv[2];return{from:{n:"Baek Yoonho",ps:u.ps},to:{n:"Tigre blanc",ps:u.ps,note:m&&m.ds?m.ds:"Toutes les stats +35 %."}}}
+ if(n=="Guldo"||n=="Recoome"){const k=kit("Recoome et Guldo");return{from:{n,ps:u.ps||[]},to:{n:"Recoome et Guldo",ps:k&&k.ps||["prg"],mv:k&&k.mv,note:"Tag : fusionne Guldo et Recoome en une seule unité. La fiche présente le kit et le passif de la fusion."}}}
  return null}
 const mvH=mv=>(mv||[]).filter(Boolean).map((m,k)=>m.fa?"":`<p>${["🗡️ Attaque de base","⚔️ Attaque avancée","💥 Ultime"][k]||"✨"} <b>${m.nm}</b>${m.ds?"<br>"+m.ds:""}</p>`).join("");
 window.trfInfo=trfInfo;   /* utilisé par la nouvelle fiche (detail-menu.js) */
