@@ -31,8 +31,7 @@ const NAME="Baggy le clown",PID="pbg",VFX0="bgKnife",VFX1="bgBara",VFX2="bgBall"
  RECOIL_LETHAL=false,                       /* true : le recul peut le tuer ; false : il reste à 1 PV au minimum */
  BLEED_TURNS=2,                             /* durée du saignement (tours) */
  SLASH_WP=true,                             /* true : les attaques à arme (drapeau wp : Kunai de Tenten, Yajirobe…) comptent comme tranchantes */
- SLASH_RX=/épée|epee|sabre|katana|lame|kunai|couteau|tranch|coupe|coupure|griffe|hache|dague|faux|shuriken|zanpakut|slash|saber|blade|sword|claw|getsuga|bankai/i,
- STAT_MULT={mh:.85,atk:1.30,spa:.75,def:1.10,sdf:1.0,spd:1.0};   /* multiplicateurs des stats générées de la carte (1 = inchangé) */
+ SLASH_RX=/épée|epee|sabre|katana|lame|kunai|couteau|tranch|coupe|coupure|griffe|hache|dague|faux|shuriken|zanpakut|slash|saber|blade|sword|claw|getsuga|bankai/i;
 
 const P=p=>Math.round(p*.6),pc=x=>Math.round(x*100);              /* 100 % de l'attaque = pw 60 */
 const inB=()=>typeof B!="undefined"&&!!B&&Array.isArray(B.P)&&Array.isArray(B.E);
@@ -51,8 +50,10 @@ const mkU0prev=mkU0;
 mkU0=function(c,side,sh){
  const u=mkU0prev.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv&&u.mv[0]&&u.mv[1]&&u.mv[2]&&!u.bgA){u.bgA=1;
-  for(const k of Object.keys(STAT_MULT)){const m=STAT_MULT[k];if(m!==1&&u[k]>0){u[k]=Math.max(1,Math.round(u[k]*m));if(u.o&&u.o[k]>0)u.o[k]=u[k]}}
-  if(STAT_MULT.mh!==1)u.hp=u.mh;
+  /* Statistiques fixes N : combattant polyvalent, ATQ physique dominante.
+     Son immunité aux attaques tranchantes est déjà un passif défensif important. */
+  Object.assign(u,{mh:65,atk:58,spa:38,def:40,sdf:38,spd:54});u.hp=u.mh;
+  u.o={...(u.o||{}),atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};
   Object.assign(u.mv[0],{nm:"Couteaux entre les doigts",t:"p",pw:P(KNIFE_PCT),aoe:0,blp:KNIFE_BLEED,tr:1,ds:DS0,vfx:VFX0,pre:1});delete u.mv[0].hits;delete u.mv[0].two;
   Object.assign(u.mv[1],{nm:"Bara Bara Festival",t:"p",pw:P(BARA_PCT),aoe:6,blp:BARA_BLEED,tr:1,ds:DS1,vfx:VFX1,pre:1});delete u.mv[1].hits;delete u.mv[1].two;
   Object.assign(u.mv[2],{nm:"Baggy ball",t:"s",pw:P(BALL_PCT),aoe:BALL_TARGETS,rcl:BALL_RECOIL,ds:DS2,vfx:VFX2,pre:1});delete u.mv[2].hits;delete u.mv[2].two;
