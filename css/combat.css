@@ -57,7 +57,8 @@
 .cbt .u.rdy .chi{animation:cbRdy .7s ease-in-out infinite alternate}
 .cbt .u.rdy::before{content:"ULTIME";position:absolute;top:6px;left:6px;z-index:6;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:6px;background:linear-gradient(90deg,#ff5ad1,#ffcf4a);color:#fff;text-shadow:0 0 3px #000;box-shadow:0 0 8px rgba(255,207,74,.8)}
 .cbt .u.boss.rdy::before{top:22px}
-@keyframes cbRdy{to{filter:brightness(1.7)}}
+/* perf : pulsation sur l'opacité (composée par le GPU) au lieu de filter:brightness, qui force une repeinture à chaque image pour chaque unité prête */
+@keyframes cbRdy{to{opacity:.6}}
 
 /* états */
 .cbt .u.cur{border-color:#fff;box-shadow:0 0 0 3px var(--gold),0 0 22px 6px rgba(255,207,74,.85);transform:translateY(-3px);z-index:3}
