@@ -4,7 +4,7 @@
 "use strict";
 if(typeof mkU0!="function")return;
 const UR=["Vegeta (Namek Saga)","Ichigo (Soul Society)"],
- SSR=["Goku et Piccolo","Vegeta (Saiyan Saga)","Renji Abarai","Tosen Kaname","Komamura","Mayuri","Yoruichi","Kakashi","Gaara (PTS)"];
+ SSR=["Vegeta (Saiyan Saga)","Renji Abarai","Tosen Kaname","Komamura","Mayuri","Yoruichi","Kakashi","Gaara (PTS)"];
 const BUFF={UR:{mh:1.1,atk:1.1,spa:1.1,def:1.15,sdf:1.15},SSR:{mh:1.15,atk:1.1,spa:1.1,def:1.3,sdf:1.3}};
 const _mk=mkU0;
 mkU0=function(c){const u=_mk.apply(this,arguments);
