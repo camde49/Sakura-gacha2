@@ -41,7 +41,7 @@ const NAME="Chopper (PTS)",PID="pcp",
    · vitesse +5 % : ses formes Horn (+20 %) et Kung Fu (+50 %) ajoutent déjà de la vitesse ;
    · ULT_COST : coût de l'ultime ×1,15 (300 % sur toute l'équipe adverse, relancé gratuitement sous 30 % de PV). */
 /* +10 % sur toutes les stats par rapport à la base adaptée au kit, sans modifier les bonus de forme. */
-const STAT_MULT={mh:1.43,atk:1.32,spa:.77,def:1.43,sdf:1.265,spd:1.21},ULT_COST=1.15;
+const STAT_MULT={mh:1.22,atk:1.12,spa:.65,def:1.22,sdf:1.12,spd:1.08},ULT_COST=1.15;
 const FORMS={heavy:HEAVY_ST,horn:HORN_ST,guard:GUARD_ST,kung:KUNG_ST,monster:{}};
 const CLS={heavy:"cpHeavy",horn:"cpHorn",guard:"cpGuard",kung:"cpKung",monster:"cpMonster"};
 
