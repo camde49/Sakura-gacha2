@@ -67,6 +67,43 @@ for(const k in PTXT){if(!PS[k])continue;const n=PS[k][0];
  if(k=="ubl")Object.defineProperty(PS,"ubl",{configurable:true,enumerable:true,get:()=>[n,PTXT.ubl],set:()=>{}});
  else PS[k]=[n,PTXT[k]]}
 
+/* ---------- Passifs Konosuba : 1 idée = 1 passif = 1 nom ---------- */
+/* Les clés d'origine sont conservées pour ne toucher à aucune condition mécanique.
+   Les clés supplémentaires servent uniquement à séparer visuellement les idées. */
+PS.emp=["Employé dévoué","Toute l’équipe gagne +5 % de Déf. spé. (Luna comprise)."];
+PS.aut=["Autorité judiciaire","Inflige +10 % de dégâts aux ennemis affectés par un malus."];
+PS.exp=["Expérience d’aventurier","Après chaque attaque, gagne +5 % d’Attaque. Cumulable 3 fois (+15 % max)."];
+PS.mit=["Chasseur de boss","Inflige +10 % de dégâts contre les boss."];
+PS.mit2=["Aura du héros","Toute l’équipe gagne +10 % de chances de coup critique (Mitsurugi compris)."];
+KITS.Mitsurugi.ps=["mit","mit2"];
+PS.gbo=["Combattant acharné","Plus ses PV sont bas, plus son Attaque augmente (jusqu’à +25 %)."];
+PS.cim=["Immunité au poison","Ne peut pas être empoisonné."];
+PS.cim2=["Régénération des morts-vivants","Récupère 5 % de ses PV max à chaque tour."];
+KITS.Beldia.ps=["cim","cim2"];
+PS.esq=["Réflexes de voleuse","A 20 % de chances d’esquiver chaque attaque."];
+PS.for=["Déesse de la fortune","La première fois qu’un allié passe sous 20 % de PV, il récupère 15 % de ses PV max. Une fois par allié, tant qu’Eris est en vie."];
+PS.aqp=["Bénédiction d’Aqua","À chaque tour, soigne l’allié qui a le moins de PV : 15 % de ses PV max. Le soin passe à 30 % pour un allié Konosuba ou une divinité ; il gagne aussi +5 % de vitesse (3 fois max)."];
+/* Les cinq passifs de Kazuma sont déjà indépendants et gardent leurs noms. */
+PS.lic=["Absorption de la liche","Se soigne à hauteur de 12 % des dégâts spéciaux qu’elle inflige."];
+PS.mas=["Masque de Vanir","Renvoie 20 % des dégâts des attaques ultimes reçues."];
+PS.tal=["Talent exceptionnel","Après son attaque avancée, la prochaine attaque d’un allié inflige +10 % de dégâts."];
+PS.riv=["Rivalité explosive","Si Megumin est dans son équipe ou dans l’équipe adverse, Yunyun gagne +20 % dans toutes ses stats."];
+PS.duo=["Duo explosif","Quand Yunyun et Megumin ont toutes les deux leur ultime prêt, leur illustration change. Dès le tour suivant, si elles sont vivantes et libres, elles peuvent lancer une attaque jointe une fois par combat : 800 % de l’Att. spé de Megumin à tous les ennemis et −15 % de jauge d’ultime. Elles sont ensuite immobilisées 2 tours et perdent 50 % de Défense et de Déf. spé."];
+PS.meg=["Passion de l’explosion","Chaque attaque de Megumin augmente ses dégâts spéciaux de 10 %. Cumulable."];
+PS.meg2=["Recharge explosive","À la fin de chaque tour, Megumin récupère 25 % de sa jauge d’ultime."];
+PS.meg3=["Dernier sursaut","Une fois par combat, si elle subit un coup mortel avec au moins 50 % d’ultime : survit à 1 PV, consomme 50 % de sa jauge, récupère 50 % de ses PV max et gagne définitivement +30 % de Défense et de Déf. spé."];
+KITS.Megumin.ps=["meg","meg2","meg3"];
+PS.gre=["Acide corrosif","Chaque attaque réduit la Défense de la cible de 5 points. Cumulable 5 fois (−25 points max)."];
+PS.dkp=["Endurance de croisée","Réduit de 20 % les dégâts de chaque attaque reçue. Cette réduction ne se cumule pas avec celle de ses techniques : seule la plus forte s’applique."];
+PS.dkp2=["Récupération de croisée","Chaque attaque reçue soigne Darkness de 5 % de ses PV max."];
+PS.dkp3=["Provocation du premier tour","Au premier tour du combat, toutes les attaques ennemies sont dirigées vers Darkness."];
+KITS.Darkness.ps=["dkp","dkp2","dkp3"];
+PS.wlu=["Lune écarlate","Récupère automatiquement 10 % de sa jauge d’ultime à chaque tour."];
+PS.wsa=["Deuil lunaire","Chaque fois qu’un allié meurt, Wolbach récupère 20 % de ses PV max."];
+PS.wso=["Dernière survivante","Quand elle est la seule survivante de son équipe, utilise automatiquement son attaque avancée une fois."];
+PS.wso2=["Pouvoir de la dernière lune","Après avoir déclenché son effet de dernière survivante, toutes ses stats augmentent de 15 %."];
+KITS.Wolbach.ps=["wlu","wsa","wso","wso2"];
+
 /* ---------- Attaques : [base, avancée, ultime] ---------- */
 const GEL="(immobilisé 1 à 2 tours, puis vitesse −25 % pendant 1 tour)";
 const MV={
