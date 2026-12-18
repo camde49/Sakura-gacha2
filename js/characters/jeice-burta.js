@@ -25,7 +25,7 @@ const burtaMoves=[
  {k:1,t:"s",nm:"Pose spécial Burter",cd:3,so:1,pre:1,sup:1,self:1,jb:"burtaPose",vfx:"jbPose",ds:"Augmente son attaque selon sa vitesse actuelle, jusqu’à +100 %"},
  {k:2,t:"p",nm:"High speed rush",pw:P(250),so:1,pre:1,vfx:"jbRush",ds:"Inflige 250 % de l’attaque à 1 ennemi"}
 ];
-const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"jbFuse",sm:"prêt",ds:"Après 3 tours passés ensemble avec Jeice et Burta : fusionne en une seule carte spéciale"};
+const TAG={k:3,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"jbFuse",sm:"prêt",ds:"Après 3 tours passés ensemble avec Jeice et Burta : fusionne en une seule carte spéciale"};
 KITS.Jeice={mh:jeice.h*20,atk:jeice.a*20,spa:jeice.a*20,def:55,sdf:55,spd:65,ps:["pjce"],mv:[...jeiceMoves,{k:4,...TAG}]};
 KITS[burta.n]={mh:burta.h*20,atk:burta.a*20,spa:55,def:55,sdf:55,spd:burta.a*20,ps:["pbur"],mv:[...burtaMoves,{k:4,...TAG}]};
 jeice.kit=1;burta.kit=1;
@@ -61,11 +61,11 @@ function fuse(u){const b=B,A=AL(u),r=mate(u);if(!r)return null;
 async function runFuse(u){const b=B;if(!fuseOK(u)||b.busy)return;b.busy=1;
  try{await fxFuse(u,mate(u));if(B!==b||b.over)return;const F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxFuseEnd(F)}}catch(e){console.error("[Jeice/Burta] fusion",e)}finally{if(B===b)b.busy=0;rb()}}
 const _av=av;
-av=function(u){const a=_av.apply(this,arguments);try{if(u&&u.mv&&u.mv[4]&&u.mv[4].fa==="jbFuse"&&fuseOK(u)&&!a.includes(4))a.push(4)}catch(e){}return a};
+av=function(u){const a=_av.apply(this,arguments);try{if(u&&u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&fuseOK(u)&&!a.includes(3))a.push(4)}catch(e){}return a};
 const _btMove=btMove;
-btMove=function(k){const b=B;if(k===4&&b&&b.cur&&b.cur.mv&&b.cur.mv[4]&&b.cur.mv[4].fa==="jbFuse"){if(!b.res||b.over||b.busy||!av(b.cur).includes(4))return;sfx("click");runFuse(b.cur);return}return _btMove.apply(this,arguments)};
+btMove=function(k){const b=B;if(k===3&&b&&b.cur&&b.cur.mv&&b.cur.mv[4]&&b.cur.mv[4].fa==="jbFuse"){if(!b.res||b.over||b.busy||!av(b.cur).includes(3))return;sfx("click");runFuse(b.cur);return}return _btMove.apply(this,arguments)};
 const _btAI=btAI;
-btAI=function(u){if(u&&u.mv&&u.mv[4]&&u.mv[4].fa==="jbFuse"&&fuseOK(u)){Q({fn:()=>runFuse(u)});return}return _btAI.apply(this,arguments)};
+btAI=function(u){if(u&&u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&fuseOK(u)){Q({fn:()=>runFuse(u)});return}return _btAI.apply(this,arguments)};
 const _kzInit=kzInit;
 kzInit=function(b){_kzInit.apply(this,arguments);
  for(const u of [...b.P,...b.E]){
@@ -82,7 +82,7 @@ kzTick=function(){const b=B,r=_kzTick.apply(this,arguments);if(!b||B!==b)return 
   }
   if(u.n==="Burta"||u.n==="Burter"){mult(u,"spd",1.2);u.fx="💨 Vitesse +20 %"}
   if(u.n===FUSED){mult(u,"spd",1.2);mult(u,"spa",1.1)}
-  if(u.mv&&u.mv[4]&&u.mv[4].fa==="jbFuse"&&mate(u))u.jbTurns=Math.min(TAG_TURNS,(u.jbTurns||0)+1);
+  if(u.mv&&u.mv[3]&&u.mv[3].fa==="jbFuse"&&mate(u))u.jbTurns=Math.min(TAG_TURNS,(u.jbTurns||0)+1);
   if(u.jbImmune&&u.imm>0){u.imm=0;u.jbImmune=0;u.fx="🛡️ Immobilisation annulée";lg(u.n+" annule sa première immobilisation !")}
  }
  return r};
