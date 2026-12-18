@@ -13,7 +13,7 @@ const _mk=mkU0;
 mkU0=function(){const u=_mk.apply(this,arguments);
  if(u&&u.n==NAME&&u.mv){u.ps=[PID];
   /* Profil N ajusté : bruiser physique, PV/défense modérés, attaque spéciale secondaire. */
-  for(const [k,m] of Object.entries({mh:1.10,atk:1.15,spa:.80,def:1.05,sdf:.90,spd:.95}))u[k]=Math.max(1,Math.round(u[k]*m));
+  for(const [k,m] of Object.entries({mh:.85,atk:1.30,spa:.75,def:1.20,sdf:1.0,spd:1.0}))u[k]=Math.max(1,Math.round(u[k]*m));
   u.hp=u.mh;
   u.mv[0]={k:0,t:"p",nm:"Coup de Boo",pw:P(120),vfx:"frBoo",pre:1,ds:"Inflige 120 % de l’attaque"};
   u.mv[1]={k:1,t:"p",nm:"Marteau ultime",pw:P(200),cd:u.mv[1].cd,vfx:"frHammer",pre:1,ds:"Inflige 200 % de l’attaque"};
