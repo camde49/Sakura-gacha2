@@ -9,6 +9,7 @@ const li=ids=>(ids||[]).map(p=>PS[p]?`<p><b>${PS[p][0]}</b><br>${PS[p][1]}</p>`:
 const kit=n=>(typeof KITS!="undefined"&&KITS[n])||null;
 /* renvoie {from:{n,ps,note}, to:{n,ps,mv,note}} ou null */
 function trfInfo(u){if(!u)return null;const n=u.n;
+ if(n=="Goku et Piccolo"){const k=kit(n);return{from:{n:"Piccolo",ps:["pg1","pg2"]},to:{n:"Goku",ps:["pg1","pg2"],mv:k&&k.mv?[{...k.mv[0]},{...k.mv[1]},{...k.mv[2]}]:null,note:"Après sa transformation, défense et défense spéciale +50 % de façon permanente. La posture défensive déclenche Combinaison du météore après 2 attaques reçues."}}}
  if(n=="Zarbon"){const sz=(window.PERM&&PERM.SUPERZ)||[];return{from:{n:"Zarbon",ps:["pza"]},to:{n:"Super Zarbon",ps:["pza","psz"],mv:sz,note:"Toutes les stats +35 % et nouvelles attaques. Se transforme quand la jauge de transformation est pleine."}}}
  if(n=="Dodoria"||n=="Dodoria et Zarbon"){const k=kit("Dodoria et Zarbon");return{from:{n:"Dodoria",ps:["pdo"]},to:{n:"Dodoria et Zarbon",ps:["pdz"],mv:k&&k.mv,note:"Fusion avec Zarbon (les deux sous 50 % de PV, Zarbon non transformé) via le bouton Tag."}}}
  if(n=="Sasuke Uchiha"){const m=u.mv&&u.mv[4];return{from:{n:"Sasuke Uchiha",ps:u.ps},to:{n:"Sharingan",ps:u.ps,note:m&&m.ds?m.ds:"Active le Sharingan (bouton dans le combat, 1 fois)."}}}
