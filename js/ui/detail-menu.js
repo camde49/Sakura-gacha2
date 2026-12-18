@@ -229,7 +229,7 @@ const css=document.createElement("style");css.id="dmcss";css.textContent=`
 @keyframes dmPop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:none}}
 @keyframes dmPulse{to{filter:brightness(1.35)}}
 .dp.dpx.shine-sheet{isolation:isolate;position:relative}
-.dp.dpx.shine-sheet::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.02) 38%,rgba(255,255,255,.28) 46%,rgba(120,255,255,.18) 50%,rgba(255,120,255,.16) 54%,transparent 66%);background-size:240% 100%;animation:dmShine 4s linear infinite;mix-blend-mode:screen}
+.dp.dpx.shine-sheet::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 2%,rgba(255,255,255,.10) 16%,rgba(255,255,255,.42) 30%,rgba(120,255,255,.32) 43%,rgba(255,120,255,.30) 56%,rgba(255,255,255,.14) 70%,transparent 88%);background-size:220% 100%;animation:dmShine 3.8s linear infinite;mix-blend-mode:screen}
 @keyframes dmShine{from{background-position:100% 0}to{background-position:-140% 0}}
 @media (prefers-reduced-motion:reduce){.dp.dpx,#dt,.bar2.ult.rdy,.dmk u.up{animation:none!important}}
 `;
