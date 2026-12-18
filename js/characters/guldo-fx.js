@@ -107,6 +107,32 @@ async function fuseEnd(F){const e=uEl(F);if(!e)return;const p=ctr(e);
   [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.2),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-18,1),opacity:0}],1500,150,"RECOOME ET GULDO !");
  tn(660,0,.6,"triangle",.12,60);tn(990,0,.5,"triangle",.1,400);shake(e,10,500);
  await wait(1400)}
+/* ---------- Recoome : posture de combat ---------- */
+NV.rcPose=async u=>{const a=uEl(u);if(!a)return;const A=ctr(a);
+ screen_("#18090066",fade,1500);
+ dot(A,260,"radial-gradient(#fff,#ff9a3c 35%,#d52b16 60%,transparent 72%)",pop(.25,1.35),1250,0,"mix-blend-mode:screen");
+ fx(A.x,A.y,"width:390px;height:390px;border-radius:50%;border:5px solid #ff9a3c;box-shadow:0 0 35px #ff4b20,inset 0 0 30px #ff9a3c",
+  [{transform:at(0,0,.25),opacity:0},{transform:at(0,0,1.05),opacity:1,offset:.35},{transform:at(0,0,1.2),opacity:0}],1100);
+ a.animate([{transform:"none"},{transform:"scale(1.18) translateY(-8px)",offset:.35},{transform:"scale(1.08)",offset:.75},{transform:"none"}],{duration:1250});
+ tn(180,0,.7,"triangle",.1,100);tn(260,0,.6,"triangle",.1,450);await wait(1300)};
+/* ---------- Eraser Canon : sphère rouge puis rayon explosif ---------- */
+NV.rcEraser=async u=>{const a=uEl(u),T=tgOf(u,"rcEraser");if(!a||!T.length)return;
+ const A=ctr(a),TP=T.map(ctr),M={x:TP.reduce((s,p)=>s+p.x,0)/TP.length,y:TP.reduce((s,p)=>s+p.y,0)/TP.length};
+ screen_("#170000bb",fade,2400);
+ a.animate([{transform:"none"},{transform:"translateY(-10px) scale(1.08)",offset:.3},{transform:"translateY(-7px) scale(1.1)",offset:.75},{transform:"none"}],{duration:1500});
+ const H={x:A.x+(M.x>=A.x?-58:58),y:A.y-35};
+ dot(H,140,"radial-gradient(#fff,#ffb04a 22%,#ed3020 48%,#650000 68%,transparent 75%)",
+  [{transform:at(0,0,.15),opacity:0},{transform:at(0,0,1),opacity:1,offset:.35},{transform:at(0,0,1.2),opacity:1,offset:.8},{transform:at(0,0,.5),opacity:0}],1300,0,"box-shadow:0 0 45px #f30");
+ for(let i=0;i<10;i++){const ang=i*Math.PI/5;
+  fx(H.x,H.y,"width:85px;height:3px;background:#ffb04a;box-shadow:0 0 12px #f30;transform-origin:0 50%",
+   [{transform:`rotate(${ang}rad) scaleX(.1)`,opacity:0},{transform:`rotate(${ang}rad) scaleX(1)`,opacity:1},{transform:`rotate(${ang}rad) scaleX(.1)`,opacity:0}],650,250+i*25)}
+ tn(95,0,.9,"sawtooth",.12,100);await wait(850);
+ TP.forEach((p,i)=>{const len=Math.hypot(p.x-H.x,p.y-H.y),ang=Math.atan2(p.y-H.y,p.x-H.x)*180/Math.PI;
+  fx(H.x,H.y-28,`width:${len}px;height:56px;border-radius:28px;transform-origin:0 50%;background:linear-gradient(transparent,#8e0800 18%,#ff3b20 38%,#fff 50%,#ff3b20 62%,#8e0800 82%,transparent);box-shadow:0 0 30px #f30`,
+   [{transform:`rotate(${ang}deg) scale(0,.5)`,opacity:1},{transform:`rotate(${ang}deg) scale(1,1)`,opacity:1,offset:.35},{transform:`rotate(${ang}deg) scale(1,0)`,opacity:0}],750,i*100);
+  dot(p,250,"radial-gradient(#fff,#ff4b20 35%,#7a0000 58%,transparent 72%)",pop(.15,1.5),850,i*100);
+  debris(p,16,150,["#ff4b20","#9b1700","#ffb04a"]);shake(T[i],16,550)});
+ nz(0,.8,.5);tn(55,0,.8,"sine",.3,20);await wait(1250)};
 window.GULDO_FX={fuse,fuseEnd};
 
 /* ---------- Rendu noir et blanc des cartes dont le temps est arrêté ----------
