@@ -187,6 +187,27 @@ K("Fourmis de l’ombre",["sfo"],[
  M(1,"p","Déferlement",100,{aoe:6,cd:2,vfx:"sFo1",ds:"Inflige 100 % de l’attaque à tous les ennemis"}),
  M(2,"p","Dévoration de l’essaim",150,{aoe:2,pen:.25,vfx:"sFo2",ds:"Inflige 150 % de l’attaque à 2 ennemis et perfore leur défense de 25 %"})]);
 
+/* ---------- Passifs Solo Leveling : 1 idée = 1 passif = 1 nom ---------- */
+/* Les clés historiques restent les clés de mécanique ; les clés ajoutées sont uniquement descriptives. */
+function splitPassive(card,key,parts){
+ const first=parts[0];PS[key]=[first[0],first[1]];const ids=[key];
+ parts.slice(1).forEach((p,i)=>{const id=key+"v"+(i+2);PS[id]=[p[0],p[1]];ids.push(id)});
+ if(KITS[card])KITS[card].ps=ids;
+}
+splitPassive("Mari Ishida","smr",[["Détermination du chasseur","Quand elle élimine elle-même un ennemi : +50 % d’Attaque."],["Instinct de meute","Quand un allié élimine un ennemi : +10 % d’Attaque."]]);
+splitPassive("Atsushi Kumamoto","sat",[["Frappe critique","Possède 20 % de chances de coup critique."],["Rage du survivant","Sous 50 % de PV : déclenche le mode rage pendant 2 tours, toutes ses stats +50 %."]]);
+splitPassive("Ippei Izawa","sip",[["Esquive instinctive","Possède 20 % de chances d’esquiver."],["Précision offensive","Possède 20 % de chances de coup critique."]]);
+splitPassive("Kei","ske",[["Pas fantôme","Esquive +30 %."],["Brouillage de précision","Chaque attaque réduit la précision de l’adversaire de 10 % pendant 2 tours."]]);
+splitPassive("Min Byung-Gyu","smb",[["Soutien vital","Quand un allié passe sous 30 % de PV, il récupère 15 % de ses PV. Une fois par allié."],["Dernier miracle","Si Min meurt alors que Sung Jin Woo est sur le terrain, il ressuscite avec 50 % de ses PV et devient une ombre."]]);
+splitPassive("Ma Dongwook","smd",[["Corps de fer","Réduit les dégâts reçus de 10 %."],["Protecteur","Quand un allié est attaqué : 20 % de chances d’attirer l’attaque. S’il s’interpose, il récupère 10 % de ses PV après l’attaque."]]);
+splitPassive("Choi Jong-in","scj",[["Maîtrise élémentaire","Pour chaque ennemi qui brûle : +20 % d’Att. spé."],["Combustion prolongée","Si un ennemi invoque une unité par passif ou capacité, Choi utilise immédiatement son attaque de base sur l’invocateur."]]);
+splitPassive("Baek Yoonho","sby",[["Instinct animal","Quand il n’est pas transformé : dégâts reçus −20 %."],["Prédateur","Transformé : chaque attaque a 25 % de chances d’infliger Saignement. Si la cible saigne déjà, il gagne 10 % de bouclier."],["Rage bestiale","Sous 50 % de PV lorsqu’il est transformé : déclenche le mode rage."]]);
+splitPassive("Cha Hae-In","scx",[["Sens du mana","Possède +20 % de chances de critique et +10 % de dégâts critiques."],["Combo meurtrier","Sur un ennemi avec l’effet Combo : +50 % de chances de critique et +30 % de dégâts critiques."],["Vitesse de l’épée","Chaque coup critique augmente sa vitesse de 50 % pendant 2 tours."],["Danse automatique","Chaque hausse de vitesse déclenche une attaque de base automatique (3 fois maximum par tour)."]]);
+splitPassive("Goto Ryuji","sgr",[["Fierté du chasseur japonais","Inflige +50 % de dégâts contre les boss."],["Dernier rempart","Seul survivant de son équipe : utilise automatiquement son attaque avancée et récupère 30 % d’ultime."],["Exécution en chaîne","S’il élimine un ennemi avec une attaque, il la réutilise sur un ennemi aléatoire (1 fois par tour)."]]);
+splitPassive("Sung Jin Woo","sjw",[["Monarque des ombres","Chaque tour : +10 % dans une statistique aléatoire."],["Croissance du monarque","Chaque ennemi éliminé : +30 % dans une statistique aléatoire."],["Soif de sang","Au premier tour, réduit de 15 % les défenses de tous les ennemis."],["Mutilation","Possède +20 % de chances de coup critique."],["Jauge du monarque","Commence avec 50 % d’ultime et peut utiliser son ultime dès 10 %."],["Extraction nécromantique","Un ennemi éliminé a 30 % de chances d’être ressuscité comme allié si la jauge d’ultime dépasse 50 %."],["Domaine du monarque","Avec au moins 3 ombres : les stats des ombres augmentent de 50 %."],["Armée des ombres","S’il est seul dans son équipe, invoque gratuitement 3 ombres au début du combat."]]);
+splitPassive("Beru","sbe",[["Régénération monstrueuse","Récupère 10 % de ses PV à chaque fin de tour."],["Survie absolue","Une fois par combat, survit à une attaque fatale avec 1 PV."],["Loyauté absolue","Avec Sung Jin Woo dans l’équipe, devient une ombre (stats −20 %) et profite du Domaine du monarque."]]);
+splitPassive("Iron","sir",[["Corps indestructible","Réduit les dégâts reçus de 25 %."],["Protection du monarque","Quand un ennemi utilise un ultime sur un autre allié, cet allié gagne 20 % de bouclier et subit 10 % de dégâts en moins pendant 2 tours."]]);
+splitPassive("Tusk","stu",[["Maîtrise des arcanes","Plus il est lent, plus son Att. spé augmente (jusqu’à +100 %)."],["Lenteur accumulée","À chaque tour, sa vitesse diminue de 20 %."]]);
 /* Cartes des ombres (non obtenables au gacha) */
 const SHC={};
 ["Igris","Iron","Tank","Tusk","Kaisel","Fourmis de l’ombre"].forEach(n=>{SHC[n]={n,e:"",r:"SR",a:5,h:5,b:2,kit:1,s:""}});
