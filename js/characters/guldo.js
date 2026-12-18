@@ -203,6 +203,7 @@ hit=function(a,d,mv){
 };
 const _doActRecoome=doAct;
 doAct=function(u,k,t){
+ const mv=u&&u.mv&&u.mv[k];
  if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome"||z.n==FUSED){z.rcUltReact=0;z.rcHitReact=0;}
  if(u&&u.n==FUSED&&mv&&mv.rg){
   if(mv.rg=="base"){
