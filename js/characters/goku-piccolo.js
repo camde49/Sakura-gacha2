@@ -15,14 +15,14 @@ const B0={k:0,t:"s",nm:"Kikoha",pw:P(90),so:1,pre:1,gpBase:1,ds:"Inflige 90 % de
 const A0={k:1,t:"p",nm:"Enchaînement de ki",pw:P(40),so:1,pre:1,gpAdv:1,ds:"Inflige 40 % de l’attaque puis 110 % de l’attaque spéciale à 1 ennemi."};
 const U0={k:2,t:"s",nm:"Relais du combattant",so:1,pre:1,sup:1,self:1,heal:50,gpTransform:1,ds:"Piccolo transmet le combat à Goku et change de forme."};
 const GB={k:0,t:"s",nm:"Kamehameha",pw:P(100),so:1,pre:1,gpGBase:1,ds:"Inflige 100 % de l’attaque spéciale à 1 ennemi."};
-const GA={k:1,t:"s",nm:"Posture défensive",pw:0,cd:0,so:1,pre:1,sup:1,gpGuard:1,ds:"Augmente la défense et la défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. Après 2 attaques reçues pendant cette posture, déclenche automatiquement Combinaison du météore."};
+const GA={k:1,t:"s",nm:"Posture défensive",pw:0,cd:0,so:1,pre:1,sup:1,self:1,gpGuard:1,ds:"Augmente la défense et la défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. Après 2 attaques reçues pendant cette posture, déclenche automatiquement Combinaison du météore."};
 const GU={k:2,t:"s",nm:"Makankosappo",pw:P(350),pen:1,so:1,pre:1,gpUlt:1,ds:"Inflige 350 % de l’attaque spéciale à 1 ennemi en ignorant entièrement sa défense."};
 const COUNTER={k:3,t:"s",nm:"Combinaison du météore",pw:P(CFG.counterAtk),noCl:1,gpCounter:1};
 KITS[NAME]={mh:CFG.stats.mh,atk:CFG.stats.atk,spa:CFG.stats.spa,def:CFG.stats.def,sdf:CFG.stats.sdf,spd:CFG.stats.spd,ps:["pg1","pg2"],mv:[B0,A0,U0]};
 card.kit=1;
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);if(c&&c.n==NAME&&u.mv){u.need=Math.round(CFG.stats.nd*NDM);u.ndr=u.need/u.mh;u.gpForm=0;u.gpReturn=0;u.gpFormTurns=0;u.gpUltReady=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fbf=u.fbf||[];u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...u.fbf];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}}return u};
-function transform(u){if(u.gpForm)return;u.gpForm=1;u.gpReturn=0;u.gpFormTurns=0;u.gpUltReady=0;u.gpNoHeal=1;u.mv=[{...GB},{...GA},{...GU}];u.gpGuard=0;u.gpHits=0;u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...(u.fbf||[])];perm(u,"def",1.5);perm(u,"sdf",1.5);u.fx="🟠 Goku";lg("🟠 Piccolo se transforme en Goku !") }
+function transform(u){if(u.gpForm)return;u.gpForm=1;u.gpReturn=0;u.gpFormTurns=0;u.gpUltReady=0;u.gpNoHeal=1;u.mv=[{...GB},{...GA},{...GU}];u.cd=0;u.gpGuard=0;u.gpHits=0;u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...(u.fbf||[])];perm(u,"def",1.5);perm(u,"sdf",1.5);u.fx="🟠 Goku";lg("🟠 Piccolo se transforme en Goku !") }
 function returnPiccolo(u){if(!u||!u.gpForm)return;u.gpForm=0;u.gpReturn=1;u.gpFormTurns=0;u.gpUltReady=0;u.gpNoHeal=0;u.artO="";u.mv=[{...B0},{...A0},{...U0}];u.fst={...(u.gpBaseFst||{})};u.fbf=[...(u.gpBaseFbf||[])];u.prd=0;u.prv=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fx="🟢 Piccolo";lg("🟢 Le Makankosappo est terminé : Piccolo reprend sa place.") }
 const _av=av;
 av=function(u){const a=_av.apply(this,arguments);return isGP(u)&&u.gpReturn?a.filter(k=>k!==2):a};
@@ -32,7 +32,7 @@ if(!document.getElementById("gp-piccolo-return-art")){const st=document.createEl
 const _da=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&u.gpReturn&&k===2){lg("Piccolo ne peut plus utiliser son ultime après le retour de Goku.");return}if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
  const r=_da.apply(this,arguments);
- if(gp&&mv&&mv.gpGuard&&t!==u){lg("Goku doit être choisi comme cible de sa posture défensive.");return}if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
+ if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
  if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];if(x&&x.hp>0){const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");if(B&&!B.over&&!B.E.some(z=>z.hp>0)){B.over="p";sfx("win");(B.tw?twWin:frWin)()}}}}
  if(gp&&mv&&mv.gpBase&&u.hp>0){/* 90 % special base is handled by the primary move */}
  return r};
