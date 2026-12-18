@@ -9,7 +9,7 @@ const addB=(u,k,m,t)=>window.SOLO.addB?window.SOLO.addB(u,k,m,t):((u.fbf=u.fbf||
 const isGP=u=>!!u&&u.n==NAME&&!u.isCl&&!!u.mv;
 const perm=(u,k,m)=>{u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m};
 const CFG={stats:{mh:100,atk:72,spa:88,def:62,sdf:62,spd:72,nd:180},turnUlt:10,hitUlt:5,hitHeal:.05,guardDef:1.55,guardDR:.2,counterAtk:100,counterSpa:150};
-PS.pg1=["Ki partagé","À chaque tour, récupère 10 % de sa jauge d’ultime. Chaque attaque reçue lui rend 5 % de jauge et soigne 5 % de ses PV max. Après sa transformation, la défense et la défense spéciale de Goku sont augmentées de 50 % (bonus permanent)."];
+PS.pg1=["Ki partagé","En forme Piccolo uniquement : récupère 10 % de sa jauge d’ultime à chaque tour. Chaque attaque reçue lui rend 5 % de jauge et soigne 5 % de ses PV max. Ce passif cesse dès sa transformation en Goku."];
 PS.pg2=["Défense implacable","En forme Goku, son attaque avancée augmente sa défense et sa défense spéciale de 55 % et réduit les dégâts reçus de 20 % pendant 2 tours. S’il reçoit 2 attaques pendant cette posture, il déclenche automatiquement « Combinaison du météore » : 100 % de l’attaque puis 150 % de l’attaque spéciale sur l’assaillant."];
 const B0={k:0,t:"s",nm:"Kikoha",pw:P(90),so:1,pre:1,gpBase:1,ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi."};
 const A0={k:1,t:"p",nm:"Enchaînement de ki",pw:P(40),so:1,pre:1,gpAdv:1,ds:"Inflige 40 % de l’attaque puis 110 % de l’attaque spéciale à 1 ennemi."};
@@ -22,7 +22,7 @@ KITS[NAME]={mh:CFG.stats.mh,atk:CFG.stats.atk,spa:CFG.stats.spa,def:CFG.stats.de
 card.kit=1;
 const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);if(c&&c.n==NAME&&u.mv){u.need=Math.round(CFG.stats.nd*NDM);u.ndr=u.need/u.mh;u.gpForm=0;u.gpReturn=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fbf=u.fbf||[];u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...u.fbf];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}}return u};
-function transform(u){if(u.gpForm)return;u.gpForm=1;u.gpReturn=0;u.mv=[{...GB},{...GA},{...GU}];u.gpGuard=0;u.gpHits=0;u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...(u.fbf||[])];u.fx="🟠 Goku";lg("🟠 Piccolo se transforme en Goku !") }
+function transform(u){if(u.gpForm)return;u.gpForm=1;u.gpReturn=0;u.mv=[{...GB},{...GA},{...GU}];u.gpGuard=0;u.gpHits=0;u.gpBaseFst={...(u.fst||{})};u.gpBaseFbf=[...(u.fbf||[])];perm(u,"def",1.5);perm(u,"sdf",1.5);u.fx="🟠 Goku";lg("🟠 Piccolo se transforme en Goku !") }
 function returnPiccolo(u){if(!u||!u.gpForm)return;u.gpForm=0;u.gpReturn=1;u.mv=[{...B0},{...A0},{...U0}];u.fst={...(u.gpBaseFst||{})};u.fbf=[...(u.gpBaseFbf||[])];u.prd=0;u.prv=0;u.gpGuard=0;u.gpHits=0;u.gpCountering=0;u.fx="🟢 Piccolo";lg("🟢 Le Makankosappo est terminé : Piccolo reprend sa place.") }
 const _bacl=bacl;
 bacl=function(u){if(isGP(u)&&u.gpReturn)return "gpPiccoloReturn";return _bacl.apply(this,arguments)};
