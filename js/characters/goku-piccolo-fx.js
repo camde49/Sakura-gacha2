@@ -101,7 +101,9 @@ function video(src,label){return new Promise(res=>{
  try{v.volume=Math.max(0,Math.min(1,(typeof FXV!="undefined"?FXV:1)*(typeof VOLV!="undefined"?VOLV:1)))}catch(e){}
  v.style.cssText="display:block;width:100%;height:100%;background:#000";fit();addEventListener("resize",fit);
  sk.textContent="Passer ⏭";sk.style.cssText="position:absolute;right:12px;top:12px;z-index:5;padding:8px 14px;border:0;border-radius:10px;background:#000a;color:#fff;font:600 14px system-ui";
- sk.onclick=end;root.appendChild(v);root.appendChild(sk);
+ sk.type="button";sk.style.cssText+=";position:fixed;right:12px;top:12px;z-index:2147483647;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:44px;min-width:88px";
+ const skipNow=ev=>{if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation()}end()};
+ sk.onclick=skipNow;sk.addEventListener("pointerup",skipNow,{passive:false});sk.addEventListener("touchend",skipNow,{passive:false});root.appendChild(v);root.appendChild(sk);
  v.onended=end;v.onerror=end;
  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{const tap=document.createElement("div");tap.textContent=label||"Touche l’écran pour lancer la vidéo";
   tap.style.cssText="position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000b;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";root.appendChild(tap);
