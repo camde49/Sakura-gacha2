@@ -13,7 +13,7 @@
 if(typeof dbx!="function"||typeof mkU!="function"||typeof POOL=="undefined")return;
 const KIND=["Attaque de base","Attaque avancée","Attaque ultime"],ST=[["atk","🗡️","Attaque"],["spa","✨","Att. spé"],["def","🛡️","Défense"],["sdf","🔰","Déf. spé"],["spd","⚡","Vitesse"]];
 const cache={};
-const clone=P=>({art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
+const clone=P=>({unit:{...P,mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}},art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
 function build(u){
  const key=u.n+"|"+(u.sh?1:0)+"|"+(window.MKSKIN?1:0);
  const c=POOL.find(x=>x.n==u.n);if(!c)return null;
@@ -35,37 +35,33 @@ const has=u=>!!(u&&((window.FORMVIEW&&FORMVIEW[u.n])||(window._trfInfo&&_trfInfo
 let cur={s:"f",n:null,i:0};
 function render(){
  const u=cur.s=="c"?window.CU:cur.s=="f"?window.FU:(typeof B!="undefined"&&B&&B.info);if(!u)return;
- const F=forms(u);if(!F)return;const i=Math.min(cur.i,F.length-1),f=F[i],pv=i>0?F[i-1]:null;
- const tabs=F.map((x,j)=>`<button class="${j==i?"on":""}" onclick="fvGo(${j})">${x.n}</button>`).join("");
- /* bonus de stats cumulés */
- const ch=ST.map(([k,ic,n])=>{const v=f.fst[k]||1,w=pv?(pv.fst[k]||1):1;return v!=1?`<span class="${v>w?"up":""}">${ic} ${n} ${v>1?"+":""}${Math.round((v-1)*100)} %</span>`:""}).join("");
- const mvs=f.mv.map((m,k)=>{if(!m||m.fa&&k!=4)return"";const old=pv&&pv.mv[k]&&pv.mv[k].nm==m.nm,isNew=pv&&!old;
-  const kd=k==4||m.fa?"Action libre":KIND[k]||"Attaque";
-  return`<div class="fvm${isNew?" nw":""}"><div class="fvt"><i>${(()=>{try{return mi(m,k)}catch(e){return"✨"}})()}</i><b>${m.nm}</b>${isNew?'<em>NOUVEAU</em>':""}<small>${kd}</small></div>${m.ds?`<p>${m.ds}</p>`:""}</div>`}).join("");
- const pas=f.ps.map(p=>{const q=PS[p]||[p,""],isNew=pv&&!pv.ps.includes(p);return`<div class="fvm${isNew?" nw":""}"><div class="fvt"><i>${PI}</i><b>${q[0]}</b>${isNew?'<em>NOUVEAU</em>':""}</div><p>${q[1]}</p></div>`}).join("");
- dbx(`<div class="fvh"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button><h3>🔄 ${u.n}</h3><div class="fvtabs">${tabs}</div></div>
-  <div class="dmsc fvb">
-   ${f.art?`<div class="fva"><div class="ca ${f.art}"></div><span>${f.n}</span></div>`:""}
-   ${f.note?`<p class="fvn">${f.note}</p>`:""}
-   ${ch?`<div class="fvc">${ch}</div>`:""}
-   <div class="dmt">Attaques</div>${mvs||'<p class="fvn">Aucune attaque.</p>'}
-   <div class="dmt">Passifs</div>${pas||'<p class="fvn">Aucun passif.</p>'}
-  </div>
-  <div class="dmft">${cur.s=="f"?'<button class="dmb" onclick="fiche()">← Fiche</button>':""}<button class="dmc" onclick="dc()">Fermer</button></div>`);
- const p=document.querySelector("#dt .dp");if(p)p.classList.add("dpx")}
-window.fvGo=function(i){try{sfx("click")}catch(e){}cur.i=i;window.FIO=0;render()};
-
+ const F=forms(u);if(!F)return;
+ const tabs=F.map((x,j)=>`<button class="${j==cur.i?"on":""}" onclick="fvGo(${j})"><b>${x.n}</b><small>${j===0?"Forme de base":"Transformation / Tag"}</small></button>`).join("");
+ dbx(`<div class="fvh"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button><h3>🔄 ${u.n} · Choisir une forme</h3><p class="fvn">Sélectionne la version dont tu veux consulter la fiche détaillée.</p><div class="fvtabs">${tabs}</div></div>
+  <div class="dmsc fvb"><div class="fvn">Chaque option ouvre une fiche complète avec son illustration, ses statistiques, ses attaques et ses passifs.</div></div>
+  <div class="dmft">${cur.s=="f"?'<button class="dmb" onclick="fiche()">← Fiche de base</button>':""}<button class="dmc" onclick="dc()">Fermer</button></div>`);
+ const p=document.querySelector("#dt .dp");if(p)p.classList.add("dpx")
+}
+function showForm(i){
+ const u=cur.s=="c"?window.CU:cur.s=="f"?window.FU:(typeof B!="undefined"&&B&&B.info);if(!u)return;
+ const F=forms(u);if(!F||!F[i])return;
+ const f=F[i],preview={...(f.unit||{}),n:f.n,mv:(f.mv||[]).map(m=>m?{...m}:m),ps:[...(f.ps||[])],fst:{...(f.fst||{})}};
+ const oldB=typeof B!="undefined"?B:null;
+ try{if(typeof B!="undefined")B=null;window.FU=preview;window.FIO=0;fiche(preview)}
+ finally{if(typeof B!="undefined")B=oldB}
+ const foot=document.querySelector("#dt .dmft");
+ if(foot){const back=document.createElement("button");back.className="dmb";back.textContent="← Choisir une forme";back.onclick=()=>{window.FU=u;render()};foot.insertBefore(back,foot.firstChild)}
+}
+window.fvGo=function(i){try{sfx("click")}catch(e){}cur.i=i;window.FIO=0;showForm(i)};
 const _dtr=window.dtr;
 window.dtr=function(s){const u=s=="c"?window.CU:s=="f"?window.FU:(typeof B!="undefined"&&B&&B.info);
  if(u&&forms(u)){try{sfx("click")}catch(e){}window.FIO=0;cur={s,n:u.n,i:0};render();return}
  return _dtr&&_dtr.apply(this,arguments)};
-/* la fiche et la collection affichent le bouton pour toutes les cartes qui ont des formes */
 window._trfInfo=window.trfInfo;
 window.trfInfo=function(u){const o=window._trfInfo&&window._trfInfo(u);if(o)return o;
  if(u&&window.FORMVIEW&&FORMVIEW[u.n])return{from:{n:u.n,ps:u.ps||[]},to:{n:"Formes",ps:u.ps||[]}};return null};
 const _ir=icoRow;
-icoRow=function(u,s){let h=_ir.apply(this,arguments);try{if(window.FORMVIEW&&FORMVIEW[u.n]&&!/dtr\(/.test(h))h=h.replace(/<\/div>\s*$/,`<button class="pa" onclick="dtr('${s}')"><i>🔄</i><small>Formes</small></button></div>`)}catch(e){}return h};
-
+icoRow=function(u,s){let h=_ir.apply(this,arguments);try{if(window.FORMVIEW&&FORMVIEW[u.n]&&!/dtr\(/.test(h))h=h.replace(/<\/div>\s*$/, `<button class="pa" onclick="dtr('${s}')"><i>🔄</i><small>Formes</small></button></div>`)}catch(e){}return h};
 const css=document.createElement("style");css.textContent=`
 .fvh{position:relative;padding:14px 44px 0 14px;background:linear-gradient(135deg,#5a2f9a,#221346 80%)}
 .fvh h3{margin:0 0 10px;font-size:19px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
