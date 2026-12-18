@@ -32,7 +32,7 @@ const NAME="Baggy le clown",PID="pbg",VFX0="bgKnife",VFX1="bgBara",VFX2="bgBall"
  BLEED_TURNS=2,                             /* durée du saignement (tours) */
  SLASH_WP=true,                             /* true : les attaques à arme (drapeau wp : Kunai de Tenten, Yajirobe…) comptent comme tranchantes */
  SLASH_RX=/épée|epee|sabre|katana|lame|kunai|couteau|tranch|coupe|coupure|griffe|hache|dague|faux|shuriken|zanpakut|slash|saber|blade|sword|claw|getsuga|bankai/i,
- STAT_MULT={mh:1.10,atk:1.15,spa:.80,def:1.0,sdf:.90,spd:1.05};   /* multiplicateurs des stats générées de la carte (1 = inchangé) */
+ STAT_MULT={mh:.85,atk:1.30,spa:.75,def:1.10,sdf:1.0,spd:1.0};   /* multiplicateurs des stats générées de la carte (1 = inchangé) */
 
 const P=p=>Math.round(p*.6),pc=x=>Math.round(x*100);              /* 100 % de l'attaque = pw 60 */
 const inB=()=>typeof B!="undefined"&&!!B&&Array.isArray(B.P)&&Array.isArray(B.E);
