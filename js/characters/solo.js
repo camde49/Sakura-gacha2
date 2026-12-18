@@ -208,6 +208,7 @@ splitPassive("Sung Jin Woo","sjw",[["Monarque des ombres","Chaque tour : +10 % d
 splitPassive("Beru","sbe",[["Régénération monstrueuse","Récupère 10 % de ses PV à chaque fin de tour."],["Survie absolue","Une fois par combat, survit à une attaque fatale avec 1 PV."],["Loyauté absolue","Avec Sung Jin Woo dans l’équipe, devient une ombre (stats −20 %) et profite du Domaine du monarque."]]);
 splitPassive("Iron","sir",[["Corps indestructible","Réduit les dégâts reçus de 25 %."],["Protection du monarque","Quand un ennemi utilise un ultime sur un autre allié, cet allié gagne 20 % de bouclier et subit 10 % de dégâts en moins pendant 2 tours."]]);
 splitPassive("Tusk","stu",[["Maîtrise des arcanes","Plus il est lent, plus son Att. spé augmente (jusqu’à +100 %)."],["Lenteur accumulée","À chaque tour, sa vitesse diminue de 20 %."]]);
+splitPassive("Kaisel","ska",[["Prédateur aérien","À chaque attaque avancée ou ultime : esquive +10 %."],["Vitesse céleste","À chaque attaque avancée ou ultime : vitesse +30 %."]]);
 /* Cartes des ombres (non obtenables au gacha) */
 const SHC={};
 ["Igris","Iron","Tank","Tusk","Kaisel","Fourmis de l’ombre"].forEach(n=>{SHC[n]={n,e:"",r:"SR",a:5,h:5,b:2,kit:1,s:""}});
