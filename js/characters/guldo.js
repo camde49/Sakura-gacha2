@@ -42,8 +42,8 @@ const baseMv=()=>[
  {k:0,t:"s",nm:"Télékinésie",pw:P(90),so:1,pre:1,vfx:"gldRock",ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi"},
  {k:1,t:"s",nm:"Guldo !",so:1,pre:1,sup:1,self:1,cd:CFG.advCd,gld:"pose",vfx:"gldPose",ds:`Augmente toutes ses stats de ${CFG.advPct} % pendant ${CFG.advTurns} tours`},
  {k:2,t:"s",nm:"Arrêt du temps",so:1,pre:1,sup:1,self:1,gld:"stop",vfx:"gldStop",ds:`Arrête le temps pour toute l’équipe adverse et toute son équipe pendant 1 tour : aucune unité n’agit. Son passif donne +${CFG.allyPct} % de stats à ses alliés`}];
-const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"gfu",sm:"Recoome",
- ds:`Si Recoome est dans l’équipe depuis ${CFG.tagTurns} tours : fusionne avec lui en une seule carte « ${FUSED} » (+${Math.round((CFG.fuseMult-1)*100)} % dans toutes les stats, PV restaurés, nouvelle illustration)`};
+const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"gfu",sm:"prêt",
+ ds:`Si l’autre membre du commando est dans l’équipe depuis ${CFG.tagTurns} tours : fusionne avec lui en une seule carte « ${FUSED} » (+${Math.round((CFG.fuseMult-1)*100)} % dans toutes les stats, PV restaurés, nouvelle illustration)`};
 const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
  return{mh:S.mh,atk:S.atk,spa:S.spa,def:S.def,sdf:S.sdf,spd:S.spd,ps:["pgld"],mv}};
 KITS[card.n]=mk(ST,true);
@@ -56,7 +56,7 @@ if(recoomCard){
   {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcEraser",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
  ];
  RMV[4]={...TAG};
- KITS[recoomCard.n]={ps:["prco"],mv:RMV};recoomCard.kit=1;
+ KITS[recoomCard.n]={mh:100,atk:70,spa:35,def:55,sdf:40,spd:45,ps:["prco"],mv:RMV};recoomCard.kit=1;
 }
 
 /* ---------- Carte spéciale (non obtenable au gacha) ---------- */
@@ -75,6 +75,7 @@ const _mkU=mkU;
 mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);
  if(c.n==card.n||c.n==FUSED){const d=c.n==FUSED?STF:ST;
   u.need=Math.round(d.nd*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
+ if(c.n=="Recoome"){u.need=Math.round(140*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd};u.gfT=0}
  return u};
 
 /* ---------- Animations (guldo-fx.js) : sans animation, la mécanique continue ---------- */
@@ -161,21 +162,20 @@ if(typeof render=="function"){const _r=render;render=function(){try{labels()}cat
 const _hitRecoome=hit;
 hit=function(a,d,mv){
  const n=_hitRecoome.apply(this,arguments);
- if(d&&d.n=="Recoome"&&n>0){
-  d.fst=d.fst||{};
+ if(d&&d.n=="Recoome"&&(n>0||(hit.ab||0)>0)){
   if(mv.t=="p"){
-   d.fst.def=(d.fst.def||1)*1.2;
+   d.def=Math.round(d.def*1.2);if(d.o)d.o.def=d.def;
    d.fx="🛡️ Défense +20 %";
    lg("🛡️ Recoome : défense +20 % (attaque physique reçue)");
   }else if(mv.t=="s"){
-   d.fst.sdf=(d.fst.sdf||1)*1.2;
+   d.sdf=Math.round(d.sdf*1.2);if(d.o)d.o.sdf=d.sdf;
    d.fx="🛡️ Défense spéciale +20 %";
    lg("🛡️ Recoome : défense spéciale +20 % (attaque spéciale reçue)");
   }
   if(mv.k==2&&d.hp>0&&!d.rcUltReact){
    d.rcUltReact=1;
    d.ch=d.need;
-   d.fst.spa=(d.fst.spa||1)*2;
+   d.spa=Math.round(d.spa*2);if(d.o)d.o.spa=d.spa;
    d.fx="⚡ Ultime récupéré · ATQ spé +100 %";
    lg("💥 Recoome survit à une attaque ultime : sa jauge d’ultime est remplie et son attaque spéciale augmente de 100 %");
   }
@@ -184,12 +184,12 @@ hit=function(a,d,mv){
 };
 const _doActRecoome=doAct;
 doAct=function(u,k,t){
+ if(B)for(const z of [...B.P,...B.E])if(z.n=="Recoome")z.rcUltReact=0;
  if(u&&u.n=="Recoome"){
-  for(const z of [...B.P,...B.E])if(z.n=="Recoome")z.rcUltReact=0;
   const mv=u.mv&&u.mv[k];
   if(mv&&mv.rco=="pose"){
-   B.la=null;B.ht=new Set();u.fst=u.fst||{};
-   u.fst.def=(u.fst.def||1)*1.5;u.fst.sdf=(u.fst.sdf||1)*1.5;
+   B.la=null;B.ht=new Set();
+   u.def=Math.round(u.def*1.5);u.sdf=Math.round(u.sdf*1.5);if(u.o){u.o.def=u.def;u.o.sdf=u.sdf;}
    u.fx="🛡️ Défense et défense spéciale +50 %";
    u.vs=mv.vfx;u.va=mv.vfx;if(mv.pre)B.la={u,mv};
    lg("🛡️ Recoome utilise Posture de Ginyu : défense et défense spéciale +50 %");
