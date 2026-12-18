@@ -27,7 +27,7 @@ const _da=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k],gp=isGP(u);if(gp&&mv&&mv.gpTransform){const r=_da.apply(this,arguments);transform(u);rb();return r}
  const r=_da.apply(this,arguments);
  if(gp&&mv&&mv.gpGuard&&u.hp>0){addB(u,"def",CFG.guardDef,2);addB(u,"sdf",CFG.guardDef,2);u.prd=2;u.prv=CFG.guardDR;u.gpGuard=2;u.gpHits=0;u.fx="🛡️ Posture défensive";lg("🛡️ Goku adopte sa posture défensive : défenses +55 %, dégâts reçus −20 % (2 tours).")}
- if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");}}
+ if(gp&&mv&&mv.gpAdv&&u.hp>0){const F=FO(u).filter(x=>x.hp>0);if(F.length){const x=typeof tauntOf=="function"&&tauntOf(u)||t||F[0];if(x&&x.hp>0){const n=hit(u,x,{k:3,t:"s",pw:P(110),nm:"Enchaînement de ki (rayon)",noCl:1});lg("Goku et Piccolo : second coup spécial (110 % de l’attaque spéciale) : "+x.n+" (−"+n+")");if(B&&!B.over&&!B.E.some(z=>z.hp>0)){B.over="p";sfx("win");(B.tw?twWin:frWin)()}}}}
  if(gp&&mv&&mv.gpBase&&u.hp>0){/* 90 % special base is handled by the primary move */}
  return r};
 const _hit=hit;
