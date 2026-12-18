@@ -82,9 +82,7 @@ function rebuild(h){
  const cur=b.cur,ord=(b.order||[]).filter(u=>u.hp>0).map(u=>`<span class="os ${u.side}${u==cur&&!b.over?" co":""}" title="${esc(u.n)}">${av(u)}</span>`).join("");
  const head=`<div class="cb-hd"><div class="cb-turn"><small>TOUR</small><b>${b.round}</b></div><div class="cb-ord">${ord}</div></div>`;
 
- /* dernières lignes (bandeau central) + historique complet */
- const L=b.log.filter(s=>!/^— /.test(s)),tick=L.slice(-2).map(lineHTML).join("");
- const hist=b.log.slice(-70).map(lineHTML).join("");
+ /* Les notifications et le journal détaillé sont volontairement retirés de l’interface. */
 
  /* panneau d'action avec portrait */
  let ap="";
@@ -97,16 +95,14 @@ function rebuild(h){
   const art=cur&&bacl(cur)?`<div class="ap-art"><i class="ca ${bacl(cur)}"></i></div>`:"";
   ap=`<div class="actp cb-act${art?" has-art":""}">${art}<div class="ap-main">${act.innerHTML}</div></div>`}
 
- return`<div class="cbt">${scr?scr.outerHTML:""}${head}<div class="cb-main">${side("e","Adversaires",rowE)}${dk?dk.outerHTML:""}<div class="cb-tick">${tick}</div>${side("p","Ton équipe",rowP)}</div><div class="cb-aside">${ap}<div class="cb-hist"><div class="cb-ht">📜 Historique du combat</div><div class="cb-log" id="cblog">${hist}</div></div>${inf?inf.outerHTML:""}${abort?abort.outerHTML:""}</div></div>`}
+ return`<div class="cbt">${scr?scr.outerHTML:""}${head}<div class="cb-main">${side("e","Adversaires",rowE)}${dk?dk.outerHTML:""}${side("p","Ton équipe",rowP)}</div><div class="cb-aside">${ap}${inf?inf.outerHTML:""}${abort?abort.outerHTML:""}</div></div>`}
 
 /* ---------- rendu : largeur du combat + défilement de l'historique conservé ---------- */
 const _r=render;
 render=function(){
- const old=document.getElementById("cblog"),st=old?{t:old.scrollTop,b:old.scrollHeight-old.scrollTop-old.clientHeight<28}:null;
  const r=_r.apply(this,arguments);
  try{
   const w=document.getElementById("w"),on=!!(B&&TAB=="bt");if(w)w.classList.toggle("cbw",on);if(w)w.dataset.tab=TAB;  /* permet à css/desktop.css de cibler chaque onglet */
-  const n=document.getElementById("cblog");if(n)n.scrollTop=(!st||st.b)?n.scrollHeight:st.t;
  }catch(e){}
  return r};
 })();
