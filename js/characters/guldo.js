@@ -42,7 +42,7 @@ PS.prco=["Force du commando","À chaque attaque physique reçue : +20 % de défe
 const baseMv=()=>[
  {k:0,t:"s",nm:"Télékinésie",pw:P(90),so:1,pre:1,vfx:"gldRock",ds:"Inflige 90 % de l’attaque spéciale à 1 ennemi"},
  {k:1,t:"s",nm:"Guldo !",so:1,pre:1,sup:1,self:1,cd:CFG.advCd,gld:"pose",vfx:"gldPose",ds:`Augmente toutes ses stats de ${CFG.advPct} % pendant ${CFG.advTurns} tours`},
- {k:2,t:"s",nm:"Arrêt du temps",so:1,pre:1,sup:1,self:1,gld:"stop",vfx:"gldStop",ds:`Arrête le temps pour toute l’équipe adverse et toute son équipe pendant 1 tour : aucune unité n’agit. Son passif donne +${CFG.allyPct} % de stats à ses alliés`}];
+ {k:2,t:"s",nm:"Arrêt du temps",so:1,pre:1,sup:1,gld:"stop",vfx:"gldStop",ds:`Arrête le temps pour toute l’équipe adverse et toute son équipe pendant 1 tour : aucune unité n’agit. Son passif donne +${CFG.allyPct} % de stats à ses alliés`}];
 const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"gfu",sm:"prêt",
  ds:`Si l’autre membre du commando est dans l’équipe depuis ${CFG.tagTurns} tours : fusionne avec lui en une seule carte « ${FUSED} » (+${Math.round((CFG.fuseMult-1)*100)} % dans toutes les stats, PV restaurés, nouvelle illustration)`};
 const mk=(S,withTag)=>{const mv=baseMv();if(withTag)mv[4]={...TAG};
