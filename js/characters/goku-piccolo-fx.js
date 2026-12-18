@@ -282,13 +282,8 @@ doAct=function(u,k,t){try{const mv=isGP(u)&&u.mv[k];if(mv&&!mv.vfx){const key=KE
  try{if(isGP(u)&&u.gpForm&&!was){const w=B&&B.la&&B.la.mv&&B.la.mv.vfx=="gpRelayVideo";if(w)u.gpArtWait=1;else gokuArt(u)}}catch(e){console.error("[goku-piccolo-fx]",e)}
  return r};
 /* 2) passif : le kit déclenche le contre dans hit() — on repère le déclenchement, l'animation est jouée à la fin de castAnim */
-let pending=null;
 const _hit=hit;
-hit=function(a,d,mv){const g0=isGP(d)&&d.gpForm&&d.gpGuard>0&&(d.gpHits||0)===1;const r=_hit.apply(this,arguments);
- try{if(g0&&a&&a!==d&&mv&&!mv.gpCounter&&!mv.noCl&&d.gpGuard===0&&d.gpHits===0){a.va="gpMeteorCombo";pending={u:d,t:a}}}catch(e){console.error("[goku-piccolo-fx]",e)}
+hit=function(a,d,mv){const r=_hit.apply(this,arguments);
+ try{if(isGP(d)&&d.gpMeteorPending){d.gpMeteorPending=0;a.va="gpMeteorCombo";NV.gpMeteorCombo(d,"gpMeteorCombo",a).catch(e=>console.error("[goku-piccolo-fx]",e))}}catch(e){console.error("[goku-piccolo-fx]",e)}
  return r};
-if(typeof castAnim=="function"){const _ca=castAnim;
- castAnim=async function(){const po=await _ca.apply(this,arguments);
-  if(pending){const m=pending;pending=null;try{await NV.gpMeteorCombo(m.u,"gpMeteorCombo",m.t)}catch(e){console.error("[goku-piccolo-fx]",e)}}
-  return po}}
 })();
