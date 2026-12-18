@@ -34,13 +34,11 @@ const NAME="Chopper (PTS)",PID="pcp",
  TEAM_HEAL=.05,                                      /* forme de base : soin d'équipe en fin de tour */
  AUTO_HP=.3;                                         /* seuil de PV du lancement automatique de l'ultime */
 /* Stats adaptées au kit (coefficients sur les stats générées, 1 = inchangé) :
-   · PV +25 % et DÉF +30 % : il soigne l'équipe en fin de tour, doit tenir longtemps et ses formes ajoutent de la défense ;
-   · DÉF SPÉ +10 % : la magie passe mieux que le physique, mais il reste un peu protégé ;
-   · ATQ +15 % : toutes ses attaques sont physiques et sa base ne fait que 40 % ;
-   · ATQ SPÉ −50 % : inutilisée (aucune attaque spéciale) ;
-   · vitesse +5 % : ses formes Horn (+20 %) et Kung Fu (+50 %) ajoutent déjà de la vitesse ;
-   · ULT_COST : coût de l'ultime ×1,15 (300 % sur toute l'équipe adverse, relancé gratuitement sous 30 % de PV). */
-/* +10 % sur toutes les stats par rapport à la base adaptée au kit, sans modifier les bonus de forme. */
+   · PV légèrement réduits : Chopper doit rester un soutien N, pas un tank de rareté supérieure ;
+   · ATQ et DÉF renforcées : ses attaques sont physiques et ses formes Heavy / Defense reposent sur ces stats ;
+   · ATQ SPÉ réduite : aucune de ses attaques ne l'utilise ;
+   · DÉF SPÉ et vitesse modérément renforcées pour éviter qu'il soit trop fragile ou trop lent.
+   Le Talisman Normal double ensuite ses stats, comme pour les autres cartes N. */
 const STAT_MULT={mh:.95,atk:1.7,spa:.65,def:1.6,sdf:1.3,spd:1.05},ULT_COST=1.15;
 const FORMS={heavy:HEAVY_ST,horn:HORN_ST,guard:GUARD_ST,kung:KUNG_ST,monster:{}};
 const CLS={heavy:"cpHeavy",horn:"cpHorn",guard:"cpGuard",kung:"cpKung",monster:"cpMonster"};
