@@ -17,12 +17,12 @@ PS.pbur=["Le plus rapide","Gagne +20 % de vitesse à chaque tour. La première i
 PS.pjb=["Duo de choc","À chaque tour : +20 % de vitesse et +10 % d’attaque spéciale. Immunisé à la première immobilisation subie."];
 const jeiceMoves=[
  {k:0,t:"p",nm:"Coup de poing",pw:P(100),so:1,pre:1,vfx:"jbPunch",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
- {k:1,t:"s",nm:"Pose spécial Jeice",so:1,pre:1,sup:1,self:1,jb:"jeicePose",vfx:"jbPose",ds:"La prochaine attaque de Jeice inflige 100 % de dégâts supplémentaires"},
+ {k:1,t:"s",nm:"Pose spécial Jeice",cd:3,so:1,pre:1,sup:1,self:1,jb:"jeicePose",vfx:"jbPose",ds:"La prochaine attaque de Jeice inflige 100 % de dégâts supplémentaires"},
  {k:2,t:"s",nm:"Crusher Ball",pw:P(300),so:1,pre:1,vfx:"jbCrusher",ds:"Inflige 300 % de l’attaque spéciale à 1 ennemi"}
 ];
 const burtaMoves=[
  {k:0,t:"p",nm:"Coup rapide",pw:P(100),so:1,pre:1,vfx:"jbPunch",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
- {k:1,t:"s",nm:"Pose spécial Burter",so:1,pre:1,sup:1,self:1,jb:"burtaPose",vfx:"jbPose",ds:"Augmente son attaque selon sa vitesse actuelle, jusqu’à +100 %"},
+ {k:1,t:"s",nm:"Pose spécial Burter",cd:3,so:1,pre:1,sup:1,self:1,jb:"burtaPose",vfx:"jbPose",ds:"Augmente son attaque selon sa vitesse actuelle, jusqu’à +100 %"},
  {k:2,t:"p",nm:"High speed rush",pw:P(250),so:1,pre:1,vfx:"jbRush",ds:"Inflige 250 % de l’attaque à 1 ennemi"}
 ];
 const TAG={k:4,t:"s",nm:"Tag",so:1,sup:1,self:1,fa:"jbFuse",sm:"prêt",ds:"Après 3 tours passés ensemble avec Jeice et Burta : fusionne en une seule carte spéciale"};
@@ -88,8 +88,8 @@ kzTick=function(){const b=B,r=_kzTick.apply(this,arguments);if(!b||B!==b)return 
  return r};
 const _doAct=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k];if(!mv||!mv.jb)return _doAct.apply(this,arguments);
- if(mv.jb==="jeicePose"){u.jbNext=1;u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};lg("⭐ Jeice prépare sa prochaine attaque : dégâts +100 %");return}
- if(mv.jb==="burtaPose"){const bonus=Math.min(100,Math.max(0,Math.round(u.spd)));mult(u,"atk",1+bonus/100);u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};u.fx="🌀 ATQ +"+bonus+" %";lg("💨 Burta augmente son attaque de "+bonus+" % selon sa vitesse.");return}
+ if(mv.jb==="jeicePose"){if(mv.cd!=null)u.cd=mv.cd;u.jbNext=1;u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};lg("⭐ Jeice prépare sa prochaine attaque : dégâts +100 %");return}
+ if(mv.jb==="burtaPose"){if(mv.cd!=null)u.cd=mv.cd;const bonus=Math.min(100,Math.max(0,Math.round(u.spd)));mult(u,"atk",1+bonus/100);u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};u.fx="🌀 ATQ +"+bonus+" %";lg("💨 Burta augmente son attaque de "+bonus+" % selon sa vitesse.");return}
  if(mv.jb==="fusedPose"){for(const k of["atk","spd"])window.SOLO.addB?window.SOLO.addB(u,k,1.4,3):((u.fbf=u.fbf||[]).push({k,m:1.4,t:3}));u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};lg("⚡ Jeice et Burta : ATQ et vitesse +40 % pendant 3 tours");return}
  return _doAct.apply(this,arguments)};
 const _hit=hit;
