@@ -16,7 +16,7 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:90,atk:65,spa:70,def:65,sdf:50,spd:45},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:85,atk:52,spa:50,def:62,sdf:48,spd:42},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:120,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
  advCd:3,                                             /* recharge de l'attaque avancée */
  chain:.20,                                           /* chances que l'attaque de base déclenche aussitôt l'attaque avancée */
