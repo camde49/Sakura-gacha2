@@ -76,6 +76,7 @@ if(typeof ART!="undefined")ART[FUSED]={n:"permRG",s:"permRG"};
 const addB=(u,k,m,t)=>window.SOLO.addB?window.SOLO.addB(u,k,m,t):((u.fbf=u.fbf||[]).push({k,m,t}));
 function perm(u,k,m){u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m}
 const permAll=(u,m)=>STK.forEach(k=>perm(u,k,m));
+const permAllStats=(u,m)=>{permAll(u,m);u.mh=Math.round(u.mh*m);u.hp=Math.min(u.mh,Math.round(u.hp*m))};
 
 /* ---------- Création des unités : coût de l'ultime ---------- */
 const _mkU=mkU;
@@ -218,7 +219,7 @@ doAct=function(u,k,t){
    return;
   }
   if(mv.rg=="pose"){
-   STK.forEach(q=>perm(u,q,1.2));
+   permAllStats(u,1.2);
    perm(u,"def",1.5);perm(u,"sdf",1.5);
    u.fx="✨ Toutes les stats +20 % · Défenses +50 %";
    u.vs=mv.vfx;u.va=mv.vfx;B.la={u,mv};
@@ -229,7 +230,7 @@ doAct=function(u,k,t){
    const foes=live(FO(u));if(!foes.length)return;
    const target=foes[Math.random()*foes.length|0];
    stop(u,k,mv);
-   for(const ally of live(AL(u))){permAll(ally,1.2);ally.fx="⚡ Toutes les stats +20 %"}
+   for(const ally of live(AL(u))){permAllStats(ally,1.2);ally.fx="⚡ Toutes les stats +20 %"}
    lg("💥 Recoome et Guldo : toute l’équipe gagne +20 % dans toutes ses stats");
    const old=u.mv[k];
    try{
