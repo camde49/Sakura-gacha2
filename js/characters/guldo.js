@@ -26,6 +26,7 @@ const CFG={
  advPct:20,        /* « Guldo ! » : bonus de stats (%) */
  advTurns:3,       /* durée du bonus de « Guldo ! » (tours) */
  advCd:3,          /* recharge de « Guldo ! » (tours) */
+ rcoAdvCd:2,       /* recharge de « Posture de Ginyu » (tours) */
  allyPct:10,       /* passif : bonus de stats des alliés quand il lance son ultime (%) */
  tagTurns:3,       /* tours passés ensemble avant que le Tag soit disponible */
  fuseMult:1.5      /* fusion : bonus de stats (+50 %) appliqué à la moyenne des deux cartes */
@@ -52,7 +53,7 @@ card.kit=1;
 if(recoomCard){
  const RMV=[
   {k:0,t:"p",nm:"Coup puissant",pw:P(100),so:1,pre:1,vfx:"rcmPunch",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
-  {k:1,t:"s",nm:"Posture de Ginyu",so:1,pre:1,sup:1,self:1,rco:"pose",vfx:"rcmPose",ds:"Gagne +50 % de défense et +50 % de défense spéciale"},
+  {k:1,t:"s",nm:"Posture de Ginyu",so:1,pre:1,sup:1,self:1,cd:CFG.rcoAdvCd,rco:"pose",vfx:"rcmPose",ds:`Gagne +50 % de défense et +50 % de défense spéciale (recharge : ${CFG.rcoAdvCd} tours)`},
   {k:2,t:"s",nm:"Eraser Canon",pw:P(230),so:1,pre:1,rco:"eraser",vfx:"rcmBeam",ds:"Inflige 230 % de l’attaque spéciale à 1 ou 2 ennemis aléatoires"}
  ];
  RMV[4]={...TAG};
@@ -92,7 +93,7 @@ function pose(u,k,mv){const b=B;if(mv.cd!=null)u.cd=mv.cd;sfx("click");
    u.tst sert uniquement à l'affichage noir et blanc (guldo-fx.js). */
 function stop(u,k,mv){const b=B;u.ch=0;sfx("ult");
  const all=live([...b.P,...b.E]);
- for(const x of all){x.imm=Math.max(x.imm||0,1);x.tst=1;x.fx="⏸️ Temps arrêté"}
+ for(const x of all){if(x===u)continue;x.imm=Math.max(x.imm||0,1);x.tst=1;x.fx="⏸️ Temps arrêté"}
  u.vs=mv.vfx;all.forEach(x=>{x.va=mv.vfx});if(mv.pre)b.la={u,mv};
  lg(`${u.e} ${u.n} → ${mv.nm} (⏸️ le temps s’arrête pour tous les combattants pendant 1 tour)`);
  if(has(u,"pgld")){
@@ -191,6 +192,7 @@ doAct=function(u,k,t){
  if(u&&u.n=="Recoome"){
   const mv=u.mv&&u.mv[k];
   if(mv&&mv.rco=="pose"){
+   if(mv.cd!=null)u.cd=mv.cd;
    B.la=null;B.ht=new Set();
    u.def=Math.round(u.def*1.5);u.sdf=Math.round(u.sdf*1.5);if(u.o){u.o.def=u.def;u.o.sdf=u.sdf;}
    u.fx="🛡️ Défense et défense spéciale +50 %";
