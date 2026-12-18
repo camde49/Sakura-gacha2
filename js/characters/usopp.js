@@ -13,7 +13,7 @@ mkU0=function(){const u=_mk.apply(this,arguments);
      plus de PV pour tenir jusqu’à la posture, peu de DEF pour absorber davantage avec le dial,
      plus de DEF SPÉ (la magie n’est pas annulée), plus de vitesse pour mentir tôt, ATQ SPÉ inutile (tout est physique). */
   /* +10 % sur toutes les stats : conserve son profil de tireur et son rôle défensif au Dial. */
-  for(const [k,c] of Object.entries({mh:1.10,atk:1.05,def:.95,sdf:1.20,spd:1.15,spa:.90}))u[k]=Math.round(u[k]*c);
+  for(const [k,c] of Object.entries({mh:.85,atk:1.25,def:1.10,sdf:1.30,spd:1.05,spa:.70}))u[k]=Math.round(u[k]*c);
   u.hp=u.mh;
   u.mv[0]={k:0,t:"p",nm:"Bille",pw:P(80),vfx:"usBille",pre:1,ds:"Inflige 80 % de l’attaque"};
   u.mv[1]={k:1,t:"p",nm:"Billes explosives",pw:P(154),brn:.3,cd:u.mv[1].cd,vfx:"usBoom",pre:1,ds:"Inflige 154 % de l’attaque, 30 % de chances de brûler"};
