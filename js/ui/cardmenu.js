@@ -6,6 +6,9 @@
    · Sections : en-tête (carte, nom, rareté, exemplaires, Normale/Shiny) · Progression (niveau + étoiles)
      · Statistiques · Techniques · Objets · Skins · Doublons & vente (repliable).
    · Le menu « Nourrir » (fdm, levels.js) reçoit le même style.
+   · Version Shiny : reflet holographique sur la carte (.cm .big .k.sh::after) + reflet qui traverse
+     tout le menu (.cm-shw). Le badge « ✨ ×N » utilise la classe .cmsh (et non .sh, qui est réservée
+     au reflet des cartes dans style.css : sinon le reflet s'échappait sur tout le menu).
    Pour modifier les couleurs / tailles : tout le CSS est dans la constante CSS ci-dessous.
    ===================================================================== */
 (function(){
@@ -31,7 +34,7 @@ const CSS=`
 .cm-tags{display:flex;flex-wrap:wrap;gap:5px}
 .cm-tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.13);white-space:nowrap}
 .cm-tag.r{background:var(--rc,#ff6fa8);color:var(--rt,#fff);border:1px solid rgba(255,255,255,.4);text-shadow:0 1px 2px #0008}
-.cm-tag.sh{background:linear-gradient(90deg,#ffa6d6,#a6dcff);color:#2a1840}
+.cm-tag.cmsh{background:linear-gradient(90deg,#ffa6d6,#a6dcff);color:#2a1840}
 .cm-tag.no{opacity:.65}
 .cm-seg{display:flex;padding:3px;gap:3px;border-radius:13px;background:rgba(0,0,0,.38);margin:0}
 .cm-seg button{flex:1;padding:7px 6px;font-size:12.5px;border-radius:10px;background:transparent;color:#ffffffb5}
@@ -84,6 +87,25 @@ const CSS=`
 .cm .skn .fl button{padding:6px 12px;font-size:12px;border-radius:99px;background:rgba(255,255,255,.13);color:#fff}
 .cm .skn .fl button.on{background:var(--ac)}
 .cm>button.cm-close{background:rgba(255,255,255,.12);padding:11px;font-size:14px;border-radius:14px}
+/* ✨ Shiny — reflet de la carte.
+   Le dégradé fait 400 % de la largeur de la carte et la bande de lumière reste entre 40 % et 60 % :
+   au début et à la fin du balayage elle est entièrement hors de la carte (plus de saut ni de coupure),
+   puis elle traverse toute la carte de gauche à droite, avec une pause entre deux passages. */
+@keyframes cmShn{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+.cm .big .k.sh{isolation:isolate}
+.cm .big .k.sh::after{inset:0;border-radius:inherit;z-index:2;
+ background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.1) 43%,rgba(255,255,255,.75) 47.5%,rgba(120,255,255,.55) 50%,rgba(255,120,255,.5) 52.5%,rgba(255,255,255,.1) 57%,transparent 60%) 100% 0/400% 100% no-repeat;
+ animation:cmShn 3.6s ease-in-out infinite;animation-delay:calc(var(--ph,0s)*-1);mix-blend-mode:screen}
+/* ✨ Shiny — reflet sur tout le menu (version shiny affichée uniquement).
+   L'élément est collé en haut du menu (sticky, dans .cm-xw) et sa hauteur (--mh) suit celle du menu :
+   il couvre donc toute la longueur visible, même quand on défile. */
+@keyframes cmShw{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+#md .mb.cm.shy{box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--rc,#ff6fa8) 35%,transparent),0 0 30px -4px rgba(170,210,255,.45)}
+.cm-shw{position:absolute;left:-14px;right:-14px;top:-14px;height:calc(var(--mh,640px) + 28px);overflow:hidden;pointer-events:none}
+.cm-shw i{position:absolute;inset:0;mix-blend-mode:screen;
+ background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.04) 43%,rgba(255,255,255,.17) 47.5%,rgba(120,255,255,.13) 50%,rgba(255,120,255,.13) 52.5%,rgba(255,255,255,.04) 57%,transparent 60%) 100% 0/400% 100% no-repeat;
+ animation:cmShw 6.5s ease-in-out .4s infinite}
+@media(prefers-reduced-motion:reduce){.cm .big .k.sh::after{animation:none;background-position:50% 0}.cm-shw{display:none}}
 /* menu « Nourrir » */
 #md .mb.pm.cm-feed h2{margin:0;font-size:19px;text-align:left;padding-right:6px}
 .cm-fprog{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.27);border:1px solid rgba(255,255,255,.07)}
@@ -146,12 +168,14 @@ function skin(){
 
  /* en-tête */
  const tags=el("div","cm-tags",`<span class="cm-tag r">${esc(pRar?pRar.textContent:c.r)}</span>`+
-  ((pOwn?pOwn.textContent:"").split("·").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="cm-tag${/✨/.test(t)?" sh":""}${/Non obtenue/.test(t)?" no":""}">${esc(t)}</span>`).join("")));
+  ((pOwn?pOwn.textContent:"").split("·").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="cm-tag${/✨/.test(t)?" cmsh":""}${/Non obtenue/.test(t)?" no":""}">${esc(t)}</span>`).join("")));
  const id=el("div","cm-id");if(name){name.removeAttribute("class");id.appendChild(name)}id.appendChild(tags);
  if(seg){seg.className="cm-seg";id.appendChild(seg)}
  const hero=el("div","cm-hero");hero.appendChild(big);hero.appendChild(id);
 
- const out=[el("div","cm-xw",`<button class="cm-x" onclick="cm2()" aria-label="Fermer">✕</button>`),hero];
+ const xw=el("div","cm-xw",`<button class="cm-x" onclick="cm2()" aria-label="Fermer">✕</button>`);
+ if(c.sh)xw.insertAdjacentHTML("afterbegin",`<div class="cm-shw"><i></i></div>`);   /* reflet shiny sur tout le menu */
+ const out=[xw,hero];
 
  /* progression */
  if(own){const p=progress(c);
@@ -166,8 +190,10 @@ function skin(){
  if(rest.length)out.push(section("",rest));
  if(close){close.className="cm-close";out.push(close)}
 
- mb.className="mb cm";mb.style.setProperty("--rc",col);mb.style.setProperty("--rt",txOf(col));
- mb.replaceChildren(...out)}
+ mb.className="mb cm"+(c.sh?" shy":"");mb.style.setProperty("--rc",col);mb.style.setProperty("--rt",txOf(col));
+ mb.replaceChildren(...out);
+ /* la hauteur du reflet suit celle du menu (ouverture de « Doublons & vente », rotation de l'écran…) */
+ if(c.sh){const f=()=>mb.style.setProperty("--mh",mb.clientHeight+"px");f();if(window.ResizeObserver)new ResizeObserver(f).observe(mb)}}
 
 const _md=md;
 md=function(){
