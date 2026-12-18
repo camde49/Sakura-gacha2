@@ -13,18 +13,18 @@
 if(typeof dbx!="function"||typeof mkU!="function"||typeof POOL=="undefined")return;
 const KIND=["Attaque de base","Attaque avancée","Attaque ultime"],ST=[["atk","🗡️","Attaque"],["spa","✨","Att. spé"],["def","🛡️","Défense"],["sdf","🔰","Déf. spé"],["spd","⚡","Vitesse"]];
 const cache={};
-const clone=P=>({unit:{...P,mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}},art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
+const clone=P=>({unit:{...P,artO:P.artO||(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}},art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
 function build(u){
  const key=u.n+"|"+(u.sh?1:0)+"|"+(window.MKSKIN?1:0);
- const c=POOL.find(x=>x.n==u.n);if(!c)return null;
+ const c=POOL.find(x=>x.n==u.n);if(!c&&u.n!=="Sung Jin Woo")return null;
  const out=[];const regs=window.FORMVIEW&&FORMVIEW[u.n];
  const svB=B,svR=rb;
  try{B=null;rb=()=>{};
-  const P=mkU(c,"p",u.sh);out.push({n:"Forme de base",...clone(P)});
-  if(regs){for(const f of regs){try{f.apply(P);out.push({n:f.n,...clone(P)})}catch(e){console.error("[formes]",u.n,f.n,e);break}}}
+  const P=mkU(c||POOL.find(x=>x.n=="Sung Jin Woo"),"p",u.sh);out.push({n:"Forme de base",...clone(P)});
+  if(u.n==="Sung Jin Woo"&&window.SOLO&&window.SOLO.SCOST){Object.keys(window.SOLO.SCOST).forEach(n=>{try{const sh=mkU({n,e:"",r:"SR",b:2,kit:1,s:""},"p",0);sh.isSh=1;sh.owner=P;out.push({n,...clone(sh)})}catch(e){console.error("[ombres]",n,e)}})}else if(regs){for(const f of regs){try{f.apply(P);out.push({n:f.n,...clone(P)})}catch(e){console.error("[formes]",u.n,f.n,e);break}}}
   else{const I=window.trfInfo&&trfInfo(u);if(!I)return null;
    out[0].n=I.from.n;out[0].ps=[...(I.from.ps||[])];
-   const tc=POOL.find(x=>x.n==I.to.n),baseTo=tc?mkU(tc,"p",u.sh):P,tm=I.to.mv?I.to.mv.map(m=>m?{...m}:m):(baseTo.mv||out[0].mv).map(m=>m?{...m}:m),tp=[...(I.to.ps||baseTo.ps||[])],tu={...baseTo,n:I.to.n,mv:tm.map(m=>m?{...m}:m),ps:[...tp],fst:{...(baseTo.fst||{})}};out.push({n:I.to.n,unit:tu,art:null,mv:tm,ps:tp,fst:{...(tu.fst||{})},note:I.to.note})}}
+   const tc=POOL.find(x=>x.n==I.to.n),baseTo=tc?mkU(tc,"p",u.sh):mkU({n:I.to.n,e:"",r:u.r||"R",b:2,kit:1,s:""},"p",u.sh),tm=I.to.mv?I.to.mv.map(m=>m?{...m}:m):(baseTo.mv||out[0].mv).map(m=>m?{...m}:m),tp=[...(I.to.ps||baseTo.ps||[])],tu={...baseTo,n:I.to.n,mv:tm.map(m=>m?{...m}:m),ps:[...tp],artO:I.to.art||baseTo.artO||bacl(baseTo)||bacl(P),fst:{...(baseTo.fst||{})}};out.push({n:I.to.n,unit:tu,art:null,mv:tm,ps:tp,fst:{...(tu.fst||{})},note:I.to.note})}}
  catch(e){console.error("[formes]",e);return null}
  finally{B=svB;rb=svR}
  return out}
@@ -45,7 +45,7 @@ function render(){
 function showForm(i){
  const u=cur.s=="c"?window.CU:cur.s=="f"?window.FU:(typeof B!="undefined"&&B&&B.info);if(!u)return;
  const F=forms(u);if(!F||!F[i])return;
- const f=F[i],preview={...(f.unit||{}),n:f.n,mv:(f.mv||[]).map(m=>m?{...m}:m),ps:[...(f.ps||[])],fst:{...(f.fst||{})}};
+ const f=F[i],preview={...(f.unit||{}),n:f.n,artO:(f.unit&&f.unit.artO)||f.art||"",mv:(f.mv||[]).map(m=>m?{...m}:m),ps:[...(f.ps||[])],fst:{...(f.fst||{})}};
  const oldB=typeof B!="undefined"?B:null;
  try{if(typeof B!="undefined")B=null;window.FU=preview;window.FIO=0;fiche(preview)}
  finally{if(typeof B!="undefined")B=oldB}
