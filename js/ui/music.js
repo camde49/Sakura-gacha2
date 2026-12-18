@@ -20,8 +20,7 @@
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
   "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3",
-  "boss-avenger":"assets/music/boss-avenger.mp3",
-  "ginyu-force":"assets/audio/GinyuForce.mp3"};
+  "boss-avenger":"assets/music/boss-avenger.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu",
   "battle-naruto-take-a-stand","battle-naruto-mob-battles","battle-naruto-rin","battle-dbz-fast-furious-flight","battle-onepiece-first-fellow"];
@@ -44,7 +43,6 @@
    if(fight){let over=true,rk=null;try{over=!!B.over;rk=B.rd&&RAIDM[B.rd.id]}catch(e){}
     if(over)return null;                       // écran de victoire / défaite : silence
     if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique passe avant toutes les autres musiques de combat
-    if(B.gnyMusic)return "ginyu-force";        // intro du commando : remplace temporairement la musique normale du combat
     let av=false;try{if([].concat(B.P||[],B.E||[]).some(u=>u&&u.n=="Sasuke Uchiha"&&u.cm2))B.avg=1;av=!!B.avg}catch(e){}
     if(av)return "boss-avenger";               // Sasuke en CM2 : « Avenger » jusqu'à la fin du combat
     if(rk)return rk;                           // combat de raid : musique du raid
@@ -64,8 +62,6 @@
   if(k!==cur){if(cur&&A[cur])fade(A[cur],0,true);cur=k;if(k)start(k);return}
   if(k){const a=el(k);if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}fade(a,vol())}}
  window.MUV=()=>MV;
- // Remplacement temporaire de la BGM du combat, sans créer un second lecteur audio.
- window.setGinyuBattleMusic=(b,on)=>{if(!b||B!==b)return;b.gnyMusic=!!on;sync()};
  window.setMUV=v=>{MV=v;try{localStorage.setItem("sg-mu",v)}catch(e){}try{sync()}catch(e){}};
  // Les navigateurs bloquent l'audio avant le premier clic : on réessaie dès qu'il y en a un.
  ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,()=>{if(cur&&A[cur]&&A[cur].paused)sync()},{passive:true}));
