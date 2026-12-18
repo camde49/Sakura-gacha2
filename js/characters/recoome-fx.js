@@ -73,7 +73,7 @@ NV.rcmPose=async u=>{const a=uEl(u);if(!a)return;const A=ctr(a);
   fx(A.x,A.y,`width:${s}px;height:${s}px;background:${i%3?"#ffe3a0":"#ff8a5c"};clip-path:${STAR};filter:drop-shadow(0 0 6px #ff9a3c)`,
    [{transform:at(0,0,.1,0),opacity:0},{transform:at(Math.cos(ang)*d*.6,Math.sin(ang)*d*.6,1.2,60),opacity:1,offset:.35},{transform:at(Math.cos(ang)*d,Math.sin(ang)*d,.2,160),opacity:0}],R(900,1500),R(0,500))}
  fx(A.x,A.y-95,"font:900 40px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #a31a12;text-shadow:0 0 14px #ffb04a,0 0 30px #e23b2e;white-space:nowrap;letter-spacing:2px",
-  [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.25),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-20,1),opacity:0}],1500,200,"RECOOME !");
+  [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.25),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-20,1),opacity:0}],1500,200,u.n=="Recoome et Guldo"?"GULDO ET RECOOME !":"RECOOME !");
  await wait(1750)};
 
 /* ---------- Ultime : gros rayon rose qui sort de la bouche ---------- */
@@ -118,4 +118,21 @@ NV.rcmBeam=async u=>{const a=uEl(u),Ts=tgOf(u,"rcmBeam");if(!a||!Ts.length)retur
    T.animate([{transform:"none"},{transform:`translate(${dx/d*36}px,${dy/d*36}px) scale(.9)`,offset:.15},{transform:`translate(${dx/d*14}px,${dy/d*14}px)`,offset:.7},{transform:"none"}],{duration:900,easing:"ease-out"});
    shake(T,12,700)},180)});
  await wait(1250)};
+
+/* Animations combinées : orchestration des animations existantes, sans nouveaux effets visuels. */
+NV.rgBase=async u=>{
+ let T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="rcmPunch");
+ if(NV.rcmPunch)await NV.rcmPunch(u);
+ const a=uEl(u);
+ if(a){a.animate([{transform:"none"},{transform:"translateX(-16px) scale(.96)"},{transform:"none"}],{duration:360,easing:"ease-out"});await wait(360)}
+ T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="gldRock");
+ if(NV.gldRock)await NV.gldRock(u);
+};
+NV.rgPose=async u=>{if(NV.rcmPose)await NV.rcmPose(u)};
+NV.rgUlt=async u=>{
+ let T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="gldStop");
+ if(NV.gldStop)await NV.gldStop(u);
+ T=FO(u).filter(x=>x.hp>0);T.forEach(x=>x.va="rcmBeam");
+ if(NV.rcmBeam)await NV.rcmBeam(u);
+};
 })();
