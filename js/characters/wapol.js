@@ -16,7 +16,7 @@ if(!POOL.some(c=>c.n==NAME))return;
 
 /* ---------- Réglages ---------- */
 const CFG={
- stats:{mh:95,atk:48,spa:30,def:68,sdf:52,spd:40},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
+ stats:{mh:60,atk:35,spa:20,def:45,sdf:35,spd:32},   /* PV, attaque, att. spé, défense, déf. spé, vitesse */
  need:110,                                            /* coût de l'ultime (avant multiplicateur du jeu) */
  advCd:2,                                             /* recharge de l'attaque avancée */
  shield:.55,                                           /* ultime : bouclier = 50 % de ses PV max */
