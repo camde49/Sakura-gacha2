@@ -12,12 +12,12 @@ const CAPABLE=/^(Vegeta \(Saiyan Saga\)|Nappa|Raditz|Gohan \(Saga Namek\))$/;
 const GALICK={k:2,t:"s",nm:"Canon garlic",pw:P(250),so:1,pre:1,vfx:"vsGalick",ds:"Inflige 250 % de l’attaque spéciale à 1 ennemi."};
 const NORMAL=[
  {k:0,t:"s",nm:"Ki blast barrage",pw:P(12),hits:10,so:1,pre:1,vfx:"vsBarrage",ds:"Inflige 10 coups de 12 % de l’attaque spéciale (120 % au total)."},
- {k:1,t:"s",nm:"Explosive wave",pw:P(160),aoe:6,cd:0,so:1,pre:1,vfx:"vsExplosive",ds:"Inflige 160 % de l’attaque spéciale à tous les ennemis."},
+ {k:1,t:"s",nm:"Explosive wave",pw:P(160),aoe:6,cd:2,so:1,pre:1,vfx:"vsExplosive",ds:"Inflige 160 % de l’attaque spéciale à tous les ennemis."},
  {k:2,t:"s",nm:"Oozaru",so:1,sup:1,self:1,pre:1,ozTransform:1,ds:"Se transforme en Oozaru. Les autres Saiyans capables de devenir Oozaru présents des deux côtés se transforment aussi. Tous gagnent +75 % de stats pendant 3 tours, puis retrouvent leur forme normale."}
 ];
 const OZA=[
  {k:0,t:"p",nm:"Coup de poing",pw:P(120),aoe:2,so:1,pre:1,vfx:"ozPunch",ds:"Inflige 120 % de l’attaque à 2 ennemis."},
- {k:1,t:"p",nm:"Saut",pw:P(160),aoe:6,cd:0,so:1,pre:1,vfx:"ozJump",ds:"Inflige 160 % de l’attaque à tous les ennemis."},
+ {k:1,t:"p",nm:"Saut",pw:P(160),aoe:6,cd:2,so:1,pre:1,vfx:"ozJump",ds:"Inflige 160 % de l’attaque à tous les ennemis."},
  {k:2,t:"s",nm:"Mouth beam",pw:P(300),aoe:2,so:1,pre:1,vfx:"ozMouthBeam",ds:"Inflige 300 % de l’attaque spéciale à 2 ennemis."}
 ];
 PS.pvs1=["Rage du prince","Lorsqu’il passe sous 20 % de ses PV, charge immédiatement 25 % de sa jauge d’ultime et remplace Oozaru par « Canon garlic ». Face à un Goku adverse, son ultime est toujours « Canon garlic »."];
