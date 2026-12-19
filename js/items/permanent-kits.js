@@ -1,7 +1,7 @@
 /* =====================================================================
    BOOSTER PERMANENT — kits, passifs, statuts et mécaniques spéciales
    (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Soldat de Freezer, Saibamen, Chaozu, Yajirobe,
-    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten, Temari + cartes spéciales : Dodoria et Zarbon, Super Zarbon, clones)
+    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten, Temari + cartes spéciales : Dodoria et Zarbon, Super Zarbon, Nappa et Vegeta (Tag), clones)
    Chargé APRÈS solo.js / solo-fx.js (voir FILES dans accounts.js). Les animations sont dans permanent-fx.js.
 
    Pour équilibrer : change les stats dans SD (PV, stats, coût d’ultime) ou les pourcentages dans les kits (K(...)).
@@ -17,6 +17,7 @@ const PB=PBc.b;
 const P=p=>Math.round(p*.6);
 const {AL,FO,live,rnd,STK}=window.SOLO;
 const lg=s=>{if(B)B.log.push(s)};
+const inB=()=>typeof B!="undefined"&&!!B&&Array.isArray(B.P)&&Array.isArray(B.E);   /* combat en cours (même test que baggy-fx.js, dont l'inB est local à son module) */
 const Q=e=>{(B.fr=B.fr||[]).push(e)};
 const SKN={atk:"Attaque",spa:"Att. spé",def:"Défense",sdf:"Déf. spé",spd:"Vitesse"};
 const MAL=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn"];
@@ -77,7 +78,10 @@ const SD={
  "Ino Yamanaka":{mh:48,atk:24,spa:38,def:28,sdf:36,spd:42,nd:100},
  "Tenten":{mh:45,atk:38,spa:16,def:28,sdf:28,spd:48,nd:110},
  "Temari":{mh:78,atk:38,spa:68,def:42,sdf:55,spd:62,nd:100},
- "Krillin":{mh:58,atk:38,spa:52,def:38,sdf:42,spd:58,nd:110},\n "Nappa":{mh:82,atk:58,spa:48,def:58,sdf:42,spd:32,nd:130},\n "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
+ "Krillin":{mh:58,atk:38,spa:52,def:38,sdf:42,spd:58,nd:110},
+ "Nappa":{mh:82,atk:58,spa:48,def:58,sdf:42,spd:32,nd:130},
+ "Nappa et Vegeta (Tag)":{mh:110,atk:82,spa:76,def:66,sdf:60,spd:64,nd:160},
+ "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
 const TAG=(fa,n,sm,ds)=>({k:4,t:"s",nm:n,so:1,sup:1,self:1,fa,sm,ds});
@@ -156,7 +160,8 @@ K("Temari",["ptm"],[
 
 /* ---------- Krillin et Nappa ---------- */
 PS.pkr=["Instinct protecteur","1 fois par combat, lorsqu’un allié passe sous 10 % de ses PV : le soigne entièrement et supprime tous ses malus et statuts. Avec Goku : si Goku subit un statut, Krillin annule l’effet et contre-attaque avec un Kamehameha (150 % d’attaque spéciale)."];
-PS.pnp=["Fierté Saiyan","Avec Vegeta (Saiyan Saga) : Nappa gagne +50 % dans toutes ses stats et Vegeta devient invulnérable, mais ne peut plus attaquer. Sous 20 % de PV, Nappa lance automatiquement sa vague d’énergie sur un ennemi aléatoire ; s’il le met KO, il récupère 30 % de ses PV."];
+PS.pnp=["Fierté Saiyan","Avec Vegeta (Saiyan Saga) : Nappa gagne +50 % dans toutes ses stats et Vegeta devient invulnérable, mais ne peut plus attaquer. Sous 60 % de PV, Nappa peut fusionner avec Vegeta en une seule carte ; sous 50 %, il peut se sacrifier pour donner +100 % de stats à Vegeta. Sous 20 % de PV, Nappa lance automatiquement sa vague d’énergie sur un ennemi aléatoire ; s’il le met KO, il récupère 30 % de ses PV."];
+PS.pnv=["Puissance combinée","Nappa et Vegeta ont fusionné : leurs stats sont réunies et augmentées de 50 %. Sous 20 % de PV, ils lancent automatiquement une vague d’énergie sur un ennemi aléatoire ; si elle le met KO, ils récupèrent 30 % de leurs PV."];
 K("Krillin",["pkr"],[
  M(0,"s","Kienzan",130,{bl:1,vfx:"pKr0",ds:"Inflige 130 % de l’attaque spéciale et fait saigner pendant 1 tour"}),
  {k:1,t:"s",nm:"Taiyoken",so:1,pre:1,pk:"krillinFlash",vfx:"pKr1",ds:"50 % de chances d’immobiliser chaque ennemi (jet indépendant par ennemi)"},
@@ -166,17 +171,19 @@ K("Nappa",["pnp"],[
  M(0,"s","Vague d’énergie",150,{vfx:"pNp0",ds:"Inflige 150 % de l’attaque spéciale à 1 ennemi"}),
  M(1,"s","Explosion d’énergie",200,{aoe:6,cd:2,vfx:"pNp1",ds:"Inflige 200 % de l’attaque spéciale à tous les ennemis"}),
  {k:2,t:"s",nm:"Invasion des Saibamen",so:1,pre:1,pk:"nappaSaibamen",vfx:"pNp2",ds:"Invoque 1 à 3 Saibamen"},
- TAG("nappaTag","Tag","Vegeta (Saiyan Saga)","Disponible sous 60 % de PV. Fusionne avec Vegeta et soigne les deux entièrement ; sous 50 % de PV, Nappa se sacrifie et Vegeta gagne +100 % de stats.")
+ TAG("nappaTag","Tag","Vegeta (Saiyan Saga)","Disponible sous 60 % de PV. Sous 50 % : Nappa se sacrifie et Vegeta gagne +100 % de stats. Sinon, Nappa et Vegeta fusionnent en une seule carte, soignée entièrement et avec +50 % de stats.")
 ]);
+K("Nappa et Vegeta (Tag)",["pnv"],KITS.Nappa.mv.slice(0,3).map((m,i)=>({...m,k:i})));
 
 /* ---------- Cartes spéciales (non obtenables au gacha) ---------- */
-const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
+const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""},"Nappa et Vegeta (Tag)":{n:"Nappa et Vegeta (Tag)",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
 POOL.forEach(c=>{if(c.b==PB&&KITS[c.n]&&SD[c.n])c.kit=1});
 const st=document.createElement("style");
-st.textContent=".permDz{background-image:url(assets/images/permDz.webp)}.permSz{background-image:url(assets/images/permSz.webp)}";
+st.textContent=".permDz{background-image:url(assets/images/permDz.webp)}.permSz{background-image:url(assets/images/permSz.webp)}.VegetaNappaTag{background-image:url(assets/images/VegetaNappaTag.jpg)}";
 document.head.appendChild(st);
 ART["Dodoria et Zarbon"]={n:"permDz",s:"permDz"};
 ART["Super Zarbon"]={n:"permSz",s:"permSz"};
+ART["Nappa et Vegeta (Tag)"]={n:"VegetaNappaTag",s:"VegetaNappaTag"};
 const NAMES=new Set(Object.keys(SD));
 
 /* ---------- Création des unités : coût de l’ultime ---------- */
@@ -200,7 +207,7 @@ dgc=function(d){let v=_dgc(d);
  return Math.min(.85,v)};
 /* ---------- Disponibilité des ultimes / actions libres ---------- */
 const _av=av;
-av=function(u){if(u.tagLocked)return [];const a=_av(u);
+av=function(u){if(!u||u.hp<=0||u.dead||u.tagLocked)return [];const a=_av(u);
  if(has(u,"pcu")&&u.fzU){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(has(u,"pbu")&&(u.dbn||0)<7){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(u.mv[4]&&freeOK(u))a.push(4);
@@ -250,6 +257,17 @@ function fuse(D){const b=B,A=AL(D),Z=A.find(z=>z.hp>0&&z.n=="Zarbon");if(!Z)retu
  A[A.indexOf(D)]=F;A.splice(A.indexOf(Z),1);
  [D,Z].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});if(b.order)b.order.push(F);
  lg(`💥 ${D.n} et ${Z.n} fusionnent en « Dodoria et Zarbon » (+${h} PV, −10 % de dégâts reçus)`);return F}
+function fuseNappa(D){const b=B,A=AL(D),V=A.find(z=>z.hp>0&&z.n=="Vegeta (Saiyan Saga)"&&!z.isCl);if(!V)return null;
+ const F=mkU(SPC["Nappa et Vegeta (Tag)"],D.side,D.sh),bonus=1.5;
+ F.mh=Math.round((D.mh+V.mh)/2*bonus);F.hp=F.mh;
+ for(const k of STK){const d=D[k]*((D.fst&&D.fst[k])||1),v=V[k]*((V.fst&&V.fst[k])||1);F[k]=Math.round((d+v)/2*bonus)}
+ F.fst={};F.fbf=[];F.need=Math.round(SD["Nappa et Vegeta (Tag)"].nd*NDM);F.ndr=F.need/F.mh;
+ F.ch=Math.min(F.need,Math.round(((D.ch||0)+(V.ch||0))/2));F.o={atk:F.atk,spa:F.spa,def:F.def,sdf:F.sdf,spd:F.spd};
+ A[A.indexOf(D)]=F;A.splice(A.indexOf(V),1);
+ [D,V].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});
+ if(b.order){const i=b.order.indexOf(D);if(i>=0)b.order[i]=F;else b.order.push(F)}
+ lg("💥 Nappa et Vegeta fusionnent en une seule carte ! Toutes les stats combinées +50 %, PV restaurés.");
+ return F}
 function doTransform(Z){Z.tfd=1;Z.tg=0;permAll(Z,1.35);Z.artO="permSz";Z.ps=[...Z.ps,"psz"];Z.mv=SUPERZ.map(m=>({...m}));Z.cd=0;Z.fx="+35 %";
  lg(`💜 ${Z.n} se transforme en Super Zarbon (toutes ses stats +35 %)`)}
 
@@ -295,7 +313,7 @@ async function wishes(u,n){const b=B,used=[];
 /* ---------- Actions spéciales (sans dégâts classiques) ---------- */
 const PK={
  krillinFlash(u,k,t,mv){u.cd=mv.cd||0;sfx("click");const F=live(FO(u));let n=0;F.forEach(x=>{if(Math.random()<.5){x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé";n++}});FXS(u,mv,F);lg(`🥋 ${u.n} → Taiyoken : ${n}/${F.length} ennemi(s) immobilisé(s)`)},
- nappaSaibamen(u,k,t,mv){u.ch=0;sfx("ult");const pool=POOL.find(c=>c.n=="Saibamen");let n=1+(Math.random()*3|0),out=[];while(n--&&pool&&live(AL(u)).length<6){const x=mkU(pool,u.side,u.sh);x.owner=u;x.isSummoned=1;AL(u).push(x);if(B.order)B.order.push(x);out.push(x)}FXS(u,mv,[u,...out]);lg(`🌱 ${u.n} invoque ${out.length} Saibamen !`);Q({fn:()=>fxp("spawn",u,out)})},
+ nappaSaibamen(u,k,t,mv){u.ch=0;sfx("ult");const pool=POOL.find(c=>c.n=="Saibamen");let n=1+(Math.random()*3|0),out=[];while(n--&&pool&&live(AL(u)).length<6){const x=mkU(pool,u.side,u.sh);x.owner=u;x.isSummoned=1;AL(u).push(x);if(B.order)B.order.push(x);out.push(x)}FXS(u,mv,[u,...out]);lg(`🌱 ${u.n} invoque ${out.length} Saibamen !`);Q({fn:()=>fxp(window.PFX&&PFX.nappaSpawn?"nappaSpawn":"spawn",u,out)})},
  gen(u,k,t,mv){if(k==1&&mv.cd!=null)u.cd=mv.cd;if(k==2)u.ch=0;sfx(k==2?"ult":"click");
   const T=mv.aa?live(AL(u)):[(!mv.self&&t&&t.hp>0&&t.side==u.side)?t:u],p=[];
   T.forEach(x=>{
@@ -334,14 +352,15 @@ hit=function(a,d,mv){
   const tm=live(AL(d)).find(x=>has(x,"ptm")&&!x.isCl&&x.hp>0&&(x.tmProtUntil||0)>=B.round);
   if(tm){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌪️ Protégé";tm.fx="🌪️";lg(`🌪️ ${tm.n} protège ${d.n} d’un projectile !`);return 0}
  }}catch(e){console.error("[permanent] protection Temari",e)}
- if(d.tagLocked){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🛡️ Invulnérable";return 0}\n let pw=mv.pw,cr=mv.crit||0;
+ if(d.tagLocked){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🛡️ Invulnérable";return 0}
+ let pw=mv.pw,cr=mv.crit||0;
  if(has(d,"psk")&&!d.isCl&&!mv.noCl&&d.hp>0&&Math.random()<.5){const c=live(AL(d)).find(x=>x.clo===d);if(c){lg(`💨 Un clone de ${d.n} encaisse le coup à sa place !`);Q({fn:()=>fxp("intercept",c,d)});d=c}}
  if(mv.wp&&live(AL(a)).some(z=>has(z,"pte")))pw*=1.2;
  if(mv.dd!=null)pw*=1+.2*(a.dd||0);
  if(has(a,"psz")){cr+=.2;if(live(AL(a)).length==1)pw*=2}
  if(has(d,"psz")&&live(AL(d)).length==1)pw*=.5;
  if(d.prd>0)pw*=1-(d.prv||.1);
- const n=_hit(a,d,{...mv,pw,crit:Math.min(1,cr)}),dg=hit.dg,cc=hit.crit,ab=hit.ab;
+ const n=_hit(a,d,{...mv,pw,crit:Math.min(1,cr)});if(d.hp>0&&d.hp<d.mh*.1)krillinSave(d);if(has(d,"pnp")||has(d,"pnv"))nappaRush(d);const dg=hit.dg,cc=hit.crit,ab=hit.ab;
  if(dg&&mv.krillinDodge&&a.n=="Krillin"){const F=live(FO(a));F.forEach(x=>{if(x.hp>0){const z=_hit(a,x,{...mv,pw:P(170),krillinDodge:0});lg(`☀️ La Vague de ki déferlante touche ${x.n} à la place (−${z})`)}});}
  if(!dg&&has(d,"psz")&&d.hp>0)perm(d,mv.t=="p"?"def":"sdf",1.05);
  if(d.hp>0&&has(d,"pin")&&!d.pinU)inoCheck(d);
@@ -355,19 +374,25 @@ function inoCheck(d){const b=B;if(d.hp>=d.mh*.7||live(AL(d)).length<2)return;con
   [...b.P,...b.E].forEach(z=>{z.va=z.vs=""});doAct(x,0,tg);await playLa();chkOver()}})}
 
 /* ---------- Actions : effets après attaque, passifs d’équipe ---------- */
+const KR_STATUS_KEYS=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn","frz"];
+function krillinCounter(u,b,before){
+ if(!b||B!==b)return;
+ for(const [g,previous] of before){
+  if(g.hp<=0)continue;
+  const applied=KR_STATUS_KEYS.filter(q=>(g[q]||0)>(previous[q]||0));if(!applied.length)continue;
+  const kr=live(AL(g)).find(x=>has(x,"pkr"));if(!kr)continue;
+  applied.forEach(q=>g[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");
+  Q({fn:async()=>{if(B===b&&u.hp>0){await fxp("krKame",kr,u);if(B!==b||u.hp<=0)return;const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})
+ }}
 const _da=doAct;
 doAct=function(u,k,t){
- const b=B,mv=u.mv[k];
- if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);return}
+ if(!u||u.hp<=0||u.dead)return; /* une unité KO ne peut jamais exécuter une action, même si son tour était déjà ouvert */
+ if(t&&t.tagLocked&&t.hp>0&&t.side!==u.side){const m0=u.mv[k];if(m0&&!m0.sup&&!m0.self&&!m0.all){const alt=live(FO(u)).filter(x=>!x.tagLocked);if(alt.length)t=rnd(alt)}}   /* Vegeta protégé par Nappa : non ciblable */
+ const b=B,mv=u.mv[k],gokus=live(FO(u)).filter(x=>/^Goku/.test(x.n));
+ const before=new Map(gokus.map(g=>[g,Object.fromEntries(KR_STATUS_KEYS.map(q=>[q,g[q]||0]))]));
+ if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);krillinCounter(u,b,before);return}
  const c0=u.ch;
- const gokuTarget=t&&/^Goku/.test(t.n)&&t.side!==u.side? t:null;
- const statusKeys=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn","frz"];
- const beforeStatus=gokuTarget?statusKeys.some(q=>(gokuTarget[q]||0)>0):false;
  const r=_da(u,k,t);
- if(gokuTarget&&!beforeStatus&&statusKeys.some(q=>(gokuTarget[q]||0)>0)){
-  const kr=live(AL(gokuTarget)).find(x=>has(x,"pkr"));
-  if(kr){statusKeys.forEach(q=>gokuTarget[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");Q({fn:()=>{if(u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})}
- }
  if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+1;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
  if(mv){const tg=[...(b.ht||[])].filter(x=>x!==u);
   for(const x of tg){if(x.hp<=0)continue;if(mv.bl)x.bld=Math.max(x.bld||0,mv.bl);if(mv.ps)x.psn=mv.ps}
@@ -375,6 +400,7 @@ doAct=function(u,k,t){
   if(mv.dd!=null&&u.hp>0){u.dd=(u.dd||0)+1;u.ch=Math.min(u.need,Math.round(u.need*.2));u.fx="⚡ +20 % ultime"}
   if(mv.keepCh)u.ch=c0;
   after(u,k,mv)}
+ krillinCounter(u,b,before);
  return r};
 function after(u,k,mv){const b=B;if(!b)return;const atk=!mv.sup&&!mv.self&&!mv.pk;
  if(u.psn>0&&atk&&u.hp>0){u.psn--;const d=Math.max(1,Math.round(u.mh*.05));u.hp-=d;u.fx="☠️ −"+d;lg(`☠️ ${u.n} souffre du poison (−${d} PV)`);ko(u)}
@@ -394,9 +420,20 @@ function scanImm(){const b=B;if(!b)return;
 function fixCh(){const b=B;if(!b)return;for(const u of[...b.P,...b.E])if(has(u,"pbu"))u.ch=Math.min(u.need,Math.round(u.need*(u.dbn||0)/7))}
 
 /* ---------- Mort : Nail/Piccolo, clones, Fishbone, EXP bonus ---------- */
+function krillinSave(ally){
+ if(!ally||ally.hp>=ally.mh*.1)return false;
+ const kr=live(AL(ally)).find(x=>x!==ally&&has(x,"pkr")&&!x.krSaveUsed);if(!kr)return false;
+ kr.krSaveUsed=1;ally.hp=ally.mh;ally.dead=0;ally.rmv=0;cleanse(ally);ally.fx="💚 Sauvé";
+ lg(`✨ Krillin sauve ${ally.n} : soin complet et statuts supprimés !`);return true}
+function nappaRush(u){
+ if(!u||(!has(u,"pnp")&&!has(u,"pnv"))||u.npRush||u.hp<=0||u.hp>=u.mh*.2)return;
+ const F=live(FO(u));if(!F.length)return;u.npRush=1;const x=rnd(F);
+ lg("💥 "+(has(u,"pnv")?"Nappa et Vegeta passent":"Nappa passe")+" sous 20 % : Vague d’énergie automatique !");
+ Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 "+u.n+" élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}
 const _ko=ko;
-ko=function(u){const was=u.dead;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
+ko=function(u){const was=u.dead;if(!was&&u&&!u.noKrSave&&u.hp<=0&&B&&krillinSave(u))return;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
 function pDeath(u){const b=B,k=b.lhA;
+ if(has(u,"pnp")){const v=AL(u).find(z=>z.tagNappa===u);if(v){v.tagLocked=0;v.inv=0;v.tagNappa=null;lg("🛡️ "+v.n+" retrouve sa liberté : Nappa n’est plus là.")}}
  if(has(u,"pna")){const pc=live(AL(u)).find(z=>/^Piccolo/.test(z.n));if(pc){permAll(pc,1.75);pc.fx="+75 %";lg(`🟢 ${pc.n} absorbe ${u.n} : toutes ses stats +75 %`);Q({fn:()=>fxp("absorb",u,pc)})}}
  if(has(u,"psk"))for(const c of AL(u))if(c.clo===u&&c.hp>0){c.hp=0;c.dead=1;c.rmv=1;lg(`💨 Un clone de ${u.n} disparaît`)}
  if(u.isCl)u.rmv=1;
@@ -417,7 +454,7 @@ kzInit=function(b){_kzInit(b);b.trp={p:[],e:[]};b.jnt={};
    if(fz){if(has(u,"pdo")||has(u,"pza"))permAll(u,1.2);if(has(u,"psf")&&!u.sbr)permAll(u,1.1);if(has(u,"pdz"))permAll(u,2);
     if(has(u,"pcu")){u.ch=u.need;lg(`${u.n} : Freezer est là, son ultime est prêt dès le début`)}}
    if(has(u,"psk")&&A.some(z=>z!==u&&z.n=="Sasuke Uchiha"))permAll(u,1.1);
-   if(has(u,"pnp")&&A.some(z=>z!==u&&z.n=="Vegeta (Saiyan Saga)")){permAll(u,1.5);const v=A.find(z=>z!==u&&z.n=="Vegeta (Saiyan Saga)");v.inv=999;v.tagLocked=1;lg("💪 Nappa et Vegeta : Nappa gagne +50 % de stats ; Vegeta est invulnérable mais ne peut pas attaquer.")}
+   if(has(u,"pnp")&&A.some(z=>z!==u&&z.n=="Vegeta (Saiyan Saga)")){permAll(u,1.5);const v=A.find(z=>z!==u&&z.n=="Vegeta (Saiyan Saga)");v.inv=999;v.tagLocked=1;v.tagNappa=u;lg("💪 Nappa et Vegeta : Nappa gagne +50 % de stats ; Vegeta est invulnérable mais ne peut pas attaquer.")}
    if(has(u,"ptm")){
     if(A.some(z=>z!==u&&z.n=="Kankuro")){u.ch=Math.min(u.need,Math.round(u.need*.3));lg(`🌪️ ${u.n} commence avec 30 % de son ultime grâce à Kankuro`)}
     if(A.some(z=>z!==u&&z.n=="Shikamaru Nara (PTS)")){perm(u,"spa",1.7);lg(`🌪️ ${u.n} gagne +70 % d’attaque spéciale grâce à Shikamaru`)}
@@ -433,9 +470,9 @@ kzTick=function(){const b=B;_kzTick();if(!b||B!==b)return;
  for(const u of all){if(u.prd>0)u.prd--;if(u.pdg>0)u.pdg--}
  const solds=()=>all.concat(b.P,b.E).filter((x,i,a)=>a.indexOf(x)==i&&x.hp>0&&x.n=="Soldat de Freezer"&&x.side).length;
  for(const u of live(all)){
-  if(u.tagVegeta&&u.hp>0){const v=mate(u,"Vegeta (Saiyan Saga)");if(v){v.inv=999;v.tagLocked=1}}
+  if(u.tagVegeta&&u.hp>0){const v=mate(u,"Vegeta (Saiyan Saga)");if(v){v.inv=999;v.tagLocked=1;v.tagNappa=u}}
   if(has(u,"pkr")&&!u.krSaveUsed){const ally=live(AL(u)).find(x=>x!==u&&x.hp<x.mh*.1);if(ally){u.krSaveUsed=1;heal(ally,ally.mh);cleanse(ally);lg(`✨ Krillin sauve ${ally.n} : soin complet et statuts supprimés !`)}}
-  if(has(u,"pna")&&!u.npRush&&u.hp<u.mh*.2){const F=live(FO(u));if(F.length){u.npRush=1;const x=rnd(F);lg("💥 Nappa passe sous 20 % : Vague d’énergie automatique !");Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 Nappa élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}}
+  if(has(u,"pnp")||has(u,"pnv"))nappaRush(u);
   if(has(u,"pna")){const h=heal(u,u.mh*.05);if(h)lg(`${u.n} récupère ${h} PV (corps de Namek)`)}
   if(has(u,"pbu")){if(hasAlly(u,/^Dende/)){const h=heal(u,u.mh*.1);if(h)lg(`💚 Dende soigne ${u.n} (+${h} PV)`)}
    const p=.1+(hasAlly(u,/Krillin|Kuririn/)?.15:0)+(hasAlly(u,/Gohan/)?.15:0);
@@ -457,14 +494,16 @@ if(typeof duoCheck=="function"){const _dc=duoCheck;
  duoCheck=async function(b){await _dc.apply(this,arguments);if(B!==b)return;sweep();if(b.fr&&b.fr.length&&!b.over){await kzChain();rb()}}}
 
 /* ---------- Boutons : action libre (mv[4]) ---------- */
+const _btDo=btDo;
+btDo=function(i){const b=B;try{if(b&&b.res&&b.mv!=null&&b.cur){const mm=b.cur.mv[b.mv],t=mm&&!mm.sup&&!mm.self?b.E[i]:null;if(t&&t.tagLocked&&t.hp>0&&live(b.E).some(x=>!x.tagLocked)){sfx("no");return}}}catch(e){console.error("[permanent] ciblage",e)}return _btDo.apply(this,arguments)};
 const _btMove=btMove;
 btMove=function(k){const b=B;
  if(k!=4)return _btMove.apply(this,arguments);
  if(!b||!b.res||b.over||b.busy||!av(b.cur).includes(4))return;
  sfx("click");freeAct(b.cur)};
-async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
+async function freeAct(u){if(!u||u.hp<=0||u.dead)return;const b=B,m=u.mv[4];b.busy=1;
  try{
-  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.hp=0;u.dead=1;u.rmv=1;lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb()}else{u.tagVegeta=1;V.tagNappa=u;V.hp=V.mh;u.hp=u.mh;permAll(u,1.5);permAll(V,1.5);V.tagLocked=1;V.inv=999;lg("💥 Nappa et Vegeta fusionnent : +50 % de stats et soin complet. Vegeta ne peut plus attaquer et est invulnérable.");rb()}}}
+  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver();if(B===b&&!b.over){await fxp("nappaSacrifice",V,u);rb()}}else{const F=fuseNappa(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,V);rb()}}}}
   else if(m.fa=="trf"){doTransform(u);rb();await fxp("transform",u);rb()}
   else if(m.fa=="tag"){const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,Z);rb()}}
   else if(m.fa=="jnt"){const r=b.res;b.res=null;b.mv=null;await joint(u);if(B===b){rb();await kzChain();if(B===b)r&&r()}}}
@@ -472,6 +511,7 @@ async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
 const _btAI=btAI;
 btAI=function(u){
  if(u.mv&&u.mv[4]&&freeOK(u)){const f=u.mv[4].fa;
+  if(f=="nappaTag"){Q({fn:()=>freeAct(u)});return}
   if(f=="jnt"){Q({fn:()=>joint(u)});return}
   if(f=="tag"){Q({fn:async()=>{const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){rb();await fxp("fuse",F,u,Z);rb()}}});return}
   if(f=="trf"){doTransform(u);Q({fn:()=>fxp("transform",u)})}}

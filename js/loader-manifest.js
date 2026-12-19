@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 97,
+    cacheVersion: 104,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -66,6 +66,8 @@
   "js/characters/guldo.js",
   "js/characters/guldo-fx.js",
   "js/characters/recoome-fx.js",
+  "js/characters/krillin-fx.js",
+  "js/characters/nappa-fx.js",
   "js/characters/naruto-fx.js",
   "js/characters/naruto-aura-fx.js",
   "js/characters/baggy-fx.js",
@@ -112,6 +114,8 @@
   "js/characters/vegeta-assets.js",
   "js/characters/vegeta.js",
   "js/characters/vegeta-fx.js",
+  "js/characters/vegeta-saiyan.js",
+  "js/characters/vegeta-saiyan-fx.js",
   "js/characters/lucci.js",
   "js/characters/zoro.js",
   "js/characters/luffy.js",
