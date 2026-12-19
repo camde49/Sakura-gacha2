@@ -358,20 +358,23 @@ function inoCheck(d){const b=B;if(d.hp>=d.mh*.7||live(AL(d)).length<2)return;con
   [...b.P,...b.E].forEach(z=>{z.va=z.vs=""});doAct(x,0,tg);await playLa();chkOver()}})}
 
 /* ---------- Actions : effets après attaque, passifs d’équipe ---------- */
+const KR_STATUS_KEYS=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn","frz"];
+function krillinCounter(u,b,before){
+ if(!b||B!==b)return;
+ for(const [g,previous] of before){
+  if(g.hp<=0)continue;
+  const applied=KR_STATUS_KEYS.filter(q=>(g[q]||0)>(previous[q]||0));if(!applied.length)continue;
+  const kr=live(AL(g)).find(x=>has(x,"pkr"));if(!kr)continue;
+  applied.forEach(q=>g[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");
+  Q({fn:()=>{if(B===b&&u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})
+ }}
 const _da=doAct;
 doAct=function(u,k,t){
- const b=B,mv=u.mv[k];
- if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);return}
+ const b=B,mv=u.mv[k],gokus=live(FO(u)).filter(x=>/^Goku/.test(x.n));
+ const before=new Map(gokus.map(g=>[g,Object.fromEntries(KR_STATUS_KEYS.map(q=>[q,g[q]||0]))]));
+ if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);krillinCounter(u,b,before);return}
  const c0=u.ch;
- const gokuTarget=t&&/^Goku/.test(t.n)&&t.side!==u.side? t:null;
- const statusKeys=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn","frz"];
- const beforeStatus=gokuTarget?Object.fromEntries(statusKeys.map(q=>[q,gokuTarget[q]||0])):null;
  const r=_da(u,k,t);
- const appliedStatuses=gokuTarget?statusKeys.filter(q=>(gokuTarget[q]||0)>(beforeStatus[q]||0)):[];
- if(gokuTarget&&appliedStatuses.length){
-  const kr=live(AL(gokuTarget)).find(x=>has(x,"pkr"));
-  if(kr){appliedStatuses.forEach(q=>gokuTarget[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");Q({fn:()=>{if(u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})}
- }
  if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+1;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
  if(mv){const tg=[...(b.ht||[])].filter(x=>x!==u);
   for(const x of tg){if(x.hp<=0)continue;if(mv.bl)x.bld=Math.max(x.bld||0,mv.bl);if(mv.ps)x.psn=mv.ps}
@@ -379,6 +382,7 @@ doAct=function(u,k,t){
   if(mv.dd!=null&&u.hp>0){u.dd=(u.dd||0)+1;u.ch=Math.min(u.need,Math.round(u.need*.2));u.fx="⚡ +20 % ultime"}
   if(mv.keepCh)u.ch=c0;
   after(u,k,mv)}
+ krillinCounter(u,b,before);
  return r};
 function after(u,k,mv){const b=B;if(!b)return;const atk=!mv.sup&&!mv.self&&!mv.pk;
  if(u.psn>0&&atk&&u.hp>0){u.psn--;const d=Math.max(1,Math.round(u.mh*.05));u.hp-=d;u.fx="☠️ −"+d;lg(`☠️ ${u.n} souffre du poison (−${d} PV)`);ko(u)}
