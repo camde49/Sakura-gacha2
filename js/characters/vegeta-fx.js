@@ -189,7 +189,9 @@ function prideVideo(){return new Promise(res=>{
  const finish=()=>{if(done)return;done=1;clearTimeout(tm);clearTimeout(fsT);try{vd.pause()}catch(e){}
   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}root.remove();res()};
- vd.onended=finish;vd.onerror=finish;
+ vd.addEventListener("ended",finish,{once:true});vd.addEventListener("error",finish,{once:true});
+ const nearEnd=()=>{if(Number.isFinite(vd.duration)&&vd.duration>0&&vd.currentTime>=vd.duration-.18)finish()};
+ vd.addEventListener("timeupdate",nearEnd);vd.addEventListener("loadedmetadata",()=>{clearTimeout(tm);const left=Number.isFinite(vd.duration)&&vd.duration>0?Math.max(0,vd.duration-vd.currentTime):0;tm=setTimeout(finish,left?left*1000+5000:90000)},{once:true});
  try{const rq=root.requestFullscreen||root.webkitRequestFullscreen;if(rq){const r=rq.call(root,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
  const play=()=>{const p=vd.play();if(p&&p.catch)p.catch(()=>{
   if(pr||done)return;/* son bloqué par le navigateur : un toucher lance la vidéo (sinon elle part sans le son après 6 s) */
@@ -197,7 +199,7 @@ function prideVideo(){return new Promise(res=>{
   pr.textContent="Touche l’écran pour lancer la scène";root.appendChild(pr);
   const go=()=>{if(pr){pr.remove();pr=null}vd.play().catch(()=>{vd.muted=true;vd.play().catch(finish)})};
   root.addEventListener("click",go,{once:true});fsT=setTimeout(go,6000)})};
- play();tm=setTimeout(finish,40000);setTimeout(()=>{root.onclick=()=>{if(!pr)finish()}},1500)})}
+ play();tm=setTimeout(finish,90000);setTimeout(()=>{root.onclick=()=>{if(!pr)finish()}},1500)})}
 async function prideFlow(v,g){const a=uEl(g),e=uEl(v);if(!a)return;const s=SC(),A=ctr(a),C=BLUE;
  tn(400,0,1,"sine",.07,900);
  if(e){const V=ctr(e);glow(V,160*s,C.glow,600,0,.6);
