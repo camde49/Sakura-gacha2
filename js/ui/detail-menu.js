@@ -24,7 +24,7 @@ const strip=h=>String(h||"").replace(/<br\s*\/?>/gi," · ").replace(/<[^>]+>/g,"
 const pct=m=>m&&m.pw>0?Math.round(m.pw/.6):0;
 /* La case 4 (mv[4]) est l'« action libre » (Transformation, Invocation, Tag, Attaque jointe) ; la case 3 est alors vide */
 const isFree=k=>k>2;
-const moves=u=>(u.mv||[]).map((m,k)=>[m,k]).filter(x=>x&&x[0]);   /* saute les cases vides */
+const moves=u=>(u.mv||[]).map((m,k)=>[m,k]).filter(x=>x&&x[0]&&x[0].nm);   /* saute les cases vides (null ou {} : mkU copie chaque case avec {...m}) */
 const safe=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 
 /* Cible de l'attaque, déduite de ses réglages (aoe = nombre de cibles, 6 = tous) */
