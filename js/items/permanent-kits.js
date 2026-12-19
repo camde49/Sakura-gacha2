@@ -365,9 +365,8 @@ doAct=function(u,k,t){
  const beforeStatus=gokuTarget?statusKeys.some(q=>(gokuTarget[q]||0)>0):false;
  const r=_da(u,k,t);
  if(gokuTarget&&!beforeStatus&&statusKeys.some(q=>(gokuTarget[q]||0)>0)){
-  statusKeys.forEach(q=>gokuTarget[q]=0);
   const kr=live(AL(gokuTarget)).find(x=>has(x,"pkr"));
-  if(kr){lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");Q({fn:()=>{if(u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})}
+  if(kr){statusKeys.forEach(q=>gokuTarget[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");Q({fn:()=>{if(u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})}
  }
  if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+1;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
  if(mv){const tg=[...(b.ht||[])].filter(x=>x!==u);
