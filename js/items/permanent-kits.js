@@ -77,7 +77,7 @@ const SD={
  "Ino Yamanaka":{mh:48,atk:24,spa:38,def:28,sdf:36,spd:42,nd:100},
  "Tenten":{mh:45,atk:38,spa:16,def:28,sdf:28,spd:48,nd:110},
  "Temari":{mh:78,atk:38,spa:68,def:42,sdf:55,spd:62,nd:100},
- "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
+ "Krillin":{mh:58,atk:38,spa:52,def:38,sdf:42,spd:58,nd:110},\n "Nappa":{mh:82,atk:58,spa:48,def:58,sdf:42,spd:32,nd:130},\n "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
 const TAG=(fa,n,sm,ds)=>({k:4,t:"s",nm:n,so:1,sup:1,self:1,fa,sm,ds});
@@ -200,7 +200,7 @@ dgc=function(d){let v=_dgc(d);
  return Math.min(.85,v)};
 /* ---------- Disponibilité des ultimes / actions libres ---------- */
 const _av=av;
-av=function(u){const a=_av(u);
+av=function(u){if(u.tagLocked)return [];const a=_av(u);
  if(has(u,"pcu")&&u.fzU){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(has(u,"pbu")&&(u.dbn||0)<7){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(u.mv[4]&&freeOK(u))a.push(4);
@@ -334,7 +334,7 @@ hit=function(a,d,mv){
   const tm=live(AL(d)).find(x=>has(x,"ptm")&&!x.isCl&&x.hp>0&&(x.tmProtUntil||0)>=B.round);
   if(tm){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🌪️ Protégé";tm.fx="🌪️";lg(`🌪️ ${tm.n} protège ${d.n} d’un projectile !`);return 0}
  }}catch(e){console.error("[permanent] protection Temari",e)}
- let pw=mv.pw,cr=mv.crit||0;
+ if(d.tagLocked){hit.ab=0;hit.crit=0;hit.dg=0;d.fx="🛡️ Invulnérable";return 0}\n let pw=mv.pw,cr=mv.crit||0;
  if(has(d,"psk")&&!d.isCl&&!mv.noCl&&d.hp>0&&Math.random()<.5){const c=live(AL(d)).find(x=>x.clo===d);if(c){lg(`💨 Un clone de ${d.n} encaisse le coup à sa place !`);Q({fn:()=>fxp("intercept",c,d)});d=c}}
  if(mv.wp&&live(AL(a)).some(z=>has(z,"pte")))pw*=1.2;
  if(mv.dd!=null)pw*=1+.2*(a.dd||0);
@@ -360,13 +360,13 @@ doAct=function(u,k,t){
  const b=B,mv=u.mv[k];
  if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);return}
  const c0=u.ch;
- const gokuTarget=t&&/^Goku/.test(t.n)&&t.side===u.side? t:null;
+ const gokuTarget=t&&/^Goku/.test(t.n)&&t.side!==u.side? t:null;
  const statusKeys=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn","frz"];
  const beforeStatus=gokuTarget?statusKeys.some(q=>(gokuTarget[q]||0)>0):false;
  const r=_da(u,k,t);
- if(has(u,"pkr")&&gokuTarget&&!beforeStatus&&statusKeys.some(q=>(gokuTarget[q]||0)>0)){
+ if(gokuTarget&&!beforeStatus&&statusKeys.some(q=>(gokuTarget[q]||0)>0)){
   statusKeys.forEach(q=>gokuTarget[q]=0);
-  const kr=live(AL(u)).find(x=>has(x,"pkr"));
+  const kr=live(AL(gokuTarget)).find(x=>has(x,"pkr"));
   if(kr){lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");Q({fn:()=>{if(u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})}
  }
  if(has(u,"ptm")&&k==2&&u.hp>0){u.tmProtUntil=(b.round||1)+1;u.fx="🌪️ Protection";lg(`🌪️ ${u.n} déploie une barrière de vent : toute l’équipe est protégée des projectiles pendant 2 tours`)}
