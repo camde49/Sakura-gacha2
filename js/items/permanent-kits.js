@@ -159,7 +159,8 @@ K("Temari",["ptm"],[
 
 /* ---------- Krillin et Nappa ---------- */
 PS.pkr=["Instinct protecteur","1 fois par combat, lorsqu’un allié passe sous 10 % de ses PV : le soigne entièrement et supprime tous ses malus et statuts. Avec Goku : si Goku subit un statut, Krillin annule l’effet et contre-attaque avec un Kamehameha (150 % d’attaque spéciale)."];
-PS.pnp=["Fierté Saiyan","Avec Vegeta (Saiyan Saga) : Nappa gagne +50 % dans toutes ses stats et Vegeta devient invulnérable, mais ne peut plus attaquer. Sous 20 % de PV, Nappa lance automatiquement sa vague d’énergie sur un ennemi aléatoire ; s’il le met KO, il récupère 30 % de ses PV."];
+PS.pnp=["Fierté Saiyan","Avec Vegeta (Saiyan Saga) : Nappa gagne +50 % dans toutes ses stats et Vegeta devient invulnérable, mais ne peut plus attaquer. Sous 60 % de PV, Nappa peut fusionner avec Vegeta en une seule carte ; sous 50 %, il peut se sacrifier pour donner +100 % de stats à Vegeta. Sous 20 % de PV, Nappa lance automatiquement sa vague d’énergie sur un ennemi aléatoire ; s’il le met KO, il récupère 30 % de ses PV."];
+PS.pnv=["Puissance combinée","Nappa et Vegeta ont fusionné : leurs stats sont réunies et augmentées de 50 %. Sous 20 % de PV, ils lancent automatiquement une vague d’énergie sur un ennemi aléatoire ; si elle le met KO, ils récupèrent 30 % de leurs PV."];
 K("Krillin",["pkr"],[
  M(0,"s","Kienzan",130,{bl:1,vfx:"pKr0",ds:"Inflige 130 % de l’attaque spéciale et fait saigner pendant 1 tour"}),
  {k:1,t:"s",nm:"Taiyoken",so:1,pre:1,pk:"krillinFlash",vfx:"pKr1",ds:"50 % de chances d’immobiliser chaque ennemi (jet indépendant par ennemi)"},
@@ -171,7 +172,7 @@ K("Nappa",["pnp"],[
  {k:2,t:"s",nm:"Invasion des Saibamen",so:1,pre:1,pk:"nappaSaibamen",vfx:"pNp2",ds:"Invoque 1 à 3 Saibamen"},
  TAG("nappaTag","Tag","Vegeta (Saiyan Saga)","Disponible sous 60 % de PV. Sous 50 % : Nappa se sacrifie et Vegeta gagne +100 % de stats. Sinon, Nappa et Vegeta fusionnent en une seule carte, soignée entièrement et avec +50 % de stats.")
 ]);
-K("Nappa et Vegeta (Tag)",["pnp"],KITS.Nappa.mv.slice(0,3).map((m,i)=>({...m,k:i})));
+K("Nappa et Vegeta (Tag)",["pnv"],KITS.Nappa.mv.slice(0,3).map((m,i)=>({...m,k:i})));
 
 /* ---------- Cartes spéciales (non obtenables au gacha) ---------- */
 const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""},"Nappa et Vegeta (Tag)":{n:"Nappa et Vegeta (Tag)",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
@@ -358,7 +359,7 @@ hit=function(a,d,mv){
  if(has(a,"psz")){cr+=.2;if(live(AL(a)).length==1)pw*=2}
  if(has(d,"psz")&&live(AL(d)).length==1)pw*=.5;
  if(d.prd>0)pw*=1-(d.prv||.1);
- const n=_hit(a,d,{...mv,pw,crit:Math.min(1,cr)});if(d.hp>0&&d.hp<d.mh*.1)krillinSave(d);if(has(d,"pnp"))nappaRush(d);const dg=hit.dg,cc=hit.crit,ab=hit.ab;
+ const n=_hit(a,d,{...mv,pw,crit:Math.min(1,cr)});if(d.hp>0&&d.hp<d.mh*.1)krillinSave(d);if(has(d,"pnp")||has(d,"pnv"))nappaRush(d);const dg=hit.dg,cc=hit.crit,ab=hit.ab;
  if(dg&&mv.krillinDodge&&a.n=="Krillin"){const F=live(FO(a));F.forEach(x=>{if(x.hp>0){const z=_hit(a,x,{...mv,pw:P(170),krillinDodge:0});lg(`☀️ La Vague de ki déferlante touche ${x.n} à la place (−${z})`)}});}
  if(!dg&&has(d,"psz")&&d.hp>0)perm(d,mv.t=="p"?"def":"sdf",1.05);
  if(d.hp>0&&has(d,"pin")&&!d.pinU)inoCheck(d);
@@ -422,9 +423,9 @@ function krillinSave(ally){
  kr.krSaveUsed=1;ally.hp=ally.mh;ally.dead=0;ally.rmv=0;cleanse(ally);ally.fx="💚 Sauvé";
  lg(`✨ Krillin sauve ${ally.n} : soin complet et statuts supprimés !`);return true}
 function nappaRush(u){
- if(!u||!has(u,"pnp")||u.npRush||u.hp<=0||u.hp>=u.mh*.2)return;
+ if(!u||(!has(u,"pnp")&&!has(u,"pnv"))||u.npRush||u.hp<=0||u.hp>=u.mh*.2)return;
  const F=live(FO(u));if(!F.length)return;u.npRush=1;const x=rnd(F);
- lg("💥 Nappa passe sous 20 % : Vague d’énergie automatique !");
+ lg("💥 "+(has(u,"pnv")?"Nappa et Vegeta passent":"Nappa passe")+" sous 20 % : Vague d’énergie automatique !");
  Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 Nappa élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}
 const _ko=ko;
 ko=function(u){const was=u.dead;if(!was&&u&&!u.noKrSave&&u.hp<=0&&B&&krillinSave(u))return;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
@@ -468,7 +469,7 @@ kzTick=function(){const b=B;_kzTick();if(!b||B!==b)return;
  for(const u of live(all)){
   if(u.tagVegeta&&u.hp>0){const v=mate(u,"Vegeta (Saiyan Saga)");if(v){v.inv=999;v.tagLocked=1;v.tagNappa=u}}
   if(has(u,"pkr")&&!u.krSaveUsed){const ally=live(AL(u)).find(x=>x!==u&&x.hp<x.mh*.1);if(ally){u.krSaveUsed=1;heal(ally,ally.mh);cleanse(ally);lg(`✨ Krillin sauve ${ally.n} : soin complet et statuts supprimés !`)}}
-  if(has(u,"pnp"))nappaRush(u);
+  if(has(u,"pnp")||has(u,"pnv"))nappaRush(u);
   if(has(u,"pna")){const h=heal(u,u.mh*.05);if(h)lg(`${u.n} récupère ${h} PV (corps de Namek)`)}
   if(has(u,"pbu")){if(hasAlly(u,/^Dende/)){const h=heal(u,u.mh*.1);if(h)lg(`💚 Dende soigne ${u.n} (+${h} PV)`)}
    const p=.1+(hasAlly(u,/Krillin|Kuririn/)?.15:0)+(hasAlly(u,/Gohan/)?.15:0);
