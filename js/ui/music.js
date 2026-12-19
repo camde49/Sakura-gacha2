@@ -11,6 +11,7 @@
                     Sung Jin Woo ou Megumin, sa musique de boss joue à la place du tirage au hasard (voir BOSSM).
                     Sasuke : « Avenger » (boss-avenger.mp3) quand il est le boss ennemi, et dès qu'un Sasuke (allié ou ennemi)
                     passe en CM2, jusqu'à la fin du combat (passe alors avant les autres musiques de combat, sauf Lei Heng).
+                    Vegeta (Saiyan Saga) qui tue Nappa avec le Tag : battle-vegeta-nappa.mp3 remplace la musique du combat jusqu'à sa fin (B.nvMusic, posé par nappa-fx.js ; passe après Lei Heng et Avenger).
                     Les musiques « propres » (Lei Heng, raid) passent avant celles de BOSSM.
                     Pour AJOUTER une musique de combat : copie le mp3 dans assets/music/ et ajoute-le à BATTLE.
                     Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
@@ -20,7 +21,7 @@
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
   "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3",
-  "boss-avenger":"assets/music/boss-avenger.mp3"};
+  "boss-avenger":"assets/music/boss-avenger.mp3","battle-vegeta-nappa":"assets/music/battle-vegeta-nappa.mp3"};
  const BATTLE=["battle-omori","battle-sonic-flying-battery","battle-sonic-metallic-madness","battle-sonic-studiopolis",
   "battle-onepiece","battle-dbz-frieza","battle-naruto","battle-jujutsu",
   "battle-naruto-take-a-stand","battle-naruto-mob-battles","battle-naruto-rin","battle-dbz-fast-furious-flight","battle-onepiece-first-fellow"];
@@ -45,6 +46,7 @@
     if(B.lhMusic)return "battle-leiheng";      // boss Lei Heng : sa musique passe avant toutes les autres musiques de combat
     let av=false;try{if([].concat(B.P||[],B.E||[]).some(u=>u&&u.n=="Sasuke Uchiha"&&u.cm2))B.avg=1;av=!!B.avg}catch(e){}
     if(av)return "boss-avenger";               // Sasuke en CM2 : « Avenger » jusqu'à la fin du combat
+    if(B.nvMusic)return "battle-vegeta-nappa"; // Vegeta vient de tuer Nappa (Tag) : sa musique remplace celle du combat jusqu'à la fin
     if(rk)return rk;                           // combat de raid : musique du raid
     if(B.lhSel||window.LHPRE)return "free";                  // boss Lei Heng : écran de choix d'équipe → musique du menu
     if(B!==fB){fB=B;let bk=null;                // nouveau combat : nouveau choix (fixé une fois pour tout le combat)

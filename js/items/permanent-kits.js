@@ -386,6 +386,7 @@ function krillinCounter(u,b,before){
  }}
 const _da=doAct;
 doAct=function(u,k,t){
+ if(t&&t.tagLocked&&t.hp>0&&t.side!==u.side){const m0=u.mv[k];if(m0&&!m0.sup&&!m0.self&&!m0.all){const alt=live(FO(u)).filter(x=>!x.tagLocked);if(alt.length)t=rnd(alt)}}   /* Vegeta protégé par Nappa : non ciblable */
  const b=B,mv=u.mv[k],gokus=live(FO(u)).filter(x=>/^Goku/.test(x.n));
  const before=new Map(gokus.map(g=>[g,Object.fromEntries(KR_STATUS_KEYS.map(q=>[q,g[q]||0]))]));
  if(mv&&mv.pk&&PK[mv.pk]){b.la=null;b.ht=new Set();PK[mv.pk](u,k,t,mv);after(u,k,mv);krillinCounter(u,b,before);return}
@@ -492,6 +493,8 @@ if(typeof duoCheck=="function"){const _dc=duoCheck;
  duoCheck=async function(b){await _dc.apply(this,arguments);if(B!==b)return;sweep();if(b.fr&&b.fr.length&&!b.over){await kzChain();rb()}}}
 
 /* ---------- Boutons : action libre (mv[4]) ---------- */
+const _btDo=btDo;
+btDo=function(i){const b=B;try{if(b&&b.res&&b.mv!=null&&b.cur){const mm=b.cur.mv[b.mv],t=mm&&!mm.sup&&!mm.self?b.E[i]:null;if(t&&t.tagLocked&&t.hp>0&&live(b.E).some(x=>!x.tagLocked)){sfx("no");return}}}catch(e){console.error("[permanent] ciblage",e)}return _btDo.apply(this,arguments)};
 const _btMove=btMove;
 btMove=function(k){const b=B;
  if(k!=4)return _btMove.apply(this,arguments);
@@ -499,7 +502,7 @@ btMove=function(k){const b=B;
  sfx("click");freeAct(b.cur)};
 async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
  try{
-  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver()}else{const F=fuseNappa(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,V);rb()}}}}
+  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver();if(B===b&&!b.over){await fxp("nappaSacrifice",V,u);rb()}}else{const F=fuseNappa(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,V);rb()}}}}
   else if(m.fa=="trf"){doTransform(u);rb();await fxp("transform",u);rb()}
   else if(m.fa=="tag"){const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,Z);rb()}}
   else if(m.fa=="jnt"){const r=b.res;b.res=null;b.mv=null;await joint(u);if(B===b){rb();await kzChain();if(B===b)r&&r()}}}

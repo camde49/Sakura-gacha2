@@ -31,6 +31,10 @@ st.textContent=`
 .u.pm-trf{box-shadow:0 0 0 2px #d9a0ff,0 0 20px 6px rgba(180,92,255,.95);animation:pmtr 1.1s ease-in-out infinite alternate}
 @keyframes pmtr{to{box-shadow:0 0 0 2px #fff,0 0 30px 10px rgba(200,120,255,.95)}}
 .u.pm-cl{opacity:.82;filter:saturate(.8)}
+/* Vegeta protégé par Nappa : il recule d'un pas (propriété « translate », indépendante des transform des animations), n'est plus ciblable */
+.u.pm-bk{transition:translate .45s ease-out,opacity .45s;opacity:.8;filter:saturate(.75)}
+.cb-side.p .u.pm-bk{translate:0 10px}
+.cb-side.e .u.pm-bk{translate:0 -10px}
 .pm-hud{position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:76;display:flex;gap:4px;padding:6px 10px;border-radius:14px;background:rgba(10,20,50,.85);border:2px solid #ffb11f;box-shadow:0 0 18px #ffb11f;pointer-events:none}
 .pm-trx{position:absolute;left:0;right:0;top:12%;text-align:center;font:900 clamp(26px,6vw,52px)/1 system-ui,sans-serif;color:#fff;font-style:italic;text-shadow:0 0 14px #ff5fc8,0 0 30px #ff5fc8,3px 3px 0 #8a1e6a;letter-spacing:.04em;pointer-events:none}
 .pm-pan{position:absolute;overflow:hidden;border:3px solid #fff;box-shadow:0 0 30px 4px var(--c)}
@@ -378,7 +382,7 @@ const AL2=u=>u.side=="p"?B.P:B.E;
 /* ========================= Badges et états sur les cartes de combat ========================= */
 function apply(){const b=(typeof B!="undefined")?B:null;if(!b)return;
  for(const u of[...b.P,...b.E]){const e=uEl(u);if(!e)continue;
-  e.classList.toggle("pm-dg",u.pdg>0&&u.hp>0);e.classList.toggle("pm-poi",u.psn>0&&u.hp>0);e.classList.toggle("pm-trf",!!u.tfd&&u.hp>0);e.classList.toggle("pm-cl",!!u.isCl&&u.hp>0);
+  e.classList.toggle("pm-dg",u.pdg>0&&u.hp>0);e.classList.toggle("pm-poi",u.psn>0&&u.hp>0);e.classList.toggle("pm-trf",!!u.tfd&&u.hp>0);e.classList.toggle("pm-cl",!!u.isCl&&u.hp>0);e.classList.toggle("pm-bk",!!u.tagLocked&&u.hp>0);if(u.tagLocked&&u.hp>0&&b.cur&&b.cur.side!==u.side)e.classList.remove("tg");
   const parts=[];if(u.prd>0)parts.push("🛡️−"+Math.round((u.prv||.1)*100)+"%");if(u.pdg>0)parts.push("💨"+Math.round((u.pdv||0)*100)+"%");if(u.psn>0)parts.push("☠️"+u.psn);
   if(has(u,"pbu"))parts.push("🐉"+(u.dbn||0)+"/7");if(has(u,"pza")&&!u.tfd)parts.push("💜"+Math.round(u.tg||0)+"%");
   if(has(u,"psk")&&b.trp){const n=b.trp[u.side].filter(t=>t.o===u).length;if(n)parts.push("🪤"+n)}

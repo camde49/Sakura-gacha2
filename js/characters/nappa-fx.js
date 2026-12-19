@@ -11,6 +11,8 @@
      NV.pNp1          Explosion d'énergie      (attaque avancée, tous les ennemis — les deux doigts)
      NV.pNp2          Invasion des Saibamen    (ultime : geste vers le sol, AVANT l'affichage des nouvelles cartes)
      PFX.nappaSpawn   Invasion des Saibamen    (suite : fissures, les NOUVELLES cartes sortent du sol)
+     PFX.nappaSacrifice  Tag de Nappa sous 50 % de PV (Vegeta le tue) : vidéo plein écran puis la musique
+                      assets/music/battle-vegeta-nappa.mp3 remplace celle du combat (flag B.nvMusic lu par js/ui/music.js)
 
    Les identifiants pNp0 / pNp1 / pNp2 sont ceux déjà déclarés dans le kit (champ vfx).
    La carte « Nappa et Vegeta (Tag) » réutilise ces trois attaques : les mêmes animations s'y appliquent.
@@ -189,4 +191,40 @@ if(window.PFX)window.PFX.nappaSpawn=async(o,units)=>{const lifted=[];try{
  }catch(e){console.error("[nappa-fx] Invasion (apparition)",e)}finally{
  /* sécurité anti-blocage : aucune carte ne reste masquée ou rognée, quoi qu'il arrive */
  lifted.forEach(e=>{try{if(e.isConnected){e.getAnimations().forEach(an=>an.cancel());e.style.clipPath="";e.style.filter=e.style.filter||""}}catch(_){}})}};
+
+/* =====================================================================
+   4) NAPPA SE SACRIFIE (Tag sous 50 % de PV) : Vegeta le tue.
+      Vidéo plein écran (assets/video/vegeta-tue-nappa.mp4, 540×720, bouton « Passer »), puis la musique du combat
+      est remplacée par assets/music/battle-vegeta-nappa.mp3 jusqu'à la fin du combat.
+      Même mécanisme de vidéo que goku-piccolo-fx.js ; si la vidéo manque ou ne se lit pas, le combat continue
+      (erreur de lecture = fin immédiate, délai maximum 40 s) et la musique change quand même.
+   ===================================================================== */
+const V_NP="assets/video/vegeta-tue-nappa.mp4";
+function video(src,label){return new Promise(res=>{
+ const root=document.createElement("div"),v=document.createElement("video"),sk=document.createElement("button");let done=0,tm=0;
+ const wasFs=!!(document.fullscreenElement||document.webkitFullscreenElement);
+ root.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;background:#000;overflow:hidden;touch-action:manipulation;margin:0;padding:0;border:0";
+ root.setAttribute("data-animation-control","1");   /* anim-lock.js laisse passer les clics sur « Passer » et sur « Touche l'écran » */
+ document.body.appendChild(root);
+ try{if(typeof fsOn=="function")fsOn()}catch(e){}
+ try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const p=f.call(root);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+ const fit=()=>{v.style.objectFit=innerHeight>=innerWidth?"cover":"contain"};
+ const end=()=>{if(done)return;done=1;clearTimeout(tm);try{v.pause()}catch(e){}removeEventListener("resize",fit);
+  if(!wasFs){try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&document.fullscreenElement)x.call(document)}catch(e){}}root.remove();res()};
+ v.src=src;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.controls=false;
+ try{v.volume=Math.max(0,Math.min(1,(typeof FXV!="undefined"?FXV:1)*(typeof VOLV!="undefined"?VOLV:1)))}catch(e){}
+ v.style.cssText="display:block;width:100%;height:100%;background:#000";fit();addEventListener("resize",fit);
+ sk.textContent="Passer ⏭";sk.type="button";
+ sk.style.cssText="padding:8px 14px;border:0;border-radius:10px;background:#000a;color:#fff;font:600 14px system-ui;position:fixed;right:12px;top:12px;z-index:2147483647;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:44px;min-width:88px";
+ const skipNow=ev=>{if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation()}end()};
+ sk.onclick=skipNow;sk.addEventListener("pointerup",skipNow,{passive:false});sk.addEventListener("touchend",skipNow,{passive:false});root.appendChild(v);root.appendChild(sk);
+ v.onended=end;v.onerror=end;
+ const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{const tap=document.createElement("div");tap.textContent=label||"Touche l’écran pour lancer la vidéo";
+  tap.style.cssText="position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000b;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";root.appendChild(tap);
+  root.addEventListener("click",()=>{tap.remove();v.play().catch(end)},{once:true})})});
+ tm=setTimeout(end,40000)})}
+if(window.PFX)window.PFX.nappaSacrifice=async(vg,np)=>{const b=B;try{
+ await (window.SGHUSH||(f=>f()))(()=>video(V_NP,"Touche l’écran pour lancer la vidéo"));
+ }catch(e){console.error("[nappa-fx] sacrifice (vidéo)",e)}
+ if(B===b&&b&&!b.over)b.nvMusic=1};
 })();
