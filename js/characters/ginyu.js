@@ -20,7 +20,7 @@ const targets=u=>live(FO(u)).filter(x=>!x.boss);
 /* ---------- Kit ---------- */
 const ST={mh:95,atk:70,spa:75,def:55,sdf:55,spd:65,nd:180};
 PS.pgi=["Capitaine du commando","Si toute l’équipe fait partie du commando Ginyu, invoque les membres manquants. Sous 10 % de PV (1 fois) : lance Body change sur l’ennemi le plus fort, avec 60 % de chances de rater"];
-PS.pgt=["Esprit d’équipe","Quand un membre du commando fait équipe avec un autre membre : +35 % dans toutes ses stats et il utilise aussitôt son attaque avancée"];
+PS.pgt=["Esprit d’équipe","Si toute l’équipe est composée uniquement de membres du commando Ginyu : chacun gagne +30 % dans toutes ses stats, utilise son attaque avancée pour faire sa pose spéciale, puis Ginyu lance la vidéo GinyuForceIntro avec la musique GinyuForce."];
 KITS[card.n]={mh:ST.mh,atk:ST.atk,spa:ST.spa,def:ST.def,sdf:ST.sdf,spd:ST.spd,ps:["pgi","pgt"],mv:[
  {k:0,t:"p",nm:"Coup de pied",pw:P(100),so:1,pre:1,vfx:"gnyKick",ds:"Inflige 100 % de l’attaque à 1 ennemi"},
  {k:1,t:"s",nm:"Attaque laiteuse",pw:P(185),aoe:2,cd:2,so:1,pre:1,vfx:"gnyBeam",ds:"Inflige 185 % de l’attaque spéciale à 2 ennemis"},
@@ -53,6 +53,10 @@ const _hit=hit;
 hit=function(a,d,mv){const n=_hit.apply(this,arguments),dg=hit.dg,cr=hit.crit,ab=hit.ab;
  lowHp(d);hit.dg=dg;hit.crit=cr;hit.ab=ab;return n};
 
+/* Commando complet au lancement : Ginyu survit une seule fois à un coup fatal avec 1 PV. */
+const _ko=ko;
+ko=function(u){if(B&&u&&u.gnyFullSquad&&!u.gnySurvived&&u.hp<=0&&!u.dead){u.gnySurvived=1;u.hp=1;u.fx="💥 1 PV";lg("💥 Ginyu aurait dû être K.O. : il survit avec 1 PV grâce au commando complet !");return}return _ko.apply(this,arguments)};
+
 const _da=doAct;
 doAct=function(u,k,t){const mv=u&&u.mv&&u.mv[k];
  if(!mv||!mv.gbc)return _da.apply(this,arguments);
@@ -66,16 +70,46 @@ av=function(u){const a=_av.apply(this,arguments);
  if(u.mv[2]&&u.mv[2].gbc&&!targets(u).length){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  return a};
 
-/* ---------- Début de combat : invocation et équipe du commando ---------- */
+/* ---------- Début de combat : poses du commando et survie de Ginyu ---------- */
+const FULL_NAMES=["Ginyu","Jeice","Burta","Recoome","Guldo"];
+const fullSquad=A=>FULL_NAMES.every(n=>A.some(u=>u.n===n));
+function ginyuIntro(){
+ const b=B;if(!b||b.over)return Promise.resolve();
+ b.gnyIntro=1;b.gnyOst=0;
+ return new Promise(resolve=>{
+  const wrap=document.createElement("div");wrap.id="ginyu-force-intro";
+  wrap.style.cssText="position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center";
+  const v=document.createElement("video");v.src="assets/video/GinyuForceIntro.mp4";v.autoplay=true;v.playsInline=true;v.preload="auto";
+  v.style.cssText="width:100%;height:100%;object-fit:contain";
+  const skip=document.createElement("button");skip.type="button";skip.textContent="Passer ⏭";
+  skip.style.cssText="position:absolute;right:18px;bottom:18px;z-index:2;padding:10px 16px;border:0;border-radius:10px;background:#ffffffdd;color:#111;font-weight:700";
+  wrap.append(v,skip);document.body.appendChild(wrap);
+  const fsOn=()=>{try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(e);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  const fsOff=()=>{try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  let done=false;const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}wrap.remove();fsOff();if(B===b){b.gnyIntro=0;b.gnyOst=!b.over}resolve()};
+  v.onended=end;v.onerror=end;skip.onclick=end;fsOn();
+  const vp=v.play();if(vp&&vp.catch)vp.catch(()=>{v.muted=true;v.play().catch(end)});
+ });
+}
 const _ki=kzInit;
 kzInit=function(b){_ki.apply(this,arguments);
- for(const A of[b.P,b.E]){const g=A.find(u=>u.ps&&u.ps.includes("pgi"));if(!g)continue;
+ for(const A of[b.P,b.E]){
+  const startedFull=fullSquad(A);
+  const g=A.find(u=>u.ps&&u.ps.includes("pgi"));if(!g)continue;
   if(A.every(inSquad))for(const r of SQUAD){if(A.some(u=>r.test(u.n)))continue;
    const c=POOL.find(z=>r.test(z.n));if(!c)continue;
    const u=mkU(c,g.side,0);u.fbf=u.fbf||[];A.push(u);if(b.order)b.order.push(u);lg(`🦎 ${g.n} appelle ${u.n} !`)}
-  const S=A.filter(inSquad);if(S.length<2)continue;
+  const S=A.filter(inSquad);
+  if(startedFull)g.gnyFullSquad=1;
+  if(!A.length||!A.every(inSquad)||S.length<2)continue;
   for(const u of S){u.fst=u.fst||{};for(const q of["atk","spa","def","sdf","spd"])u.fst[q]=(u.fst[q]||1)*1.3;u.fx="+30 %";
-   const F=live(FO(u));if(F.length&&u.mv[1])Q({u,k:3,t:rnd(F),txt:`${u.n} : le commando est réuni, attaque avancée !`,mvx:{...u.mv[1],k:3,cd:0}})}}};
+   /* Les quatre équipiers jouent leur attaque avancée en action bonus ; Ginyu garde son tour normal et ne lance pas cette attaque. */
+   if(u===g||u.n==="Ginyu")continue;
+   const F=live(FO(u));if(F.length&&u.mv[1])Q({u,k:3,t:rnd(F),txt:`${u.n} : pose spéciale (attaque avancée bonus) !`,mvx:{...u.mv[1],k:3,cd:0}})}
+  /* L'intro est ajoutée après les quatre attaques bonus : Ginyu ne fait pas son attaque avancée. */
+  Q({fn:()=>ginyuIntro()});
+ }
+};
 
 /* =====================================================================
    Animations

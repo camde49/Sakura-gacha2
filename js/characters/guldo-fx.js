@@ -54,7 +54,7 @@ NV.gldPose=async u=>{const a=uEl(u);if(!a)return;const A=ctr(a);
   fx(A.x,A.y,`width:${s}px;height:${s}px;background:${i%3?"#fff6b0":"#bfffbf"};clip-path:${STAR};filter:drop-shadow(0 0 6px #ffe36a)`,
    [{transform:at(0,0,.1,0),opacity:0},{transform:at(Math.cos(ang)*d*.6,Math.sin(ang)*d*.6,1.2,60),opacity:1,offset:.35},{transform:at(Math.cos(ang)*d,Math.sin(ang)*d,.2,160),opacity:0}],R(900,1500),R(0,500))}
  fx(A.x,A.y-95,"font:900 40px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #1f8a2e;text-shadow:0 0 14px #ffe36a,0 0 30px #5fd35f;white-space:nowrap;letter-spacing:2px",
-  [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.25),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-20,1),opacity:0}],1500,200,"GULDO !");
+  [{transform:at(0,10,.3),opacity:0},{transform:at(0,0,1.25),opacity:1,offset:.25},{transform:at(0,-6,1),opacity:1,offset:.8},{transform:at(0,-20,1),opacity:0}],1500,200,"POSE SPÉCIALE GULDO !");
  await wait(1750)};
 
 /* ---------- Arrêt du temps : onde grise sur tout l'écran, horloge qui se fige ---------- */
