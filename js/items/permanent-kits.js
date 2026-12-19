@@ -312,7 +312,7 @@ async function wishes(u,n){const b=B,used=[];
 /* ---------- Actions spéciales (sans dégâts classiques) ---------- */
 const PK={
  krillinFlash(u,k,t,mv){u.cd=mv.cd||0;sfx("click");const F=live(FO(u));let n=0;F.forEach(x=>{if(Math.random()<.5){x.imm=Math.max(x.imm||0,1);x.fx="⛓️ Immobilisé";n++}});FXS(u,mv,F);lg(`🥋 ${u.n} → Taiyoken : ${n}/${F.length} ennemi(s) immobilisé(s)`)},
- nappaSaibamen(u,k,t,mv){u.ch=0;sfx("ult");const pool=POOL.find(c=>c.n=="Saibamen");let n=1+(Math.random()*3|0),out=[];while(n--&&pool&&live(AL(u)).length<6){const x=mkU(pool,u.side,u.sh);x.owner=u;x.isSummoned=1;AL(u).push(x);if(B.order)B.order.push(x);out.push(x)}FXS(u,mv,[u,...out]);lg(`🌱 ${u.n} invoque ${out.length} Saibamen !`);Q({fn:()=>fxp("spawn",u,out)})},
+ nappaSaibamen(u,k,t,mv){u.ch=0;sfx("ult");const pool=POOL.find(c=>c.n=="Saibamen");let n=1+(Math.random()*3|0),out=[];while(n--&&pool&&live(AL(u)).length<6){const x=mkU(pool,u.side,u.sh);x.owner=u;x.isSummoned=1;AL(u).push(x);if(B.order)B.order.push(x);out.push(x)}FXS(u,mv,[u,...out]);lg(`🌱 ${u.n} invoque ${out.length} Saibamen !`);Q({fn:()=>fxp(window.PFX&&PFX.nappaSpawn?"nappaSpawn":"spawn",u,out)})},
  gen(u,k,t,mv){if(k==1&&mv.cd!=null)u.cd=mv.cd;if(k==2)u.ch=0;sfx(k==2?"ult":"click");
   const T=mv.aa?live(AL(u)):[(!mv.self&&t&&t.hp>0&&t.side==u.side)?t:u],p=[];
   T.forEach(x=>{
@@ -381,7 +381,7 @@ function krillinCounter(u,b,before){
   const applied=KR_STATUS_KEYS.filter(q=>(g[q]||0)>(previous[q]||0));if(!applied.length)continue;
   const kr=live(AL(g)).find(x=>has(x,"pkr"));if(!kr)continue;
   applied.forEach(q=>g[q]=0);lg("🥋 Krillin annule le statut infligé à Goku et contre avec Kamehameha !");
-  Q({fn:()=>{if(B===b&&u.hp>0){const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})
+  Q({fn:async()=>{if(B===b&&u.hp>0){await fxp("krKame",kr,u);if(B!==b||u.hp<=0)return;const n=hit(kr,u,{k:3,t:"s",pw:P(150)});lg(`💥 Kamehameha de Krillin : −${n}`);rb();chkOver()}}})
  }}
 const _da=doAct;
 doAct=function(u,k,t){
