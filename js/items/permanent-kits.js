@@ -1,7 +1,7 @@
 /* =====================================================================
    BOOSTER PERMANENT — kits, passifs, statuts et mécaniques spéciales
    (Dende, Nail, Cui, Dodoria, Zarbon, Bulma, Soldat de Freezer, Saibamen, Chaozu, Yajirobe,
-    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten, Temari + cartes spéciales : Dodoria et Zarbon, Super Zarbon, clones)
+    Fishbone, Haruno Sakura PTS, Ino Yamanaka, Tenten, Temari + cartes spéciales : Dodoria et Zarbon, Super Zarbon, Nappa et Vegeta (Tag), clones)
    Chargé APRÈS solo.js / solo-fx.js (voir FILES dans accounts.js). Les animations sont dans permanent-fx.js.
 
    Pour équilibrer : change les stats dans SD (PV, stats, coût d’ultime) ou les pourcentages dans les kits (K(...)).
@@ -79,6 +79,7 @@ const SD={
  "Temari":{mh:78,atk:38,spa:68,def:42,sdf:55,spd:62,nd:100},
  "Krillin":{mh:58,atk:38,spa:52,def:38,sdf:42,spd:58,nd:110},
  "Nappa":{mh:82,atk:58,spa:48,def:58,sdf:42,spd:32,nd:130},
+ "Nappa et Vegeta (Tag)":{mh:110,atk:82,spa:76,def:66,sdf:60,spd:64,nd:160},
  "Dodoria et Zarbon":{mh:115,atk:72,spa:66,def:52,sdf:48,spd:50,nd:150}};
 const K=(n,ps,mv)=>{const d=SD[n],f=mv.find(m=>m.fa);if(f){mv=mv.filter(m=>!m.fa);mv[4]=f}      /* action libre : case 4 (cases 0-2 = attaques) */
  KITS[n]={mh:d.mh,atk:d.atk,spa:d.spa,def:d.def,sdf:d.sdf,spd:d.spd,ps,mv}};
@@ -168,17 +169,19 @@ K("Nappa",["pnp"],[
  M(0,"s","Vague d’énergie",150,{vfx:"pNp0",ds:"Inflige 150 % de l’attaque spéciale à 1 ennemi"}),
  M(1,"s","Explosion d’énergie",200,{aoe:6,cd:2,vfx:"pNp1",ds:"Inflige 200 % de l’attaque spéciale à tous les ennemis"}),
  {k:2,t:"s",nm:"Invasion des Saibamen",so:1,pre:1,pk:"nappaSaibamen",vfx:"pNp2",ds:"Invoque 1 à 3 Saibamen"},
- TAG("nappaTag","Tag","Vegeta (Saiyan Saga)","Disponible sous 60 % de PV. Passe en Tag avec Vegeta : les deux gagnent +50 % de stats et sont soignés entièrement. Sous 50 % de PV, Nappa se sacrifie et Vegeta gagne +100 % de stats.")
+ TAG("nappaTag","Tag","Vegeta (Saiyan Saga)","Disponible sous 60 % de PV. Sous 50 % : Nappa se sacrifie et Vegeta gagne +100 % de stats. Sinon, Nappa et Vegeta fusionnent en une seule carte, soignée entièrement et avec +50 % de stats.")
 ]);
+K("Nappa et Vegeta (Tag)",["pnp"],KITS.Nappa.mv.slice(0,3).map((m,i)=>({...m,k:i})));
 
 /* ---------- Cartes spéciales (non obtenables au gacha) ---------- */
-const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
+const SPC={"Dodoria et Zarbon":{n:"Dodoria et Zarbon",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""},"Nappa et Vegeta (Tag)":{n:"Nappa et Vegeta (Tag)",e:"💥",r:"SR",a:5,h:5,b:PB,kit:1,s:""}};
 POOL.forEach(c=>{if(c.b==PB&&KITS[c.n]&&SD[c.n])c.kit=1});
 const st=document.createElement("style");
-st.textContent=".permDz{background-image:url(assets/images/permDz.webp)}.permSz{background-image:url(assets/images/permSz.webp)}";
+st.textContent=".permDz{background-image:url(assets/images/permDz.webp)}.permSz{background-image:url(assets/images/permSz.webp)}.VegetaNappaTag{background-image:url(assets/images/VegetaNappaTag.jpg)}";
 document.head.appendChild(st);
 ART["Dodoria et Zarbon"]={n:"permDz",s:"permDz"};
 ART["Super Zarbon"]={n:"permSz",s:"permSz"};
+ART["Nappa et Vegeta (Tag)"]={n:"VegetaNappaTag",s:"VegetaNappaTag"};
 const NAMES=new Set(Object.keys(SD));
 
 /* ---------- Création des unités : coût de l’ultime ---------- */
@@ -252,6 +255,17 @@ function fuse(D){const b=B,A=AL(D),Z=A.find(z=>z.hp>0&&z.n=="Zarbon");if(!Z)retu
  A[A.indexOf(D)]=F;A.splice(A.indexOf(Z),1);
  [D,Z].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});if(b.order)b.order.push(F);
  lg(`💥 ${D.n} et ${Z.n} fusionnent en « Dodoria et Zarbon » (+${h} PV, −10 % de dégâts reçus)`);return F}
+function fuseNappa(D){const b=B,A=AL(D),V=A.find(z=>z.hp>0&&z.n=="Vegeta (Saiyan Saga)"&&!z.isCl);if(!V)return null;
+ const F=mkU(SPC["Nappa et Vegeta (Tag)"],D.side,D.sh),bonus=1.5;
+ F.mh=Math.round((D.mh+V.mh)/2*bonus);F.hp=F.mh;
+ for(const k of STK){const d=D[k]*((D.fst&&D.fst[k])||1),v=V[k]*((V.fst&&V.fst[k])||1);F[k]=Math.round((d+v)/2*bonus)}
+ F.fst={};F.fbf=[];F.need=Math.round(SD["Nappa et Vegeta (Tag)"].nd*NDM);F.ndr=F.need/F.mh;
+ F.ch=Math.min(F.need,Math.round(((D.ch||0)+(V.ch||0))/2));F.o={atk:F.atk,spa:F.spa,def:F.def,sdf:F.sdf,spd:F.spd};
+ A[A.indexOf(D)]=F;A.splice(A.indexOf(V),1);
+ [D,V].forEach(x=>{x.hp=0;x.dead=1;x.fused=1;x.rmv=1});
+ if(b.order){const i=b.order.indexOf(D);if(i>=0)b.order[i]=F;else b.order.push(F)}
+ lg("💥 Nappa et Vegeta fusionnent en une seule carte ! Toutes les stats combinées +50 %, PV restaurés.");
+ return F}
 function doTransform(Z){Z.tfd=1;Z.tg=0;permAll(Z,1.35);Z.artO="permSz";Z.ps=[...Z.ps,"psz"];Z.mv=SUPERZ.map(m=>({...m}));Z.cd=0;Z.fx="+35 %";
  lg(`💜 ${Z.n} se transforme en Super Zarbon (toutes ses stats +35 %)`)}
 
@@ -483,7 +497,7 @@ btMove=function(k){const b=B;
  sfx("click");freeAct(b.cur)};
 async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
  try{
-  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver()}else{u.tagVegeta=1;V.tagNappa=u;V.hp=V.mh;u.hp=u.mh;permAll(u,1.5);permAll(V,1.5);V.tagLocked=1;V.inv=999;lg("💥 Nappa et Vegeta passent en Tag : +50 % de stats et soin complet. Vegeta reste invulnérable et ne peut pas attaquer.");rb()}}}
+  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver()}else{const F=fuseNappa(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,V);rb()}}}}
   else if(m.fa=="trf"){doTransform(u);rb();await fxp("transform",u);rb()}
   else if(m.fa=="tag"){const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,Z);rb()}}
   else if(m.fa=="jnt"){const r=b.res;b.res=null;b.mv=null;await joint(u);if(B===b){rb();await kzChain();if(B===b)r&&r()}}}
@@ -491,6 +505,7 @@ async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
 const _btAI=btAI;
 btAI=function(u){
  if(u.mv&&u.mv[4]&&freeOK(u)){const f=u.mv[4].fa;
+  if(f=="nappaTag"){Q({fn:()=>freeAct(u)});return}
   if(f=="jnt"){Q({fn:()=>joint(u)});return}
   if(f=="tag"){Q({fn:async()=>{const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){rb();await fxp("fuse",F,u,Z);rb()}}});return}
   if(f=="trf"){doTransform(u);Q({fn:()=>fxp("transform",u)})}}
