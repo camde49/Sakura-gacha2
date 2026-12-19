@@ -11,7 +11,7 @@ _combatDetailStyle.textContent=`
 document.head.appendChild(_combatDetailStyle);
 const ICO={p:["🗡️","⚔️","💥"],s:["✨","🔮","🌠"]},PI="💠";
 function mi(m,k){return ICO[m.t][k]||"✨"}
-function icoRow(u,s){return `<div class="ico">${u.mv.map((m,k)=>`<button onclick="dt('${s}',${k})"><i>${mi(m,k)}</i><small>${m.nm}</small></button>`).join("")}<button class="pa${u.ps.length?"":" none"}" onclick="dt('${s}','p')"><i>${PI}</i><small>Passif${u.ps.length>1?"s":""}</small></button></div>`}
+function icoRow(u,s){return `<div class="ico">${u.mv.map((m,k)=>m?`<button onclick="dt('${s}',${k})"><i>${mi(m,k)}</i><small>${m.nm}</small></button>`:"").join("")}<button class="pa${u.ps.length?"":" none"}" onclick="dt('${s}','p')"><i>${PI}</i><small>Passif${u.ps.length>1?"s":""}</small></button></div>`}
 function dbx(h){let d=document.getElementById("dt");if(!d){d=document.createElement("div");d.id="dt";d.onclick=e=>{if(e.target==d)dc()};document.body.appendChild(d)}d.innerHTML=`<div class="dp">${h}</div>`}
 function stH(u,live){const L=live&&B,v=(b,e)=>e>b?`${e} ▲`:e<b?`${e} ▼`:b,
  a=L?v(u.atk,Math.round(eatk(u))):u.atk,d=L?v(u.def,Math.round(edef(u))):u.def,
