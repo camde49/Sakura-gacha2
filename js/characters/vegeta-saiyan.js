@@ -24,7 +24,7 @@ PS.pvs1=["Rage du prince","Lorsqu’il passe sous 20 % de ses PV, charge immédi
 PS.pvo=["Puissance écrasante","Pour chaque ennemi vivant, gagne +15 % de défense et de défense spéciale. À la fin de chaque tour, toutes ses stats diminuent de 25 % (multiplicatif). La forme prend fin après 3 tours."];
 KITS[NAME]={mh:82,atk:64,spa:72,def:50,sdf:50,spd:55,ps:["pvs1"],mv:NORMAL.map(m=>({...m}))};card.kit=1;
 const _mkU=mkU;
-mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);if(c&&c.n===NAME&&u&&u.mv){u.need=Math.round(150*NDM);u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.vsLowUsed=0;u.vsGalick=0}return u};
+mkU=function(c,side,sh){const u=_mkU.apply(this,arguments);if(c&&c.n===NAME&&u&&u.mv){u.need=150;u.ndr=u.need/u.mh;u.fbf=u.fbf||[];u.vsLowUsed=0;u.vsGalick=0}return u};
 function isV(u){return!!u&&u.n===NAME&&!u.isCl&&!!u.mv}
 function enemyGoku(u){return FO(u).some(x=>/^Goku(?:\b| )/.test(x.n))}
 function mul(u,k,m){u.fst=u.fst||{};u.fst[k]=(u.fst[k]||1)*m}
