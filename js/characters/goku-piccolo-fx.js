@@ -104,11 +104,13 @@ function video(src,label){return new Promise(res=>{
  sk.type="button";sk.style.cssText+=";position:fixed;right:12px;top:12px;z-index:2147483647;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:44px;min-width:88px";
  const skipNow=ev=>{if(ev){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation()}end()};
  sk.onclick=skipNow;sk.addEventListener("pointerup",skipNow,{passive:false});sk.addEventListener("touchend",skipNow,{passive:false});root.appendChild(v);root.appendChild(sk);
- v.onended=end;v.onerror=end;
+ v.addEventListener("ended",end,{once:true});v.addEventListener("error",end,{once:true});
+ const nearEnd=()=>{if(Number.isFinite(v.duration)&&v.duration>0&&v.currentTime>=v.duration-.18)end()};
+ v.addEventListener("timeupdate",nearEnd);v.addEventListener("loadedmetadata",()=>{clearTimeout(tm);const left=Number.isFinite(v.duration)&&v.duration>0?Math.max(0,v.duration-v.currentTime):0;tm=setTimeout(end,left?left*1000+5000:90000)},{once:true});
  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{const tap=document.createElement("div");tap.textContent=label||"Touche l’écran pour lancer la vidéo";
   tap.style.cssText="position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000b;color:#fff;font:700 20px system-ui;text-align:center;padding:24px";root.appendChild(tap);
   root.addEventListener("click",()=>{tap.remove();v.play().catch(end)},{once:true})})});
- tm=setTimeout(end,40000)})}
+ tm=setTimeout(end,90000)})}
 const hush=f=>(window.SGHUSH||(g=>g()))(f);
 
 /* ===================== PICCOLO — BASE : gros tir de ki rapide ===================== */
