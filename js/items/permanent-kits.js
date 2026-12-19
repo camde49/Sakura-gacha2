@@ -17,6 +17,7 @@ const PB=PBc.b;
 const P=p=>Math.round(p*.6);
 const {AL,FO,live,rnd,STK}=window.SOLO;
 const lg=s=>{if(B)B.log.push(s)};
+const inB=()=>typeof B!="undefined"&&!!B&&Array.isArray(B.P)&&Array.isArray(B.E);   /* combat en cours (même test que baggy-fx.js, dont l'inB est local à son module) */
 const Q=e=>{(B.fr=B.fr||[]).push(e)};
 const SKN={atk:"Attaque",spa:"Att. spé",def:"Défense",sdf:"Déf. spé",spd:"Vitesse"};
 const MAL=["imm","slt","brn","sdd","dfd","dft","rev","blk","cnf","par","slp","jd","bld","psn"];
