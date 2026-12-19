@@ -207,7 +207,7 @@ dgc=function(d){let v=_dgc(d);
  return Math.min(.85,v)};
 /* ---------- Disponibilité des ultimes / actions libres ---------- */
 const _av=av;
-av=function(u){if(u.tagLocked)return [];const a=_av(u);
+av=function(u){if(!u||u.hp<=0||u.dead||u.tagLocked)return [];const a=_av(u);
  if(has(u,"pcu")&&u.fzU){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(has(u,"pbu")&&(u.dbn||0)<7){const i=a.indexOf(2);if(i>=0)a.splice(i,1)}
  if(u.mv[4]&&freeOK(u))a.push(4);
@@ -386,6 +386,7 @@ function krillinCounter(u,b,before){
  }}
 const _da=doAct;
 doAct=function(u,k,t){
+ if(!u||u.hp<=0||u.dead)return; /* une unité KO ne peut jamais exécuter une action, même si son tour était déjà ouvert */
  if(t&&t.tagLocked&&t.hp>0&&t.side!==u.side){const m0=u.mv[k];if(m0&&!m0.sup&&!m0.self&&!m0.all){const alt=live(FO(u)).filter(x=>!x.tagLocked);if(alt.length)t=rnd(alt)}}   /* Vegeta protégé par Nappa : non ciblable */
  const b=B,mv=u.mv[k],gokus=live(FO(u)).filter(x=>/^Goku/.test(x.n));
  const before=new Map(gokus.map(g=>[g,Object.fromEntries(KR_STATUS_KEYS.map(q=>[q,g[q]||0]))]));
@@ -500,7 +501,7 @@ btMove=function(k){const b=B;
  if(k!=4)return _btMove.apply(this,arguments);
  if(!b||!b.res||b.over||b.busy||!av(b.cur).includes(4))return;
  sfx("click");freeAct(b.cur)};
-async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
+async function freeAct(u){if(!u||u.hp<=0||u.dead)return;const b=B,m=u.mv[4];b.busy=1;
  try{
   if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver();if(B===b&&!b.over){await fxp("nappaSacrifice",V,u);rb()}}else{const F=fuseNappa(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,V);rb()}}}}
   else if(m.fa=="trf"){doTransform(u);rb();await fxp("transform",u);rb()}
