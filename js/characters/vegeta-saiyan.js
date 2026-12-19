@@ -12,12 +12,12 @@ const CAPABLE=/^(Vegeta \(Saiyan Saga\)|Nappa|Raditz|Gohan \(Saga Namek\))$/;
 const GALICK={k:2,t:"s",nm:"Canon garlic",pw:P(250),so:1,pre:1,vfx:"vsGalick",ds:"Inflige 250 % de l’attaque spéciale à 1 ennemi."};
 const NORMAL=[
  {k:0,t:"s",nm:"Ki blast barrage",pw:P(12),hits:10,so:1,pre:1,vfx:"vsBarrage",ds:"Inflige 10 coups de 12 % de l’attaque spéciale (120 % au total)."},
- {k:1,t:"s",nm:"Explosive wave",pw:P(160),aoe:6,so:1,pre:1,vfx:"vsExplosive",ds:"Inflige 160 % de l’attaque spéciale à tous les ennemis."},
- {k:2,t:"s",nm:"Oozaru",so:1,pre:1,ozTransform:1,ds:"Se transforme en Oozaru. Les autres Saiyans capables de devenir Oozaru présents des deux côtés se transforment aussi. Tous gagnent +75 % de stats pendant 3 tours, puis retrouvent leur forme normale."}
+ {k:1,t:"s",nm:"Explosive wave",pw:P(160),aoe:6,cd:0,so:1,pre:1,vfx:"vsExplosive",ds:"Inflige 160 % de l’attaque spéciale à tous les ennemis."},
+ {k:2,t:"s",nm:"Oozaru",so:1,sup:1,self:1,pre:1,ozTransform:1,ds:"Se transforme en Oozaru. Les autres Saiyans capables de devenir Oozaru présents des deux côtés se transforment aussi. Tous gagnent +75 % de stats pendant 3 tours, puis retrouvent leur forme normale."}
 ];
 const OZA=[
  {k:0,t:"p",nm:"Coup de poing",pw:P(120),aoe:2,so:1,pre:1,vfx:"ozPunch",ds:"Inflige 120 % de l’attaque à 2 ennemis."},
- {k:1,t:"p",nm:"Saut",pw:P(160),aoe:6,so:1,pre:1,vfx:"ozJump",ds:"Inflige 160 % de l’attaque à tous les ennemis."},
+ {k:1,t:"p",nm:"Saut",pw:P(160),aoe:6,cd:0,so:1,pre:1,vfx:"ozJump",ds:"Inflige 160 % de l’attaque à tous les ennemis."},
  {k:2,t:"s",nm:"Mouth beam",pw:P(300),aoe:2,so:1,pre:1,vfx:"ozMouthBeam",ds:"Inflige 300 % de l’attaque spéciale à 2 ennemis."}
 ];
 PS.pvs1=["Rage du prince","Lorsqu’il passe sous 20 % de ses PV, charge immédiatement 25 % de sa jauge d’ultime et remplace Oozaru par « Canon garlic ». Face à un Goku adverse, son ultime est toujours « Canon garlic »."];
@@ -54,9 +54,35 @@ function decay(u){
  u.mh=Math.max(1,Math.round(u.mh*.75));u.hp=Math.max(0,Math.round(u.hp*.75));u.ozHpFactor*=.75;u.ozTurns--;setDef(u);
  if(u.ozTurns<=0)endOza(u);else log("🐒 "+u.n+" perd 25 % de ses stats : "+u.ozTurns+" tour(s) d’Oozaru restant(s).")
 }
+/* ---------- Kit « Nappa et Vegeta (Tag) » : chaque attaque combine celle de Nappa et celle de Vegeta ----------
+   Base      Vague d’énergie (Nappa, 150 % Att. spé) puis Ki blast barrage (Vegeta, 10 × 12 %) sur la même cible
+   Avancée   Explosion d’énergie (Nappa, 200 %) puis Explosive wave (Vegeta, 160 %) sur tous les ennemis (recharge de Nappa : 2 tours)
+   Ultime    Explosion d’énergie (Nappa, 200 % sur tous) puis Canon garlic (Vegeta, 250 % sur la cible choisie)
+   Le premier coup est celui de la carte Nappa (animations pNp0 / pNp1 existantes) ; le second est enchaîné par la file B.fr
+   (même mécanisme que le « two » de solo.js) avec les animations de Vegeta. Aucune autre mécanique du Tag n’est modifiée. */
+const TAGN="Nappa et Vegeta (Tag)";
+const isTag=u=>!!u&&u.n===TAGN&&!u.isCl&&!!u.mv;
+const chain=e=>{if(typeof B!=="undefined"&&B)(B.fr=B.fr||[]).push(e)};
+const TAGFX={base:{...NORMAL[0],k:3,noTwo:1,chn:1,noCl:1},adv:{...NORMAL[1],k:3,noTwo:1,chn:1,noCl:1},ult:{...GALICK,k:3,noTwo:1,chn:1,noCl:1}};
+(function(){
+ const N=KITS.Nappa&&KITS.Nappa.mv,T=KITS[TAGN];if(!N||!N[0]||!N[1]||!T)return;
+ T.mv=[
+  {...N[0],k:0,nm:"Vague d’énergie + Ki blast barrage",tagCombo:"base",ds:"Inflige 150 % de l’attaque spéciale à 1 ennemi (Vague d’énergie de Nappa), puis 10 coups de 12 % de l’attaque spéciale à la même cible (Ki blast barrage de Vegeta)"},
+  {...N[1],k:1,nm:"Explosion d’énergie + Explosive wave",tagCombo:"adv",ds:"Inflige 200 % de l’attaque spéciale à tous les ennemis (Explosion d’énergie de Nappa), puis 160 % de l’attaque spéciale à tous les ennemis (Explosive wave de Vegeta)"},
+  {...N[1],k:2,cd:0,nm:"Explosion d’énergie + Canon garlic",tagCombo:"ult",ds:"Inflige 200 % de l’attaque spéciale à tous les ennemis (Explosion d’énergie de Nappa), puis 250 % de l’attaque spéciale à l’ennemi choisi (Canon garlic de Vegeta)"}
+ ];
+})();
+function tagFollow(u,mv,t){const b=B;if(!b||b.over||u.hp<=0||!TAGFX[mv.tagCombo])return;
+ const tk=typeof tauntOf==="function"?tauntOf(u):null,m=TAGFX[mv.tagCombo];
+ chain({u,k:3,t:tk||t,txt:u.n+" enchaîne : "+m.nm,mvx:{...m}})}
 const _do=doAct;
 doAct=function(u,k,t){
  const mv=u&&u.mv&&u.mv[k];
+ if(isTag(u)&&mv&&mv.tagCombo&&k<3){
+  const r=_do.apply(this,arguments);
+  try{tagFollow(u,mv,t)}catch(e){console.error("[vegeta-saiyan] kit tag",e)}
+  return r
+ }
  if(isV(u)&&k===2&&mv&&mv.ozTransform){
   const b=B;if(!b||b.over||u.hp<=0||u.dead)return;
   u.ch=0;b.la=null;b.ht=new Set();sfx("ult");log("🌕 "+u.n+" déclenche la transformation Oozaru !");

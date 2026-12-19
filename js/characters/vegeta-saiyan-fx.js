@@ -342,7 +342,7 @@ async function oozaruVideo(){
  const b=B;if(!b||b.over)return;
  b.vsOozaruVideo=1;
  try{await moonIntro()}catch(e){console.error("[vegeta-saiyan-fx] lune",e)}
- const W=document.createElement("div");W.id="vegeta-oozaru-video";W.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden";
+ const W=document.createElement("div");W.id="vegeta-oozaru-video";W.dataset.animationControl="1";W.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden";
  const v=document.createElement("video");v.src="assets/video/Oozaru_vegeta.mp4";v.preload="auto";v.playsInline=true;v.controls=false;v.style.cssText="width:100%;height:100%;object-fit:contain;background:#000";W.appendChild(v);
  const skip=document.createElement("button");skip.type="button";skip.textContent="Passer ⏭";skip.setAttribute("aria-label","Passer la vidéo de transformation");skip.style.cssText="position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:2;padding:13px 22px;border:1px solid rgba(255,255,255,.75);border-radius:12px;background:rgba(15,15,20,.88);color:#fff;font:700 16px system-ui;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 18px #000";
  W.appendChild(skip);document.body.appendChild(W);
