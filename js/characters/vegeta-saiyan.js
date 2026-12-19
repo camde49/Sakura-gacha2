@@ -36,8 +36,11 @@ function applyOza(u){
  u.oz=1;u.ozTurns=3;u.ozBaseMv=u.mv.map(m=>m?({...m}):m);u.ozBasePs=(u.ps||[]).slice();u.ozBaseArt=u.artO||null;
  u.ozFactor={};for(const k of STAT){mul(u,k,1.75);u.ozFactor[k]=1.75}
  u.ozHpFactor=1.75;u.mh=Math.round(u.mh*1.75);u.hp=Math.min(u.mh,Math.round(u.hp*1.75));
- u.mv=OZA.map(m=>({...m}));if(u.ozBaseMv[4])u.mv[4]={...u.ozBaseMv[4]};
- u.ps=["pvo"];u.artO="oozaruVegita";u.fx="🐒 Oozaru";setDef(u);
+ /* Vegeta reçoit le kit Oozaru ; Nappa et Gohan gardent leur kit de base (seuls leurs stats et leur illustration changent) */
+ const own=u.n==="Nappa"||u.n==="Gohan (Saga Namek)";
+ if(own){u.ps=[...u.ozBasePs,"pvo"];u.artO=u.n==="Nappa"?"oozaruNappa":"oozaruGohan"}
+ else{u.mv=OZA.map(m=>({...m}));if(u.ozBaseMv[4])u.mv[4]={...u.ozBaseMv[4]};u.ps=["pvo"];u.artO="oozaruVegita"}
+ u.fx="🐒 Oozaru";setDef(u);
  log("🐒 "+u.n+" se transforme en Oozaru : toutes ses stats +75 % (3 tours).");return true
 }
 function endOza(u){
@@ -98,7 +101,7 @@ const _hit=hit;
 hit=function(a,d,mv){const r=_hit.apply(this,arguments);try{if(isV(d))lowHp(d)}catch(e){console.error("[vegeta-saiyan] passif PV",e)}return r};
 const _tick=kzTick;
 kzTick=function(){const b=B;_tick.apply(this,arguments);if(!b||B!==b)return;for(const u of[...b.P,...b.E]){if(u.oz){if(u.hp>0){setDef(u);decay(u)}else if(u.ozTurns<=0)endOza(u)}else if(isV(u))lowHp(u)}try{rb()}catch(e){}};
-const st=document.createElement("style");st.id="vegeta-saiyan-oozaru-style";st.textContent=".oozaruVegita{background-image:url(assets/images/OozaruVegita.jpg)!important;background-size:cover!important;background-position:center center!important}";document.head.appendChild(st);
+const st=document.createElement("style");st.id="vegeta-saiyan-oozaru-style";st.textContent=".oozaruVegita{background-image:url(assets/images/OozaruVegita.jpg)!important;background-size:cover!important;background-position:center center!important}.oozaruNappa{background-image:url(assets/images/OozaruNappa.png)!important;background-size:cover!important;background-position:center center!important}.oozaruGohan{background-image:url(assets/images/OozaruGohan.webp)!important;background-size:cover!important;background-position:center center!important}";document.head.appendChild(st);
 if(typeof ART!=="undefined")ART[NAME]=ART[NAME]||{n:"permVs",s:"permVss"};
 window.VEGETA_SAIYAN={applyOozaru:applyOza,endOozaru:endOza};
 })();

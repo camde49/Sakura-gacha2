@@ -22,7 +22,8 @@ const R=(a,b)=>a+Math.random()*(b-a);
 const tn=(...a)=>{try{tone(...a)}catch(e){}},nz=(...a)=>{try{noise(...a)}catch(e){}};
 const at=(x,y,s,r)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s}) rotate(${r||0}deg)`;
 const FOES=u=>{try{return window.SOLO.FO(u)}catch(e){return[]}};
-const tgs=(u,v)=>FOES(u).filter(x=>x.va===v&&x.hp>0).map(z=>({z,e:uEl(z)})).filter(o=>o.e);
+/* pas de filtre sur les PV : une cible tuée par le coup doit quand même recevoir l'animation */
+const tgs=(u,v)=>FOES(u).filter(x=>x.va===v).map(z=>({z,e:uEl(z)})).filter(o=>o.e);
 const AU=window.VEGETA_AURA||"";
 const BLUE={mid:"#a8e0ff",edge:"#2f8bff",glow:"#3aa0ff",dim:"radial-gradient(circle at 50% 55%,#0a1a3a22,#02061ab8 88%)"};
 const PURP={mid:"#d8a8ff",edge:"#8a2be2",glow:"#a34cff",dim:"radial-gradient(circle at 50% 55%,#2a0a4a22,#10021fc0 88%)"};
@@ -337,19 +338,27 @@ async function moonIntro(){
  for(let i=0;i<4;i++)ring({x:cx,y:cy},"#fff7c8",W*.9,1100,300+i*240,3,3.2);
  for(const [dx,dy] of[[-1,0],[1,0],[0,1]])fx(cx,cy,`width:6px;height:${W*.5}px;background:linear-gradient(#fff7c8,transparent)`,[{transform:`translate(-50%,0) translate(${dx*W*.5}px,${dy*W*.5}px) scaleY(0)`,opacity:0},{transform:`translate(-50%,0) translate(${dx*W*.5}px,${dy*W*.5}px) scaleY(1)`,opacity:.7,offset:.5},{opacity:0}],{duration:1300});
  await wait(1350)}
-/* vidéo de transformation inchangée */
-async function oozaruVideo(){
- const b=B;if(!b||b.over)return;
+/* vidéo de transformation : même système que la vidéo Super Saiyan de Goku (goku.js, ssjVideo).
+   Un toucher n'importe où passe la vidéo (après 1,5 s) ; finish() nettoie lui-même l'overlay, sans rien attendre. */
+function oozaruVideo(){const b=B;if(!b||b.over)return Promise.resolve();
  b.vsOozaruVideo=1;
- try{await moonIntro()}catch(e){console.error("[vegeta-saiyan-fx] lune",e)}
- const W=document.createElement("div");W.id="vegeta-oozaru-video";W.dataset.animationControl="1";W.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden";
- const v=document.createElement("video");v.src="assets/video/Oozaru_vegeta.mp4";v.preload="auto";v.playsInline=true;v.controls=false;v.style.cssText="width:100%;height:100%;object-fit:contain;background:#000";W.appendChild(v);
- const skip=document.createElement("button");skip.type="button";skip.textContent="Passer ⏭";skip.setAttribute("aria-label","Passer la vidéo de transformation");skip.style.cssText="position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:2;padding:13px 22px;border:1px solid rgba(255,255,255,.75);border-radius:12px;background:rgba(15,15,20,.88);color:#fff;font:700 16px system-ui;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 18px #000";
- W.appendChild(skip);document.body.appendChild(W);
- let ended=false,finish;const done=new Promise(r=>finish=()=>{if(!ended){ended=true;r()}});skip.addEventListener("click",finish);v.addEventListener("ended",finish,{once:true});v.addEventListener("error",finish,{once:true});const timeout=setTimeout(finish,26000);
- try{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(finish)});try{const fs=W.requestFullscreen||W.webkitRequestFullscreen;if(fs&&!document.fullscreenElement){const q=fs.call(W,{navigationUI:"hide"});if(q&&q.catch)q.catch(()=>{})}}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape")}catch(e){}await done}
- finally{clearTimeout(timeout);try{v.pause()}catch(e){}W.remove();if(B===b)b.vsOozaruVideo=0;try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
-}
+ return moonIntro().catch(e=>console.error("[vegeta-saiyan-fx] lune",e)).then(()=>new Promise(res=>{
+  const root=document.createElement("div");root.id="vegeta-oozaru-video";root.dataset.animationControl="1";root.style.cssText="position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center";
+  const vd=document.createElement("video");vd.src="assets/video/Oozaru_vegeta.mp4";vd.playsInline=true;vd.setAttribute("playsinline","");vd.setAttribute("webkit-playsinline","");vd.preload="auto";vd.controls=false;
+  vd.style.cssText="width:100%;height:100%;object-fit:contain;background:#000;display:block";root.appendChild(vd);document.body.appendChild(root);
+  let done=0,tm=0,pr=null,fsT=0;
+  const finish=()=>{if(done)return;done=1;clearTimeout(tm);clearTimeout(fsT);try{vd.pause()}catch(e){}
+   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}root.remove();if(B===b)b.vsOozaruVideo=0;res()};
+  vd.onended=finish;vd.onerror=finish;
+  try{const rq=root.requestFullscreen||root.webkitRequestFullscreen;if(rq){const r=rq.call(root,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+  const play=()=>{const p=vd.play();if(p&&p.catch)p.catch(()=>{
+   if(done||pr)return;/* son bloqué par le navigateur : un toucher lance la vidéo (sinon elle part sans le son après 6 s) */
+   pr=document.createElement("div");pr.style.cssText="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle,#5a3300,#000);color:#fff;font:700 clamp(18px,5vw,30px) system-ui,sans-serif";
+   pr.textContent="Touche l’écran pour lancer la transformation";root.appendChild(pr);
+   const go=()=>{if(pr){pr.remove();pr=null}vd.play().catch(()=>{vd.muted=true;vd.play().catch(finish)})};
+   root.addEventListener("click",go,{once:true});fsT=setTimeout(go,6000)})};
+  play();tm=setTimeout(finish,26000);setTimeout(()=>{root.onclick=()=>{if(!pr)finish()}},1500)}))}
 
 /* =====================================================================
    Apparition Oozaru (après la vidéo) et retour à la forme normale
