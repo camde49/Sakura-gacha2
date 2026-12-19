@@ -409,7 +409,7 @@ function nappaRush(u){
  lg("💥 Nappa passe sous 20 % : Vague d’énergie automatique !");
  Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 Nappa élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}
 const _ko=ko;
-ko=function(u){const was=u.dead;if(!was&&u&&u.hp<=0&&B&&krillinSave(u))return;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
+ko=function(u){const was=u.dead;if(!was&&u&&!u.noKrSave&&u.hp<=0&&B&&krillinSave(u))return;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
 function pDeath(u){const b=B,k=b.lhA;
  if(has(u,"pnp")){const v=AL(u).find(z=>z.tagNappa===u);if(v){v.tagLocked=0;v.inv=0;v.tagNappa=null;lg("🛡️ "+v.n+" retrouve sa liberté : Nappa n’est plus là.")}}
  if(has(u,"pna")){const pc=live(AL(u)).find(z=>/^Piccolo/.test(z.n));if(pc){permAll(pc,1.75);pc.fx="+75 %";lg(`🟢 ${pc.n} absorbe ${u.n} : toutes ses stats +75 %`);Q({fn:()=>fxp("absorb",u,pc)})}}
@@ -479,7 +479,7 @@ btMove=function(k){const b=B;
  sfx("click");freeAct(b.cur)};
 async function freeAct(u){const b=B,m=u.mv[4];b.busy=1;
  try{
-  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver()}else{u.tagVegeta=1;V.tagNappa=u;V.hp=V.mh;u.hp=u.mh;permAll(u,1.5);permAll(V,1.5);V.tagLocked=1;V.inv=999;lg("💥 Nappa et Vegeta fusionnent : +50 % de stats et soin complet. Vegeta ne peut plus attaquer et est invulnérable.");rb()}}}
+  if(m.fa=="nappaTag"){const V=mate(u,"Vegeta (Saiyan Saga)");if(V){if(u.hp<u.mh*.5){permAll(V,2);V.hp=V.mh;u.noKrSave=1;u.hp=0;ko(u);lg("💥 Nappa se sacrifie : Vegeta gagne +100 % dans toutes ses stats et récupère tous ses PV !");rb();chkOver()}else{u.tagVegeta=1;V.tagNappa=u;V.hp=V.mh;u.hp=u.mh;permAll(u,1.5);permAll(V,1.5);V.tagLocked=1;V.inv=999;lg("💥 Nappa et Vegeta fusionnent : +50 % de stats et soin complet. Vegeta ne peut plus attaquer et est invulnérable.");rb()}}}
   else if(m.fa=="trf"){doTransform(u);rb();await fxp("transform",u);rb()}
   else if(m.fa=="tag"){const Z=AL(u).find(z=>z.hp>0&&z.n=="Zarbon"),F=fuse(u);if(F){b.cur=F;b.info=F;rb();await fxp("fuse",F,u,Z);rb()}}
   else if(m.fa=="jnt"){const r=b.res;b.res=null;b.mv=null;await joint(u);if(B===b){rb();await kzChain();if(B===b)r&&r()}}}
