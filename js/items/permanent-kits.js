@@ -426,7 +426,7 @@ function nappaRush(u){
  if(!u||(!has(u,"pnp")&&!has(u,"pnv"))||u.npRush||u.hp<=0||u.hp>=u.mh*.2)return;
  const F=live(FO(u));if(!F.length)return;u.npRush=1;const x=rnd(F);
  lg("💥 "+(has(u,"pnv")?"Nappa et Vegeta passent":"Nappa passe")+" sous 20 % : Vague d’énergie automatique !");
- Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 Nappa élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}
+ Q({fn:()=>{if(u.hp>0&&x.hp>0){hit(u,x,{k:0,t:"s",pw:P(150)});if(x.hp<=0){heal(u,u.mh*.3);lg("💚 "+u.n+" élimine sa cible et récupère 30 % de ses PV.")}rb();chkOver()}}})}
 const _ko=ko;
 ko=function(u){const was=u.dead;if(!was&&u&&!u.noKrSave&&u.hp<=0&&B&&krillinSave(u))return;_ko(u);if(!was&&u.dead&&B)pDeath(u)};
 function pDeath(u){const b=B,k=b.lhA;
