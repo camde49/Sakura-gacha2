@@ -17,7 +17,7 @@ function trfInfo(u){if(!u)return null;const n=u.n;
  if(n=="Baek Yoonho"){const m=u.mv&&u.mv[2];return{from:{n:"Baek Yoonho",ps:u.ps},to:{n:"Tigre blanc",ps:u.ps,note:m&&m.ds?m.ds:"Toutes les stats +35 %."}}}
  if(n=="Guldo"||n=="Recoome"){const k=kit("Recoome et Guldo");return{from:{n,ps:u.ps||[]},to:{n:"Recoome et Guldo",ps:k&&k.ps||["prg"],mv:k&&k.mv,note:"Tag : fusionne Guldo et Recoome en une seule unité. La fiche présente le kit et le passif de la fusion."}}}
  if(n=="Jeice"||n=="Burta"||n=="Burter"){const k=kit("Jeice et Burter");return{from:{n,ps:u.ps||[]},to:{n:"Jeice et Burter",ps:k&&k.ps||["pjb"],mv:k&&k.mv,note:"Tag : après 3 tours passés ensemble, Jeice et Burta fusionnent en une seule carte avec leur kit combiné."}}}
- if(n=="Nappa"){const k=kit("Nappa");return{from:{n:"Nappa",ps:u.ps||[]},to:{n:"Nappa et Vegeta (Tag)",ps:u.ps||["pnp"],mv:k&&k.mv,note:"Tag avec Vegeta (Saiyan Saga), disponible sous 60 % de PV : soin complet et +50 % de stats. Sous 50 % de PV, Nappa se sacrifie et Vegeta gagne +100 % de stats."}}}
+ if(n=="Nappa"){const k=kit("Nappa");return{from:{n:"Nappa",ps:u.ps||[]},to:{n:"Nappa et Vegeta (Tag)",ps:u.ps||["pnp"],mv:k&&k.mv,note:"Tag avec Vegeta (Saiyan Saga) : les deux unités restent sur le terrain, gagnent +50 % de stats et sont soignées entièrement. Sous 50 % de PV, Nappa se sacrifie et Vegeta gagne +100 % de stats."}}}
  if(n=="Sung Jin Woo"){return{from:{n,ps:u.ps||[]},to:{n:"Armée des ombres",ps:u.ps||[],note:"Consulte les fiches détaillées des ombres que Sung Jin Woo peut invoquer."}}}
  return null}
 const MVK=[["🗡️","Attaque de base","#6fd3ff"],["⚔️","Attaque avancée","#ffb347"],["💥","Ultime","#ff6b9a"]];
