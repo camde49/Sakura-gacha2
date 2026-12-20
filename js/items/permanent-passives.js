@@ -208,8 +208,21 @@ if(PS.pgs2&&PS.pgs2[1]){
  if(i>=0)SPLITS.pgs2=[["Instinct du guerrier","Chance de coup critique "+p.slice(0,i).replace(/^Chance de coup critique /,"")+"."],["Critiques grandissants",p.slice(i+2)]];
 }
 if(PS.pgk1&&PS.pgk1[1]){
- const p=PS.pgk1[1],i=p.indexOf(". Ensuite,");
- if(i>=0)SPLITS.pgk1=[["Énergie de la nature",p.slice(0,i+1)],["Absorption d’énergie",p.slice(i+2)]];
+ const p=PS.pgk1[1],i=p.indexOf(". Ensuite,"),j=p.indexOf(" et, pour chaque"),q=p.indexOf("pour chaque"),k=p.lastIndexOf(". Sa jauge d’ultime");
+ if(i>=0&&j>i&&q>j&&k>q)SPLITS.pgk1=[
+  ["Énergie de la nature",p.slice(0,i+1)],
+  ["Absorption d’énergie",p.slice(i+2,j)+"."],
+  ["Renforcement défensif","Pour "+p.slice(q+5,k+1)],
+  ["Charge exclusive",p.slice(k+2)]
+ ];
+}
+if(PS.pgk2&&PS.pgk2[1]){
+ const p=PS.pgk2[1],i=p.indexOf(". Dès que"),j=p.indexOf(". Impossible en Kaioken");
+ if(i>=0&&j>i)SPLITS.pgk2=[
+  ["Pièges de ki",p.slice(0,i+1)],
+  ["Décharge des pièges",p.slice(i+2,j+1)],
+  ["Réserve en Kaioken",p.slice(j+2)]
+ ];
 }
 if(PS.pnrg&&PS.pnrg[1]){
  const p=PS.pnrg[1],i=p.indexOf(". Quand il exécute");
