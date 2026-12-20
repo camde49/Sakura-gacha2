@@ -4,10 +4,12 @@
  * Conserver l'ordre du manifeste ; les déclarations globales restent compatibles
  * avec les scripts historiques qui appellent ces handlers après le démarrage.
  */
-function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs">${b("card","🃏 Cartes")}${b("item","🧰 Objets")}</div>`}
+function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;const inv=COLT=="item"||COLT=="res";return `<div class="tabs">${b("card","🃏 Cartes")}<button class="${inv?"on":""}" onclick="colT('item')">🎒 Inventaire</button></div>`}
+/* sous-parties de l'Inventaire : Objets · Ressources (ressources : js/items/black-market.js) */
+function invSub(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs sub">${b("item","🧰 Objets")}${b("res","💰 Ressources")}</div>`}
 function colT(k){sfx("click");COLT=k;render()}
 function itemsHTML(){const l=ITEMS.filter(it=>(S.it[it.id]||0)>0).sort(itSort),n=l.reduce((a,it)=>a+S.it[it.id],0);
- return `<h3>Collection · Objets (${n})</h3>${colTabs()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis la Collection : touche une carte, puis une case 🎒 (valable dans tous les modes).</p>`
+ return `<h3>Inventaire · Objets (${n})</h3>${colTabs()}${invSub()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis la Collection : touche une carte, puis une case 🎒 (valable dans tous les modes).</p>`
  :`<div class="shempty"><span>🧰</span>Tu n’as encore aucun objet.<br>Achète-en dans Shop → 🧰 Objets !</div>`)}
 function io(id){const it=itOf(id);if(!it)return;sfx("click");
  const on=Object.keys(S.ci||{}).filter(n=>(S.ci[n]||[]).includes(id));
@@ -61,10 +63,11 @@ function refShop(){if(!ADM())return;sfx("click");S.shop=null;shopGen();save();re
 function freeE(){if(!ADM())return;sfx("click");S.em+=500;save();render()}
 function shopHTML(){const sh=shopGen(),l=(shopSlot()+1)*SH12-Date.now();
  const st=(k,t)=>`<button class="${SHT==k?"on":""}" onclick="shSub('${k}')">${t}</button>`;
- let h=`<h3>🛒 Shop</h3><div class="tabs">${st("card","🃏 Cartes")}${st("item","🧰 Objets")}${st("skin","🎨 Skins")}</div><p class="hint">Actualisation dans <b id="shT">${fmt(l)}</b> · toutes les 12 h</p>`;
+ let h=`<h3>🛒 Shop</h3><div class="tabs">${st("card","🃏 Cartes")}${st("item","🧰 Objets")}${st("skin","🎨 Skins")}${st("bm","🕶️ Black market")}</div>${SHT=="bm"?"":`<p class="hint">Actualisation dans <b id="shT">${fmt(l)}</b> · toutes les 12 h</p>`}`;
  if(SHT=="card"){
   h+=`<div class="shg">${sh.cards.map((n,i)=>{const c=POOL.find(x=>x.n==n),p=SHP[c.r],b=sh.bought["c"+i];
    return `<div class="shc sr-${c.r}${i==0?" top":""}" style="--rc:${R[c.r].c}">${i==0?`<em class="shtag">⭐ La plus rare du shop</em>`:""}${kard({...c,nw:0},0,"")}<small class="own">Possédée ×${S.col[n]||0}</small><button class="shb${b?" done":""}" ${b||S.em<p?"disabled":""} onclick="buyCard(${i})">${b?"Acheté ✓":"💚 "+p}</button></div>`}).join("")}</div>`}
+ else if(SHT=="bm")h+=typeof bmHTML=="function"?bmHTML():"";
  else if(SHT=="item")h+=`<div class="shg it3">${sh.items.map(itOf).filter(Boolean).sort(itSort).map((it,ix)=>{const b=sh.bought["i"+it.id];return `<div class="itt ${itR(it)}${ix==0&&itR(it)!="N"?" top":""}" ${itS(it)}>${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small class="own">Possédé ×${S.it[it.id]||0}</small><button class="shb${b?" done":""}" ${b||S.em<it.p?"disabled":""} onclick="buyI('${it.id}')">${b?"Acheté ✓":"💚 "+it.p}</button></div>`}).join("")}</div>`;
  else{const ks=sh.skins.map(id=>SKINS.find(k=>k.id==id)).filter(Boolean).sort((a,b)=>(b.p||2000)-(a.p||2000)||(b.a?1:0)-(a.a?1:0));
   h+=ks.length?`<div class="shg sk">${ks.map((k,ix)=>{const own=S.sk[k.id],p=k.p||2000;
