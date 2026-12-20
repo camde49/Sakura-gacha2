@@ -1,7 +1,8 @@
 /* Interface Gacha et navigation des onglets — déplacée sans réécriture de game.js. */
 function rv(){if(Date.now()<(window.SPT||0))return;sfx("click");const o=document.getElementById("ov");if(o)o.classList.add("rv")}
-/* Boutons admin / test : réservés au compte « camde49 » (les comptes sont locaux à chaque appareil, ce n’est donc pas une sécurité forte, seulement un masquage pour les autres joueurs). */
-const ADM=()=>{try{return String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()=="camde49"}catch(e){return false}};
+/* Boutons admin / test : réservés au compte local « camde49 » (comme avant) et aux comptes en ligne ☁️ qui ont activé la clé admin (statut admin Supabase : window.SG_ADMIN, posé par cloud.js).
+   Ce n’est qu’un masquage côté client pour les autres joueurs : les vrais droits d’administration restent vérifiés par le serveur. */
+const ADM=()=>{try{return window.SG_ADMIN===true||String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()=="camde49"}catch(e){return false}};
 function free(){if(!ADM())return;sfx("click");S.d+=1000;save();render()}
 function tstSh(){if(!ADM())return;sfx("click");FORCE=RK[Math.random()*RK.length|0];FSH=1;summon(1,0)}
 function tst(r,f){if(!ADM())return;sfx("click");FORCE=r;FAKEF=f||0;summon(1,0)}

@@ -225,7 +225,8 @@ function cusEq(kind,id){const x=cusFind(id);if(!x||!owned(x))return;const p=P();
 Object.assign(window,{cusBuy,cusEq});
 
 /* ---------- Inventaire complet du compte administrateur ---------- */
-/* Réappliqué à chaque connexion : ne concerne que le compte ADM (camde49). */
+/* Réappliqué à chaque connexion : ne concerne que les comptes ADM (camde49 en local, ou compte en ligne avec la clé admin).
+   Le statut admin Supabase arrive après un appel réseau : s'il tombe après le chargement du jeu, l'évènement « sg-admin » rejoue l'attribution. */
 function grantAdminEverything(){
  if(typeof ADM!=="function"||!ADM())return;
  try{
@@ -253,5 +254,6 @@ function grantAdminEverything(){
  }catch(e){console.error("[admin] attribution des contenus",e)}
 }
 grantAdminEverything();
+window.addEventListener("sg-admin",()=>{grantAdminEverything();try{render()}catch(e){}});
 
 })();

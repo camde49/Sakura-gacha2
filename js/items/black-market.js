@@ -11,7 +11,7 @@
        LR      Festin impérial (1-10) · skin à 2000 · Ticket Pity LR · icône · bannière
        SECRET  Ticket Pass de combat · skin à 10000 et plus · Ticket Pity Secret · Ticket Niveau 100
        SHINY   Ticket Pity Shiny
-   Pour équilibrer : modifie WEIGHTS (probabilités), DISC (réduction min/max), TK (prix de base et seuils des tickets) et GEN (contenu de chaque rareté).
+   Pour équilibrer : modifie WEIGHTS (probabilités), DISC (réduction min/max), TK (prix de base et seuils des tickets), ITEM_BASE (prix inventé des objets hors shop, ex. raid) et GEN (contenu de chaque rareté).
 
    Tickets (S.tk = {id:quantité}) : rangés dans Inventaire → Ressources.
      Pity LR      un LR garanti après 750 invocations sans LR, sur UNE bannière (S.tp[bannière].lr)
@@ -55,7 +55,10 @@ const fmtT=ms=>{const t=Math.max(0,ms/1000|0),d=t/86400|0,h=t%86400/3600|0,m=t%3
 
 /* ---------- Générateurs d'offres (null si rien de disponible) ---------- */
 const mk=(k,id,r,base,q)=>({k,id,q:q||1,r,base,price:Math.max(1,Math.floor(base*(DISC[0]+Math.random()*(DISC[1]-DISC[0]))))});
-const gItem=r=>{const l=ITEMS.filter(it=>(typeof itR=="function"?itR(it):it.r)==r);if(!l.length)return null;const it=rnd(l);return mk("item",it.id,r,it.p)};
+/* Objets qui ne viennent pas du shop (objets de raid : p = 0) : prix de base inventé d'après leur rareté. Un peu plus chers que les objets du shop de même rareté (ils sont exclusifs). */
+const ITEM_BASE={N:150,R:300,SR:800,SSR:1800,UR:3200,LR:6500,SEC:10000};
+const itemBase=it=>it.p>0?it.p:(ITEM_BASE[typeof itR=="function"?itR(it):it.r]||1000);
+const gItem=r=>{const l=ITEMS.filter(it=>(typeof itR=="function"?itR(it):it.r)==r);if(!l.length)return null;const it=rnd(l);return mk("item",it.id,r,itemBase(it))};
 const gFood=(id,a,b,r)=>{const f=typeof fOf=="function"?fOf(id):null;if(!f)return null;const q=rint(a,b);return mk("food",id,r,f.p*q,q)};
 /* min=true : tous les skins dont le prix est au moins p (le « skin à 12000 » = skins à 10000 et plus, vendus à leur propre prix de base) */
 const gSkin=(p,r,min)=>{const l=(typeof SKINS!="undefined"?SKINS:[]).filter(k=>!k.nb&&(min?(k.p||2000)>=p:(k.p||2000)==p)&&!S.sk[k.id]);if(!l.length)return null;const k=rnd(l);return mk("skin",k.id,r,k.p||2000)};

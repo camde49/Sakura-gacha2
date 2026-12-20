@@ -71,6 +71,9 @@ async function flush(ka){
 /* ---------- Administration ----------
    Le statut admin vit UNIQUEMENT côté serveur (table public.admins). Les fonctions SQL
    admin_list_players / admin_delete_player refusent tout appel d'un non-admin ; ce panneau n'est qu'une façade. */
+/* Statut admin côté jeu : window.SG_ADMIN=true + évènement « sg-admin » (lu par ADM() dans gacha-ui.js et par profile.js, qui donne alors tout le contenu du jeu).
+   Ce drapeau ne fait que démasquer les boutons : les droits réels restent vérifiés par le serveur (fonctions SQL réservées aux admins). */
+function setAdmin(){if(window.SG_ADMIN===true)return;window.SG_ADMIN=true;try{window.dispatchEvent(new Event("sg-admin"))}catch(e){}}
 async function rpc(fn,args){const at=await token();return api("/rest/v1/rpc/"+fn,{method:"POST",token:at,body:args||{}})}
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const fmt=t=>{try{return t?new Date(t).toLocaleString("fr-FR"):"—"}catch(e){return"—"}};
@@ -89,7 +92,7 @@ function panel(){
    box(`<h3 style="margin:0 0 8px">🛡️ Administration</h3><p style="opacity:.8;font-size:13px">Entre la clé admin pour activer les droits sur ce compte.</p><input id="sgak" type="password" autocomplete="off" placeholder="Clé admin" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #ffffff40;background:#00000055;color:#fff;font-size:15px"><div><button id="sgago" style="${btn}">Valider</button><button id="sgax" style="${btn};background:#ffffff22">Fermer</button></div><div id="sgam" style="color:#ffb3b3;font-size:13px;min-height:18px"></div>`);
    P.querySelector("#sgax").onclick=close;
    P.querySelector("#sgago").onclick=async()=>{const m=P.querySelector("#sgam");m.textContent="Vérification…";
-    try{const ok=await rpc("claim_admin",{k:P.querySelector("#sgak").value});if(ok===true){addBtn();render()}else m.textContent="Clé invalide."}catch(e){m.textContent=SGCloud.msg(e)}};
+    try{const ok=await rpc("claim_admin",{k:P.querySelector("#sgak").value});if(ok===true){setAdmin();addBtn();render()}else m.textContent="Clé invalide."}catch(e){m.textContent=SGCloud.msg(e)}};
    return}
   let rows=[];try{rows=await rpc("admin_list_players")||[]}catch(e){box(`<p>${esc(SGCloud.msg(e))}</p><button id="sgax" style="${btn}">Fermer</button>`);P.querySelector("#sgax").onclick=close;return}
   box(`<h3 style="margin:0 0 8px">🛡️ Joueurs (${rows.length})</h3>`+
@@ -105,12 +108,13 @@ function addBtn(){if(document.getElementById("sgadb"))return;
  b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9000;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:#1c1226cc;color:#fff;font-size:16px;cursor:pointer;opacity:.7";
  b.onclick=panel;document.body.appendChild(b)}
 async function adminInit(){
- try{if((await rpc("is_admin"))===true)addBtn()}catch(e){}
+ try{if((await rpc("is_admin"))===true){setAdmin();addBtn()}}catch(e){}
  if(location.hash=="#admin")panel();
  addEventListener("hashchange",()=>{if(location.hash=="#admin")panel()})}
 
 window.SGCloud={
  admin:adminInit,
+ isAdmin:()=>window.SG_ADMIN===true,
  /* kind : "in" (connexion) ou "up" (création). Renvoie {id,name}. */
  async login(kind,pseudo,pw){
   if(!(window.crypto&&crypto.subtle))throw E("Le navigateur ne permet pas le compte en ligne (HTTPS requis).");
