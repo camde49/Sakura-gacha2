@@ -96,4 +96,11 @@ SKINS.push(
    - quests.js     : quêtes quotidiennes, hebdomadaires et succès (onglet « 📜 Quêtes »)
    - shiny-rewards.js : succès shiny (icônes, bannière, skins) ajoutés aux succès de quests.js
    Le « ?v=… » force le navigateur à recharger ces fichiers quand on les met à jour (change le numéro à chaque modif). */
-(function(){const V=window.SG_LOAD_MANIFEST.cacheVersion,F=window.SG_LOAD_MANIFEST.skinAssets;(function n(i){if(i>=F.length)return;const s=document.createElement("script");s.src=F[i]+"?v="+V;s.onload=s.onerror=()=>n(i+1);document.body.appendChild(s)})(0)})();
+window.SG_SKIN_ASSETS_READY=new Promise(resolve=>{
+ const V=window.SG_LOAD_MANIFEST.cacheVersion,F=window.SG_LOAD_MANIFEST.skinAssets;
+ (function n(i){if(i>=F.length){resolve();return}
+  const s=document.createElement("script");s.src=F[i]+"?v="+V;
+  s.onload=()=>n(i+1);s.onerror=()=>{console.error("[skins] échec de chargement :",F[i]);n(i+1)};
+  document.body.appendChild(s)
+ })(0)
+});
