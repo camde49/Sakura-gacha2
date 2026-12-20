@@ -73,7 +73,7 @@ async function connect(code,role){
  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
  const ch=client.channel("sgroom:"+code,{config:{broadcast:{self:false,ack:false},presence:{key:pid}}});
  NET={client,ch,pid,role,code,guest:null,jt:0};
- ["join","joined","full","mode","hteam","team","start","snap","stream","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
+ ["join","joined","full","mode","hteam","team","start","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
  await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
@@ -82,6 +82,7 @@ function closeNet(note){
   const rm=()=>setTimeout(()=>{try{client.removeChannel(ch)}catch(e){}},300);
   if(host){try{const p=ch.send({type:"broadcast",event:"closed",payload:{}});(p&&p.then?p:Promise.resolve()).then(rm,rm)}catch(e){rm()}}else rm()}
  if(B&&B.pvp){if(B.pvp.wait)finishWait(null);B=null}
+ guestMuOff();vidClear();
  OV.view="home";OV.role="";OV.code="";OV.opp=null;OV.ready=false;OV.busy=false;OV.picking=null;if(note)OV.msg=note}
 
 function onLeave(p){
@@ -122,8 +123,12 @@ function onMsg(ev,p){
   else if(ev=="full"&&p.to==NET.pid){closeNet("Ce salon est déjà complet.");if(inTab())redraw()}
   else if(ev=="mode"){OV.mode=p.mode||"classic";if(inTab())redraw()}
   else if(ev=="hteam"&&OV.opp){OV.opp.names=Array.isArray(p.names)?p.names:[];if(inTab())redraw()}
-  else if(ev=="start"){OV.picking=null;gq=[];gnext=1;guard(()=>{if(TAB!="bt")tab("bt")})}
+  else if(ev=="start"){OV.picking=null;gq=[];gnext=1;vidClear();pendingMu=null;guard(()=>{if(TAB!="bt")tab("bt")})}
   else if(ev=="stream"){gpush(p)}
+  else if(ev=="vid"){onVid(p)}
+  else if(ev=="vend"){onVend(p)}
+  else if(ev=="aud"){onAud(p)}
+  else if(ev=="mu"){onMu(p.k)}
   else if(ev=="closed"){if(B&&B.pvp&&B.pvp.role=="guest"&&!B.over){B.over="p";B.log.push("🏆 L’hôte a fermé le salon : victoire.");guard(()=>rb())}else if(!B){closeNet("Le salon a été fermé par l’hôte.");if(inTab())redraw()}}}}
 
 /* ---------- Combat : côté HÔTE (moteur réel) ---------- */
@@ -138,20 +143,20 @@ const takeSf=()=>{const b=B,a=(b&&b.pvp&&b.pvp.sfq)||[];if(b&&b.pvp)b.pvp.sfq=[]
 function snapNow(){
  clearTimeout(snapTimer);snapTimer=0;
  const b=B;if(!b||!b.pvp||b.pvp.role!="host"||!NET||!NET.guest)return;
- try{const j=ser(snapObj(b)),sf=takeSf();if(j===lastSnap&&!sf.length)return;lastSnap=j;streamSend({t:"snap",j,sf})}catch(e){console.error("[combat en ligne] snapshot",e)}}
+ try{const j=ser(snapObj(b)),sf=takeSf();if(j===lastSnap&&!sf.length)return;lastSnap=j;streamSend({t:"snap",j,sf,mu:muNow()})}catch(e){console.error("[combat en ligne] snapshot",e)}}
 function snapSoon(){if(!snapTimer)snapTimer=setTimeout(snapNow,150)}
 
 /* Animations : l'hôte signale à l'invité chaque animation jouée par le jeu, l'invité la rejoue avec le même code.
    · castAnim (animation d'attaque) : l'état « après coup » est joint au message ; l'invité le charge SANS réafficher,
      joue l'animation sur l'affichage d'avant (comme l'hôte), puis réaffiche.
-   · ultIntro (intro d'ultime) et duoVideo (vidéo du Duo explosif) : jouées telles quelles.
+   · ultIntro (intro d'ultime) : jouée telle quelle. Les VIDÉOS (toutes, y compris celles du Duo explosif) sont relayées par le mécanisme « Médias » plus bas.
    · Sons : les noms de sons joués par l'hôte (sfx) sont joints aux messages et rejoués chez l'invité. */
 const hostLive=()=>{const b=B;return !!(b&&b.pvp&&b.pvp.role=="host"&&NET&&NET.guest)};
 if(typeof castAnim=="function"){const _ca=castAnim;
  castAnim=function(){
   try{const b=B;
    if(hostLive()&&b.la&&b.la.u){const i=ixOf(b,b.la.u),k=b.la.u.mv.indexOf(b.la.mv);
-    if(i&&k>=0){const j=ser(snapObj(b));lastSnap=j;clearTimeout(snapTimer);snapTimer=0;streamSend({t:"cast",j,u:i,k,sf:takeSf()})}}
+    if(i&&k>=0){const j=ser(snapObj(b));lastSnap=j;clearTimeout(snapTimer);snapTimer=0;streamSend({t:"cast",j,u:i,k,sf:takeSf(),mu:muNow()})}}
   }catch(e){console.error("[combat en ligne] animation",e)}
   return _ca.apply(this,arguments)}}
 if(typeof ultIntro=="function"){const _ui=ultIntro;
@@ -159,8 +164,6 @@ if(typeof ultIntro=="function"){const _ui=ultIntro;
   try{if(hostLive()){const i=ixOf(B,u),k=u&&u.mv?u.mv.indexOf(mv):-1;if(i&&k>=0){snapNow();streamSend({t:"ult",u:i,k})}}}
   catch(e){console.error("[combat en ligne] intro ultime",e)}
   return _ui.apply(this,arguments)}}
-if(typeof duoVideo=="function"){const _dv=duoVideo;
- duoVideo=function(){try{if(hostLive()){snapNow();streamSend({t:"duov"})}}catch(e){console.error(e)}return _dv.apply(this,arguments)}}
 try{if(typeof sfx=="function"){const _sx=sfx;
  sfx=function(n){try{const b=B;if(hostLive()&&b.pvp.sfq&&b.pvp.sfq.length<12)b.pvp.sfq.push(n)}catch(e){}return _sx.apply(this,arguments)}}}
 catch(e){console.error("[combat en ligne] sfx",e)}
@@ -201,9 +204,116 @@ btAI=function(u){
     if(ok){if(c.k==2)b.pend=()=>doAct(u,c.k,t);else doAct(u,c.k,t);return}}}}
  return _btAI.apply(this,arguments)};
 
+/* Les effets visuels des personnages sont déclenchés par le rendu à partir des champs vs/va des unités, puis effacés :
+   on envoie donc un instantané AVANT le rendu (sinon l'invité ne verrait jamais ces champs). */
+const fxPending=b=>{try{return b.P.some(u=>u&&(u.vs||u.va))||b.E.some(u=>u&&(u.vs||u.va))}catch(e){return false}};
+const preSnap=()=>{try{if(hostLive()&&fxPending(B))snapNow()}catch(e){console.error(e)}};
 const _render=render;
-render=function(){const r=_render.apply(this,arguments);try{if(B&&B.pvp&&B.pvp.role=="host")snapSoon()}catch(e){}return r};
-try{if(typeof rb=="function"){const _rb=rb;rb=function(){const r=_rb.apply(this,arguments);try{if(B&&B.pvp&&B.pvp.role=="host")snapSoon()}catch(e){}return r}}}catch(e){console.error("[combat en ligne] rb",e)}
+render=function(){preSnap();const r=_render.apply(this,arguments);try{if(hostLive())snapSoon()}catch(e){}return r};
+try{if(typeof rb=="function"){const _rb=rb;rb=function(){preSnap();const r=_rb.apply(this,arguments);try{if(hostLive())snapSoon()}catch(e){}return r}}}catch(e){console.error("[combat en ligne] rb",e)}
+
+/* ---------- Médias : vidéos, voix et MUSIQUE synchronisées ----------
+   · Vidéos : toute vidéo jouée par le jeu chez l'hôte pendant le combat est relayée (adresse du fichier) ; l'invité la joue
+     en plein écran. Si le jeu de l'invité joue déjà lui-même cette vidéo (animation rejouée), la sienne est conservée.
+   · Voix / sons de fichier : relayés de la même façon (hors musique).
+   · Musique : l'hôte indique la musique de combat qu'il joue (tirée par music.js) ; l'invité joue la même avec son propre lecteur,
+     et la musique de son jeu est coupée pendant le combat (volume Musique mis à 0 puis restauré à la fin, même après une fermeture
+     de page grâce à la clé sg-pvp-mv). */
+const MUSRE=/assets\/music\/([^\/?#]+)\.mp3/i;
+const mAbs=el=>{try{const s=el.currentSrc||el.getAttribute("src")||el.src||"";if(!s||/^(data|blob):/i.test(s))return"";return new URL(s,location.href).href}catch(e){return""}};
+const isCombatMu=n=>/^(battle|boss|raid)/i.test(n||"");
+let curMu=null,vidSeq=0,vidTimer=0,pendingMu=null,own=null,ownName=null,muSaved=null;
+const actVid=new Map(),nativeVid=new Set(),nativeAud={},ovl=new Map(),endedIds=new Set();
+function muNow(){return isCombatMu(curMu)?curMu:null}
+const brd=()=>{try{if(typeof rb=="function")rb();else render()}catch(e){console.error("[combat en ligne]",e)}};
+const fade=(a,to,stop)=>{clearInterval(a.__f);const from=a.volume,n=15;let i=0;a.__f=setInterval(()=>{i++;a.volume=Math.max(0,Math.min(1,from+(to-from)*i/n));if(i>=n){clearInterval(a.__f);if(stop){try{a.pause()}catch(e){}}}},40)};
+
+function mediaPlay(el){
+ try{
+  if(!el||el.__sgown)return;
+  const now=Date.now();if(el.__sgt&&now-el.__sgt<250)return;el.__sgt=now;   /* play() + évènement « play » = un seul signalement */
+  const a=mAbs(el);if(!a)return;
+  const m=MUSRE.exec(a);
+  if(m){if(m[1]!==curMu){curMu=m[1];if(hostLive())send("mu",{k:muNow()})}return}
+  const vid=el instanceof HTMLVideoElement;
+  if(isGuest()){
+   if(vid){nativeVid.add(a);ovl.forEach(o=>{if(o.src===a)o.fin()})}else if(!el.loop)nativeAud[a]=now;
+   return}
+  if(!hostLive())return;
+  if(vid){
+   if(!el.isConnected||el.__sgv)return;
+   const id=++vidSeq;el.__sgv=id;actVid.set(id,el);
+   send("vid",{id,src:a,fit:guard(()=>getComputedStyle(el).objectFit,"contain"),muted:!!el.muted,vol:el.volume,dur:isFinite(el.duration)?el.duration:0});
+   if(!vidTimer)vidTimer=setInterval(watchVid,400)}
+  else if(!el.loop)send("aud",{src:a,vol:el.volume})
+ }catch(e){console.error("[combat en ligne] média",e)}}
+function mediaStop(el){
+ try{
+  if(!el||el.__sgown)return;
+  const a=mAbs(el);if(!a)return;
+  const m=MUSRE.exec(a);
+  if(m){if(m[1]===curMu){curMu=null;if(hostLive())send("mu",{k:null})}return}
+  if(el instanceof HTMLVideoElement){
+   if(isGuest())nativeVid.delete(a);
+   if(el.__sgv){const id=el.__sgv;el.__sgv=0;actVid.delete(id);if(hostLive())send("vend",{id})}}
+ }catch(e){}}
+function watchVid(){
+ actVid.forEach((el,id)=>{if(!el.isConnected||el.ended||!hostLive()){actVid.delete(id);el.__sgv=0;if(hostLive())send("vend",{id})}});
+ if(!actVid.size){clearInterval(vidTimer);vidTimer=0}}
+try{
+ const MP=HTMLMediaElement.prototype,_pl=MP.play,_pa=MP.pause;
+ MP.play=function(){mediaPlay(this);return _pl.apply(this,arguments)};
+ MP.pause=function(){const r=_pa.apply(this,arguments);mediaStop(this);return r};
+ document.addEventListener("play",e=>{if(e.target instanceof HTMLMediaElement)mediaPlay(e.target)},true);
+ document.addEventListener("ended",e=>{if(e.target instanceof HTMLMediaElement)mediaStop(e.target)},true);
+}catch(e){console.error("[combat en ligne] hooks médias",e)}
+
+/* -- invité : vidéo relayée -- */
+function onVid(p){
+ if(!isGuest()||!p||!p.src||endedIds.has(p.id)||ovl.has(p.id))return;
+ if(nativeVid.has(p.src))return;   /* le jeu de l'invité la joue déjà lui-même */
+ let done=0;const t0=Date.now();
+ const root=document.createElement("div");root.className="ol-vid";
+ root.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center";
+ const v=document.createElement("video");v.__sgown=1;v.src=p.src;v.preload="auto";v.playsInline=true;v.setAttribute("playsinline","");
+ v.style.cssText="width:100%;height:100%;object-fit:"+(/^(cover|contain|fill)$/.test(p.fit)?p.fit:"contain");
+ v.muted=!!p.muted;if(typeof p.vol=="number")v.volume=Math.max(0,Math.min(1,p.vol));
+ root.appendChild(v);document.body.appendChild(root);
+ const fin=()=>{if(done)return;done=1;ovl.delete(p.id);try{v.pause()}catch(e){}try{root.remove()}catch(e){}};
+ ovl.set(p.id,{src:p.src,fin});
+ v.onended=fin;v.onerror=fin;
+ root.addEventListener("click",()=>{if(Date.now()-t0>1500)fin()});
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(fin)});
+ setTimeout(fin,Math.max(15000,(+p.dur||0)*1000+5000))}
+function onVend(p){
+ if(!p)return;const o=ovl.get(p.id);
+ if(o)o.fin();else{endedIds.add(p.id);if(endedIds.size>60)endedIds.delete(endedIds.values().next().value)}}
+function vidClear(){ovl.forEach(o=>{try{o.fin()}catch(e){}});ovl.clear();endedIds.clear();nativeVid.clear()}
+function onAud(p){
+ if(!isGuest()||!p||!p.src)return;
+ if(Date.now()-(nativeAud[p.src]||0)<1500)return;   /* déjà joué par le jeu de l'invité */
+ try{const a=new Audio(p.src);a.__sgown=1;if(typeof p.vol=="number")a.volume=Math.max(0,Math.min(1,p.vol));const q=a.play();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
+
+/* -- invité : musique -- */
+function guestMuOn(){
+ if(muSaved!=null||typeof MUV!="function"||typeof setMUV!="function")return;
+ muSaved=MUV();guard(()=>localStorage.setItem("sg-pvp-mv",String(muSaved)));guard(()=>setMUV(0))}
+function guestMuStop(){if(own){const a=own;own=null;ownName=null;fade(a,0,true)}}
+function guestMuOff(){
+ guestMuStop();pendingMu=null;
+ if(muSaved==null)return;
+ const v=muSaved;muSaved=null;guard(()=>localStorage.removeItem("sg-pvp-mv"));guard(()=>setMUV(v))}
+function guestMu(k){
+ const n=isCombatMu(k)?k:null;
+ if(n===ownName)return;
+ guestMuStop();
+ if(!n||muSaved==null)return;
+ try{const a=new Audio("assets/music/"+n+".mp3");a.__sgown=1;a.loop=true;a.volume=0;own=a;ownName=n;
+  const q=a.play();if(q&&q.catch)q.catch(()=>{});fade(a,Math.min(1,muSaved*.3))}catch(e){console.error(e)}}
+function onMu(k){pendingMu=k;if(isGuest()&&muSaved!=null)guestMu(k)}
+/* volume Musique restauré si la page a été fermée en plein combat */
+guard(()=>{const f=localStorage.getItem("sg-pvp-mv");if(f!=null){localStorage.removeItem("sg-pvp-mv");const v=parseFloat(f);if(v>=0&&v<=1&&typeof setMUV=="function")setMUV(v)}});
+addEventListener("pagehide",()=>guestMuOff());
 
 function launch(){
  if(OV.role!="host"||!NET||!NET.guest||!OV.opp||!OV.opp.ready||!OV.opp.units)return;
@@ -230,17 +340,18 @@ async function gpump(){
  if(gq.length&&gq[0].q>gnext)gtimer=setTimeout(()=>{if(gq.length&&gq[0].q>gnext){gnext=gq[0].q;gpump()}},1500)}
 const playSf=a=>{(a||[]).forEach(n=>guard(()=>sfx(n=="win"?"lose":n=="lose"?"win":n)))};
 async function ghandle(m){
+ if(m.mu!==undefined)onMu(m.mu);
  if(m.t=="snap"){applySnap(JSON.parse(m.j));playSf(m.sf);return}
  if(!isGuest()&&m.t!="cast")return;
  if(m.t=="cast"){
   applySnap(JSON.parse(m.j),true);playSf(m.sf);
   const b=B;if(!isGuest())return;
   const u=b.P&&(m.u.s=="p"?b.E:b.P)[m.u.i],mv=u&&u.mv&&u.mv[m.k];
-  if(!mv){redraw();return}
+  if(!mv){brd();return}
   b.la={u,mv};let po=null;
   try{po=await tmo(castAnim(),12000)}catch(e){console.error("[combat en ligne] animation d’attaque",e)}
   b.la=null;
-  if(B===b){redraw();if(typeof po=="function")guard(po)}
+  if(B===b){brd();if(typeof po=="function")guard(po)}
   return}
  if(m.t=="ult"){
   const b=B,u=(m.u.s=="p"?b.E:b.P)[m.u.i],mv=u&&u.mv&&u.mv[m.k];
@@ -249,7 +360,7 @@ async function ghandle(m){
  if(m.t=="duov"){if(typeof duoVideo=="function")await tmo(duoVideo(),20000)}}
 function applySnap(s,silent){
  let b=B;
- if(!(b&&b.pvp&&b.pvp.role=="guest"))b=B={P:[],E:[],round:1,order:[],cur:null,mv:null,info:null,log:[],over:null,res:null,paid:1,pvp:{role:"guest",tseq:0}};
+ if(!(b&&b.pvp&&b.pvp.role=="guest")){b=B={P:[],E:[],round:1,order:[],cur:null,mv:null,info:null,log:[],over:null,res:null,paid:1,pvp:{role:"guest",tseq:0}};guestMuOn();if(pendingMu)guestMu(pendingMu)}
  const fl=x=>x=="p"?"e":x=="e"?"p":x;
  b.P=s.E.map(u=>Object.assign(u,{side:"p"}));b.E=s.P.map(u=>Object.assign(u,{side:"e"}));
  const ref=r=>r?(r.s=="p"?b.E:b.P)[r.i]||null:null;   /* « p » de l'hôte = « e » ici, et inversement */
@@ -260,7 +371,7 @@ function applySnap(s,silent){
  else{b.res=null;b.mv=null}
  if(silent)return;
  guard(()=>{if(TAB!="bt")tab("bt")});
- redraw()}
+ brd()}
 const isGuest=()=>!!(B&&B.pvp&&B.pvp.role=="guest");
 const _btDo=btDo;
 btDo=function(i){
@@ -285,6 +396,7 @@ btReset=function(){
  const was=!!(B&&B.pvp);
  const r=_btReset.apply(this,arguments);
  if(was){
+  guestMuOff();vidClear();
   if(NET){OV.view="lobby";OV.ready=false;if(OV.opp&&OV.role=="host"){OV.opp.ready=false;OV.opp.units=null}if(OV.role=="guest")send("team",{pid:NET.pid,ready:false})}
   guard(()=>{BT="online"});redraw()}
  return r};
