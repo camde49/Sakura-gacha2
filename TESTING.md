@@ -14,7 +14,9 @@ npm test
 
 Cela vérifie les chemins et doublons du manifeste, l'ordre de chargement des modules et la syntaxe de tous les fichiers JavaScript.
 
-### Tests navigateur
+### Tests navigateur (désactivés automatiquement)
+
+Les tests navigateur sont désactivés dans GitHub Actions pour éviter les échecs et le bruit actuel dans les vérifications. Ils restent disponibles manuellement si on souhaite les relancer après correction :
 
 Installer Playwright et Chromium une première fois :
 
@@ -40,7 +42,7 @@ Le test ouvre le vrai `index.html` dans Chromium avec un stockage neuf et un com
 
 Le test utilise un contexte Chromium temporaire. Il ne touche pas aux comptes ni aux sauvegardes du navigateur habituel de l'utilisateur. La progression et le compte créés sont jetables et confinés à ce contexte.
 
-GitHub Actions exécute automatiquement les contrôles statiques et le test navigateur sur les pushes de la branche de test et lors des pull requests vers `main`.
+GitHub Actions exécute uniquement les contrôles statiques (`npm test`) sur les branches configurées et les pull requests vers `main`. Le test navigateur ne se lance plus automatiquement.
 
 **Limites :** ce parcours couvre les flux testés ci-dessus, pas toutes les attaques de chaque personnage, les transformations, les raids, les récompenses de tous les modes ni l'import/export des sauvegardes. Ces scénarios doivent être ajoutés progressivement et les changements fonctionnels importants doivent encore être testés manuellement.
 

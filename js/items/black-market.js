@@ -171,7 +171,7 @@ pickR=function(min){
  return _pickR.apply(this,arguments)};
 /* appelé par summon() pour chaque carte tirée : compte les invocations et renvoie vrai si le shiny garanti tombe sur ce tirage */
 window.bmPull=function(c){try{const a=S.tp&&S.tp[BST];if(!a)return 0;let sh=0;
- if(a.lr)a.lr.n=(c.r=="LR"||c.r=="SEC")?0:a.lr.n+1;
+ if(a.lr){if(c.r=="LR"||c.r=="SEC")delete a.lr;else a.lr.n++}
  if(a.sec)a.sec.n=c.r=="SEC"?0:a.sec.n+1;
  if(a.sh){a.sh.n++;if(a.sh.n>=a.sh.max){sh=1;delete a.sh}}
  return sh}catch(e){console.error("[black-market] bmPull",e);return 0}};

@@ -62,6 +62,35 @@ async function waitForGame(page) {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext();
     const page = await context.newPage();
+    // Supabase est simulé : le test ne crée jamais de vrai compte ni de donnée distante.
+    await page.route("https://gbqrsuvshcpnmfenuovy.supabase.co/**", async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const headers = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
+        "access-control-allow-headers": "apikey,authorization,content-type,prefer",
+        "content-type": "application/json"
+      };
+      if (request.method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers, body: "" });
+      } else if (url.pathname === "/auth/v1/signup") {
+        await route.fulfill({ status: 200, headers, body: JSON.stringify({
+          access_token: "ci-access-token",
+          refresh_token: "ci-refresh-token",
+          expires_in: 3600,
+          user: { id: "00000000-0000-4000-8000-000000000001", user_metadata: { pseudo: "CI Regression" } }
+        }) });
+      } else if (url.pathname === "/rest/v1/player_saves") {
+        await route.fulfill({ status: 200, headers, body: "[]" });
+      } else if (url.pathname === "/rest/v1/rpc/is_admin") {
+        await route.fulfill({ status: 200, headers, body: "false" });
+      } else if (url.pathname === "/rest/v1/sg_profiles") {
+        await route.fulfill({ status: 201, headers, body: "" });
+      } else {
+        await route.fulfill({ status: 200, headers, body: "[]" });
+      }
+    });
     page.setDefaultTimeout(20000);
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("response", response => {
@@ -75,8 +104,25 @@ async function waitForGame(page) {
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#sgl");
     await page.locator("#sgn").fill("CI Regression");
-    await page.getByRole("button", { name: /Créer et jouer/ }).click();
+    await page.locator("#sgp1").fill("Regression123!");
+    await page.getByRole("button", { name: /Créer un compte/ }).click();
     await waitForGame(page);
+    const featureSmoke = await page.evaluate(() => {
+      const session = window.SGCloud && SGCloud.session && SGCloud.session();
+      const market = typeof window.bmHTML === "function" ? window.bmHTML() : "";
+      return {
+        cloudSession: !!session && session.pseudo === "CI Regression",
+        friends: !!window.SGNET && SGNET.ready(),
+        profile: !!window.SGPUI && typeof SGPUI.main === "function",
+        levels: !!window.SGLV && typeof SGLV.info === "function",
+        marketOffers: (market.match(/class="itt bmc"/g) || []).length,
+        portals: !!window.PORTALS
+      };
+    });
+    if (!featureSmoke.cloudSession || !featureSmoke.friends || !featureSmoke.profile ||
+        !featureSmoke.levels || featureSmoke.marketOffers !== 5 || !featureSmoke.portals) {
+      throw new Error("Échec des modules Enies Lobby / profil / Black Market : " + JSON.stringify(featureSmoke));
+    }
     const account = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (account !== "CI Regression") throw new Error("Le compte jetable n'est pas actif.");
 
@@ -84,6 +130,17 @@ async function waitForGame(page) {
     await page.waitForSelector("#drov .drx", { timeout: 15000 });
     await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
+
+    await page.getByRole("button", { name: /Shop/ }).click();
+    await page.getByRole("button", { name: /Black market/ }).click();
+    await page.waitForSelector(".bmc");
+    const visibleOffers = await page.locator(".bmc").count();
+    if (visibleOffers !== 5) throw new Error("Le Black Market n'affiche pas exactement 5 offres : " + visibleOffers);
+
+    await page.locator("#pbtn").click();
+    await page.getByRole("button", { name: /Amis/ }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".pf-sec")].some(x => x.textContent.includes("Mes amis (0)")));
+    await page.evaluate(() => cm2());
 
     console.log("2/6 — Vérification du kit UR de Sanji (Enies Lobby)");
     const sanjiKit = await page.evaluate(() => {
