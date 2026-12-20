@@ -201,7 +201,7 @@ if(PS.lf1&&PS.lf1[1]){
 }
 if(PS.lg2&&PS.lg2[1]){
  const p=PS.lg2[1],i=p.indexOf(" et ");
- if(i>=0)SPLITS.lg2=[["Accélération continue",p.slice(0,i)+"."],["Vitesse d’attaque",p.slice(i+5)]];
+ if(i>=0)SPLITS.lg2=[["Accélération continue",p.slice(0,i)+"."],["Vitesse d’attaque",p.slice(i+4)]];
 }
 if(PS.pgs2&&PS.pgs2[1]){
  const p=PS.pgs2[1],i=p.indexOf(". À chaque coup critique");
