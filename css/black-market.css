@@ -30,7 +30,7 @@
 @keyframes bmdust{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-90px) translateX(20px);opacity:0}}
 
 /* personnage d'arrière-plan : derrière les objets, jamais interactif */
-.bmchar{position:absolute;left:50%;bottom:calc(var(--face) + var(--top) + var(--obj) - 4px);top:30px;width:min(60%,430px);transform:translateX(-50%);z-index:1;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;
+.bmchar{position:absolute;left:50%;bottom:calc(var(--face) + var(--top) - 4px);top:20px;width:min(72%,520px);transform:translateX(-50%);z-index:1;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;
  -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
 .bmchar img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease;filter:drop-shadow(0 0 14px #0009) brightness(.92)}
 .bmchar img.out{opacity:0}
@@ -110,6 +110,6 @@
  .bmtag b{font-size:9.5px}.bmtag .bmr{font-size:8px;padding:1px 4px}.bmtag .bmp{font-size:8.5px}
  .bmtag .shb{font-size:10px;padding:5px 0}
  .bmcrate,.bmjar{display:none}
- .bmchar{width:78%}
+ .bmchar{width:90%}
 }
 @media(prefers-reduced-motion:reduce){.bmstage *,.bmstage *::before{animation:none!important}}
