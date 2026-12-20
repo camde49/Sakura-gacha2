@@ -244,6 +244,7 @@ function grantAdminEverything(){
   if(typeof window.qAdmin==="function")window.qAdmin();
  }catch(e){console.error("[admin] attribution des contenus",e)}
 }
+window.addEventListener("sg-admin",()=>{grantAdminEverything();try{render()}catch(e){}});
 grantAdminEverything();
 
 })();
