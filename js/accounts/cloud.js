@@ -137,7 +137,7 @@ window.SGCloud={
    return r};
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true)});
   addEventListener("pagehide",()=>flush(true))},
- flush,
+ flush,session:()=>S?{uid:S.uid,pseudo:S.pseudo}:null,token,
  forget(id){del(SESP+id);del(TSP+id);if(S&&S.id===id)S=null},
  msg(e){const c=(e&&e.code)||"",m=(e&&e.message)||"";
   if(c=="invalid_credentials"||/invalid login/i.test(m))return"Pseudo ou mot de passe incorrect.";
