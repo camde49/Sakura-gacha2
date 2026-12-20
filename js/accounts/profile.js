@@ -1,9 +1,15 @@
 /* =====================================================================
-   PROFIL JOUEUR — bouton en haut à gauche, fenêtre de profil, customisation
+   PROFIL JOUEUR — bouton en haut à gauche, customisation (icônes / bannières), shop de customisation
    Chargé par accounts-ui.js (donc APRÈS game.js & co), qui réaffiche ensuite le jeu.
    Ne modifie game.js que par « enveloppes » : hdr() (barre du haut) et shopHTML() (onglet Customisation).
-   Données du joueur : S.prof = { ic, bn, fav:{n,sh}, team:[4 × {n,sh}|null] } et S.cus = { idCustom:1 }
+   Données du joueur : S.prof = { ic, bn, fav:{n,sh}, team:[4 × {n,sh}|null], hidden } et S.cus = { idCustom:1 }
    (tout est dans S, donc enregistré par save() et inclus dans le code de sauvegarde 💾).
+
+   RÉPARTITION DES FICHIERS (ordre dans postLogin) :
+     player-level.js → niveaux / XP / récompenses (window.SGLV)
+     profile-net.js  → Supabase : compte en ligne, recherche, amis (window.SGNET)
+     profile.js      → CE FICHIER : données de custom, shop, bouton du haut, export window.SGPROF
+     profile-ui.js   → fenêtres : profil, niveaux, amis, paramètres
 
    AJOUTER UNE CUSTOM PLUS TARD (icône ou bannière) :
      SGCUS.icons.push({id:"sakura",n:"Sakura",bg:"url(assets/images/x.webp) center/cover",g:"",free:0});
@@ -113,43 +119,27 @@ const card=x=>{if(!x||!x.n)return null;const c=POOL.find(q=>q.n==x.n);if(!c)retu
 const ic=()=>find(SGCUS.icons,P().ic),bn=()=>find(SGCUS.banners,P().bn);
 const glyph=i=>i.g!==undefined?i.g:"👤";
 
-/* ---------- Statistiques ---------- */
-const W={N:1,R:2,SR:4,SSR:8,UR:15,LR:30,SEC:50,Special:80};
-function stats(){
- const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]>0),
-  tot=POOL.reduce((s,c)=>s+(+S.col[c.n]||0),0),shT=POOL.reduce((s,c)=>s+(+S.sh[c.n]||0),0),shU=POOL.filter(c=>S.sh[c.n]>0).length,
-  /* Niveau : chaque carte différente rapporte de l'XP selon sa rareté (×2 si tu la possèdes en shiny), 10 XP = 1 niveau */
-  xp=own.reduce((s,c)=>s+(W[c.r]||1)*(S.sh[c.n]>0?2:1),0);
- return{tot,uni:own.length,all:L.length,shT,shU,xp,lv:1+Math.floor(xp/10),pr:xp%10*10}}
-
-/* ---------- Barre du haut : bouton Profil à gauche, 🔊 et 💾 à droite ---------- */
+/* ---------- Barre du haut : bouton Profil à gauche (pastille rouge = récompenses de niveau à réclamer) ; 🔊 et 💾 déplacés dans les paramètres du profil ---------- */
 const _hdr=hdr;
 hdr=function(){
  const h=_hdr(),m=h.match(/^<div class="top"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/div>([\s\S]*)$/);
  if(!m)return h;
  const i=ic(),dis=lk()?" disabled":"";
- return `<div class="top ptop"><button id="pbtn" class="pbtn" aria-label="Profil" onclick="profOpen()"${dis} style="background:${i.bg}">${glyph(i)}</button>`+
-  `<div class="pcur"><small>${esc(A.name)}</small>${m[1]}</div><span class="pact">${m[2]}</span></div>${m[3]}`};
-function pbtn(){const b=document.getElementById("pbtn");if(b){const i=ic();b.style.background=i.bg;b.textContent=glyph(i)}}
+ /* 🔊 et 💾 ne sont plus dans la barre du haut : ils sont dans Profil → ⚙️ Paramètres (seul le bouton admin de test reste ici) */
+ const act=m[2].replace(/<button onclick="vm\(\)">[\s\S]*?<\/button>\s*/,"").replace(/<button onclick="bk\(\)">[\s\S]*?<\/button>\s*/,"").trim();
+ let lv=1,dot="";
+ try{if(window.SGLV){lv=SGLV.info().lv;SGLV.check();if(SGLV.claimable()>0)dot='<i class="pf-dot"></i>'}}catch(e){}
+ return `<div class="top ptop"><button id="pbtn" class="pbtn" aria-label="Profil" onclick="profOpen()"${dis} style="background:${i.bg}">${glyph(i)}${dot}</button>`+
+  `<div class="pcur"><small>${esc(A.name)} · Niv ${lv}</small>${m[1]}</div><span class="pact">${act}</span></div>${m[3]}`};
+function pbtn(){const b=document.getElementById("pbtn");if(b){const i=ic();b.style.background=i.bg;
+ let d="";try{if(window.SGLV&&SGLV.claimable()>0)d='<i class="pf-dot"></i>'}catch(e){}
+ b.innerHTML=glyph(i)+d}}
 
-/* ---------- Fenêtre de profil ---------- */
+/* ---------- Fenêtre de profil : l'écran principal est dans profile-ui.js ---------- */
 const avatar=(i,cl)=>`<span class="pav ${cl||""}" style="background:${i.bg}">${glyph(i)}</span>`;
 function head(){return `<div class="pbn" style="background:${bn().bg}">${avatar(ic())}</div>`}
 function profOpen(){clk();draw()}
-function draw(){
- const p=P(),s=stats(),f=card(p.fav);
- const tm=p.team.map((t,j)=>{const c=card(t);
-  return c?`<div onclick="profPick(${j})">${kard(c,0,"")}</div>`:`<div class="slot" onclick="profPick(${j})">＋</div>`}).join("");
- box().innerHTML=`<div class="mb pm prof">${head()}
-  <h2 class="pnm">${esc(A.name)}</h2>
-  <div class="plv"><b>Niveau ${s.lv}</b><div class="pxb"><i style="width:${s.pr}%"></i></div><small>${s.xp%10}/10 XP vers le niveau ${s.lv+1}</small></div>
-  <div class="pst"><span><b>${s.tot}</b>🃏 Cartes<small>${s.uni}/${s.all} différentes</small></span><span><b>${s.shT}</b>✨ Shiny<small>${s.shU} différent${s.shU>1?"s":""}</small></span></div>
-  <h3>⭐ Carte préférée</h3>
-  ${f?`<div class="big pfav" onclick="profPick('f')">${kard(f,0,"")}</div>`:`<div class="slot pfav0" onclick="profPick('f')">＋<small>Choisir ma carte préférée</small></div>`}
-  <h3>⚔️ Mon équipe <small class="hint">(affichage uniquement)</small></h3>
-  <div class="team">${tm}</div>
-  <div class="fl"><button onclick="profCus()">🎨 Personnaliser</button><button onclick="sgAcc()">⚙️ Compte</button></div>
-  <div class="fl"><button onclick="cm2()">Fermer</button></div></div>`}
+function draw(){if(window.SGPUI)SGPUI.main()}
 
 /* ---------- Choix d'une carte (favorite = 'f', équipe = 0..3) ---------- */
 let PRS=null,PRL=[];
@@ -179,6 +169,8 @@ function profCus(){clk();
 function profCh(kind,id){const p=P();if(kind=="ic")p.ic=id;else p.bn=id;save();clk();pbtn();profCus()}
 
 Object.assign(window,{profOpen,profPick,profSet,profClr,profCus,profCh});
+/* Pont vers profile-ui.js (fenêtres) et profile-net.js (profil public) */
+window.SGPROF={P,card,ic,bn,glyph,esc,clk,pbtn};
 
 /* ---------- Shop : nouvel onglet « Customisation » (vide pour le moment) ---------- */
 const _shop=shopHTML;
@@ -225,7 +217,7 @@ function cusEq(kind,id){const x=cusFind(id);if(!x||!owned(x))return;const p=P();
 Object.assign(window,{cusBuy,cusEq});
 
 /* ---------- Inventaire complet du compte administrateur ---------- */
-/* Réappliqué à chaque connexion : compte historique camde49 ou compte en ligne confirmé admin par Supabase. */
+/* Réappliqué à chaque connexion : ne concerne que le compte ADM (camde49). */
 function grantAdminEverything(){
  if(typeof ADM!=="function"||!ADM())return;
  try{
@@ -253,6 +245,5 @@ function grantAdminEverything(){
  }catch(e){console.error("[admin] attribution des contenus",e)}
 }
 grantAdminEverything();
-window.addEventListener("sg-admin",()=>{grantAdminEverything();try{render()}catch(e){}});
 
 })();
