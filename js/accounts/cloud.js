@@ -142,7 +142,7 @@ window.SGCloud={
    return r};
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true)});
   addEventListener("pagehide",()=>flush(true))},
- flush,session:()=>S?{uid:S.uid,pseudo:S.pseudo}:null,token,isAdmin:()=>window.SG_ADMIN===true,
+ flush,rpc,session:()=>S?{uid:S.uid,pseudo:S.pseudo}:null,token,isAdmin:()=>window.SG_ADMIN===true,
  forget(id){del(SESP+id);del(TSP+id);if(S&&S.id===id)S=null},
  msg(e){const c=(e&&e.code)||"",m=(e&&e.message)||"";
   if(c=="invalid_credentials"||/invalid login/i.test(m))return"Pseudo ou mot de passe incorrect.";

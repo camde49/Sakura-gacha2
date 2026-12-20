@@ -17,7 +17,7 @@
                     Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
-  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",online:"assets/music/OnlineMenuSong.mp3",
+  const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",online:"assets/music/OnlineMenuSong.mp3",battlepass:"assets/music/battlepass.mp3",
   "black-market":"assets/music/BlackMarketSong.mp3",
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
@@ -39,6 +39,7 @@
  const A={};let cur=null,duck=false;
  function el(k){if(!A[k]){const a=new Audio(SRC[k]);a.loop=true;a.preload="auto";a.volume=0;A[k]=a}return A[k]}
  function want(){try{if(mute)return null}catch(e){}
+  if(window.SG_BPMUSIC)return "battlepass"; // menu Battle Pass ouvert (js/modes/battlepass.js)
   const t=(typeof TAB!="undefined")?TAB:"gacha";
   if(t=="bt"){ // onglet Combat : B = combat en cours (ou écran de résultat), BT = sous-menu « free » / « tower » / « raid »
    let fight=false,tw=false,rd=false,dj=false;try{fight=!!B;tw=BT=="tower";rd=BT=="raid";dj=BT=="dungeon"}catch(e){}
