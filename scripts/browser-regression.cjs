@@ -107,6 +107,26 @@ async function waitForGame(page) {
     await page.locator("#sgp1").fill("Regression123!");
     await page.getByRole("button", { name: /Créer un compte/ }).click();
     await waitForGame(page);
+    const featureSmoke = await page.evaluate(() => {
+      const session = window.SGCloud && SGCloud.session && SGCloud.session();
+      const market = typeof window.bmHTML === "function" ? window.bmHTML() : "";
+      return {
+        cloudSession: !!session && session.pseudo === "CI Regression",
+        friends: !!window.SGNET && SGNET.ready(),
+        profile: !!window.SGPUI && typeof SGPUI.main === "function",
+        levels: !!window.SGLV && typeof SGLV.info === "function",
+        marketOffers: (market.match(/class="itt bmc"/g) || []).length,
+        portals: !!window.PORTALS
+      };
+    });
+    if (!featureSmoke.cloudSession || !featureSmoke.friends || !featureSmoke.profile ||
+        !featureSmoke.levels || featureSmoke.marketOffers !== 5 || !featureSmoke.portals) {
+      throw new Error("Échec des modules Enies Lobby / profil / Black Market : " + JSON.stringify(featureSmoke));
+    }
+    await page.locator("#pbtn").click();
+    await page.getByRole("button", { name: /Amis/ }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".pf-sec")].some(x => x.textContent.includes("Mes amis (0)")));
+    await page.evaluate(() => cm2());
     const account = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (account !== "CI Regression") throw new Error("Le compte jetable n'est pas actif.");
 
