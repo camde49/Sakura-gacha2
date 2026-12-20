@@ -119,16 +119,18 @@ const card=x=>{if(!x||!x.n)return null;const c=POOL.find(q=>q.n==x.n);if(!c)retu
 const ic=()=>find(SGCUS.icons,P().ic),bn=()=>find(SGCUS.banners,P().bn);
 const glyph=i=>i.g!==undefined?i.g:"👤";
 
-/* ---------- Barre du haut : bouton Profil à gauche (pastille rouge = récompenses de niveau à réclamer), 🔊 et 💾 à droite ---------- */
+/* ---------- Barre du haut : bouton Profil à gauche (pastille rouge = récompenses de niveau à réclamer) ; 🔊 et 💾 déplacés dans les paramètres du profil ---------- */
 const _hdr=hdr;
 hdr=function(){
  const h=_hdr(),m=h.match(/^<div class="top"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/div>([\s\S]*)$/);
  if(!m)return h;
  const i=ic(),dis=lk()?" disabled":"";
+ /* 🔊 et 💾 ne sont plus dans la barre du haut : ils sont dans Profil → ⚙️ Paramètres (seul le bouton admin de test reste ici) */
+ const act=m[2].replace(/<button onclick="vm\(\)">[\s\S]*?<\/button>\s*/,"").replace(/<button onclick="bk\(\)">[\s\S]*?<\/button>\s*/,"").trim();
  let lv=1,dot="";
  try{if(window.SGLV){lv=SGLV.info().lv;SGLV.check();if(SGLV.claimable()>0)dot='<i class="pf-dot"></i>'}}catch(e){}
  return `<div class="top ptop"><button id="pbtn" class="pbtn" aria-label="Profil" onclick="profOpen()"${dis} style="background:${i.bg}">${glyph(i)}${dot}</button>`+
-  `<div class="pcur"><small>${esc(A.name)} · Niv ${lv}</small>${m[1]}</div><span class="pact">${m[2]}</span></div>${m[3]}`};
+  `<div class="pcur"><small>${esc(A.name)} · Niv ${lv}</small>${m[1]}</div><span class="pact">${act}</span></div>${m[3]}`};
 function pbtn(){const b=document.getElementById("pbtn");if(b){const i=ic();b.style.background=i.bg;
  let d="";try{if(window.SGLV&&SGLV.claimable()>0)d='<i class="pf-dot"></i>'}catch(e){}
  b.innerHTML=glyph(i)+d}}
