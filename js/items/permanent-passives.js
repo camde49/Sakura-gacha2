@@ -169,6 +169,29 @@ const SPLITS={
  ]
 };
 
+/* Découpages calculés depuis les textes déjà construits par les kits :
+   les valeurs de configuration (pourcentages, seuils et durées) restent exactes. */
+if(PS.pnami&&PS.pnami[1]){
+ const p=PS.pnami[1],i=p.indexOf("<br>");
+ if(i>=0)SPLITS.pnami=[["Nuages de tempête",p.slice(0,i)],["Expérience de navigation",p.slice(i+4)]];
+}
+if(PS.pts&&PS.pts[1]){
+ const p=PS.pts[1],i=p.indexOf(". Pour chaque allié");
+ if(i>=0)SPLITS.pts=[["Sabreuse tactique",p.slice(0,i+1)],["Esprit de Marine",p.slice(i+2)]];
+}
+if(PS.pusp&&PS.pusp[1]){
+ const p=PS.pusp[1],i=p.indexOf(". Sous 40 %");
+ if(i>=0)SPLITS.pusp=[["Mensonges crédibles",p.slice(0,i+1)],["Dial d’urgence",p.slice(i+2)]];
+}
+if(PS.pcp&&PS.pcp[1]){
+ const p=PS.pcp[1],i=p.indexOf(" En forme de base"),j=p.indexOf(" S’il a déjà");
+ if(i>=0&&j>i)SPLITS.pcp=[["Rumble Ball",p.slice(0,i)],["Soin d’équipe",p.slice(i+1,j)],["Monster Point automatique",p.slice(j+1)]];
+}
+if(PS.pnrg&&PS.pnrg[1]){
+ const p=PS.pnrg[1],i=p.indexOf(". Quand il exécute");
+ if(i>=0)SPLITS.pnrg=[["Chef des crapauds",p.slice(0,i+1)],["Bouclier d’exécution",p.slice(i+2)]];
+}
+
 const MAP={};
 for(const [id,parts] of Object.entries(SPLITS)){
  if(!PS[id]||!Array.isArray(parts)||!parts.length)continue;
