@@ -93,6 +93,7 @@
   "js/modes/leiheng.js",
   "js/modes/leiheng-fx.js",
   "js/ui/cardmenu.js",
+  "js/modes/online.js",
   "js/ui/combatmenu.js",
   "js/ui/sfx-combat.js",
   "js/ui/transform-view.js",
