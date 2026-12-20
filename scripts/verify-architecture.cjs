@@ -402,8 +402,14 @@ const postLoginLoader = read("js/accounts/accounts-ui.js");
 const skinLoader = read("js/ui/skins.js");
 if (!accountLoader.includes("window.SG_LOAD_MANIFEST.game")) fail("Le chargeur principal n'utilise plus le manifeste.");
 else pass("Le chargeur principal utilise le manifeste.");
-if (!postLoginLoader.includes("window.SG_LOAD_MANIFEST.postLogin")) fail("Le chargeur post-login n'utilise plus le manifeste.");
-else pass("Le chargeur post-login utilise le manifeste.");
+if (!accountLoader.includes("window.SG_LOAD_MANIFEST.postLogin") ||
+    !accountLoader.includes("function loadPostLogin(i)") ||
+    !accountLoader.includes("s.onload=()=>loadPostLogin(i+1)") ||
+    !accountLoader.includes("s.onerror=()=>{console.error(\"[comptes] échec de chargement :\",f);loadPostLogin(i+1)}") ||
+    !accountLoader.includes(".then(()=>loadPostLogin(0))") ||
+    postLoginLoader.includes("window.SG_LOAD_MANIFEST.postLogin")) {
+  fail("Le chargeur post-login doit charger séquentiellement le manifeste depuis accounts.js, après les ressources de skins et sans double chargement dans accounts-ui.js.");
+} else pass("Le chargeur post-login utilise le manifeste séquentiellement depuis accounts.js.");
 if (!skinLoader.includes("window.SG_LOAD_MANIFEST.skinAssets")) fail("Le chargeur de ressources n'utilise plus le manifeste.");
 else pass("Le chargeur de ressources utilise le manifeste.");
 

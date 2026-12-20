@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 110,
+    cacheVersion: 111,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -143,7 +143,10 @@
   "js/core/card-tags.js"
 ]),
     postLogin: Object.freeze([
+  "js/accounts/player-level.js",
+  "js/accounts/profile-net.js",
   "js/accounts/profile.js",
+  "js/accounts/profile-ui.js",
   "js/core/rules.js",
   "js/summons/sung-summon.js",
   "js/summons/beru-summon.js",
@@ -155,7 +158,9 @@
   "js/summons/orage-summon.js",
   "js/summons/eclipse-summon.js",
   "js/characters/megumin-ult.js",
-  "js/core/patches.js"
+  "js/core/patches.js",
+  "js/items/black-market.js",
+  "js/ui/portals.js"
 ]),
     skinAssets: Object.freeze([
   "js/items/itemicons.js",

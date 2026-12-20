@@ -1,6 +1,7 @@
 /* Interface Gacha et navigation des onglets — déplacée sans réécriture de game.js. */
 function rv(){if(Date.now()<(window.SPT||0))return;sfx("click");const o=document.getElementById("ov");if(o)o.classList.add("rv")}
-/* Boutons admin / test : réservés au compte « camde49 » (les comptes sont locaux à chaque appareil, ce n’est donc pas une sécurité forte, seulement un masquage pour les autres joueurs). */
+/* Boutons admin / test : réservés au compte local « camde49 » (comme avant) et aux comptes en ligne ☁️ qui ont activé la clé admin (statut admin Supabase : window.SG_ADMIN, posé par cloud.js).
+   Ce n’est qu’un masquage côté client pour les autres joueurs : les vrais droits d’administration restent vérifiés par le serveur. */
 const ADM=()=>{try{return window.SG_ADMIN===true||String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()=="camde49"}catch(e){return false}};
 function free(){if(!ADM())return;sfx("click");S.d+=1000;save();render()}
 function tstSh(){if(!ADM())return;sfx("click");FORCE=RK[Math.random()*RK.length|0];FSH=1;summon(1,0)}
@@ -31,7 +32,7 @@ function fl(f){sfx("click");FIL=f;render()}
 function renderTab(){
  const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
  let h=hdr();
- if(TAB=="col"&&COLT=="item"){h+=itemsHTML()}else if(TAB=="col"){
+ if(TAB=="col"&&COLT=="res"){h+=typeof resHTML=="function"?resHTML():itemsHTML()}else if(TAB=="col"&&COLT=="item"){h+=itemsHTML()}else if(TAB=="col"){
   const l=cl();
   h+=`<h3>Collection · ${own}/${L.length}</h3>${colTabs()}<div class="fl"><button class="${FIL=="all"?"on":""}" onclick="fl('all')">Toutes</button><button class="${FIL=="sh"?"on":""}" onclick="fl('sh')">✨ Shiny (${ns})</button><button style="background:#1faa6b;color:#fff" onclick="SMSG='';dm()">♻️ Vendre doublons</button></div>`;
   h+=l.length?`<div class="grid">${l.map((c,i)=>(i&&(c.b||0)==(l[i-1].b||0)?"":`<h4 class="bh">${bi(BN[c.b||0])} ${BN[c.b||0].n}</h4>`)+`<div onclick="op(${i})">${kard(c,0,S.col[c.n]?"":"lock")}</div>`).join("")}</div>`:`<p class="hint">Aucune carte shiny pour l’instant (0,1 % par carte tirée).</p>`;
