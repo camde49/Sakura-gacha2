@@ -17,7 +17,7 @@
                     Pour AJOUTER une musique de boss : copie le mp3 dans assets/music/, ajoute-le à SRC et au nom de la carte dans BOSSM.
    Respecte le bouton 🔊/🔇 (variable globale `mute`). */
 (function(){
- const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",online:"assets/music/onlineMenuSong.mp3",
+ const SRC={menu:"assets/music/menu.mp3",col:"assets/music/collection.mp3",shop:"assets/music/shop.mp3",online:"assets/music/OnlineMenuSong.mp3",
   free:"assets/music/combat-libre.mp3",tower:"assets/music/tour.mp3",dungeon:"assets/music/donjon.mp3",raid:"assets/music/raid.mp3",
   "raid-spiegel":"assets/music/raid-spiegel.mp3","battle-leiheng":"assets/music/battle-leiheng.mp3",
   "boss-zoltraak":"assets/music/boss-zoltraak.mp3","boss-dark-aria":"assets/music/boss-dark-aria.mp3","boss-explosion":"assets/music/boss-explosion.mp3",
