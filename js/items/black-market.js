@@ -9,7 +9,7 @@
        SSR     objet SSR
        UR      Bento (1-25) · objet UR · skin à 2000
        LR      Festin impérial (1-10) · skin à 2000 · Ticket Pity LR · icône · bannière
-       SECRET  Ticket Pass de combat · skin à 12000 · Ticket Pity Secret · Ticket Niveau 100
+       SECRET  Ticket Pass de combat · skin à 10000 et plus · Ticket Pity Secret · Ticket Niveau 100
        SHINY   Ticket Pity Shiny
    Pour équilibrer : modifie WEIGHTS (probabilités), DISC (réduction min/max), TK (prix de base et seuils des tickets) et GEN (contenu de chaque rareté).
 
@@ -57,7 +57,8 @@ const fmtT=ms=>{const t=Math.max(0,ms/1000|0),d=t/86400|0,h=t%86400/3600|0,m=t%3
 const mk=(k,id,r,base,q)=>({k,id,q:q||1,r,base,price:Math.max(1,Math.floor(base*(DISC[0]+Math.random()*(DISC[1]-DISC[0]))))});
 const gItem=r=>{const l=ITEMS.filter(it=>(typeof itR=="function"?itR(it):it.r)==r);if(!l.length)return null;const it=rnd(l);return mk("item",it.id,r,it.p)};
 const gFood=(id,a,b,r)=>{const f=typeof fOf=="function"?fOf(id):null;if(!f)return null;const q=rint(a,b);return mk("food",id,r,f.p*q,q)};
-const gSkin=(p,r)=>{const l=(typeof SKINS!="undefined"?SKINS:[]).filter(k=>!k.nb&&(k.p||2000)==p&&!S.sk[k.id]);if(!l.length)return null;const k=rnd(l);return mk("skin",k.id,r,p)};
+/* min=true : tous les skins dont le prix est au moins p (le « skin à 12000 » = skins à 10000 et plus, vendus à leur propre prix de base) */
+const gSkin=(p,r,min)=>{const l=(typeof SKINS!="undefined"?SKINS:[]).filter(k=>!k.nb&&(min?(k.p||2000)>=p:(k.p||2000)==p)&&!S.sk[k.id]);if(!l.length)return null;const k=rnd(l);return mk("skin",k.id,r,k.p||2000)};
 const gCus=(type,r)=>{const l=(window.SGCUS&&SGCUS[type]||[]).filter(x=>!x.free&&x.p&&!S.cus[x.id]&&(x.r=="LR"||x.r=="UR"));if(!l.length)return null;
  const top=l.filter(x=>x.r=="LR"),x=rnd(top.length?top:l);return mk(type=="icons"?"icon":"banner",x.id,r,x.p)};
 const gTk=(id,r)=>mk("tk",id,r,TK[id].base);
@@ -67,7 +68,7 @@ const GEN={
  SSR:[()=>gItem("SSR")],
  UR:[()=>gFood("bento",1,25,"UR"),()=>gItem("UR"),()=>gSkin(2000,"UR")],
  LR:[()=>gFood("festin",1,10,"LR"),()=>gSkin(2000,"LR"),()=>gTk("pityLR","LR"),()=>gCus("icons","LR"),()=>gCus("banners","LR")],
- SEC:[()=>gTk("bp","SEC"),()=>gSkin(12000,"SEC"),()=>gTk("pitySec","SEC"),()=>gTk("lv100","SEC")],
+ SEC:[()=>gTk("bp","SEC"),()=>gSkin(10000,"SEC",1),()=>gTk("pitySec","SEC"),()=>gTk("lv100","SEC")],
  SH:[()=>gTk("pitySh","SH")]};
 function rollRar(){let t=Math.random()*WEIGHTS.reduce((s,x)=>s+x[1],0);for(const [r,w] of WEIGHTS){t-=w;if(t<=0)return r}return"N"}
 function genOffers(){const o=[],keys=new Set();
