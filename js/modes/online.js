@@ -583,6 +583,7 @@ btHTML=function(){
 function homeHTML(){
  return `<div class="ol">
  <section class="ol-rk" id="olrk" onclick="OL.ranked()"><span class="ol-bd">🚧 IN PROGRESS</span><div class="ol-rki">🏆</div><b>RANKED</b><small>Affronte des joueurs du monde entier et grimpe dans le classement.</small>${OV.ranked?`<div class="ol-ip">🚧 In progress — ce mode arrive bientôt !</div>`:""}</section>
+ <button class="ol-bp" onclick="BP.open()"><i>🩸</i><div><b>Battle Pass</b><small>50 niveaux · gagne des niveaux en victoires classées</small></div></button>
  <section class="ol-card"><div class="ol-ht"><span class="ol-ic">🔒</span><div><b>Partie privée</b><small>Crée un salon et invite un ami avec le code</small></div></div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
   <button class="ol-go" ${OV.busy?"disabled":""} onclick="OL.create()">${OV.busy?"Connexion…":"➕ Créer un salon"}</button>
