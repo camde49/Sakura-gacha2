@@ -73,7 +73,7 @@ async function connect(code,role){
  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
  const ch=client.channel("sgroom:"+code,{config:{broadcast:{self:false,ack:false},presence:{key:pid}}});
  NET={client,ch,pid,role,code,guest:null,jt:0};
- ["join","joined","full","mode","hteam","team","start","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
+ ["join","joined","full","mode","hteam","team","start","resync","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
  await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
@@ -112,6 +112,7 @@ function onMsg(ev,p){
   else if(ev=="team"&&p.pid==NET.guest&&OV.opp){
    OV.opp.ready=!!p.ready&&Array.isArray(p.units)&&p.units.length==TEAM;OV.opp.units=OV.opp.ready?p.units:null;OV.opp.names=Array.isArray(p.names)?p.names.slice(0,TEAM).map(x=>String(x).slice(0,40)):[];
    if(inTab())redraw()}
+  else if(ev=="resync"&&p.pid==NET.guest){snapNow()}
   else if(ev=="cmd"){
    const b=B;if(b&&b.pvp&&b.pvp.role=="host"&&b.pvp.wait&&p.seq==b.pvp.wait.seq)finishWait({k:+p.k,ti:+p.ti,pass:!!p.pass})}
   else if(ev=="forfeit"){
@@ -123,7 +124,7 @@ function onMsg(ev,p){
   else if(ev=="full"&&p.to==NET.pid){closeNet("Ce salon est déjà complet.");if(inTab())redraw()}
   else if(ev=="mode"){OV.mode=p.mode||"classic";if(inTab())redraw()}
   else if(ev=="hteam"&&OV.opp){OV.opp.names=Array.isArray(p.names)?p.names:[];if(inTab())redraw()}
-  else if(ev=="start"){OV.picking=null;gq=[];gnext=1;vidClear();pendingMu=null;guard(()=>{if(TAB!="bt")tab("bt")})}
+  else if(ev=="start"){OV.picking=null;gq=[];gnext=1;vidClear();pendingMu=null;OV.view="starting";guard(()=>{if(TAB!="bt")tab("bt");else redraw()});send("resync",{pid:NET.pid})}
   else if(ev=="stream"){gpush(p)}
   else if(ev=="vid"){onVid(p)}
   else if(ev=="vend"){onVend(p)}
@@ -533,6 +534,7 @@ function pickerHTML(){
 
 function onlineHTML(){
  OV.name=myName();initTeam();
+ if(OV.view=="starting"&&!B)return `<div class="ol"><section class="ol-card"><div class="ol-ht"><span class="ol-ic">⚔️</span><div><b>Combat en cours</b><small>Synchronisation de la partie…</small></div></div><p class="ol-hint">Connexion à l’état du combat, un instant.</p></section></div>`;
  if(OV.view=="lobby"&&NET){return OV.picking!=null?pickerHTML():lobbyHTML()}
  if(OV.view=="lobby"&&!NET)OV.view="home";
  return homeHTML()}
