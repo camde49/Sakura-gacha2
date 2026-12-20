@@ -12,7 +12,7 @@
    POUR RÉÉQUILIBRER
    • Vitesse de progression : CFG.base et CFG.step (XP pour passer du niveau L au suivant = base + step × L).
    • Gains d'XP : le champ xp de chaque ligne de SOURCES (k = compteur S.q.st émis par quests.js).
-   • Récompenses : reward() pour le barème par défaut, SPECIAL pour les récompenses spéciales.
+   • Récompenses : CFG.mult (multiplicateur global ×8), reward() pour le barème de base, SPECIAL pour les récompenses spéciales.
 
    AJOUTER UNE RÉCOMPENSE SPÉCIALE (au fil des mises à jour) :
      SPECIAL[10]={cu:["pf-chomu-dort"]};                    // une icône de profil
@@ -23,7 +23,7 @@
 (function(){
 "use strict";
 
-const CFG={max:100,base:100,step:25,ach:60};
+const CFG={max:100,base:100,step:25,ach:60,mult:8};   /* mult = multiplicateur des récompenses de niveau (💎 et 💚) : 1 = barème de base */
 /* XP nécessaire pour passer du niveau L au niveau L+1 : 125, 150, 175 … (niv. 50 → 51 : 1 350) */
 const need=L=>CFG.base+CFG.step*L;
 
@@ -58,8 +58,9 @@ const titleOf=L=>{let t=TITLES[0][1];for(const x of TITLES)if(L>=x[0])t=x[1];ret
 /* ---------- Récompenses ---------- */
 const SPECIAL={};
 function reward(L){
- const r={d:30+2*L,e:0,sk:[],cu:[],sp:0};                 /* 💎 à chaque niveau */
- if(L%5==0)r.e=(10+L)*(L%10==0?2:1);                      /* 💚 tous les 5 niveaux (doublées tous les 10) */
+ const m=CFG.mult;
+ const r={d:(30+2*L)*m,e:0,sk:[],cu:[],sp:0};             /* 💎 à chaque niveau : 256 au niv. 1, 1 840 au niv. 100 (avec mult = 8) */
+ if(L%5==0)r.e=(10+L)*(L%10==0?2:1)*m;                    /* 💚 tous les 5 niveaux (doublées tous les 10) : 120 au niv. 5, 1 760 au niv. 100 */
  const s=SPECIAL[L];
  if(s){r.d+=+s.d||0;r.e+=+s.e||0;r.sk=[].concat(s.sk||[]);r.cu=[].concat(s.cu||[]);r.sp=1}
  return r}
