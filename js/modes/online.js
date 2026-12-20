@@ -23,7 +23,7 @@ if(typeof btHTML!="function"||typeof btSub!="function"||typeof btRun!="function"
  console.error("[combat en ligne] fonctions du jeu introuvables : module non activé");return}
 
 /* ---------- Réglages ---------- */
-const SB_URL="https://gbqrsuvshcpnmfenuovy.supabase.co",SB_KEY="sb_publishable_hllgz31KPpePt3_74St28A_JEeSued_";
+const SB_URL="https://gbqrsuvshcpnmfenuovy.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdicXJzdXZzaGNwbm1mZW51b3Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDQ5NTcsImV4cCI6MjExMzI4MDk1N30.H_hcNQPj5OgMbmBoRaiAF3jJEPFgqgYsLXqNQKjwQl8";   /* clé « anon » (JWT, publique par conception) : plus compatible avec Realtime que la clé sb_publishable */
 const LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 const TEAM=4,TURN_MS=45000,GRACE_MS=20000,ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",LSK="sg-online-team";
 const MODES=[{id:"classic",n:"Classique",e:"⚔️",d:"Chaque joueur choisit 4 personnages, puis les deux équipes s’affrontent."}];
@@ -75,7 +75,7 @@ async function connect(code,role){
  NET={client,ch,pid,role,code,guest:null,jt:0};
  ["join","joined","full","mode","hteam","team","start","snap","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
- await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(err||new Error("Connexion au serveur impossible."))}})});
+ await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
 function closeNet(note){
  if(NET){const {client,ch}=NET,host=NET.role=="host";clearInterval(NET.jt);NET=null;
@@ -381,7 +381,7 @@ window.OL={
  async create(){
   if(OV.busy||NET)return;OV.busy=true;OV.msg="";OV.name=myName();initTeam();redraw();
   try{const code=genCode();OV.role="host";await connect(code,"host");OV.code=code;OV.view="lobby";OV.opp=null;OV.ready=true;OV.mode="classic"}
-  catch(e){console.error(e);closeNet("Connexion au serveur impossible. Vérifie ta connexion internet.")}
+  catch(e){console.error(e);closeNet("Connexion au serveur impossible ("+((e&&e.message)||e)+").")}
   OV.busy=false;redraw()},
  async join(){
   if(OV.busy||NET)return;
@@ -393,7 +393,7 @@ window.OL={
    let n=0;const hello=()=>send("join",{pid:NET&&NET.pid,name:OV.name});
    NET.jt=setInterval(()=>{if(!NET)return;if(++n>6){clearInterval(NET.jt);if(OV.view!="lobby"){closeNet("Salon introuvable : vérifie le code.");if(inTab())redraw()}return}hello()},1200);
    hello()}
-  catch(e){console.error(e);closeNet("Connexion au serveur impossible. Vérifie ta connexion internet.");OV.busy=false;redraw()}},
+  catch(e){console.error(e);closeNet("Connexion au serveur impossible ("+((e&&e.message)||e)+").");OV.busy=false;redraw()}},
  leave(){guard(()=>sfx("click"));closeNet();redraw()},
  copy(){const c=OV.code;guard(()=>navigator.clipboard.writeText(c));OV.msg="";guard(()=>sfx("click"))},
  mode(id){if(OV.role!="host"||!MODES.some(m=>m.id==id))return;OV.mode=id;send("mode",{mode:id});redraw()},
