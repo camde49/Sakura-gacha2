@@ -13,16 +13,6 @@ window.sgDel=function(){clk();
  box().innerHTML=`<div class="mb pm"><h2>Supprimer ce compte ?</h2><p>Le compte « ${esc(A.name)} » et toute sa sauvegarde seront effacés de cet appareil. Pense à copier ton code de sauvegarde 💾 avant si tu veux pouvoir le récupérer.</p><div class="fl"><button style="background:#d6383f" onclick="sgDelOk()">Supprimer définitivement</button><button onclick="cm2()">Annuler</button></div></div>`};
 window.sgDelOk=function(){SGAccounts.remove(A.id,true)};
 
-/* Modules chargés ici : profile.js (profil joueur : enveloppe hdr() et shopHTML()) et rules.js (plafond de bouclier, soin du boss de raid), puis on réaffiche le jeu. */
-(function loadPostLogin(i){
- const files=window.SG_LOAD_MANIFEST.postLogin;
- if(i>=files.length){try{render()}catch(e){console.error(e)}return}
- const f=files[i],s=document.createElement("script");
- s.src=f+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
- s.onload=()=>loadPostLogin(i+1);
- s.onerror=()=>{console.error("[chargement] échec de",f);loadPostLogin(i+1)};
- document.body.appendChild(s)
-})(0);
-
+/* Les modules post-login sont chargés par accounts.js uniquement APRÈS la fin du chargement du jeu et des ressources de skins. */
 try{render()}catch(e){console.error(e)}
 })();
