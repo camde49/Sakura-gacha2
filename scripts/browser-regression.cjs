@@ -131,6 +131,12 @@ async function waitForGame(page) {
     await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
 
+    await page.getByRole("button", { name: /Shop/ }).click();
+    await page.getByRole("button", { name: /Black market/ }).click();
+    await page.waitForSelector(".bmc");
+    const visibleOffers = await page.locator(".bmc").count();
+    if (visibleOffers !== 5) throw new Error("Le Black Market n'affiche pas exactement 5 offres : " + visibleOffers);
+
     await page.locator("#pbtn").click();
     await page.getByRole("button", { name: /Amis/ }).click();
     await page.waitForFunction(() => [...document.querySelectorAll(".pf-sec")].some(x => x.textContent.includes("Mes amis (0)")));
