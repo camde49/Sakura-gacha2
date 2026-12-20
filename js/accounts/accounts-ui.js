@@ -14,10 +14,15 @@ window.sgDel=function(){clk();
 window.sgDelOk=function(){SGAccounts.remove(A.id,true)};
 
 /* Modules chargés ici : profile.js (profil joueur : enveloppe hdr() et shopHTML()) et rules.js (plafond de bouclier, soin du boss de raid), puis on réaffiche le jeu. */
-window.SG_LOAD_MANIFEST.postLogin.forEach(f=>{const s=document.createElement("script");s.src=f;
- s.onload=()=>{try{render()}catch(e){console.error(e)}};
- s.onerror=()=>{console.error("[chargement] échec de",f)};
- document.body.appendChild(s)});
+(function loadPostLogin(i){
+ const files=window.SG_LOAD_MANIFEST.postLogin;
+ if(i>=files.length){try{render()}catch(e){console.error(e)}return}
+ const f=files[i],s=document.createElement("script");
+ s.src=f+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
+ s.onload=()=>loadPostLogin(i+1);
+ s.onerror=()=>{console.error("[chargement] échec de",f);loadPostLogin(i+1)};
+ document.body.appendChild(s)
+})(0);
 
 try{render()}catch(e){console.error(e)}
 })();
