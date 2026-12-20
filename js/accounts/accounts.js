@@ -60,6 +60,8 @@ function start(id,remember){
   document.body.appendChild(s)
  }
 
+}
+
 /* Point d'entrée : synchronise avec le serveur avant de charger le jeu. */
 async function begin(id,remember){
  const a=accs()[id],LD=window.SGLoad;
