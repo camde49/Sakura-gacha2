@@ -12,6 +12,6 @@ function summon(n,c0){const cost=c0!=null?c0:n==1?50:450;
  S.d-=cost;const res=[],seen={},fsh=FSH;FSH=0;
  for(let i=0;i<n;i++){
   const need=n==10&&i==9&&!res.some(c=>c.r!="N"&&c.r!="R");
-  const c=roll(need);res.push({...c,sh:fsh||Math.random()<.001,nw:!S.col[c.n]&&!seen[c.n]});seen[c.n]=1}
+  const c=roll(need);res.push({...c,sh:fsh||(typeof bmPull=="function"&&bmPull(c))||Math.random()<.001,nw:!S.col[c.n]&&!seen[c.n]});seen[c.n]=1}
  res.forEach(c=>{S.col[c.n]=(S.col[c.n]||0)+1;if(c.sh)S.sh[c.n]=(S.sh[c.n]||0)+1});
  save();msg="";const b=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m)?c.r:m,"N"),fk=["UR","LR","SEC"].includes(b)&&!isW(res)&&!isM(res)&&(FAKEF||Math.random()<.1),sh=res.some(c=>c.sh);FAKEF=0;isW(res)?wsfx(sh):isM(res)?msfx(sh):sfx(b,fk,sh);LASTR=[res,fk];render(res,fk)}

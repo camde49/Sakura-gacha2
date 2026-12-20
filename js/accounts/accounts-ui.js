@@ -13,11 +13,5 @@ window.sgDel=function(){clk();
  box().innerHTML=`<div class="mb pm"><h2>Supprimer ce compte ?</h2><p>Le compte « ${esc(A.name)} » et toute sa sauvegarde seront effacés de cet appareil. Pense à copier ton code de sauvegarde 💾 avant si tu veux pouvoir le récupérer.</p><div class="fl"><button style="background:#d6383f" onclick="sgDelOk()">Supprimer définitivement</button><button onclick="cm2()">Annuler</button></div></div>`};
 window.sgDelOk=function(){SGAccounts.remove(A.id,true)};
 
-/* Modules chargés ici : profile.js (profil joueur : enveloppe hdr() et shopHTML()) et rules.js (plafond de bouclier, soin du boss de raid), puis on réaffiche le jeu. */
-window.SG_LOAD_MANIFEST.postLogin.forEach(f=>{const s=document.createElement("script");s.src=f;
- s.onload=()=>{try{render()}catch(e){console.error(e)}};
- s.onerror=()=>{console.error("[chargement] échec de",f)};
- document.body.appendChild(s)});
-
-try{render()}catch(e){console.error(e)}
+/* Le rendu final est déclenché par accounts.js après le chargement complet des modules. */
 })();
