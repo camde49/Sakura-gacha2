@@ -187,6 +187,30 @@ if(PS.pcp&&PS.pcp[1]){
  const p=PS.pcp[1],i=p.indexOf(" En forme de base"),j=p.indexOf(" S’il a déjà");
  if(i>=0&&j>i)SPLITS.pcp=[["Rumble Ball",p.slice(0,i)],["Soin d’équipe",p.slice(i+1,j)],["Monster Point automatique",p.slice(j+1)]];
 }
+if(PS.pfz8&&PS.pfz8[1]){
+ const p=PS.pfz8[1],i=p.indexOf(" et inflige");
+ if(i>=0)SPLITS.pfz8=[["Orgueil de l’empereur","La première fois qu’il subirait des dégâts mortels, il survit avec 1 PV."],["Riposte impériale",p.slice(i+5)]];
+}
+if(PS.pfz9&&PS.pfz9[1]){
+ const p=PS.pfz9[1],i=p.indexOf(", puis se soigne");
+ if(i>=0)SPLITS.pfz9=[["Exécution télékinétique",p.slice(0,i)+"."],["Régénération après résurrection",p.slice(i+2)]];
+}
+if(PS.lf1&&PS.lf1[1]){
+ const p=PS.lf1[1],i=p.indexOf(". Avec ");
+ if(i>=0)SPLITS.lf1=[["Corps de caoutchouc",p.slice(0,i+1)],["Attaques améliorées",p.slice(i+2)]];
+}
+if(PS.lg2&&PS.lg2[1]){
+ const p=PS.lg2[1],i=p.indexOf(" et ");
+ if(i>=0)SPLITS.lg2=[["Accélération continue",p.slice(0,i)+"."],["Vitesse d’attaque",p.slice(i+5)]];
+}
+if(PS.pgs2&&PS.pgs2[1]){
+ const p=PS.pgs2[1],i=p.indexOf(". À chaque coup critique");
+ if(i>=0)SPLITS.pgs2=[["Instinct du guerrier","Chance de coup critique "+p.slice(0,i).replace(/^Chance de coup critique /,"")+"."],["Critiques grandissants",p.slice(i+2)]];
+}
+if(PS.pgk1&&PS.pgk1[1]){
+ const p=PS.pgk1[1],i=p.indexOf(". Ensuite,");
+ if(i>=0)SPLITS.pgk1=[["Énergie de la nature",p.slice(0,i+1)],["Absorption d’énergie",p.slice(i+2)]];
+}
 if(PS.pnrg&&PS.pnrg[1]){
  const p=PS.pnrg[1],i=p.indexOf(". Quand il exécute");
  if(i>=0)SPLITS.pnrg=[["Chef des crapauds",p.slice(0,i+1)],["Bouclier d’exécution",p.slice(i+2)]];
