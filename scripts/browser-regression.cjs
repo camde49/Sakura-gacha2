@@ -123,10 +123,6 @@ async function waitForGame(page) {
         !featureSmoke.levels || featureSmoke.marketOffers !== 5 || !featureSmoke.portals) {
       throw new Error("Échec des modules Enies Lobby / profil / Black Market : " + JSON.stringify(featureSmoke));
     }
-    await page.locator("#pbtn").click();
-    await page.getByRole("button", { name: /Amis/ }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll(".pf-sec")].some(x => x.textContent.includes("Mes amis (0)")));
-    await page.evaluate(() => cm2());
     const account = await page.evaluate(() => window.SG_ACCOUNT && window.SG_ACCOUNT.name);
     if (account !== "CI Regression") throw new Error("Le compte jetable n'est pas actif.");
 
@@ -134,6 +130,11 @@ async function waitForGame(page) {
     await page.waitForSelector("#drov .drx", { timeout: 15000 });
     await page.locator("#drov .drx").click();
     await page.waitForFunction(() => !document.getElementById("drov"));
+
+    await page.locator("#pbtn").click();
+    await page.getByRole("button", { name: /Amis/ }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".pf-sec")].some(x => x.textContent.includes("Mes amis (0)")));
+    await page.evaluate(() => cm2());
 
     console.log("2/6 — Vérification du kit UR de Sanji (Enies Lobby)");
     const sanjiKit = await page.evaluate(() => {
