@@ -70,10 +70,10 @@ function loadLib(){
 async function connect(code,role){
  await loadLib();
  const pid=Math.random().toString(36).slice(2,10);
- const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
  const ch=client.channel("sgroom:"+code,{config:{broadcast:{self:false,ack:false},presence:{key:pid}}});
  NET={client,ch,pid,role,code,guest:null,jt:0};
- ["join","joined","full","mode","hteam","team","start","snap","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
+ ["join","joined","full","mode","hteam","team","start","snap","stream","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
  await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
@@ -122,20 +122,48 @@ function onMsg(ev,p){
   else if(ev=="full"&&p.to==NET.pid){closeNet("Ce salon est déjà complet.");if(inTab())redraw()}
   else if(ev=="mode"){OV.mode=p.mode||"classic";if(inTab())redraw()}
   else if(ev=="hteam"&&OV.opp){OV.opp.names=Array.isArray(p.names)?p.names:[];if(inTab())redraw()}
-  else if(ev=="start"){OV.picking=null;guard(()=>{if(TAB!="bt")tab("bt")})}
-  else if(ev=="snap"){applySnap(JSON.parse(p.j))}
+  else if(ev=="start"){OV.picking=null;gq=[];gnext=1;guard(()=>{if(TAB!="bt")tab("bt")})}
+  else if(ev=="stream"){gpush(p)}
   else if(ev=="closed"){if(B&&B.pvp&&B.pvp.role=="guest"&&!B.over){B.over="p";B.log.push("🏆 L’hôte a fermé le salon : victoire.");guard(()=>rb())}else if(!B){closeNet("Le salon a été fermé par l’hôte.");if(inTab())redraw()}}}}
 
 /* ---------- Combat : côté HÔTE (moteur réel) ---------- */
 let snapTimer=0,lastSnap="";
+const ixOf=(b,u)=>{if(!u)return null;let i=b.P.indexOf(u);if(i>=0)return{s:"p",i};i=b.E.indexOf(u);return i>=0?{s:"e",i}:null};
 function snapObj(b){
- const ix=u=>{if(!u)return null;let i=b.P.indexOf(u);if(i>=0)return{s:"p",i};i=b.E.indexOf(u);return i>=0?{s:"e",i}:null};
+ const ix=u=>ixOf(b,u);
  return{P:b.P,E:b.E,round:b.round,over:b.over,log:(b.log||[]).slice(-40),cur:ix(b.cur),info:ix(b.info),order:(b.order||[]).map(ix).filter(Boolean),turn:b.pvp&&b.pvp.wait?{seq:b.pvp.wait.seq}:null}}
+/* Flux ordonné hôte → invité : chaque message porte un numéro q ; l'invité les rejoue dans l'ordre (voir gpush) */
+function streamSend(o){const b=B;if(!b||!b.pvp)return;o.q=++b.pvp.q;send("stream",o)}
+const takeSf=()=>{const b=B,a=(b&&b.pvp&&b.pvp.sfq)||[];if(b&&b.pvp)b.pvp.sfq=[];return a};
 function snapNow(){
  clearTimeout(snapTimer);snapTimer=0;
  const b=B;if(!b||!b.pvp||b.pvp.role!="host"||!NET||!NET.guest)return;
- try{const j=ser(snapObj(b));if(j===lastSnap)return;lastSnap=j;send("snap",{j})}catch(e){console.error("[combat en ligne] snapshot",e)}}
+ try{const j=ser(snapObj(b)),sf=takeSf();if(j===lastSnap&&!sf.length)return;lastSnap=j;streamSend({t:"snap",j,sf})}catch(e){console.error("[combat en ligne] snapshot",e)}}
 function snapSoon(){if(!snapTimer)snapTimer=setTimeout(snapNow,150)}
+
+/* Animations : l'hôte signale à l'invité chaque animation jouée par le jeu, l'invité la rejoue avec le même code.
+   · castAnim (animation d'attaque) : l'état « après coup » est joint au message ; l'invité le charge SANS réafficher,
+     joue l'animation sur l'affichage d'avant (comme l'hôte), puis réaffiche.
+   · ultIntro (intro d'ultime) et duoVideo (vidéo du Duo explosif) : jouées telles quelles.
+   · Sons : les noms de sons joués par l'hôte (sfx) sont joints aux messages et rejoués chez l'invité. */
+const hostLive=()=>{const b=B;return !!(b&&b.pvp&&b.pvp.role=="host"&&NET&&NET.guest)};
+if(typeof castAnim=="function"){const _ca=castAnim;
+ castAnim=function(){
+  try{const b=B;
+   if(hostLive()&&b.la&&b.la.u){const i=ixOf(b,b.la.u),k=b.la.u.mv.indexOf(b.la.mv);
+    if(i&&k>=0){const j=ser(snapObj(b));lastSnap=j;clearTimeout(snapTimer);snapTimer=0;streamSend({t:"cast",j,u:i,k,sf:takeSf()})}}
+  }catch(e){console.error("[combat en ligne] animation",e)}
+  return _ca.apply(this,arguments)}}
+if(typeof ultIntro=="function"){const _ui=ultIntro;
+ ultIntro=function(u,mv){
+  try{if(hostLive()){const i=ixOf(B,u),k=u&&u.mv?u.mv.indexOf(mv):-1;if(i&&k>=0){snapNow();streamSend({t:"ult",u:i,k})}}}
+  catch(e){console.error("[combat en ligne] intro ultime",e)}
+  return _ui.apply(this,arguments)}}
+if(typeof duoVideo=="function"){const _dv=duoVideo;
+ duoVideo=function(){try{if(hostLive()){snapNow();streamSend({t:"duov"})}}catch(e){console.error(e)}return _dv.apply(this,arguments)}}
+try{if(typeof sfx=="function"){const _sx=sfx;
+ sfx=function(n){try{const b=B;if(hostLive()&&b.pvp.sfq&&b.pvp.sfq.length<12)b.pvp.sfq.push(n)}catch(e){}return _sx.apply(this,arguments)}}}
+catch(e){console.error("[combat en ligne] sfx",e)}
 
 function waitCmd(b){
  return new Promise(res=>{
@@ -184,12 +212,42 @@ function launch(){
  OV.msg="";lastSnap="";
  send("start",{});
  guard(()=>sfx("click"));
- B={P:mine,E:foe,round:1,order:[],cur:null,mv:null,info:null,log:[`⚔️ Combat en ligne : ${OV.name} contre ${OV.opp.name}`],over:null,res:null,paid:1,pvp:{role:"host",seq:0,wait:null,cmd:null}};
+ B={P:mine,E:foe,round:1,order:[],cur:null,mv:null,info:null,log:[`⚔️ Combat en ligne : ${OV.name} contre ${OV.opp.name}`],over:null,res:null,paid:1,pvp:{role:"host",seq:0,wait:null,cmd:null,q:0,sfq:[]}};
  btRun().catch(e=>console.error(e));
  redraw()}
 
 /* ---------- Combat : côté INVITÉ (affichage + envoi des choix) ---------- */
-function applySnap(s){
+let gq=[],gnext=1,gbusy=false,gtimer=0;
+const tmo=(p,ms)=>Promise.race([Promise.resolve(p),new Promise(r=>setTimeout(()=>r(null),ms))]);
+function gpush(m){gq.push(m);gq.sort((a,b)=>a.q-b.q);gpump()}
+async function gpump(){
+ if(gbusy)return;gbusy=true;
+ try{while(gq.length&&gq[0].q<=gnext){const m=gq.shift();if(m.q<gnext)continue;gnext=m.q+1;
+   try{await ghandle(m)}catch(e){console.error("[combat en ligne] lecture",e)}}}
+ finally{gbusy=false}
+ /* message manquant (perdu par le réseau) : on ne bloque pas, on saute au suivant après 1,5 s */
+ clearTimeout(gtimer);
+ if(gq.length&&gq[0].q>gnext)gtimer=setTimeout(()=>{if(gq.length&&gq[0].q>gnext){gnext=gq[0].q;gpump()}},1500)}
+const playSf=a=>{(a||[]).forEach(n=>guard(()=>sfx(n=="win"?"lose":n=="lose"?"win":n)))};
+async function ghandle(m){
+ if(m.t=="snap"){applySnap(JSON.parse(m.j));playSf(m.sf);return}
+ if(!isGuest()&&m.t!="cast")return;
+ if(m.t=="cast"){
+  applySnap(JSON.parse(m.j),true);playSf(m.sf);
+  const b=B;if(!isGuest())return;
+  const u=b.P&&(m.u.s=="p"?b.E:b.P)[m.u.i],mv=u&&u.mv&&u.mv[m.k];
+  if(!mv){redraw();return}
+  b.la={u,mv};let po=null;
+  try{po=await tmo(castAnim(),12000)}catch(e){console.error("[combat en ligne] animation d’attaque",e)}
+  b.la=null;
+  if(B===b){redraw();if(typeof po=="function")guard(po)}
+  return}
+ if(m.t=="ult"){
+  const b=B,u=(m.u.s=="p"?b.E:b.P)[m.u.i],mv=u&&u.mv&&u.mv[m.k];
+  if(mv&&typeof ultIntro=="function")await tmo(ultIntro(u,mv),15000);
+  return}
+ if(m.t=="duov"){if(typeof duoVideo=="function")await tmo(duoVideo(),20000)}}
+function applySnap(s,silent){
  let b=B;
  if(!(b&&b.pvp&&b.pvp.role=="guest"))b=B={P:[],E:[],round:1,order:[],cur:null,mv:null,info:null,log:[],over:null,res:null,paid:1,pvp:{role:"guest",tseq:0}};
  const fl=x=>x=="p"?"e":x=="e"?"p":x;
@@ -200,6 +258,7 @@ function applySnap(s){
  const turn=!!(s.turn&&b.cur&&b.cur.side=="p"&&!b.over);
  if(turn){if(s.turn.seq!==b.pvp.tseq){b.pvp.tseq=s.turn.seq;b.mv=null}b.pvp.seq=s.turn.seq;b.res=b.res||function(){}}
  else{b.res=null;b.mv=null}
+ if(silent)return;
  guard(()=>{if(TAB!="bt")tab("bt")});
  redraw()}
 const isGuest=()=>!!(B&&B.pvp&&B.pvp.role=="guest");
