@@ -182,7 +182,7 @@ window.qSub=k=>{QT=k;QMSG="";try{sfx("click")}catch(e){}render()};
 window.qClaim=(k,id)=>{const r=claim(k,id);if(r)done("",r)};
 window.qBonus=k=>{ensure();const q=Qs();if(!allDone(k)||bonusClaimed(k))return;if(k=="d")q.dbc=1;else q.wbc=1;give(bonusOf(k));done("Bonus",bonusOf(k))};
 /* Admin (compte camde49) : réclame d’un coup TOUS les succès non réclamés, même non terminés (diamants, émeraudes et skins) */
-window.qAdmin=()=>{if(typeof ADM!="function"||!ADM())return;ensure();const q=Qs(),got=[];
+window.qAdmin=()=>{if(!(window.SG_ADMIN===true||String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()==="camde49"))return;ensure();const q=Qs(),got=[];
  for(const a of AC)if(!q.ach[a.id]){q.ach[a.id]=1;q.an[a.id]=1;give(a);got.push(a)}
  if(got.length)done(got.length+" succès",sum(got));else{QMSG="Tous les succès sont déjà réclamés";render()}};
 window.qAll=k=>{ensure();const q=Qs(),got=[];
