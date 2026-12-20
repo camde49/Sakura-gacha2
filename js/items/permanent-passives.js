@@ -189,7 +189,7 @@ if(PS.pcp&&PS.pcp[1]){
 }
 if(PS.pfz8&&PS.pfz8[1]){
  const p=PS.pfz8[1],i=p.indexOf(" et inflige");
- if(i>=0)SPLITS.pfz8=[["Orgueil de l’empereur","La première fois qu’il subirait des dégâts mortels, il survit avec 1 PV."],["Riposte impériale",p.slice(i+5)]];
+ if(i>=0)SPLITS.pfz8=[["Orgueil de l’empereur","La première fois qu’il subirait des dégâts mortels, il survit avec 1 PV."],["Riposte impériale",p.slice(i+4)]];
 }
 if(PS.pfz9&&PS.pfz9[1]){
  const p=PS.pfz9[1],i=p.indexOf(", puis se soigne");
