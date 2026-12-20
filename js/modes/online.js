@@ -5,8 +5,8 @@
 
    · Ranked : carte principale, affiche « In progress » (pas encore disponible).
    · Partie privée : un joueur crée un salon (code à 6 caractères), l'autre le rejoint avec le code.
-     Dans le salon : choix du mode de jeu (hôte) + choix de 4 personnages par joueur, puis l'hôte lance la partie.
-   · Mode « Classique » : chaque joueur choisit 4 personnages, les deux équipes s'affrontent.
+     Dans le salon : choix du mode de jeu (hôte) + choix des personnages de chaque joueur (nombre libre), puis l'hôte lance la partie.
+   · Mode « Classique » : chaque joueur choisit le nombre de personnages qu'il veut (1 à MAXT), les deux équipes s'affrontent.
 
    ARCHITECTURE RÉSEAU (Supabase Realtime, canal « broadcast » ; aucune table nécessaire)
    · L'HÔTE exécute le vrai moteur de combat (btRun, doAct, animations…). L'invité n'exécute aucune règle :
@@ -25,8 +25,8 @@ if(typeof btHTML!="function"||typeof btSub!="function"||typeof btRun!="function"
 /* ---------- Réglages ---------- */
 const SB_URL="https://gbqrsuvshcpnmfenuovy.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdicXJzdXZzaGNwbm1mZW51b3Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDQ5NTcsImV4cCI6MjExMzI4MDk1N30.H_hcNQPj5OgMbmBoRaiAF3jJEPFgqgYsLXqNQKjwQl8";   /* clé « anon » (JWT, publique par conception) : plus compatible avec Realtime que la clé sb_publishable */
 const LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
-const TEAM=4,TURN_MS=45000,GRACE_MS=20000,ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",LSK="sg-online-team";
-const MODES=[{id:"classic",n:"Classique",e:"⚔️",d:"Chaque joueur choisit 4 personnages, puis les deux équipes s’affrontent."}];
+const TEAM=4,MAXT=10,BIG=70000,TURN_MS=45000,GRACE_MS=20000,ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",LSK="sg-online-team";
+const MODES=[{id:"classic",n:"Classique",e:"⚔️",d:"Chaque joueur choisit autant de personnages qu’il veut (1 à 10), puis les deux équipes s’affrontent."}];
 const RO=["Special","SEC","LR","UR","SSR","SR","R","N"];
 
 /* ---------- Outils ---------- */
@@ -51,19 +51,35 @@ const ownedOk=x=>guard(()=>(S.col[x.n]>0)&&!!cardOf(x.n)&&(!x.sh||(S.sh&&S.sh[x.
 function initTeam(){
  if(OV.team)return;
  const a=guard(()=>JSON.parse(localStorage.getItem(LSK)||"[]"),[]);OV.team=[];
- for(let i=0;i<TEAM;i++){const x=a&&a[i];OV.team.push(x&&x.n&&ownedOk(x)?{n:x.n,sh:x.sh?1:0}:null)}}
+ const n=Math.max(TEAM,Math.min(MAXT,Array.isArray(a)?a.length:0));
+ for(let i=0;i<n;i++){const x=a&&a[i];OV.team.push(x&&x.n&&ownedOk(x)?{n:x.n,sh:x.sh?1:0}:null)}}
 const saveTeam=()=>guard(()=>localStorage.setItem(LSK,JSON.stringify(OV.team)));
 const names=()=>OV.team.filter(Boolean).map(t=>t.n+(t.sh?" ✨":""));
 /* Construction d'une équipe : exactement comme btStart() du jeu (niveaux, étoiles, objets appliqués par les modules du jeu) */
 function buildTeam(team){
- if(!team||team.length!=TEAM||!team.every(Boolean))return null;
+ const T=(team||[]).filter(Boolean);
+ if(!T.length||T.length>MAXT)return null;
  try{
-  const u=team.map(t=>{if(!ownedOk(t))throw new Error("carte absente");return applyIt(mkU(cardOf(t.n),"p",t.sh),ciOf(t.n))});
+  const u=T.map(t=>{if(!ownedOk(t))throw new Error("carte absente");return applyIt(mkU(cardOf(t.n),"p",t.sh),ciOf(t.n))});
   return u.every(Boolean)?u:null}
  catch(e){console.error("[combat en ligne] équipe",e);return null}}
 
 /* ---------- Réseau (Supabase Realtime) ---------- */
-const send=(ev,payload)=>{if(NET&&NET.ch){try{const p=NET.ch.send({type:"broadcast",event:ev,payload:payload||{}});if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
+const send=(ev,payload)=>{
+ if(!(NET&&NET.ch))return;
+ try{
+  const pl=payload||{};
+  if(ev!="chunk"){const j=JSON.stringify(pl);if(j.length>BIG)return sendBig(ev,j)}   /* message trop gros pour Supabase Realtime : découpé en morceaux */
+  const p=NET.ch.send({type:"broadcast",event:ev,payload:pl});if(p&&p.catch)p.catch(()=>{})}
+ catch(e){}};
+function sendBig(ev,j){const id=Math.random().toString(36).slice(2,9),n=Math.ceil(j.length/BIG);for(let i=0;i<n;i++)send("chunk",{id,i,n,ev,d:j.slice(i*BIG,(i+1)*BIG)})}
+const CHK={};
+function onChunk(p){
+ if(!p||!p.id||!(p.n>0))return;
+ const now=Date.now(),c=CHK[p.id]||(CHK[p.id]={n:p.n,ev:p.ev,a:[],k:0,t:now});
+ if(c.a[p.i]==null){c.a[p.i]=p.d;c.k++}
+ for(const k in CHK)if(now-CHK[k].t>60000)delete CHK[k];
+ if(c.k>=c.n){delete CHK[p.id];let o=null;try{o=JSON.parse(c.a.join(""))}catch(e){console.error("[combat en ligne] morceau illisible",e);return}onMsg(c.ev,o)}}
 function loadLib(){
  if(window.supabase&&window.supabase.createClient)return Promise.resolve();
  return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=LIB;s.onload=ok;s.onerror=()=>ko(new Error("Impossible de charger la bibliothèque réseau."));document.head.appendChild(s)})}
@@ -73,7 +89,7 @@ async function connect(code,role){
  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
  const ch=client.channel("sgroom:"+code,{config:{broadcast:{self:false,ack:false},presence:{key:pid}}});
  NET={client,ch,pid,role,code,guest:null,jt:0};
- ["join","joined","full","mode","hteam","team","start","resync","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
+ ["chunk","join","joined","full","mode","hteam","team","start","resync","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
  await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
@@ -82,7 +98,7 @@ function closeNet(note){
   const rm=()=>setTimeout(()=>{try{client.removeChannel(ch)}catch(e){}},300);
   if(host){try{const p=ch.send({type:"broadcast",event:"closed",payload:{}});(p&&p.then?p:Promise.resolve()).then(rm,rm)}catch(e){rm()}}else rm()}
  if(B&&B.pvp){if(B.pvp.wait)finishWait(null);B=null}
- guestMuOff();vidClear();
+ guestMuOff();vidClear();Object.keys(CHK).forEach(k=>delete CHK[k]);
  OV.view="home";OV.role="";OV.code="";OV.opp=null;OV.ready=false;OV.busy=false;OV.picking=null;if(note)OV.msg=note}
 
 function onLeave(p){
@@ -101,6 +117,7 @@ function onLeave(p){
 
 function onMsg(ev,p){
  if(!NET)return;
+ if(ev=="chunk")return onChunk(p);
  const host=NET.role=="host";
  if(host){
   if(ev=="join"){
@@ -110,7 +127,7 @@ function onMsg(ev,p){
     if(inTab())redraw()}
    else send("full",{to:p.pid})}
   else if(ev=="team"&&p.pid==NET.guest&&OV.opp){
-   OV.opp.ready=!!p.ready&&Array.isArray(p.units)&&p.units.length==TEAM;OV.opp.units=OV.opp.ready?p.units:null;OV.opp.names=Array.isArray(p.names)?p.names.slice(0,TEAM).map(x=>String(x).slice(0,40)):[];
+   OV.opp.ready=!!p.ready&&Array.isArray(p.units)&&p.units.length>=1&&p.units.length<=MAXT;OV.opp.units=OV.opp.ready?p.units:null;OV.opp.names=Array.isArray(p.names)?p.names.slice(0,MAXT).map(x=>String(x).slice(0,40)):[];
    if(inTab())redraw()}
   else if(ev=="resync"&&p.pid==NET.guest){snapNow()}
   else if(ev=="cmd"){
@@ -318,7 +335,7 @@ addEventListener("pagehide",()=>guestMuOff());
 
 function launch(){
  if(OV.role!="host"||!NET||!NET.guest||!OV.opp||!OV.opp.ready||!OV.opp.units)return;
- const mine=buildTeam(OV.team);if(!mine){OV.msg="Ton équipe est incomplète ou contient une carte que tu ne possèdes plus.";return redraw()}
+ const mine=buildTeam(OV.team);if(!mine){OV.msg="Ton équipe est vide ou contient une carte que tu ne possèdes plus.";return redraw()}
  const foe=OV.opp.units.map(u=>{u.side="e";u.xpd=1;u.pvpFoe=1;return u});
  OV.msg="";lastSnap="";
  send("start",{});
@@ -449,6 +466,7 @@ const CSS=`
 .ol-sh{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px}
 .ol-sh h4{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.75}
 .ol-sls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ol-opp button{flex:1}
 .ol-sl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:96px;padding:5px 4px 7px;border-radius:14px;background:rgba(0,0,0,.27);border:2px dashed #ffffff44;cursor:pointer;text-align:center}
 .ol-sl.on{border:2px solid var(--rc,#ff6fa8);box-shadow:0 0 10px -2px var(--rc,#ff6fa8)}
 .ol-sl span{font-size:28px;opacity:.7}.ol-sl small{font-size:10px;opacity:.7}
@@ -495,15 +513,16 @@ function slotsHTML(){
   const c=cardOf(t.n)||{};
   return `<div class="ol-sl on" style="--rc:${rcol(c.r)}" onclick="OL.pick(${i})"><div class="ol-av">${por(t.n,t.sh)}</div><b>${esc(t.n)}${t.sh?" ✨":""}</b><button class="ol-x" onclick="event.stopPropagation();OL.clr(${i})">✕</button></div>`}).join("")}</div>`}
 
+const slotCtl=()=>`<div class="ol-opp" style="margin-top:8px">${OV.team.length<MAXT?`<button class="ol-go alt" style="flex:1;margin:0;padding:9px" onclick="OL.addSlot()">＋ Emplacement</button>`:""}${OV.team.length>1?`<button class="ol-go alt" style="flex:1;margin:0;padding:9px" onclick="OL.delSlot()">－ Emplacement</button>`:""}</div>`;
 function lobbyHTML(){
- const host=OV.role=="host",n=OV.team.filter(Boolean).length,full=n==TEAM,opp=OV.opp;
+ const host=OV.role=="host",n=OV.team.filter(Boolean).length,full=n>=1,opp=OV.opp;
  const meOk=host?full:OV.ready;
- const me=`<div class="ol-pl"><b>${esc(OV.name)}</b><small>${host?"👑 Hôte":"Invité"} · toi</small><em class="${meOk?"ok":""}">${host?(full?"✅ Équipe prête":"⏳ Équipe incomplète"):(OV.ready?"✅ Prêt":"⏳ Pas prêt")}</em></div>`;
+ const me=`<div class="ol-pl"><b>${esc(OV.name)}</b><small>${host?"👑 Hôte":"Invité"} · toi</small><em class="${meOk?"ok":""}">${host?(full?"✅ Équipe prête":"⏳ Aucun personnage"):(OV.ready?"✅ Prêt":"⏳ Pas prêt")}</em></div>`;
  const foe=opp?`<div class="ol-pl"><b>${esc(opp.name)}</b><small>${host?"Invité":"👑 Hôte"}</small><em class="${opp.ready?"ok":""}">${opp.ready?"✅ Prêt":"⏳ Pas prêt"}</em></div>`:`<div class="ol-pl wait"><b>En attente d’un joueur…</b><small>Donne-lui le code</small><em>⏳</em></div>`;
  const modes=MODES.map(m=>`<button class="${OV.mode==m.id?"on":""}" ${host?`onclick="OL.mode('${m.id}')"`:"disabled"}><b>${m.e} ${m.n}</b><small>${m.d}</small></button>`).join("");
  const canGo=host&&full&&opp&&opp.ready&&opp.units;
  const act=host
-  ?`<button class="ol-go" ${canGo?"":"disabled"} onclick="OL.launch()">${canGo?"⚔️ Lancer la partie":!opp?"En attente d’un joueur…":!full?"Choisis tes "+TEAM+" personnages":"En attente de l’adversaire…"}</button>`
+  ?`<button class="ol-go" ${canGo?"":"disabled"} onclick="OL.launch()">${canGo?"⚔️ Lancer la partie":!opp?"En attente d’un joueur…":!full?"Choisis au moins 1 personnage":"En attente de l’adversaire…"}</button>`
   :`<button class="ol-go" onclick="OL.ready()">${OV.ready?"✋ Annuler (pas prêt)":"✅ Je suis prêt"}</button>`;
  const pv=opp&&opp.names&&opp.names.length?`<div class="ol-sh"><h4>Équipe de ${esc(opp.name)}</h4></div><div class="ol-opp">${opp.names.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
  return `<div class="ol"><section class="ol-card">
@@ -511,7 +530,7 @@ function lobbyHTML(){
   <div class="ol-vs">${me}<span>VS</span>${foe}</div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
   <div class="ol-sh" style="margin-top:0"><h4>Mode de jeu${host?"":" (choisi par l’hôte)"}</h4></div><div class="ol-md">${modes}</div>
-  <div class="ol-sh"><h4>Ton équipe · ${n}/${TEAM}</h4></div>${slotsHTML()}
+  <div class="ol-sh"><h4>Ton équipe · ${n} personnage${n>1?"s":""}</h4></div>${slotsHTML()}${slotCtl()}
   ${pv}
   <div style="margin-top:14px">${act}<button class="ol-go alt" onclick="OL.leave()">🚪 Quitter le salon</button></div>
   <p class="ol-hint">${host?"Tu lances la partie quand ton adversaire est prêt.":"L’hôte lance la partie quand tu es prêt."} Les combats en ligne ne donnent ni récompense ni EXP.</p></section></div>`}
@@ -527,7 +546,7 @@ function pickerHTML(){
  const L=pickList(),chips=["all","N","R","SR","SSR","UR","LR","SEC"].map(x=>`<button class="${OV.rf==x?"on":""}" onclick="OL.rar('${x}')">${x=="all"?"Toutes":x}</button>`).join("");
  const tiles=L.map(x=>{const st=guard(()=>pkSt({n:x.n,sh:x.sh}),null);
   return `<div class="ol-pc" style="--rc:${rcol(x.c.r)}" onclick="OL.set('${encodeURIComponent(x.n)}',${x.sh})"><div class="ol-av">${por(x.n,x.sh)}</div><b>${esc(x.n)}${x.sh?" ✨":""}</b><small>${x.c.r}</small>${st?`<em>❤️${st.hp} 🗡️${st.atk} 💨${st.spd}</em>`:""}</div>`}).join("");
- return `<div class="ol"><section class="ol-card"><div class="ol-ht"><span class="ol-ic">🃏</span><div><b>Choisis un personnage</b><small>Emplacement ${OV.picking+1} sur ${TEAM}</small></div></div>
+ return `<div class="ol"><section class="ol-card"><div class="ol-ht"><span class="ol-ic">🃏</span><div><b>Choisis un personnage</b><small>Emplacement ${OV.picking+1} sur ${OV.team.length}</small></div></div>
   <input class="ol-q" id="olq" placeholder="Rechercher…" value="${esc(OV.q)}" oninput="OL.search(this.value)"><div class="ol-chips">${chips}</div>
   <div class="ol-pk">${tiles||`<p class="ol-hint">Aucun personnage ne correspond.</p>`}</div>
   <button class="ol-go alt" onclick="OL.pick(null)">Annuler</button></section></div>`}
@@ -572,13 +591,15 @@ window.OL={
  mode(id){if(OV.role!="host"||!MODES.some(m=>m.id==id))return;OV.mode=id;send("mode",{mode:id});redraw()},
  pick(i){OV.picking=i;OV.q="";OV.rf="all";redraw()},
  clr(i){OV.team[i]=null;afterTeamChange();redraw()},
+ addSlot(){if(OV.team.length>=MAXT)return;OV.team.push(null);afterTeamChange();redraw()},
+ delSlot(){if(OV.team.length<=1)return;OV.team.pop();afterTeamChange();redraw()},
  set(enc,sh){const n=decodeURIComponent(enc);if(OV.picking==null||!ownedOk({n,sh:+sh}))return;OV.team[OV.picking]={n,sh:+sh?1:0};OV.picking=null;afterTeamChange();redraw()},
  rar(x){OV.rf=x;redraw()},
  search(v){OV.q=v;redraw();setTimeout(()=>{const q=document.getElementById("olq");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}},0)},
  ready(){
   if(OV.role!="guest"||!NET)return;
   if(OV.ready){OV.ready=false;send("team",{pid:NET.pid,ready:false});return redraw()}
-  const u=buildTeam(OV.team);if(!u){OV.msg="Choisis "+TEAM+" personnages d’abord.";return redraw()}
+  const u=buildTeam(OV.team);if(!u){OV.msg="Choisis au moins 1 personnage d’abord.";return redraw()}
   OV.msg="";OV.ready=true;
   try{send("team",{pid:NET.pid,ready:true,units:JSON.parse(ser(u)),names:names()})}catch(e){OV.ready=false;OV.msg="Impossible d’envoyer ton équipe."}
   redraw()},
