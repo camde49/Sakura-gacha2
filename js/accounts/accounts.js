@@ -42,10 +42,23 @@ function start(id,remember){
  if(window.SGCloud){SGCloud.attach(id,keyOf(id));SGCloud.admin()}
  const L=document.getElementById("sgl");if(L)L.remove();
  const LD=window.SGLoad;if(LD){LD.show();LD.set(.04,"Connexion…")}
- (function load(i){if(i>=FILES.length){if(LD)LD.done(700);return}
-  if(LD)LD.set(.08+.9*(i/FILES.length),i<FILES.length*.3?"Chargement des cartes…":i<FILES.length*.7?"Chargement des combats…":"Presque prêt…");
+ (function load(i){if(i>=FILES.length){
+   const ready=window.SG_SKIN_ASSETS_READY||Promise.resolve();
+   ready.catch(e=>console.error("[comptes] échec des ressources de skins :",e)).then(()=>loadPostLogin(0));
+   return}
+  if(LD)LD.set(.08+.75*(i/FILES.length),i<FILES.length*.3?"Chargement des cartes…":i<FILES.length*.7?"Chargement des combats…":"Presque prêt…");
   const s=document.createElement("script");s.src=FILES[i]+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
-  s.onload=()=>load(i+1);s.onerror=()=>{console.error("[comptes] échec de chargement :",FILES[i]);load(i+1)};document.body.appendChild(s)})(0)}
+  s.onload=()=>load(i+1);s.onerror=()=>{console.error("[comptes] échec de chargement :",FILES[i]);load(i+1)};document.body.appendChild(s)})(0);
+ function loadPostLogin(i){
+  const files=window.SG_LOAD_MANIFEST.postLogin;
+  if(i>=files.length){try{render()}catch(e){console.error("[comptes] rendu final impossible",e)}if(LD)LD.done(700);return}
+  if(LD)LD.set(.83+.16*(i/files.length),"Chargement du profil et des fonctionnalités…");
+  const f=files[i],s=document.createElement("script");
+  s.src=f+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
+  s.onload=()=>loadPostLogin(i+1);
+  s.onerror=()=>{console.error("[comptes] échec de chargement :",f);loadPostLogin(i+1)};
+  document.body.appendChild(s)
+ }
 
 /* Point d'entrée : synchronise avec le serveur avant de charger le jeu. */
 async function begin(id,remember){
