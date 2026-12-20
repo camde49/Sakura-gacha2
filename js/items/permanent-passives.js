@@ -147,14 +147,6 @@ const SPLITS={
   ["Flammes du Diable","Lorsque Concasser inflige un coup critique, Sanji gagne 1 Flame Stack. À 2 Flame Stacks, il se transforme en Diable Jambe."],
   ["Diable Jambe","En forme Diable Jambe, toutes ses stats augmentent de 40 % de façon permanente et chacune de ses attaques a 25 % de chances de brûler sa cible pendant 2 tours."]
  ],
- lf1:[
-  ["Corps de caoutchouc","Après chaque attaque, Luffy gagne 1 à 3 stacks Rubber (maximum indiqué par le kit)."],
-  ["Attaques améliorées","Avec suffisamment de stacks Rubber, glisser une de ses attaques vers le haut la rend améliorée et consomme les stacks requis."]
- ],
- lg2:[
-  ["Accélération continue","Pendant Gear Second, gagne de la vitesse à chaque tour."],
-  ["Vitesse d’attaque","Pendant Gear Second, gagne aussi de la vitesse à chaque attaque."]
- ],
  alv:[
   ["Corps glissant","Possède 70 % de chances de nullifier une attaque physique."],
   ["Esquive offensive","Chaque attaque esquivée lui donne +10 % d’attaque pendant 2 tours (cumulable 2 fois)."]
