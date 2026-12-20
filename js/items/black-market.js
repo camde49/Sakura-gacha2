@@ -18,7 +18,9 @@
      Pity Secret  un SECRET garanti après 2000 invocations sans SECRET, sur UNE bannière (S.tp[bannière].sec)
      Pity Shiny   un SHINY SSR+ garanti à la 1000e invocation, sur UNE bannière (S.tp[bannière].sh), puis le ticket est épuisé
      Niveau 100   passe une carte possédée au niveau 100 instantanément
-     Pass de combat  conservé en attendant l'arrivée du Pass de combat payant
+     Pass de combat  conservé en attendant l'arrivée du Pass de combat payant (prix de base = prix du Pass : 45 000 💚)
+
+   Logos : chaque ticket a un logo SVG intégré (fonction tkIco, table ICON). L'emoji `e` de TK reste le secours si un logo manque.
    ===================================================================== */
 (function(){
 "use strict";
@@ -34,12 +36,34 @@ const TK={
  pitySec:{n:"Ticket Pity Secret",e:"🎟️",r:"SEC",base:20000,max:2000,key:"sec",d:"Sur une bannière : un SECRET est garanti au bout de 2000 invocations sans SECRET."},
  pitySh:{n:"Ticket Pity Shiny",e:"✨",r:"SH",base:15000,max:1000,key:"sh",d:"Sur une bannière : au bout de 1000 invocations, 1 shiny SSR ou mieux est garanti (utilisable sur 1 seule bannière)."},
  lv100:{n:"Ticket Niveau 100",e:"⚡",r:"SEC",base:10000,d:"Passe instantanément une carte que tu possèdes au niveau 100."},
- bp:{n:"Ticket Pass de combat",e:"🏅",r:"SEC",base:6000,d:"Donne le Pass de combat payant (il sera ajouté prochainement)."}};
+ bp:{n:"Ticket Pass de combat",e:"🏅",r:"SEC",base:45000,d:"Donne le Pass de combat payant (il sera ajouté prochainement)."}};
 const RC={N:"#9aa0a6",R:"#4aa3ff",SR:"#b266ff",SSR:"#ffb020",UR:"#ff5a5a",LR:"#19d3c5",SEC:"#ff3df2",SH:"#ffd54a"};
 const rcol=r=>(r=="SH"?RC.SH:(typeof R!="undefined"&&R[r]&&(R[r].p||R[r].c))||RC[r]||"#999");
 const rlab=r=>r=="SH"?"SHINY":r=="SEC"?"SECRET":r;
 const rnd=a=>a[Math.random()*a.length|0],rint=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+/* ---------- Logos SVG des tickets (1em × 1em : ils prennent la taille de police du conteneur) ---------- */
+let _gid=0;
+const TBODY="M11 16H53A5 5 0 0 1 58 21V27A5 5 0 0 0 58 37V43A5 5 0 0 1 53 48H11A5 5 0 0 1 6 43V37A5 5 0 0 0 6 27V21A5 5 0 0 1 11 16Z";
+const svgStar=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.4-3.2 9.5-3 3.8 1.2 5.9 8 0 4-5.9 8-3.8 1.2-9.5-3-2.4-3.2Z" fill="${f}"/>`;
+const svgSpark=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z" fill="${f}"/>`;
+const svgTxt=(t,x,y,sz,f,sk)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${sz}" fill="${f}" stroke="${sk}" stroke-width=".7" paint-order="stroke">${t}</text>`;
+const mkTk=(c1,c2,edge,inner)=>{const id="tkg"+(++_gid);
+ return `<svg viewBox="0 0 64 64" width="1em" height="1em" style="display:inline-block;vertical-align:middle;filter:drop-shadow(0 2px 3px #0009)" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><g transform="rotate(-10 32 32)"><path d="${TBODY}" fill="url(#${id})" stroke="${edge}" stroke-width="1.6"/><path d="M44 19V45" stroke="${edge}" stroke-width="1.4" stroke-dasharray="2.5 2.5" opacity=".75"/>${inner}</g></svg>`};
+const ICON={
+ /* Pity LR : ticket turquoise « LR » */
+ pityLR:()=>mkTk("#2af0e0","#0a8f9a","#e6fffc",svgTxt("LR",25,38,16,"#fff","#055")+svgStar(51,32,.55,"#fff")),
+ /* Pity Secret : ticket violet sombre, point d'interrogation magenta */
+ pitySec:()=>mkTk("#5a1a78","#1b0a2e","#ff3df2",svgTxt("?",25,40,24,"#ff7bf6","#2a0b3d")+svgSpark(14,23,.5,"#ff3df2")+svgSpark(36,42,.4,"#ff3df2")+svgStar(51,32,.55,"#ff3df2")),
+ /* Pity Shiny : ticket doré scintillant */
+ pitySh:()=>mkTk("#ffe27a","#e0a400","#fff6c8",svgSpark(25,32,1.5,"#fff")+svgSpark(14,22,.5,"#fff8d6")+svgSpark(36,42,.5,"#fff8d6")+svgStar(51,32,.55,"#fff")),
+ /* Niveau 100 : ticket bleu électrique « 100 » + éclair */
+ lv100:()=>mkTk("#4aa3ff","#1a3fa8","#cfe6ff",svgTxt("100",25,37.5,15,"#fff","#0d2a7a")+'<path d="M50 21L45.5 33H49.5L47.5 44L52.5 30.5H49Z" fill="#ffe94a" stroke="#fff6a0" stroke-width=".6"/>'),
+ /* Pass de combat : ticket orange/rose avec médaille étoilée */
+ bp:()=>mkTk("#ff9a3d","#c2185b","#ffe2b8",'<path d="M19 38L15.5 47.5L21 45.5L24 48L25.5 39Z" fill="#e53935" stroke="#ffe2b8" stroke-width=".6"/><path d="M31 38L34.5 47.5L29 45.5L26 48L24.5 39Z" fill="#e53935" stroke="#ffe2b8" stroke-width=".6"/><circle cx="25" cy="30" r="10.5" fill="#ffd54a" stroke="#fff6c8" stroke-width="1.4"/><circle cx="25" cy="30" r="7.2" fill="none" stroke="#c2185b" stroke-width=".8" opacity=".6"/>'+svgStar(25,30.5,.78,"#c2185b")+svgSpark(51,32,.55,"#fff"))};
+const tkIco=k=>{const f=ICON[k];if(f){try{return f()}catch(e){console.error("[black-market] logo",k,e)}}return TK[k]?TK[k].e:""};
+window.tkIco=tkIco;
 
 function init(){
  if(!S.tk||typeof S.tk!="object"||Array.isArray(S.tk))S.tk={};
@@ -88,7 +112,7 @@ function info(o){
  if(o.k=="food"){const f=fOf(o.id);return{name:`${f.name} ×${o.q}`,desc:`${f.xp} EXP chacun · ${f.xp*o.q} EXP au total`,vis:`<span>${f.e}</span>`}}
  if(o.k=="skin"){const k=SKINS.find(x=>x.id==o.id);return{name:k.name,desc:`Skin de ${k.c}${k.a?" · animé":""}`,vis:`<div class="ca ${k.n}" style="width:100%;height:100%"></div>`}}
  if(o.k=="icon"||o.k=="banner"){const l=SGCUS[o.k=="icon"?"icons":"banners"],x=l.find(y=>y.id==o.id);return{name:x.n,desc:o.k=="icon"?"Icône de profil":"Bannière de profil",vis:`<div style="width:100%;height:100%;background:${x.bg}"></div>`}}
- const t=TK[o.id];return{name:t.n,desc:t.d,vis:`<span>${t.e}</span>`}}
+ const t=TK[o.id];return{name:t.n,desc:t.d,vis:`<span>${tkIco(o.id)}</span>`}}
 const owned=o=>o.k=="skin"?!!S.sk[o.id]:(o.k=="icon"||o.k=="banner")?!!S.cus[o.id]:false;
 
 function bmHTML(){const b=bmGen(),left=weekEnd(b.wk)-Date.now();
@@ -131,7 +155,7 @@ window.bmPull=function(c){try{const a=S.tp&&S.tp[BST];if(!a)return 0;let sh=0;
 const bnName=i=>(typeof BN!="undefined"&&BN[i]&&BN[i].n)||"Bannière "+(i+1);
 window.resHTML=function(){init();
  const foods=(typeof FOODS!="undefined"?FOODS:[]).map(f=>`<div class="itc N"><i>${f.e}</i><b>${f.name}</b><span>${f.xp} EXP chacun</span><small>×${S.fd[f.id]||0}</small></div>`).join("");
- const tks=Object.keys(TK).map(k=>{const t=TK[k],n=S.tk[k]||0;return `<div class="itc ${t.r=="SH"?"UR":t.r}" style="--rc:${rcol(t.r)}"><em class="irb" style="background:${rcol(t.r)}">${rlab(t.r)}</em><i>${t.e}</i><b>${t.n}</b><span>${t.d}</span><small>×${n}</small>${n>0?`<button class="shb" onclick="tkUse('${k}')">Utiliser</button>`:""}</div>`}).join("");
+ const tks=Object.keys(TK).map(k=>{const t=TK[k],n=S.tk[k]||0;return `<div class="itc ${t.r=="SH"?"UR":t.r}" style="--rc:${rcol(t.r)}"><em class="irb" style="background:${rcol(t.r)}">${rlab(t.r)}</em><i>${tkIco(k)}</i><b>${t.n}</b><span>${t.d}</span><small>×${n}</small>${n>0?`<button class="shb" onclick="tkUse('${k}')">Utiliser</button>`:""}</div>`}).join("");
  const act=Object.keys(S.tp).map(b=>{const a=S.tp[b],p=[];if(a.lr)p.push(`LR ${a.lr.n}/${a.lr.max}`);if(a.sec)p.push(`Secret ${a.sec.n}/${a.sec.max}`);if(a.sh)p.push(`Shiny ${a.sh.n}/${a.sh.max}`);return p.length?`<p class="hint">🎯 ${bnName(+b)} : ${p.join(" · ")}</p>`:""}).join("");
  return `<h3>Inventaire · Ressources</h3>${colTabs()}${invSub()}
   <h4 class="bh">💰 Monnaies</h4><div class="itg"><div class="itc N"><i>💚</i><b>Émeraudes</b><small>${S.em||0}</small></div><div class="itc N"><i>💎</i><b>Diamants</b><small>${S.d||0}</small></div></div>
@@ -142,10 +166,10 @@ window.resHTML=function(){init();
 /* ---------- Utilisation des tickets ---------- */
 let LVL=[];
 window.tkUse=function(k){init();const t=TK[k];if(!t||!(S.tk[k]>0))return;sfx("click");
- if(k=="bp"){box().innerHTML=`<div class="mb pm"><div class="itbig">${t.e}</div><h2>${t.n}</h2><p>${t.d}</p><p class="hint">Le Pass de combat n’est pas encore disponible : ton ticket est conservé et sera utilisable dès son arrivée.</p><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`;return}
+ if(k=="bp"){box().innerHTML=`<div class="mb pm"><div class="itbig">${tkIco(k)}</div><h2>${t.n}</h2><p>${t.d}</p><p class="hint">Le Pass de combat n’est pas encore disponible : ton ticket est conservé et sera utilisable dès son arrivée.</p><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`;return}
  if(k=="lv100"){tkLvOpen();return}
  const a=S.tp[BST]||{},on=!!a[t.key];
- box().innerHTML=`<div class="mb pm"><div class="itbig">${t.e}</div><h2>${t.n}</h2><p>${t.d}</p><p><b>Bannière : ${bnName(BST)}</b></p>
+ box().innerHTML=`<div class="mb pm"><div class="itbig">${tkIco(k)}</div><h2>${t.n}</h2><p>${t.d}</p><p><b>Bannière : ${bnName(BST)}</b></p>
   <div class="fl"><button onclick="tkBn(-1,'${k}')">◀</button><button onclick="tkBn(1,'${k}')">▶</button></div>
   ${on?`<p class="hint">Ce pity est déjà actif sur cette bannière (${a[t.key].n}/${a[t.key].max}).</p>`:`<p class="hint">Le ticket sera consommé et lié à cette bannière.</p>`}
   <div class="fl">${on?"":`<button class="cf" onclick="tkAct('${k}')">Activer sur cette bannière</button>`}<button onclick="cm2()">Fermer</button></div></div>`};
@@ -154,7 +178,7 @@ window.tkAct=function(k){init();const t=TK[k];if(!t||!(S.tk[k]>0))return;const a
  S.tk[k]--;a[t.key]={n:0,max:t.max};save();sfx("click");cm2();render()};
 function tkLvOpen(q){const f=String(q||"").toLowerCase();
  LVL=POOL.filter(c=>S.col[c.n]&&(typeof lvOf=="function"?lvOf(c.n):1)<100&&(!f||c.n.toLowerCase().includes(f))).sort((a,b)=>ORD.indexOf(b.r)-ORD.indexOf(a.r)||a.n.localeCompare(b.n)).slice(0,40);
- const m=box();if(!document.getElementById("tkq")){m.innerHTML=`<div class="mb pm"><div class="itbig">⚡</div><h2>Ticket Niveau 100</h2><p class="hint">Choisis la carte à passer au niveau 100 (le ticket est consommé).</p><input id="tkq" placeholder="Rechercher une carte…" oninput="tkLvOpen(this.value)" style="width:100%;padding:8px;margin:6px 0"><div id="tkl"></div><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`}
+ const m=box();if(!document.getElementById("tkq")){m.innerHTML=`<div class="mb pm"><div class="itbig">${tkIco("lv100")}</div><h2>Ticket Niveau 100</h2><p class="hint">Choisis la carte à passer au niveau 100 (le ticket est consommé).</p><input id="tkq" placeholder="Rechercher une carte…" oninput="tkLvOpen(this.value)" style="width:100%;padding:8px;margin:6px 0"><div id="tkl"></div><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`}
  document.getElementById("tkl").innerHTML=LVL.length?LVL.map((c,i)=>`<div class="itrow"><span><b>${c.n}</b> <small>${c.r} · niv. ${lvOf(c.n)}</small></span><button onclick="tkLv(${i})">Niveau 100</button></div>`).join(""):`<p class="hint">Aucune carte trouvée (ou toutes sont déjà niveau 100).</p>`}
 window.tkLvOpen=tkLvOpen;
 window.tkLv=function(i){init();const c=LVL[i];if(!c||!(S.tk.lv100>0))return;
@@ -162,7 +186,7 @@ window.tkLv=function(i){init();const c=LVL[i];if(!c||!(S.tk.lv100>0))return;
 
 /* ---------- Styles ---------- */
 const st=document.createElement("style");
-st.textContent=".bmc{position:relative}.bmv{height:92px;display:flex;align-items:center;justify-content:center;font-size:44px;border-radius:10px;overflow:hidden;background:#0003;width:100%;margin:6px 0}.bmv .ca{background-size:cover;background-position:center}.bmc s{opacity:.6}.bmc .bmd{color:#3ddc84;font-weight:700}.bmc .irb{position:absolute;top:6px;left:6px;color:#fff}";
+st.textContent=".bmc{position:relative}.bmv{height:92px;display:flex;align-items:center;justify-content:center;font-size:44px;border-radius:10px;overflow:hidden;background:#0003;width:100%;margin:6px 0}.bmv .ca{background-size:cover;background-position:center}.bmc s{opacity:.6}.bmc .bmd{color:#3ddc84;font-weight:700}.bmc .irb{position:absolute;top:6px;left:6px;color:#fff}.bmv svg,.itc i svg,.itbig svg{display:inline-block;vertical-align:middle}";
 document.head.appendChild(st);
 
 window.bmHTML=bmHTML;window.bmBuy=bmBuy;window.bmRef=bmRef;window.bmGen=bmGen;
