@@ -96,6 +96,7 @@
   "js/modes/online.js",
   "js/modes/battlepass.js",
   "js/modes/bp-rewards.js",
+  "js/modes/bp-content.js",
   "js/ui/combatmenu.js",
   "js/ui/sfx-combat.js",
   "js/ui/transform-view.js",
@@ -147,6 +148,7 @@
   "js/items/equip-core.js",
   "js/items/equip-combat.js",
   "js/ui/equip-ui.js",
+  "js/ui/equip-inventory.js",
   "js/accounts/economy.js"
 ]),
     postLogin: Object.freeze([
