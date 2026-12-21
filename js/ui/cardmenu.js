@@ -3,8 +3,8 @@
    Chargé en dernier (après stars.js et leiheng.js, voir FILES dans accounts.js).
    · Ne change aucune règle du jeu : on prend le menu produit par md() (game.js) et on le réorganise
      en sections propres. Tous les boutons gardent leurs actions d'origine.
-   · Sections : en-tête (carte, nom, rareté, exemplaires, Normale/Shiny) · Progression (niveau + étoiles)
-     · Statistiques · Techniques · Objets · Skins · Doublons & vente (repliable).
+   · En-tête (carte, nom, rareté, exemplaires, Normale/Shiny) puis onglets : Stats (niveau, étoiles,
+     statistiques) · Attaques · Équipement · Objets · Skins · Vente (doublons).
    · Le menu « Nourrir » (fdm, levels.js) reçoit le même style.
    · Version Shiny : reflet holographique sur la carte (.cm .big .k.sh::after) + reflet qui traverse
      tout le menu (.cm-shw). Le badge « ✨ ×N » utilise la classe .cmsh (et non .sh, qui est réservée
@@ -106,6 +106,13 @@ const CSS=`
  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.04) 43%,rgba(255,255,255,.17) 47.5%,rgba(120,255,255,.13) 50%,rgba(255,120,255,.13) 52.5%,rgba(255,255,255,.04) 57%,transparent 60%) 100% 0/400% 100% no-repeat;
  animation:cmShw 6.5s ease-in-out .4s infinite}
 @media(prefers-reduced-motion:reduce){.cm .big .k.sh::after{animation:none;background-position:50% 0}.cm-shw{display:none}}
+/* onglets de la fiche : une seule section visible à la fois */
+.cm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:15px;background:rgba(0,0,0,.38)}
+.cm-tabs button{padding:9px 4px;font-size:12.5px;border-radius:11px;background:transparent;color:#ffffffb5}
+.cm-tabs button.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px #0006}
+#md .mb.cm .cm-sec[hidden]{display:none}
+#md .mb.cm>.cm-sec{min-height:170px;flex:none}
+#md .mb.cm .eqk .eqc{width:58px;height:58px;border-radius:12px}
 /* menu « Nourrir » */
 #md .mb.pm.cm-feed h2{margin:0;font-size:19px;text-align:left;padding-right:6px}
 .cm-fprog{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.27);border:1px solid rgba(255,255,255,.07)}
@@ -129,7 +136,7 @@ const rcOf=c=>{try{return (R[c.r]&&R[c.r].c)||"#ff6fa8"}catch(e){return"#ff6fa8"
 /* texte lisible sur la couleur de rareté */
 const txOf=col=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(col||"");if(!m)return"#fff";let h=m[1];if(h.length==3)h=h.replace(/./g,"$&$&");
  const n=parseInt(h,16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.72?"#1a1030":"#fff"};
-const section=(title,nodes,cls)=>{const s=el("section","cm-sec"+(cls?" "+cls:""),title?`<h4>${title}</h4>`:"");nodes.filter(Boolean).forEach(n=>s.appendChild(n));return s};
+const section=(title,nodes,tab)=>{const s=el("section","cm-sec",title?`<h4>${title}</h4>`:"");s.dataset.tab=tab||"stats";nodes.filter(Boolean).forEach(n=>s.appendChild(n));return s};
 
 /* ---------- Bloc Progression : niveau + étoiles ---------- */
 function progress(c){
@@ -182,11 +189,10 @@ function skin(){
   if(p.n){const s=el("section","cm-sec",`<h4>Progression</h4><div class="cm-prog${p.n==1?" one":""}">${p.html}</div>${msg?`<div class="cm-msg">${esc(msg)}</div>`:""}`);out.push(s)}
   else out.push(section("Progression",[lvx,stx]))}
  if(sg)out.push(section("Statistiques",[sg]));
- if(ico)out.push(section("Techniques <small>touche pour voir le détail</small>",[ico]));
- if(ci)out.push(section("Objets équipés",[ci,hint]));
- if(skn)out.push(section("Skins",[skn]));
- if(sell){const open=!!sell.querySelector(".cf")||!!(sell.querySelector(".sellmsg")&&sell.querySelector(".sellmsg").textContent.trim());
-  const d=el("details","cm-sec cm-fold","<summary>♻️ Doublons &amp; vente</summary>");if(open)d.open=true;d.appendChild(sell);out.push(d)}
+ if(ico)out.push(section("Techniques <small>touche pour voir le détail</small>",[ico],"atk"));
+ if(ci)out.push(section("Objets de combat",[ci,hint],"obj"));
+ if(skn)out.push(section("Skins",[skn],"skin"));
+ if(sell)out.push(section("Doublons &amp; vente",[sell],"sell"));
  if(rest.length)out.push(section("",rest));
  if(close){close.className="cm-close";out.push(close)}
 
@@ -195,11 +201,29 @@ function skin(){
  /* la hauteur du reflet suit celle du menu (ouverture de « Doublons & vente », rotation de l'écran…) */
  if(c.sh){const f=()=>mb.style.setProperty("--mh",mb.clientHeight+"px");f();if(window.ResizeObserver)new ResizeObserver(f).observe(mb)}}
 
+/* ---------- Onglets ----------
+   Appliqués après tous les ajouts à la fiche (équipement, tags…), d'où l'appel différé dans md(). */
+const TABS=[["stats","Stats"],["atk","Attaques"],["eq","Équipement"],["obj","Objets"],["skin","Skins"],["sell","Vente"]];
+let TABK="stats",TABC=null;
+function tabify(){
+ const mb=document.querySelector("#md .mb.cm"),c=(typeof SEL!="undefined")?SEL:null;if(!mb||!c)return;
+ if(c.n!==TABC){TABC=c.n;TABK="stats"}
+ const old=mb.querySelector(":scope > .cm-tabs");if(old)old.remove();
+ const secs=[...mb.querySelectorAll(":scope > .cm-sec")];
+ secs.forEach(x=>{x.dataset.tab=x.classList.contains("eq-sec")?"eq":x.dataset.tab||"stats"});
+ const have=TABS.filter(t=>secs.some(x=>x.dataset.tab==t[0]));if(have.length<2)return;
+ if(!have.some(t=>t[0]==TABK))TABK=have[0][0];
+ const bar=el("div","cm-tabs");bar.setAttribute("role","tablist");
+ const show=k=>{TABK=k;secs.forEach(x=>x.hidden=x.dataset.tab!=k);
+  [...bar.children].forEach(b=>{const on=b.dataset.k==k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)})};
+ have.forEach(([k,n])=>{const b=el("button","",n);b.dataset.k=k;b.setAttribute("role","tab");b.onclick=()=>{try{sfx("click")}catch(e){}show(k);mb.scrollTop=0};bar.appendChild(b)});
+ mb.querySelector(":scope > .cm-hero").after(bar);show(TABK)}
+
 const _md=md;
 md=function(){
  const o=document.querySelector("#md .mb.cm"),sc=o?o.scrollTop:0;      /* on garde la position de défilement quand le menu se met à jour */
  const r=_md.apply(this,arguments);
- try{skin();const n=document.querySelector("#md .mb.cm");if(n&&sc)n.scrollTop=sc}catch(e){console.error("[menu carte]",e)}
+ try{skin();queueMicrotask(()=>{try{tabify()}catch(e){console.error("[menu carte] onglets",e)}});const n=document.querySelector("#md .mb.cm");if(n&&sc)n.scrollTop=sc}catch(e){console.error("[menu carte]",e)}
  return r};
 
 /* ---------- Menu « Nourrir » (levels.js) ---------- */
