@@ -37,9 +37,12 @@ function auto(){let n=0;const done=S.bpDone||(S.bpDone={});
  if(n)save()}
 
 /* Choix d'UNE pièce : set puis emplacement, à la rareté de la boîte */
-function pick(){
- const x=pending()[0],D=window.EQD,root=document.getElementById("bp");
- if(!x||!D||!window.EQ||!root||document.getElementById("bpx"))return;
+/* copie des boîtes en attente, pour l'onglet Inventaire → Équipements */
+function sync(){if(!BP.state||!BP.state.rewards)return;const l=pending().map(x=>({key:x.key,id:x.r.id}));
+ if(JSON.stringify(l)!=JSON.stringify(S.bpBoxes||[])){S.bpBoxes=l;save()}}
+function pick(key){
+ const x=pending().find(y=>!key||y.key==key),D=window.EQD,root=document.getElementById("bp")||document.body;
+ if(!x||!D||!window.EQ||document.getElementById("bpx"))return false;
  const m=document.createElement("div");m.id="bpx";
  m.style.cssText="position:fixed;inset:0;z-index:10000;background:#090204f2;color:#fff;overflow:auto;padding:20px;text-align:center";
  const btn="margin:5px;padding:10px;background:#3a0711;color:#fff;border:1px solid #ff4d63;border-radius:10px;font:inherit";
@@ -50,21 +53,22 @@ function pick(){
   show("Choisis ta pièce",D.SLOTS.map(s=>[s.n,s.id,D.icon(s.id,set,52)]),slot=>{
    if((S.bpDone||{})[x.key])return m.remove();
    if(EQ.pieces().length>=EQ.CAP){m.remove();alert("Inventaire d'équipement plein : libère une place.");return}
-   EQ.grant(EQ.gen(set,RR[x.r.id],slot));(S.bpDone=S.bpDone||{})[x.key]=1;EQ.commit();m.remove();decorate()}));
- document.body.appendChild(m)}
+   EQ.grant(EQ.gen(set,RR[x.r.id],slot));(S.bpDone=S.bpDone||{})[x.key]=1;EQ.commit();m.remove();sync();decorate();if(typeof render=="function")render()}));
+ document.body.appendChild(m);return true}
+window.BPBOX={pick};
 
 function decorate(){
  const root=document.getElementById("bp"),st=BP.state;if(!root)return;
- auto();
+ auto();sync();
  if(st&&st.rewards)root.querySelectorAll("button.bp-s:not([data-x])").forEach(e=>{
   e.dataset.x=1;const l=+(e.getAttribute("aria-label")||"").replace(/\D/g,""),r=st.rewards[l-1]&&st.rewards[l-1][parseInt(e.style.top)<600?"p":"f"];
   if(!r||!NAME[r.k])return;
   const b=e.querySelector("b"),i=e.querySelector(".bp-ic"),src=IMG[r.k+":"+r.id];
   b.textContent=NAME[r.k](r);b.style.fontSize="13px";
-  i.innerHTML=src?'<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':r.k=="box"&&window.EQD?EQD.boxIcon("sovereign",54):'<b style="font-size:34px">'+(r.k=="food"?"🍱":"🎫")+"</b>"});
+  i.innerHTML=src?'<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':r.k=="box"&&window.SGBOXICON?SGBOXICON(r.id,54):'<b style="font-size:34px">'+(r.k=="food"?"🍱":"🎫")+"</b>"});
  const n=pending().length;let o=document.getElementById("bpo");
  if(!n){if(o)o.remove();return}
- if(!o){o=document.createElement("button");o.id="bpo";o.onclick=pick;
+ if(!o){o=document.createElement("button");o.id="bpo";o.onclick=()=>pick();
   o.style.cssText="position:absolute;left:12px;top:12px;z-index:7;padding:10px 16px;background:#b5122a;color:#fff;border:1px solid #fff;border-radius:20px";root.appendChild(o)}
  const t="Ouvrir mes boîtes ("+n+")";if(o.textContent!=t)o.textContent=t}
 new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
