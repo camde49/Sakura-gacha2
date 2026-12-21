@@ -28,6 +28,7 @@ const FOODS=[
  {id:"bento",name:"Bento",e:"🍱",xp:2000,p:90,d:100},
  {id:"festin",name:"Festin impérial",e:"🎏",xp:10000,p:400,d:450}];
 const fOf=id=>FOODS.find(f=>f.id==id);
+window.FOODS=FOODS;window.fOf=fOf;   /* utilisés par l'Inventaire et le Black market */
 /* EXP nécessaire pour passer du niveau L au niveau L+1 (≈ 157 000 EXP en tout pour 1 → 100) */
 const lvNeed=L=>Math.round(30+8*L+.35*L*L);
 
