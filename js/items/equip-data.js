@@ -42,6 +42,7 @@ const SUB={
  "mh%":[2.2,10],"atk%":[2.2,10],"spa%":[2.2,10],"def%":[2.8,10],"sdf%":[2.8,10],"spd%":[1.6,4]};
 
 const CFG={
+ nerf:.65,                                  /* coefficient global des stats de pièces (principale + sous-stats), appliqué aussi aux pièces déjà obtenues */
  maxLv:15,stepLv:3,                         /* amélioration d'une sous-stat tous les 3 niveaux */
  rollMin:.8,rollMax:1.2,                    /* variation aléatoire d'un jet */
  urFour:.25,                                /* chance qu'un UR démarre avec 4 sous-stats */
@@ -63,36 +64,36 @@ const CFG={
 /* ---------- Sets ---------- (pal : a principal · b ombre · c lumière · g halo · m : motif de l'emblème) */
 const SETS={
  berserk:{n:"Berserker écarlate",theme:"Dégâts et agressivité",m:"flame",pal:{a:"#e0243b",b:"#4a0712",c:"#ffb0a0",g:"#ff3b3b"},
-  b2:{txt:"+12 % ATK",mods:{atk:12}},
-  b4:{txt:"+20 % de dégâts infligés quand les PV sont sous 50 %"},
-  ps:{txt:"Première fois sous 30 % de PV dans un combat : +15 % ATK pendant 3 tours"}},
+  b2:{txt:"+8 % ATK",mods:{atk:8}},
+  b4:{txt:"+12 % de dégâts infligés quand les PV sont sous 50 %"},
+  ps:{txt:"Première fois sous 30 % de PV dans un combat : +10 % ATK pendant 3 tours"}},
  predator:{n:"Prédateur silencieux",theme:"Vitesse et assassinats",m:"claws",pal:{a:"#22b894",b:"#06312c",c:"#a6f7e2",g:"#20e0b0"},
-  b2:{txt:"+10 % Vitesse",mods:{spd:10}},
-  b4:{txt:"+15 % de dégâts contre les ennemis sous 50 % de PV"},
-  ps:{txt:"Après avoir éliminé un adversaire : +20 % Vitesse pendant 2 tours"}},
+  b2:{txt:"+6 % Vitesse",mods:{spd:6}},
+  b4:{txt:"+10 % de dégâts contre les ennemis sous 50 % de PV"},
+  ps:{txt:"Après avoir éliminé un adversaire : +12 % Vitesse pendant 2 tours"}},
  arcane:{n:"Arcaniste suprême",theme:"Attaques spéciales",m:"star4",pal:{a:"#8a5cff",b:"#220f4d",c:"#dccaff",g:"#b48cff"},
-  b2:{txt:"+15 % ATK spécial",mods:{spa:15}},
-  b4:{txt:"+20 % de dégâts des attaques spéciales"},
-  ps:{txt:"Après une attaque spéciale, la suivante inflige +25 % (une sur deux au maximum)"}},
+  b2:{txt:"+9 % ATK spécial",mods:{spa:9}},
+  b4:{txt:"+12 % de dégâts des attaques spéciales"},
+  ps:{txt:"Après une attaque spéciale, la suivante inflige +15 % (une sur deux au maximum)"}},
  fortress:{n:"Forteresse éternelle",theme:"Tank et résistance",m:"shield",pal:{a:"#9fa9b8",b:"#262e3b",c:"#e4ebf5",g:"#7fb2ff"},
-  b2:{txt:"+15 % PV",mods:{mh:15}},
-  b4:{txt:"+15 % Défense et Défense spéciale",mods:{def:15,sdf:15}},
-  ps:{txt:"Première fois sous 40 % de PV dans un combat : −20 % de dégâts reçus pendant 3 tours"}},
+  b2:{txt:"+9 % PV",mods:{mh:9}},
+  b4:{txt:"+9 % Défense et Défense spéciale",mods:{def:9,sdf:9}},
+  ps:{txt:"Première fois sous 40 % de PV dans un combat : −12 % de dégâts reçus pendant 3 tours"}},
  celest:{n:"Régénération céleste",theme:"Survie et récupération",m:"leaf",pal:{a:"#4fd68a",b:"#0b3f27",c:"#d2ffe6",g:"#7dffb5"},
-  b2:{txt:"+12 % PV",mods:{mh:12}},
-  b4:{txt:"+15 % de soins reçus"},
-  ps:{txt:"Quand le personnage se soigne lui-même : −8 % de dégâts reçus pendant 2 tours"}},
+  b2:{txt:"+8 % PV",mods:{mh:8}},
+  b4:{txt:"+10 % de soins reçus"},
+  ps:{txt:"Quand le personnage se soigne lui-même : −5 % de dégâts reçus pendant 2 tours"}},
  sovereign:{n:"Souverain des ultimes",theme:"Attaques ultimes",m:"nova",pal:{a:"#2fa8ff",b:"#08305a",c:"#c4ecff",g:"#5fd0ff"},
-  b2:{txt:"+12 % ATK",mods:{atk:12}},
-  b4:{txt:"+20 % de dégâts des attaques ultimes"},
-  ps:{txt:"Après une attaque ultime : +15 % de dégâts pendant 2 tours"}},
+  b2:{txt:"+8 % ATK",mods:{atk:8}},
+  b4:{txt:"+12 % de dégâts des attaques ultimes"},
+  ps:{txt:"Après une attaque ultime : +10 % de dégâts pendant 2 tours"}},
  void:{n:"Contre-attaque du néant",theme:"Riposte et punition",m:"void",pal:{a:"#7b3fd0",b:"#150a2e",c:"#f0a6ff",g:"#d23bff"},
-  b2:{txt:"+12 % Défense",mods:{def:12}},
-  b4:{txt:"+15 % ATK une fois que le personnage a subi des dégâts"},
-  ps:{txt:"Après avoir reçu une attaque ennemie, la prochaine attaque inflige +25 % (recharge : 2 tours)"}},
+  b2:{txt:"+8 % Défense",mods:{def:8}},
+  b4:{txt:"+10 % ATK une fois que le personnage a subi des dégâts"},
+  ps:{txt:"Après avoir reçu une attaque ennemie, la prochaine attaque inflige +15 % (recharge : 2 tours)"}},
  emperor:{n:"Empereur du champ de bataille",theme:"Polyvalence et longs combats",m:"laurel",pal:{a:"#e8b53a",b:"#52340a",c:"#fff0b3",g:"#ffd45a"},
-  b2:{txt:"+8 % ATK et +8 % PV",mods:{atk:8,mh:8}},
-  b4:{txt:"Après chaque tour complet : +4 % ATK cumulable (maximum +20 %)"},
+  b2:{txt:"+5 % ATK et +5 % PV",mods:{atk:5,mh:5}},
+  b4:{txt:"Après chaque tour complet : +2 % ATK cumulable (maximum +10 %)"},
   ps:{txt:"Les bonus cumulés disparaissent à la fin du combat"}}
 };
 /* Données propres à l'exécution : lim (set limité), src (origine). Un set sans lim est permanent. */

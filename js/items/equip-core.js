@@ -59,7 +59,8 @@ function gen(setId,r,slot){
  let n=R.s0[0];if(R.s0[1]>R.s0[0])n=Math.random()<C.urFour?R.s0[1]:R.s0[0];
  for(let i=0;i<n;i++)addSub(p);
  return sealed(p)}
-function mainVal(p){const M=D.MAIN[p.m],v=(M[0]+(M[1]-M[0])*p.lv/C.maxLv)*D.RAR[p.r].mm;return D.isP(p.m)||D.baseK(p.m)=="spd"?r1(v):Math.round(v)}
+function mainVal(p){const M=D.MAIN[p.m],v=(M[0]+(M[1]-M[0])*p.lv/C.maxLv)*D.RAR[p.r].mm*C.nerf;return D.isP(p.m)||D.baseK(p.m)=="spd"?r1(v):Math.round(v)}
+const subVal=v=>r1(v*C.nerf);
 const costOf=p=>Math.round(C.upg[p.lv]*D.RAR[p.r].lvl);
 const coreOf=p=>C.core[p.lv+1]||0;
 function invested(p){let sh=0,co=0;for(let l=0;l<p.lv;l++){sh+=Math.round(C.upg[l]*D.RAR[p.r].lvl);co+=C.core[l+1]||0}return{sh,co}}
@@ -141,7 +142,7 @@ function totals(n){
  D.STATS.forEach(k=>{T.flat[k]=0;T.pct[k]=0});
  for(const s of Object.keys(w)){const p=w[s];T.n++;T.sets[p.set]=(T.sets[p.set]||0)+1;
   const add=(k,v,src)=>{const b=D.baseK(k);if(D.isP(k))T.pct[b]+=v;else T.flat[b]+=v;(src[k]=src[k]||0);src[k]+=v};
-  add(p.m,mainVal(p),T.main);p.s.forEach(x=>add(x[0],x[1],T.sub))}
+  add(p.m,mainVal(p),T.main);p.s.forEach(x=>add(x[0],subVal(x[1]),T.sub))}
  T.setB=[];
  for(const id of Object.keys(T.sets)){const S2=D.SETS[id],c=T.sets[id];
   if(c>=2&&S2.b2.mods){for(const k in S2.b2.mods)T.pct[k]+=S2.b2.mods[k]}
@@ -153,6 +154,8 @@ function applyEq(u){
  const T=totals(u.n);if(!T.n)return u;u.eqA=1;
  for(const k of D.STATS){const b=k=="mh"?u.mh:u[k],v=(b+T.flat[k])*(1+T.pct[k]/100);
   const nv=k=="spd"?r1(v):Math.round(v);if(k=="mh"){u.mh=nv;u.hp=nv}else u[k]=nv}
+ /* copie des pièces portées, lue par la fiche de combat (voyage avec l'unité, y compris en ligne) */
+ u.eqL=Object.values(worn(u.n)).map(p=>({set:p.set,slot:p.slot,r:p.r,lv:p.lv,s:[[p.m,mainVal(p)],...p.s.map(x=>[x[0],subVal(x[1])])]}));
  u.eqs={};for(const id in T.sets)if(T.sets[id]>=2)u.eqs[id]=T.sets[id];
  u.eqT={};return u}
 const _ai=applyIt;
@@ -167,7 +170,7 @@ function preview(n,slot,id){
   return totals(n)}finally{g.w=JSON.parse(snap)}}
 
 window.EQ=Object.freeze({fix,gen,grant,pieces,wearer,worn,equip,unequip,unequipAll,upgrade,recycle,recycleMany,buyBox,buyMat,
- dungeonPend,dungeonBank,pendingOf,totals,applyEq,preview,mainVal,costOf,coreOf,recVal,invested,G,owned,commit,CAP,
+ dungeonPend,dungeonBank,pendingOf,totals,applyEq,preview,mainVal,subVal,costOf,coreOf,recVal,invested,G,owned,commit,CAP,
  mats:()=>({shard:G().m.shard,core:G().m.core}),medals:()=>(+(S.dj&&S.dj.med)||0)});
 fix();
 })();

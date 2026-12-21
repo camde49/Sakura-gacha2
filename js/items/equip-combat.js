@@ -17,17 +17,17 @@ const side=u=>u.side=="p"?B.P:B.E;
 function mul(a,d,mv){
  let m=1;
  if(a&&a.eqs){const t=a.eqT||{},ph=mv.t=="p";
-  if(has4(a,"berserk")&&a.hp<a.mh*.5)m*=1.2;
-  if(t.bz>0&&ph)m*=1.15;                                   /* Berserker : passif +15 % ATK (n'agit que sur ce qui dépend de l'ATK) */
-  if(has4(a,"predator")&&d&&d.hp<d.mh*.5)m*=1.15;
-  if(has4(a,"arcane")&&mv.t=="s")m*=1.2;
-  if(t.arc&&mv.t=="s")m*=1.25;
-  if(has4(a,"sovereign")&&mv.k==2)m*=1.2;
-  if(t.sov>0)m*=1.15;
-  if(has4(a,"void")&&a.eqH&&ph)m*=1.15;
-  if(t.vp&&!(t.vc>0))m*=1.25;
-  if(has4(a,"emperor")&&t.em>0&&ph)m*=1+.04*t.em}
- if(d&&d.eqT){const t=d.eqT;if(t.fo>0)m*=.8;if(t.ce>0)m*=.92}
+  if(has4(a,"berserk")&&a.hp<a.mh*.5)m*=1.12;
+  if(t.bz>0&&ph)m*=1.1;                                   /* Berserker : passif +10 % ATK (n'agit que sur ce qui dépend de l'ATK) */
+  if(has4(a,"predator")&&d&&d.hp<d.mh*.5)m*=1.1;
+  if(has4(a,"arcane")&&mv.t=="s")m*=1.12;
+  if(t.arc&&mv.t=="s")m*=1.15;
+  if(has4(a,"sovereign")&&mv.k==2)m*=1.12;
+  if(t.sov>0)m*=1.1;
+  if(has4(a,"void")&&a.eqH&&ph)m*=1.1;
+  if(t.vp&&!(t.vc>0))m*=1.15;
+  if(has4(a,"emperor")&&t.em>0&&ph)m*=1+.02*t.em}
+ if(d&&d.eqT){const t=d.eqT;if(t.fo>0)m*=.88;if(t.ce>0)m*=.95}
  return m}
 
 const _hit=hit;
@@ -38,7 +38,7 @@ hit=function(a,d,mv){
 
 /* ----- Vitesse temporaire (Prédateur) ----- */
 const _spd=spd;
-spd=function(u){const v=_spd.apply(this,arguments);return u&&u.eqT&&u.eqT.pk>0?v*1.2:v};
+spd=function(u){const v=_spd.apply(this,arguments);return u&&u.eqT&&u.eqT.pk>0?v*1.12:v};
 
 /* ----- Observation autour d'une action / d'un tick : seuils, dégâts subis, soins, éliminations ----- */
 function snap(){const o=[];[...(B.P||[]),...(B.E||[])].forEach(u=>{if(u&&(u.eqs||(u.side=="e")))o.push([u,u.hp,u.hp>0&&!u.dead])});return o}
@@ -52,8 +52,8 @@ function scan(before,actor,mv,isAct){
   if(alive0&&u.hp<hp0){   /* a subi des dégâts */
    u.eqH=1;
    if(isAct&&actor&&actor.side!=u.side&&has4(u,"void")&&u.hp>0&&!t.vp&&!(t.vc>0))t.vp=1}   /* riposte armée (pas par les dégâts de poison, pas pendant la recharge) */
-  if(alive0&&u.hp>hp0&&has4(u,"celest")){   /* soins reçus +15 % */
-   const x=Math.round((u.hp-hp0)*.15);if(x>0)u.hp=Math.min(u.mh,u.hp+x);
+  if(alive0&&u.hp>hp0&&has4(u,"celest")){   /* soins reçus +10 % */
+   const x=Math.round((u.hp-hp0)*.1);if(x>0)u.hp=Math.min(u.mh,u.hp+x);
    if(u===actor)t.ce=2}                                /* se soigne lui-même : bonus défensif court */
   if(u.hp>0){
    if(has4(u,"berserk")&&!t.bzU&&u.hp<u.mh*.3){t.bzU=1;t.bz=3}
