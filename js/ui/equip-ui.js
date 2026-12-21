@@ -77,6 +77,7 @@ st.textContent=`
 .eqshop-got{margin:6px 0;padding:9px;border-radius:12px;background:linear-gradient(135deg,#ffd34a22,#b05aff22);border:1px solid #ffd34a66;display:flex;gap:10px;align-items:center;text-align:left}
 .eqres{display:inline-flex;align-items:center;gap:4px}.eqres .eqi{vertical-align:middle}
 .eqres-p{display:inline-flex;vertical-align:middle;margin:0 2px}.eqres-p .eqc{width:30px;height:30px;border-radius:8px;border-width:1.5px}.eqres-p .eqc .eqs-r,.eqres-p .eqc .eql,.eqres-p .eqc .eqw{display:none}
+.eqf-p{display:flex;gap:9px;align-items:center;padding:6px 9px;border-radius:11px;background:#ffffff0f;font-size:12px;line-height:1.35}.eqf-p>div{flex:1;min-width:0}.eqf-p small{display:block;opacity:.8}
 `;
 document.head.appendChild(st);
 
@@ -86,7 +87,7 @@ const pcell=(p,o)=>{o=o||{};const w=Q.wearer(p.id);
 const ecell=(slot,act)=>`<button class="eqc emp" onclick="${act}" aria-label="${D.slotName(slot)} vide">${D.icon(slot,"fortress",56)}</button>`;
 const nm=p=>`${D.slotName(p.slot)} · ${SN(p.set)}`;
 const lines=p=>{const mv=Q.mainVal(p);
- return `<div class="eqm-ln m"><span>${D.statName(p.m)}</span><span>${D.fmtV(p.m,mv)}</span></div>`+p.s.map(x=>`<div class="eqm-ln"><span>${D.statName(x[0])}</span><span>${D.fmtV(x[0],x[1])}</span></div>`).join("")};
+ return `<div class="eqm-ln m"><span>${D.statName(p.m)}</span><span>${D.fmtV(p.m,mv)}</span></div>`+p.s.map(x=>`<div class="eqm-ln"><span>${D.statName(x[0])}</span><span>${D.fmtV(x[0],Q.subVal(x[1]))}</span></div>`).join("")};
 const bonusTxt=id=>{const s=D.SETS[id];return `<div class="l a2">2 pièces : ${esc(s.b2.txt)}</div><div class="l a4">4 pièces : ${esc(s.b4.txt)}</div><div class="l a4">Passif (4 pièces) : ${esc(s.ps.txt)}</div>`};
 
 function baseUnit(){
@@ -99,8 +100,8 @@ const fv=(k,v)=>k=="spd"?(Math.round(v*10)/10):Math.round(v);
 function visible(){
  let l=Q.pieces();
  if(V.fSet)l=l.filter(p=>p.set==V.fSet);if(V.fRar)l=l.filter(p=>p.r==V.fRar);if(V.fSlot)l=l.filter(p=>p.slot==V.fSlot);
- const sc=p=>{let t=0;const a=(k,v)=>{t+=D.isP(k)?v:v/D.MAIN[D.baseK(k)][1]*26};a(p.m,Q.mainVal(p));p.s.forEach(x=>a(x[0],x[1]));return t};
- const bs=k=>p=>{let t=0;const a=(kk,v)=>{if(D.baseK(kk)==k)t+=D.isP(kk)?v:v/D.MAIN[k][1]*26};a(p.m,Q.mainVal(p));p.s.forEach(x=>a(x[0],x[1]));return t};
+ const sc=p=>{let t=0;const a=(k,v)=>{t+=D.isP(k)?v:v/D.MAIN[D.baseK(k)][1]*26};a(p.m,Q.mainVal(p));p.s.forEach(x=>a(x[0],Q.subVal(x[1])));return t};
+ const bs=k=>p=>{let t=0;const a=(kk,v)=>{if(D.baseK(kk)==k)t+=D.isP(kk)?v:v/D.MAIN[k][1]*26};a(p.m,Q.mainVal(p));p.s.forEach(x=>a(x[0],Q.subVal(x[1])));return t};
  const key=V.sort=="lv"?p=>p.lv*10+D.RK.indexOf(p.r):V.sort=="rar"?p=>D.RK.indexOf(p.r)*100+p.lv:V.sort=="all"?sc:bs(V.sort);
  return l.sort((a,b)=>key(b)-key(a)||(+b.id.slice(1))-(+a.id.slice(1)))}
 
@@ -179,7 +180,7 @@ function act(op,a){
   case"equip":r=Q.equip(V.n,a);V.msg=r.ok?"Équipé : "+esc(rar(a))+(r.from&&r.from!=V.n?" (retiré de "+esc(r.from)+")":""):r.msg;break;
   case"unequip":r=Q.unequip(V.n,a);V.msg=r.ok?"Pièce retirée.":"";break;
   case"unall":Q.unequipAll(V.n);V.msg="Tous les équipements ont été retirés.";V.sel=null;break;
-  case"up":{r=Q.upgrade(a);if(!r.ok)V.msg=r.msg;else{const p=Q.G().inv[a];V.msg=`Niveau ${p.lv} atteint.`+(r.sub?(r.sub[2]?` Nouvelle sous-stat : ${D.statName(r.sub[0])} ${D.fmtV(r.sub[0],r.sub[1])}.`:` ${D.statName(r.sub[0])} améliorée (${D.fmtV(r.sub[0],r.sub[1])}).`):"")}break}
+  case"up":{r=Q.upgrade(a);if(!r.ok)V.msg=r.msg;else{const p=Q.G().inv[a];V.msg=`Niveau ${p.lv} atteint.`+(r.sub?(r.sub[2]?` Nouvelle sous-stat : ${D.statName(r.sub[0])} ${D.fmtV(r.sub[0],Q.subVal(r.sub[1]))}.`:` ${D.statName(r.sub[0])} améliorée (${D.fmtV(r.sub[0],Q.subVal(r.sub[1]))}).`):"")}break}
   case"rec":if(V.conf!=a){V.conf=a;V.msg="Appuie à nouveau pour confirmer le recyclage (la pièce sera détruite).";break}
    r=Q.recycle(a);V.conf=null;if(r.ok){V.sel=null;V.msg=`Recyclée : +${r.sh} Éclats${r.co?` et +${r.co} Noyau(x)`:""}.`}else V.msg=r.msg;break;
   case"recmany":{const ids=Q.pieces().filter(p=>!Q.wearer(p.id)&&p.lv==0&&(p.r=="R"||p.r=="SR")).map(p=>p.id);
@@ -206,6 +207,17 @@ function inject(){
  const cl=mb.querySelector(".cm-close");cl?mb.insertBefore(sec,cl):mb.appendChild(sec)}
 const _md=md;
 md=function(){const r=_md.apply(this,arguments);try{inject()}catch(e){console.error("[équipements] menu carte",e)}return r};
+
+/* ---------- Fiche de combat : pièces équipées ---------- */
+if(typeof fiche=="function"){const _f=fiche;
+ fiche=function(){const r=_f.apply(this,arguments);try{
+  const u=window.FU,sc=document.querySelector("#dt .dmsc");
+  if(u&&sc&&!sc.querySelector(".eqf-t")&&(u.eqL||u.side=="p")){
+   const L=u.eqL||[],cnt={};L.forEach(p=>cnt[p.set]=(cnt[p.set]||0)+1);
+   const pc=L.map(p=>`<div class="eqf-p">${D.icon(p.slot,p.set,34)}<div><b>${esc(nm(p))}</b> <span style="color:${D.RAR[p.r].c};font-weight:800">${D.RAR[p.r].n} +${p.lv}</span><small>${p.s.map(x=>D.statName(x[0])+" "+D.fmtV(x[0],x[1])).join(" · ")}</small></div></div>`).join("");
+   const st=Object.keys(cnt).filter(id=>cnt[id]>=2).map(id=>{const s=D.SETS[id];return `<div class="eqf-p">${D.setIcon(id,30)}<div><b>${esc(s.n)} (${cnt[id]}/6)</b><small>2 pièces : ${esc(s.b2.txt)}</small>${cnt[id]>=4?`<small>4 pièces : ${esc(s.b4.txt)}</small><small>Passif : ${esc(s.ps.txt)}</small>`:""}</div></div>`}).join("");
+   sc.insertAdjacentHTML("beforeend",`<div class="dmt eqf-t">Équipements <small>· ${L.length}/6</small></div>${pc||`<p class="hint">Aucun équipement.</p>`}${st}`)}
+ }catch(e){console.error("[équipements] fiche",e)}return r}}
 
 /* ---------- Boutique du donjon ---------- */
 let SHOPMSG="";

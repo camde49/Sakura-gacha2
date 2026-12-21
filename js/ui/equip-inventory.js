@@ -25,7 +25,34 @@ window.eqInvHTML=function(){
 window.eqInvOpen=function(key){sfx("click");
  if(window.BPBOX&&BPBOX.pick(key))return;
  if(window.BP)BP.open()};   /* pass pas encore chargé : le bouton « Ouvrir mes boîtes » y est */
-window.eqInvPiece=function(id){const p=EQ.pieces().find(x=>x.id==id);if(!p)return;sfx("click");
- const line=(k,v)=>`<p class="hint">${D.statName(k)} : ${D.fmtV(k,v)}</p>`,w=EQ.wearer(p.id);
- box().innerHTML=`<div class="mb pm"><div class="itbig">${D.icon(p.slot,p.set,80)}</div><h2>${label(p)}</h2><p style="color:${col(p.r)}">${D.RAR[p.r].n} · niveau ${p.lv}/${D.CFG.maxLv}</p>${line(p.m,EQ.mainVal(p))}${p.s.map(x=>line(x[0],x[1])).join("")}<p class="hint">${w?"Portée par "+w:"Non équipée"}</p><p class="hint">Équiper ou améliorer : Collection → touche une carte → Équipement.</p><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`};
+let CONF=null,MSG="";
+window.eqInvPiece=function(id,keep){const p=EQ.pieces().find(x=>x.id==id);if(!p)return;if(!keep){sfx("click");MSG="";CONF=null}
+ const line=(k,v)=>`<p class="hint">${D.statName(k)} : ${D.fmtV(k,v)}</p>`,w=EQ.wearer(p.id),M=EQ.mats();
+ const max=p.lv>=D.CFG.maxLv,cost=EQ.costOf(p),core=EQ.coreOf(p),can=!max&&M.shard>=cost&&M.core>=core,rv=EQ.recVal(p);
+ const cards=[...new Set(POOL.filter(c=>EQ.owned(c.n)).map(c=>c.n))].sort((a,b)=>a.localeCompare(b,"fr"));
+ const opts=cards.map((n,i)=>`<option value="${i}"${n==w?" selected":""}>${n}</option>`).join("");
+ box().innerHTML=`<div class="mb pm"><div class="itbig">${D.icon(p.slot,p.set,80)}</div><h2>${label(p)}</h2><p style="color:${col(p.r)}">${D.RAR[p.r].n} · niveau ${p.lv}/${D.CFG.maxLv}</p>${line(p.m,EQ.mainVal(p))}${p.s.map(x=>line(x[0],EQ.subVal(x[1]))).join("")}<p class="hint">${w?"Portée par "+w:"Non équipée"}</p>
+ <p class="hint">${D.matIcon("shard",16)} ${M.shard} · ${D.matIcon("core",16)} ${M.core}</p>${MSG?`<p><b>${MSG}</b></p>`:""}
+ <div class="fl"><button ${can?"":"disabled"} onclick="eqInvDo('up','${p.id}')">${max?"Niveau max":`Améliorer · ${cost} ${D.matIcon("shard",14)}${core?` + ${core} ${D.matIcon("core",14)}`:""}`}</button></div>
+ ${cards.length?`<div class="fl"><select id="eqsel" style="max-width:60%;padding:8px;border-radius:9px">${opts}</select><button onclick="eqInvDo('equip','${p.id}')">Équiper</button></div>`:""}
+ <div class="fl">${w?`<button onclick="eqInvDo('off','${p.id}')">Retirer</button>`:`<button onclick="eqInvDo('rec','${p.id}')">${CONF==p.id?"Confirmer le recyclage":`Recycler · +${rv.sh} Éclats`}</button>`}<button onclick="cm2();render()">Fermer</button></div></div>`};
+window.eqInvDo=function(op,id){const p=EQ.pieces().find(x=>x.id==id);if(!p)return;sfx("click");MSG="";
+ if(op!="rec")CONF=null;
+ if(op=="up"){const r=EQ.upgrade(id);MSG=r.ok?"Niveau "+EQ.G().inv[id].lv+" atteint."+(r.sub?" "+D.statName(r.sub[0])+" "+D.fmtV(r.sub[0],EQ.subVal(r.sub[1])):""):r.msg}
+ else if(op=="equip"){const el=document.getElementById("eqsel"),n=el.options[el.selectedIndex].text,r=EQ.equip(n,id);MSG=r.ok?"Équipée sur "+n+".":r.msg}
+ else if(op=="off"){const w=EQ.wearer(id);if(w)EQ.unequip(w,p.slot);MSG="Pièce retirée."}
+ else if(op=="rec"){if(CONF!=id){CONF=id;MSG="Appuie à nouveau : la pièce sera détruite."}else{const r=EQ.recycle(id);if(r.ok){cm2();render();return}MSG=r.msg}}
+ render();eqInvPiece(id,1)};
+
+/* Ressources (monnaies, nourriture, tickets) : toucher une case ouvre son détail et son utilisation */
+const css=document.createElement("style");css.textContent=".itg .itc{cursor:pointer}";document.head.appendChild(css);
+document.addEventListener("click",e=>{
+ if(typeof TAB=="undefined"||TAB!="col"||COLT!="res")return;
+ const c=e.target.closest&&e.target.closest("#w .itc");if(!c||e.target.closest("button"))return;
+ const q=s=>{const x=c.querySelector(s);return x?x.innerHTML:""},use=c.querySelector("button.shb");
+ const name=q("b"),n=q("small"),money=name=="Diamants"||name=="Émeraudes",ticket=q("span")&&!q("span").includes("EXP chacun");
+ const desc=name=="Diamants"?"Servent à invoquer des cartes dans l’onglet Gacha.":name=="Émeraudes"?"Monnaie du Shop, gagnée notamment en vendant des doublons.":q("span");
+ const btn=use?`<button onclick="${use.getAttribute("onclick")}">Utiliser</button>`:money?`<button onclick="cm2();tab('${name=="Diamants"?"gacha":"shop"}')">${name=="Diamants"?"Aller au Gacha":"Aller au Shop"}</button>`:ticket?"":`<button onclick="cm2();COLT='card';tab('col')">Nourrir une carte</button>`;
+ sfx("click");
+ box().innerHTML=`<div class="mb pm"><div class="itbig">${q("i")}</div><h2>${name}</h2><p>${desc}</p><p class="hint">Possédé : ${n.replace("×","")}</p><div class="fl">${btn}<button onclick="cm2()">Fermer</button></div></div>`});
 })();
