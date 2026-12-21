@@ -259,3 +259,10 @@ Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (
 - `equip-ui.js` enveloppe `md` (section dans le menu de carte). Hooks dans `dungeon.js` (`EQ.dungeonPend` à la victoire d'une salle, `EQ.dungeonBank` au palier), `dungeon-ui.js` (`EQUI.resHTML`) et `dungeon-shop.js` (`EQUI.shopHTML`).
 - Ajouter un set : une entrée dans `EQD.SETS` (+ passif dans `equip-combat.js`). Set limité : champ `lim:{from,until}`. Nouveau donjon : entrée dans `EQD.DUNGEONS` et appel `EQ.dungeonPend` depuis son moteur.
 - Test : `npm run test:equip` (navigateur ; connexion simulée, serveur de sauvegarde simulé).
+
+## Économie côté serveur (phase 1) — `js/accounts/economy.js` (`window.SGE`)
+- Comptes ☁️ uniquement. Charge à la fin de `game` (après `equip-ui.js`). Redéfinit en accesseurs `S.d`, `S.em`, `S.dj.med`, `S.rt` : chaque écriture devient un delta envoyé à `sg_apply` (plafond horaire serveur, jamais < 0, admins non plafonnés).
+- `summon()` (`gacha-engine.js`) → `summonSrv()` → `sg_summon` ; `raidBuy()` (`raid-ui.js`) → `sg_raid_buy`. Les tirages de test admin (coût/force) restent locaux.
+- Base : `supabase/migrations/20260101000000_sg_economy_phase1.sql` (tables sg_wallet / sg_ledger / sg_pool / sg_rates / sg_config, fonctions sg_*, trigger `sg_save_guard` sur `player_saves`). **À garder synchrones avec le client** : pool de cartes (`POOL`), taux (`R`), boutique du raid (`CFG.shop` de `raid.js`), prix 50/450. Plafonds réglables dans `sg_config` (clé `caps`).
+- Pas encore côté serveur (phase 2) : collection `S.col/S.sh`, objets `S.it`, garanties du marché noir (`S.tp`, fournies par le client et bornées), boutiques standard/marché noir/donjon (le serveur ne fait que débiter), équipements `S.eg`, récompenses de combat (plafonnées, non vérifiées).
+- Test : `npm run test:economy` (faux serveur, aucun accès réseau).
