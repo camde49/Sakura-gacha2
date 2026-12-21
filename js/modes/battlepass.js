@@ -73,6 +73,7 @@ const buy=bundle=>act(async()=>{
  const r=await rpc("bp_buy",{p_bundle:!!bundle});         /* le serveur valide l'achat unique … */
  S.em=(+S.em||0)-price;save();V.st=r;V.modal=false;       /* … puis on débite les émeraudes */
  V.msg=bundle?`Pass Premium débloqué + ${BONUS} niveaux`:"Pass Premium débloqué";tn(1250,0,.08,"triangle",.1);tn(1700,.07,.14,"triangle",.1)});
+const adminAdd=n=>act(async()=>{V.st=await rpc("bp_admin_add",{p_n:n});V.msg="Admin : niveaux ajoutés"});
 const page=d=>{V.page=Math.max(0,Math.min(MAXL/PER-1,V.page+d));draw()};
 
 /* ---------- Rendu de la scène ---------- */
@@ -102,6 +103,7 @@ function ui(){
  <div class="bp-nav"><button onclick="BP.page(-1)" ${V.page<=0?"disabled":""} aria-label="Page précédente">${IC.chev(0)}</button><span>Niveaux ${ls[0]} – ${ls[ls.length-1]}<small>${V.page+1} / ${m}</small></span><button onclick="BP.page(1)" ${V.page>=m-1?"disabled":""} aria-label="Page suivante">${IC.chev(1)}</button></div>
  <div class="bp-act">
   <button class="bp-btn" ${pend&&!V.busy?"":"disabled"} onclick="BP.claimAll()">Tout récupérer${pend?` <i>${pend}</i>`:""}</button>
+  ${window.SG_ADMIN===true&&st?[1,10].map(n=>`<button class="bp-btn" ${V.busy||lv>=MAXL?"disabled":""} onclick="BP.adminAdd(${n})">Admin +${n} niv.</button>`).join(""):""}
   ${prem||!st?"":`<button class="bp-btn gold" ${V.busy?"disabled":""} onclick="BP.modal(1)">Pass Premium</button>`}
  </div>
  ${V.msg||V.err?`<div class="bp-msg${V.err?" er":""}">${V.err||V.msg}</div>`:""}
@@ -245,5 +247,5 @@ const css=document.createElement("style");css.textContent=`
 `;
 document.head.appendChild(css);
 
-window.BP={open,close,claim:claimOne,claimAll,buy,page,tab,modal:v=>{V.modal=!!v;draw()},get state(){return V.st}};
+window.BP={open,close,adminAdd,claim:claimOne,claimAll,buy,page,tab,modal:v=>{V.modal=!!v;draw()},get state(){return V.st}};
 })();

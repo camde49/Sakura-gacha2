@@ -160,6 +160,17 @@ const rowsOf=k=>arrOf(k).map(e=>({e,df:defs(k).find(x=>x.id===e.id)})).filter(x=
 const allDone=k=>{const r=rowsOf(k);return r.length>0&&r.every(x=>x.e.p>=x.df.g)};
 const bonusOf=k=>k=="d"?BONUS_D:BONUS_W, bonusClaimed=k=>k=="d"?Qs().dbc:Qs().wbc;
 
+/* ---------- Niveaux du Battle Pass : jour complet +1, semaine complète +3 (le serveur n’accorde qu’une fois par période) ---------- */
+let BPB=0;
+async function bpSync(){
+ if(BPB||!window.SGCloud||typeof SGCloud.rpc!="function")return;BPB=1;
+ try{for(const[k,per,flag]of[["d","day","bpd"],["w","week","bpw"]]){const q=Qs(),p=q[per];
+   if(!allDone(k)||q[flag]===p)continue;
+   const r=await SGCloud.rpc("bp_quest_reward",{p_kind:k});q[flag]=p;save();
+   if(r&&r.added)toast("🎖️","Battle Pass",k=="d"?"Quêtes du jour terminées":"Quêtes de la semaine terminées","+"+r.added+" niveau"+(r.added>1?"x":""))}}
+ catch(e){console.error("[quêtes] pass",e)}   /* hors ligne : nouvel essai dans 15 s */
+ BPB=0}
+
 /* ---------- Progression ---------- */
 function bump(ev,n,info){const q=Qs();q.st[ev]=(q.st[ev]||0)+n;
  for(const k of["d","w"])for(const e of arrOf(k)){if(e.c)continue;const df=defs(k).find(x=>x.id===e.id);
@@ -168,7 +179,7 @@ function bump(ev,n,info){const q=Qs();q.st[ev]=(q.st[ev]||0)+n;
 function fin(k,df){const q=Qs(),s=k=="d"?"dqdone":"wqdone";q.st[s]=(q.st[s]||0)+1;toast("✅","Quête terminée",df.t,rwTxt(df));
  if(k=="d"&&!q.dall&&allDone("d")){q.dall=1;toast("🎉","Toutes les quêtes du jour !","Récupère ton bonus dans l’onglet Quêtes",rwTxt(BONUS_D));bump("dailyall",1)}}
 function checkAch(){const q=Qs();for(const a of AC){if(q.an[a.id])continue;if(val(a)>=goal(a)){q.an[a.id]=1;toast("🏆","Succès débloqué",a.secret?a.n.replace("???","Secret découvert !"):a.n,rwTxt(a))}}}
-function emit(ev,n,info){try{if(n==null)n=1;if(!(n>0))return;ensure();bump(ev,n,info);checkAch();save();badge()}catch(e){console.error("[quêtes]",e)}}
+function emit(ev,n,info){try{if(n==null)n=1;if(!(n>0))return;ensure();bump(ev,n,info);checkAch();save();badge();bpSync()}catch(e){console.error("[quêtes]",e)}}
 
 /* ---------- Réclamer ---------- */
 const give=r=>{S.d=(S.d||0)+(r.d||0);S.em=(S.em||0)+(r.e||0);skList(r).forEach(id=>{S.sk=S.sk||{};S.sk[id]=1});cuList(r).forEach(id=>{S.cus=S.cus||{};S.cus[id]=1})};
@@ -223,7 +234,7 @@ function card(k,df,e){const p=Math.min(e.p,df.g),ok=e.p>=df.g;
  return `<div class="qc${ok?" ok":""}${e.c?" cl":""}"><div class="qi">${ICON[df.ev]||"📜"}</div><div class="qm"><b>${df.t}</b><div class="qb"><i style="width:${p/df.g*100}%"></i></div><small>${p} / ${df.g}</small></div><div class="qr"><span>${rwTxt(df)}</span>${e.c?`<button disabled>Réclamée ✓</button>`:ok?`<button onclick="qClaim('${k}','${df.id}')">Réclamer</button>`:`<button disabled>En cours</button>`}</div></div>`}
 function listQ(k){const rows=rowsOf(k),nd=rows.filter(x=>x.e.p>=x.df.g).length,all=allDone(k),bc=bonusClaimed(k),n=cntK(k),B=bonusOf(k);
  const left=(k=="d"?nextDay():nextWeek())-Date.now();
- return `<p class="hint">Nouvelles quêtes dans <b id="qcd" data-k="${k}">${cd(left)}</b></p>`
+ return `<p class="hint">Toutes les quêtes ${k=="d"?"du jour = +1 niveau":"de la semaine = +3 niveaux"} de Battle Pass</p><p class="hint">Nouvelles quêtes dans <b id="qcd" data-k="${k}">${cd(left)}</b></p>`
  +`<div class="fl"><button class="qall" ${n?"":"disabled"} onclick="qAll('${k}')">🎁 Tout réclamer${n?" ("+n+")":""}</button></div>`
  +rows.map(x=>card(k,x.df,x.e)).join("")
  +`<div class="qc qbon${all?" ok":""}${bc?" cl":""}"><div class="qi">🎁</div><div class="qm"><b>Bonus : toutes les quêtes ${k=="d"?"du jour":"de la semaine"}</b><div class="qb"><i style="width:${rows.length?nd/rows.length*100:0}%"></i></div><small>${nd} / ${rows.length}</small></div><div class="qr"><span>${rwTxt(B)}</span>${bc?`<button disabled>Réclamé ✓</button>`:all?`<button onclick="qBonus('${k}')">Réclamer</button>`:`<button disabled>En cours</button>`}</div></div>`}
@@ -311,7 +322,7 @@ document.head.appendChild(css);
 /* Changement de jour / de semaine pendant que la page est ouverte, compte à rebours */
 setInterval(()=>{try{if(ensure()&&TAB=="qu"){render();return}
  if(TAB=="qu"){const c=document.getElementById("qcd");if(c)c.textContent=cd((c.dataset.k=="d"?nextDay():nextWeek())-Date.now())}
- checkAch();badge()}catch(e){}},15000);
+ checkAch();badge();bpSync()}catch(e){}},15000);
 
 ensure();
 window.SGQ={emit,ensure,claimable,AC,DQ,WQ};
