@@ -14,11 +14,27 @@ const P="assets/images/bp/",IMG={"item:oeuf_teyvat":P+"oeuf-teyvat.webp","item:d
  "card:bennett":"assets/images/permBn.webp","shiny:bennett":"assets/images/permBns.webp","card:yelan":"assets/images/permYe.webp",
  "shiny:yelan":"assets/images/permYes.webp","card:arlecchino":"assets/images/permAr.webp","shiny:arlecchino":"assets/images/permArs.gif"};
 
-function pending(){
+function pending(kind){
  const st=BP.state,out=[];if(!st||!st.rewards)return out;const done=S.bpDone||{};
  [["f",st.cf],["p",st.cp]].forEach(([t,a])=>(a||[]).forEach(l=>{const r=st.rewards[l-1]&&st.rewards[l-1][t];
-  if(r&&r.k=="box"&&!done[t+l])out.push({key:t+l,r})}));
+  if(r&&r.k==(kind||"box")&&!done[t+l])out.push({key:t+l,r})}));
  return out}
+
+/* Icônes et bannières : ajoutées au catalogue du profil (p:0 = jamais en vente) */
+const WHO={bennett:"Bennett",yelan:"Yelan",arlecchino:"Arlecchino"};
+function register(){const C=window.SGCUS;if(!C||!C.icons||!C.banners)return 0;
+ [["icons","icon","Icône "],["banners","banner","Bannière "]].forEach(([list,k,label])=>Object.keys(WHO).forEach(w=>{
+  const id="bp_"+k+"_"+w;if(!C[list].some(x=>x.id==id))C[list].push({id,n:label+WHO[w],r:"LR",p:0,bg:"url("+IMG[k+":"+w]+") center/cover"})}));return 1}
+const timer=setInterval(()=>{if(register())clearInterval(timer)},1000);
+
+/* Remise automatique : nourriture, tickets, icônes, bannières */
+function auto(){let n=0;const done=S.bpDone||(S.bpDone={});
+ ["food","ticket","icon","banner"].forEach(kind=>pending(kind).forEach(({key,r})=>{
+  if(kind=="food"){const id=r.id=="F"?"festin":"bento";S.fd=S.fd||{};S.fd[id]=(S.fd[id]||0)+r.n}
+  else if(kind=="ticket"){const id=r.id=="level100"?"lv100":r.id;S.tk=S.tk||{};S.tk[id]=(S.tk[id]||0)+r.n}
+  else{if(!register())return;S.cus=S.cus||{};S.cus["bp_"+kind+"_"+r.id]=1}
+  done[key]=1;n++}));
+ if(n)save()}
 
 /* Choix d'UNE pièce : set puis emplacement, à la rareté de la boîte */
 function pick(){
@@ -39,6 +55,7 @@ function pick(){
 
 function decorate(){
  const root=document.getElementById("bp"),st=BP.state;if(!root)return;
+ auto();
  if(st&&st.rewards)root.querySelectorAll("button.bp-s:not([data-x])").forEach(e=>{
   e.dataset.x=1;const l=+(e.getAttribute("aria-label")||"").replace(/\D/g,""),r=st.rewards[l-1]&&st.rewards[l-1][parseInt(e.style.top)<600?"p":"f"];
   if(!r||!NAME[r.k])return;
