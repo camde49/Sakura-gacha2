@@ -17,12 +17,12 @@ const CFG={
  eliteK:1.45,                    /* multiplicateur du chef d'un combat d'élite */
  miles:[5,10,15,20],             /* salles de palier : les récompenses en attente y sont validées */
  /* récompenses « en attente » gagnées par salle vaincue (validées au prochain palier, perdues en cas de défaite avant) */
- pend:{combat:r=>20+5*r,elite:r=>40+8*r,mini:r=>100+10*r,boss:r=>200+15*r,treasure:r=>30+4*r,event:r=>0},
- pendEm:{elite:3,mini:8,boss:15},
+ pend:{combat:r=>5+r,elite:r=>10+2*r,mini:r=>25+2*r,boss:r=>50+3*r,treasure:r=>8+r,event:r=>0},
+ pendEm:{elite:2,mini:6,boss:11},
  pendMed:{mini:2,boss:5},
  coins:{combat:r=>10+2*r,elite:r=>22+3*r,mini:r=>40+4*r,boss:r=>70+5*r},
  /* première victoire d'un palier (une seule fois par compte) : [💎, 💚, médaillons] */
- first:{5:[250,25,5],10:[500,50,10],15:[750,75,10],20:[1500,200,40]},
+ first:{5:[50,20,5],10:[100,40,10],15:[150,60,10],20:[300,160,40]},
  invCap:3,                       /* exemplaires max de chaque objet */
  invTotal:8,                     /* objets max au total */
  /* rareté des ennemis par salle (indices de RAR dans dungeon.js : 0 N · 1 R · 2 SR · 3 SSR · 4 UR · 5 LR) */
