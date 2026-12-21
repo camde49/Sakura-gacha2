@@ -37,15 +37,21 @@
 </head><body><div id="sgload"><div class="ll">🌸 Sakura Gacha<small>Chargement</small></div><div class="lf"><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="lb"><i id="sglb"></i></div><div class="lt" id="sglt">Préparation du jeu…</div></div>
 <script>
 /* Écran de chargement : visible dès le 1er affichage ; accounts.js appelle SGLoad.set(progression, texte) pendant le chargement des fichiers du jeu puis SGLoad.done().
-   Il s'efface tout seul (au plus tard 25 s) pour ne jamais bloquer le jeu. */
+   Il s'efface quand les fichiers et les images affichées sont prêts, ou après 45 s SANS AUCUN progrès (pour ne jamais bloquer le jeu). */
 (function(){var e=document.getElementById("sgload"),b=document.getElementById("sglb"),t=document.getElementById("sglt"),t0=Date.now(),tips=["Astuce : re-clique sur une attaque pour la désélectionner.","Astuce : touche une carte en combat pour voir ses passifs.","Astuce : les boosters ont des garanties SSR+ et UR.","Astuce : sauvegarde ta progression avec le bouton 💾."],n=0,off=0,to=0;
  function tip(){if(t&&!off&&!window.__sgl_txt)t.textContent=tips[n++%tips.length]}
  var iv=setInterval(tip,2600);
  function hide(){if(off)return;off=1;clearInterval(iv);clearTimeout(to);if(e){e.classList.add("off")}}
- window.SGLoad={show:function(){if(!e)return;off=0;t0=Date.now();window.__sgl_txt=0;iv=setInterval(tip,2600);e.classList.remove("off");if(b)b.style.width="6%"},
-  set:function(p,x){if(off)return;if(b)b.style.width=Math.max(6,Math.min(100,p*100))+"%";if(x&&t){t.textContent=x;window.__sgl_txt=1}},
-  done:function(minMs){var w=Math.max(0,(minMs==null?900:minMs)-(Date.now()-t0));if(b)b.style.width="100%";setTimeout(hide,w)}};
- to=setTimeout(function(){hide()},25000)})();
+ function arm(){clearTimeout(to);to=setTimeout(hide,45000)}
+ /* attend les polices et les images de l'écran affiché (10 s maximum) */
+ function assets(cb){var fin=0,end=Date.now()+10000;function go(){if(!fin){fin=1;cb()}}
+  (function chk(){var l=[].filter.call(document.images,function(i){return !i.complete&&i.loading!="lazy"&&i.getClientRects().length});
+   if(!l.length||Date.now()>end){var f=document.fonts&&document.fonts.ready;if(f){f.then(go,go);setTimeout(go,1500)}else go();return}
+   if(t){t.textContent="Chargement des images…";window.__sgl_txt=1}setTimeout(chk,150)})()}
+ window.SGLoad={show:function(){if(!e)return;clearInterval(iv);arm();off=0;t0=Date.now();window.__sgl_txt=0;iv=setInterval(tip,2600);e.classList.remove("off");if(b)b.style.width="6%"},
+  set:function(p,x){if(off)return;arm();if(b)b.style.width=Math.max(6,Math.min(100,p*100))+"%";if(x&&t){t.textContent=x;window.__sgl_txt=1}},
+  done:function(minMs){var w=Math.max(0,(minMs==null?900:minMs)-(Date.now()-t0));setTimeout(function(){assets(function(){if(b)b.style.width="100%";hide()})},w)}};
+ arm()})();
 </script>
 <div id="w"></div>
 <!-- js/accounts/accounts.js affiche l'écran de connexion, puis charge le jeu dans l'ordre de la liste FILES (dans ce même fichier).
