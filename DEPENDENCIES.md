@@ -248,3 +248,27 @@ Le pont commence par `{P, PB}`, puis expose `T`, `SD`, `NAMES`, `SUPERZ` et `mat
 - `frieren-animations.js` consomme `FRIEREN_CORE`, enregistre 57 animations `NV.fr*` et publie `window.frShield`, appelé par `frieren.js`.
 - `frieren-fx.js` doit rester après `frieren-animations.js` : il enveloppe `bacl`, `kzTick`, `doAct`, `hit`, `stx`, `ko`, `duoCheck`, redéfinit 9 animations `fr*` et patche `btRun` en remplaçant une séquence source via `eval`.
 - Le patch de `btRun` dépend du motif `kzTick(); chkOver()`. C'est une dépendance fragile au code source du moteur ; tout changement du déroulement des tours doit vérifier ce patch et les actions différées.
+
+## Système d'équipement (Fleur/Plume/Sablier/Coupe/Collier/Couronne)
+
+Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (données pures : sets, raretés, coûts, drops, illustrations SVG ; publie `window.EQD`) → `equip-core.js` (inventaire, génération, boîtes, amélioration, recyclage ; publie `window.EQ`) → `equip-combat.js` (bonus 4 pièces et passifs) → `equip-ui.js` (menu Équipement, boutique, bilan donjon ; publie `window.EQUI`).
+
+- Données dans `S.eg` (sauvegarde cloud existante, aucune clé parallèle). Toute écriture passe par `EQ` ; chaque pièce porte un sceau (`g`) contrôlé par `EQ.fix()` au chargement. Ce n'est PAS une validation serveur : la sauvegarde cloud est un bloc recopié tel quel.
+- `equip-core.js` enveloppe `applyIt` : toutes les équipes de tous les modes sont construites par `applyIt(mkU(...), ciOf(nom))`, donc un seul point couvre donjon, tours, raid et combat en ligne (les unités construites sont envoyées à l'hôte avec `eqs`/`eqT`). Garde-fou `u.eqA` : jamais appliqué deux fois ; uniquement `side==="p"`.
+- `equip-combat.js` enveloppe `hit` (via `hit.bm`), `doAct`, `kzTick`, `spd`. Sans `u.eqs` sur le terrain, `doAct` appelle directement la version précédente.
+- `equip-ui.js` enveloppe `md` (section dans le menu de carte). Hooks dans `dungeon.js` (`EQ.dungeonPend` à la victoire d'une salle, `EQ.dungeonBank` au palier), `dungeon-ui.js` (`EQUI.resHTML`) et `dungeon-shop.js` (`EQUI.shopHTML`).
+- Ajouter un set : une entrée dans `EQD.SETS` (+ passif dans `equip-combat.js`). Set limité : champ `lim:{from,until}`. Nouveau donjon : entrée dans `EQD.DUNGEONS` et appel `EQ.dungeonPend` depuis son moteur.
+- Test : `npm run test:equip` (navigateur ; connexion simulée, serveur de sauvegarde simulé).
+
+## Économie côté serveur (phase 1) — `js/accounts/economy.js` (`window.SGE`)
+- Comptes ☁️ uniquement. Charge à la fin de `game` (après `equip-ui.js`). Redéfinit en accesseurs `S.d`, `S.em`, `S.dj.med`, `S.rt` : chaque écriture devient un delta envoyé à `sg_apply` (plafond horaire serveur, jamais < 0, admins non plafonnés).
+- `summon()` (`gacha-engine.js`) → `summonSrv()` → `sg_summon` ; `raidBuy()` (`raid-ui.js`) → `sg_raid_buy`. Les tirages de test admin (coût/force) restent locaux.
+- Base : `supabase/migrations/20260101000000_sg_economy_phase1.sql` (tables sg_wallet / sg_ledger / sg_pool / sg_rates / sg_config, fonctions sg_*, trigger `sg_save_guard` sur `player_saves`). **À garder synchrones avec le client** : pool de cartes (`POOL`), taux (`R`), boutique du raid (`CFG.shop` de `raid.js`), prix 50/450. Plafonds réglables dans `sg_config` (clé `caps`).
+- Pas encore côté serveur (phase 2) : collection `S.col/S.sh`, objets `S.it`, garanties du marché noir (`S.tp`, fournies par le client et bornées), boutiques standard/marché noir/donjon (le serveur ne fait que débiter), équipements `S.eg`, récompenses de combat (plafonnées, non vérifiées).
+- Test : `npm run test:economy` (faux serveur, aucun accès réseau).
+
+## Mode Draft (indépendant, base du futur Ranked) — `js/modes/draft-core.js`, `js/modes/draft.js`
+- Chargés juste après `online.js` (qui expose `OL.draftStart` / `OL.draftState` et la carte d'accès « DRAFT » dans l'accueil Combat en ligne). Aucun wrapper de fonction globale ajouté.
+- `draft-core.js` = règles pures (`window.SG_DRAFT_CORE`), miroir EXACT de `supabase/migrations/20261221000100_sg_draft.sql` (table `sg_drafts` sans RLS, fonctions `sg_draft_*` SECURITY DEFINER pour comptes connectés). Toute règle modifiée doit l'être aux deux endroits ; `npm run test:draft` couvre le JS.
+- `draft.js` = interface (overlay `#sgdr`) + sondage serveur ~0,8 s via `SGCloud.rpc` ; la fin du draft appelle `SGDRAFT.handoff` → `OL.draftStart` (salon Realtime technique `D<code>`, équipe 4+4 ; l'hôte = joueur 1 refuse le lancement si les équipes ne correspondent pas au draft).
+- Connexion future au Ranked : créer/rejoindre via `sg_draft_create` / `sg_draft_join`, puis `SGDRAFT.attach(id)` ; remplacer `SGDRAFT.handoff` pour enregistrer un résultat. **À garder** : la migration doit être appliquée sur Supabase avant de tester.

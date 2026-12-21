@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 114,
+    cacheVersion: 122,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -94,6 +94,11 @@
   "js/modes/leiheng-fx.js",
   "js/ui/cardmenu.js",
   "js/modes/online.js",
+  "js/modes/draft-core.js",
+  "js/modes/draft.js",
+  "js/modes/battlepass.js",
+  "js/modes/bp-rewards.js",
+  "js/modes/bp-content.js",
   "js/ui/combatmenu.js",
   "js/ui/sfx-combat.js",
   "js/ui/transform-view.js",
@@ -141,7 +146,13 @@
   "js/ui/camera.js",
   "js/ui/battle-result.js",
   "js/items/permanent-passives.js",
-  "js/core/card-tags.js"
+  "js/core/card-tags.js",
+  "js/items/equip-data.js",
+  "js/items/equip-core.js",
+  "js/items/equip-combat.js",
+  "js/ui/equip-ui.js",
+  "js/ui/equip-inventory.js",
+  "js/accounts/economy.js"
 ]),
     postLogin: Object.freeze([
   "js/accounts/player-level.js",

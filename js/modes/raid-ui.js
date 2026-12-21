@@ -63,8 +63,8 @@ render=function(){
 /* ---------- Boutique du raid (remise à zéro chaque mercredi à 12 h) ---------- */
 let RMSG="";
 function wkStart(){const n=new Date(),d=new Date(n);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+4)%7));if(d>n)d.setDate(d.getDate()-7);return d.getTime()}
-function wkNext(){const d=new Date(wkStart());d.setDate(d.getDate()+7);return d.getTime()}
-function shp(){const w=wkStart();if(!S.rsh||typeof S.rsh!="object"||S.rsh.w!==w)S.rsh={w,b:{}};if(!S.rsh.b||typeof S.rsh.b!="object")S.rsh.b={};return S.rsh}
+function wkNext(){if(window.SGE&&SGE.on&&SGE.next())return SGE.next();const d=new Date(wkStart());d.setDate(d.getDate()+7);return d.getTime()}
+function shp(){if(window.SGE&&SGE.on&&SGE.rsh())return SGE.rsh();const w=wkStart();if(!S.rsh||typeof S.rsh!="object"||S.rsh.w!==w)S.rsh={w,b:{}};if(!S.rsh.b||typeof S.rsh.b!="object")S.rsh.b={};return S.rsh}
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60),j=Math.floor(h/24);return j>0?j+" j "+(h%24)+" h":h>0?h+" h "+String(m%60).padStart(2,"0"):m+" min"};
 const nf=n=>n.toLocaleString("fr-FR");
 function raidShopHTML(R,tk){
@@ -80,7 +80,23 @@ function raidShopHTML(R,tk){
   return `<div class="itt N"><i>${d?"💎":"💚"}</i><b>${nf(x.cap)} ${d?"diamants":"émeraudes"} max</b><span>1 token = ${nf(x.per)} ${d?"💎":"💚"}</span><small class="own">Cette semaine : ${nf(b*x.per)} / ${nf(x.cap)}</small>
    <div class="fl" style="margin:4px 0 0;gap:6px"><button class="shb" ${left<1||tk<1?"disabled":""} onclick="raidBuy('${x.id}',1)">+${nf(x.per)} · ${R.te} 1</button><button class="shb" ${mx<1?"disabled":""} onclick="raidBuy('${x.id}',0)">${left<1?"Plafond atteint":"Max · "+R.te+" "+mx}</button></div></div>`}).join("")}</div>`;
  return h+`<div class="row1"><button onclick="raidView('main')">◀ Retour au raid</button></div>`}
+let RBUSY=0;
+const RERR={poor:"Pas assez de tokens",owned:"Déjà possédé",done:"Déjà acheté cette semaine",cap:"Plafond hebdomadaire atteint",item:"Article inconnu"};
+async function raidBuySrv(id,q){
+ if(RBUSY)return;const R=curRaid(),x=CFG.shop.find(z=>z.id==id);if(!x)return;rs();
+ if(x.t=="skin"&&S.sk[x.ref]){sfx("no");return}
+ RBUSY=1;
+ try{const r=await SGE.raidBuy(R.id,id,q||0);
+  if(!r||!r.ok){sfx("no");RMSG=(r&&RERR[r.e])||"Achat refusé par le serveur";return rb()}
+  const g=r.grant||{};let nm;
+  if(g.t=="skin"){S.sk[g.ref]=1;nm="skin "+(SKINS.find(k=>k.id==g.ref)||{}).name}
+  else if(g.t=="item"){S.it[g.ref]=(S.it[g.ref]||0)+1;nm=(itOf(g.ref)||{}).name}
+  else nm=nf(g.n)+(g.t=="dia"?" 💎":" 💚");
+  if(!S.rbt||typeof S.rbt!="object")S.rbt={};S.rbt[id]=1;RMSG="Acheté : "+nm;save();try{coin()}catch(e){}try{if(window.SGQ)SGQ.emit("raidbuy",1)}catch(e){}rb()}
+ catch(e){console.warn("[raid] serveur injoignable",e);sfx("no");RMSG="Serveur injoignable : réessaie.";rb()}
+ finally{RBUSY=0}}
 window.raidBuy=function(id,q){
+ if(window.SGE&&SGE.on)return raidBuySrv(id,q);
  const R=curRaid(),x=CFG.shop.find(z=>z.id==id);if(!x)return;rs();
  const W=shp().b,tk=S.rt[R.id]||0;let nm,cost;
  if(x.t=="skin"){if(S.sk[x.ref]||tk<x.price){sfx("no");return}S.sk[x.ref]=1;cost=x.price;nm="skin "+(SKINS.find(k=>k.id==x.ref)||{}).name}

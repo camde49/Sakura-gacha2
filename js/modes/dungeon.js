@@ -215,6 +215,7 @@ function win(r,b){
  if(f.regen){healT(r,f.regen);res.regen=Math.round(f.regen*100)}
  r.team.forEach(m=>{if(!m.dead&&m.cr>0)m.cr--});
  if(type!="combat"||Math.random()<.3){const id=rollItem(null);res.item=addItem(r,id)}
+ try{if(window.EQ)res.eq=EQ.dungeonPend(r,type,room,!!c.bonus,lm)}catch(e){console.error("[équipements] butin",e)}   /* butin d'équipement : en attente, validé aux paliers comme 💎/💚/🏅 */
  const d=dS();
  if(bs){const first=!d.bk[bs.id];d.bk[bs.id]=(d.bk[bs.id]||0)+1;if(first){res.bm=bs.final?15:bs.t=="boss"?5:2;bankAdd(r,0,0,res.bm);res.bk=bs.nm}}
  let offer=null;
@@ -231,6 +232,7 @@ function milestone(r,room,res){
  bankAdd(r,r.pend.d,r.pend.em,r.pend.med);res.bank={d:r.pend.d,em:r.pend.em,med:r.pend.med};r.pend={d:0,em:0,med:0};
  const fr=CFG.first[room];
  if(fr&&!d.fc[room]){d.fc[room]=1;bankAdd(r,fr[0],fr[1],fr[2]);res.first={d:fr[0],em:fr[1],med:fr[2]}}
+ try{if(window.EQ)EQ.dungeonBank(r,room,res)}catch(e){console.error("[équipements] validation",e)}   /* butin d'équipement validé avec le palier */
  d.best=Math.max(d.best,room);
  if(room>=CFG.rooms){d.wins++;r.won=1}}
 function lose(r,b){

@@ -96,6 +96,6 @@ function cfRz(){cfClick();cfQ="";cfR=[];cfB=-1;cfO="all";cfS="def";cfRe()}
 
 const cfOrig=renderTab;
 renderTab=function(){
- if(!(TAB=="col"&&COLT!="item"&&COLT!="res"))return cfOrig();
+ if(!(TAB=="col"&&COLT!="item"&&COLT!="res"&&COLT!="eqp"))return cfOrig();
  const L=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]),own=L.filter(c=>S.col[c.n]).length,ns=Object.keys(S.sh).filter(n=>S.sh[n]).length;
  document.getElementById("w").innerHTML=hdr()+`<h3>Collection · ${own}/${L.length}</h3>${colTabs()}<div class="fl"><button class="${FIL=="all"?"on":""}" onclick="fl('all')">Toutes</button><button class="${FIL=="sh"?"on":""}" onclick="fl('sh')">✨ Shiny (${ns})</button><button style="background:#1faa6b;color:#fff" onclick="SMSG='';dm()">♻️ Vendre doublons</button></div><div id="cfbox"><div class="cf">${cfBar()}</div><div id="cfres" class="cfna">${cfGrid()}</div></div>`;cfMore()};

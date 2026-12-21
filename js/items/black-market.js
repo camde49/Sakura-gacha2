@@ -115,12 +115,37 @@ function info(o){
  const t=TK[o.id];return{name:t.n,desc:t.d,vis:`<span>${tkIco(o.id)}</span>`}}
 const owned=o=>o.k=="skin"?!!S.sk[o.id]:(o.k=="icon"||o.k=="banner")?!!S.cus[o.id]:false;
 
-function bmHTML(){const b=bmGen(),left=weekEnd(b.wk)-Date.now();
+/* ---------- Personnage d'arrière-plan : 3 animations alternatives (jamais affichées ensemble) ----------
+   Une animation au hasard à l'ouverture, puis une autre toutes les 30 s ; le changement attend la fin de la boucle en cours. */
+const BMCH=[{f:"assets/black-market/bm-char-1.webp",d:4554},{f:"assets/black-market/bm-char-2.webp",d:451},{f:"assets/black-market/bm-char-3.webp",d:960}];
+const BMC={cur:-1,t0:0,timer:0,pre:0};
+function bmCharPick(){let n;do{n=Math.random()*BMCH.length|0}while(BMCH.length>1&&n===BMC.cur);return n}
+function bmCharSwap(n){const img=document.getElementById("bmcimg");BMC.cur=n;BMC.t0=Date.now();if(!img)return;
+ img.classList.add("out");setTimeout(()=>{const el=document.getElementById("bmcimg");if(!el)return;el.src=BMCH[n].f;el.classList.remove("out")},460)}
+function bmCharTick(){const n=bmCharPick(),c=BMCH[BMC.cur]||BMCH[0];
+ /* fin de la boucle en cours (au plus une boucle d'attente) puis changement */
+ const left=c.d-((Date.now()-BMC.t0)%c.d);setTimeout(()=>bmCharSwap(n),Math.min(left,5000))}
+function bmCharInit(){
+ if(!BMC.pre){BMC.pre=1;try{BMCH.forEach(x=>{new Image().src=x.f})}catch(e){}}
+ if(BMC.cur<0){BMC.cur=bmCharPick()}
+ BMC.t0=Date.now();
+ if(!BMC.timer)BMC.timer=setInterval(bmCharTick,30000)}
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+function bmHTML(){const b=bmGen(),left=weekEnd(b.wk)-Date.now();bmCharInit();
  const cards=b.o.map((o,i)=>{const f=info(o),done=b.bought[i],own=!done&&owned(o),off=Math.round((1-o.price/o.base)*100),c=rcol(o.r);
-  return `<div class="itt bmc" style="--rc:${c}"><em class="irb" style="background:${c}">${rlab(o.r)}</em><div class="bmv">${f.vis}</div><b>${f.name}</b><span>${f.desc}</span>
-   <small class="own">Prix normal <s>💚 ${o.base}</s> · <span class="bmd">−${off} %</span></small>
-   <button class="shb${done||own?" done":""}" ${done||own||S.em<o.price?"disabled":""} onclick="bmBuy(${i})">${done?"Acheté ✓":own?"Possédé ✓":"💚 "+o.price}</button></div>`}).join("");
- return `<p class="hint">🕶️ 5 offres au hasard · renouvelées chaque semaine (lundi) · nouvelle sélection dans <b>${fmtT(left)}</b></p><div class="shg it3">${cards}</div>
+  return `<div class="bmi bmc r-${o.r}${done||own?" sold":""}" style="--rc:${c}" title="${esc(f.name+" — "+f.desc)}"><div class="bmv">${f.vis}</div>
+   <div class="bmtag"><em class="bmr" style="background:${c}">${rlab(o.r)}</em><b>${f.name}</b>
+   <small class="bmp">Prix normal <s>💚 ${o.base}</s><span class="bmd">−${off} %</span></small>
+   <button class="shb${done||own?" done":""}" ${done||own||S.em<o.price?"disabled":""} onclick="bmBuy(${i})">${done?"Acheté ✓":own?"Possédé ✓":"💚 "+o.price}</button></div></div>`}).join("");
+ const dust=[8,22,37,51,66,80,92].map((x,k)=>`<b style="left:${x}%;top:${30+k*7%40}%;animation-delay:-${k*1.6}s"></b>`).join("");
+ return `<p class="hint">🕶️ 5 offres au hasard · renouvelées chaque semaine (lundi) · nouvelle sélection dans <b>${fmtT(left)}</b></p>
+  <div class="bmstage"><div class="bmwall"></div><div class="bmarch l"></div><div class="bmarch r"></div><div class="bmglow"></div><div class="bmdust">${dust}</div>
+   <div class="bmsign">BLACK MARKET</div><div class="bmlamp l"><i></i></div><div class="bmlamp r"><i></i></div>
+   <div class="bmchar"><img id="bmcimg" src="${BMCH[BMC.cur].f}" alt="" draggable="false"></div>
+   <div class="bmtable"><div class="bmface"></div><div class="bmtop"></div></div>
+   <div class="bmprop bmcrate"></div><div class="bmprop bmjar"></div>
+   <div class="bmrow">${cards}</div></div>
   ${typeof ADM=="function"&&ADM()?`<div class="fl"><button onclick="bmRef()">🧪 Actualiser le Black market</button></div>`:""}`}
 function bmRef(){if(typeof ADM!="function"||!ADM())return;sfx("click");S.bm=null;bmGen();save();render()}
 function bmGrant(o){init();
@@ -186,7 +211,7 @@ window.tkLv=function(i){init();const c=LVL[i];if(!c||!(S.tk.lv100>0))return;
 
 /* ---------- Styles ---------- */
 const st=document.createElement("style");
-st.textContent=".bmc{position:relative}.bmv{height:92px;display:flex;align-items:center;justify-content:center;font-size:44px;border-radius:10px;overflow:hidden;background:#0003;width:100%;margin:6px 0}.bmv .ca{background-size:cover;background-position:center}.bmc s{opacity:.6}.bmc .bmd{color:#3ddc84;font-weight:700}.bmc .irb{position:absolute;top:6px;left:6px;color:#fff}.bmv svg,.itc i svg,.itbig svg{display:inline-block;vertical-align:middle}";
+st.textContent=".bmv svg,.itc i svg,.itbig svg{display:inline-block;vertical-align:middle}";
 document.head.appendChild(st);
 
 window.bmHTML=bmHTML;window.bmBuy=bmBuy;window.bmRef=bmRef;window.bmGen=bmGen;

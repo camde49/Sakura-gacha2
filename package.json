@@ -4,10 +4,13 @@
   "version": "1.0.0",
   "description": "Vérifications statiques et tests navigateur de non-régression pour Sakura Gacha 2",
   "scripts": {
-    "test": "npm run test:architecture && npm run check:syntax",
+    "test": "npm run test:architecture && npm run check:syntax && npm run test:draft",
     "test:architecture": "node scripts/verify-architecture.cjs",
     "check:syntax": "node scripts/check-syntax.cjs",
     "test:browser": "node scripts/browser-regression.cjs",
-    "test:luffy": "node scripts/browser-luffy.cjs"
+    "test:draft": "node scripts/test-draft.cjs",
+    "test:luffy": "node scripts/browser-luffy.cjs",
+    "test:equip": "node scripts/browser-equip.cjs",
+    "test:economy": "node scripts/browser-economy.cjs"
   }
 }

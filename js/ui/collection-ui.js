@@ -4,9 +4,9 @@
  * Conserver l'ordre du manifeste ; les déclarations globales restent compatibles
  * avec les scripts historiques qui appellent ces handlers après le démarrage.
  */
-function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;const inv=COLT=="item"||COLT=="res";return `<div class="tabs">${b("card","🃏 Cartes")}<button class="${inv?"on":""}" onclick="colT('item')">🎒 Inventaire</button></div>`}
+function colTabs(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;const inv=COLT=="item"||COLT=="res"||COLT=="eqp";return `<div class="tabs">${b("card","🃏 Cartes")}<button class="${inv?"on":""}" onclick="colT('item')">🎒 Inventaire</button></div>`}
 /* sous-parties de l'Inventaire : Objets · Ressources (ressources : js/items/black-market.js) */
-function invSub(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs sub">${b("item","🧰 Objets")}${b("res","💰 Ressources")}</div>`}
+function invSub(){const b=(k,t)=>`<button class="${COLT==k?"on":""}" onclick="colT('${k}')">${t}</button>`;return `<div class="tabs sub">${b("item","🧰 Objets")}${b("res","💰 Ressources")}${b("eqp","🛡️ Équipements")}</div>`}
 function colT(k){sfx("click");COLT=k;render()}
 function itemsHTML(){const l=ITEMS.filter(it=>(S.it[it.id]||0)>0).sort(itSort),n=l.reduce((a,it)=>a+S.it[it.id],0);
  return `<h3>Inventaire · Objets (${n})</h3>${colTabs()}${invSub()}`+(l.length?`<div class="itg">${l.map(it=>`<div class="itc ${itR(it)}" ${itS(it)} onclick="io('${it.id}')">${itB(it)}<i>${it.e}</i><b>${it.name}</b><span>${itD(it)}</span><small>×${S.it[it.id]} · équipé ×${itEq(it.id)}</small></div>`).join("")}</div><p class="hint">Équipe-les sur tes cartes depuis la Collection : touche une carte, puis une case 🎒 (valable dans tous les modes).</p>`

@@ -33,8 +33,8 @@ const CARDS=[
 ];
 let css="";
 CARDS.forEach(([r,n,k,e,a,h,s])=>{
- if(POOL.some(c=>c.n==n))return;
- POOL.push({n,e,r,a,h,b:PB,s});
+ if(!POOL.some(c=>c.n==n))POOL.push({n,e,r,a,h,b:PB,s});
+ // Même si la carte existe déjà dans POOL, son illustration doit être enregistrée.
  if(typeof ART!="undefined")ART[n]={n:"perm"+k,s:"perm"+k+"s"};
  css+=".perm"+k+"{background-image:url(assets/images/perm"+k+".webp)}.perm"+k+"s{background-image:url(assets/images/perm"+k+"s.webp)}"});
 const st=document.createElement("style");

@@ -1,0 +1,115 @@
+/* =====================================================================
+   BLACK MARKET — présentoir en bois, marché clandestin (onglet Shop)
+   Structure générée par bmHTML() dans js/items/black-market.js
+   ===================================================================== */
+.bmstage{--face:150px;--top:46px;--obj:124px;position:relative;height:clamp(500px,58vw,610px);margin:8px 0 10px;border-radius:16px;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse 60% 55% at 50% 38%,#3a1f3a 0%,#1c0f22 55%,#0a0610 100%);box-shadow:0 10px 30px #000a,inset 0 0 80px #000c}
+/* mur de pierres sombres */
+.bmwall{position:absolute;inset:0;z-index:0;opacity:.5;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 46px,#0007 46px 48px),
+  repeating-linear-gradient(90deg,transparent 0 78px,#0005 78px 80px);
+ -webkit-mask-image:radial-gradient(ellipse at 50% 35%,#000 20%,transparent 85%);mask-image:radial-gradient(ellipse at 50% 35%,#000 20%,transparent 85%)}
+.bmarch{position:absolute;top:-4%;bottom:30%;width:26%;z-index:0;border:10px solid #120a16;border-bottom:0;border-radius:200px 200px 0 0;background:linear-gradient(#1a0e1f,#0d0710);opacity:.8}
+.bmarch.l{left:3%}.bmarch.r{right:3%}
+.bmsign{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;padding:5px 18px;border-radius:6px;font-weight:900;letter-spacing:.2em;font-size:13px;color:#e9c98f;text-shadow:0 0 8px #ff9a3c88;
+ background:linear-gradient(180deg,#4a2c18,#2b180c);border:2px solid #1a0d06;box-shadow:0 4px 10px #000a,inset 0 1px 0 #ffffff22;white-space:nowrap}
+.bmsign::before,.bmsign::after{content:"";position:absolute;top:-12px;width:2px;height:12px;background:#120a06}
+.bmsign::before{left:14%}.bmsign::after{right:14%}
+/* lanternes */
+.bmlamp{position:absolute;top:0;z-index:4;width:2px;height:54px;background:#0c0709}
+.bmlamp.l{left:9%}.bmlamp.r{right:9%}
+.bmlamp i{position:absolute;left:50%;bottom:-26px;width:22px;height:28px;margin-left:-11px;border-radius:4px 4px 8px 8px;background:linear-gradient(#ffd27a,#ff8a2b);box-shadow:0 0 0 3px #1a0d06,0 0 26px 8px #ff9a3c99,0 0 90px 36px #ff7a2a33;animation:bmflick 3.4s infinite}
+.bmlamp.r i{animation-delay:-1.7s}
+.bmglow{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(circle at 9% 12%,#ff8a2b30,transparent 34%),radial-gradient(circle at 91% 12%,#ff8a2b30,transparent 34%)}
+@keyframes bmflick{0%,100%{opacity:1}8%{opacity:.82}14%{opacity:1}40%{opacity:.9}47%{opacity:.75}52%{opacity:1}78%{opacity:.92}}
+/* poussière */
+.bmdust{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.bmdust b{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd9a080;animation:bmdust 11s linear infinite}
+@keyframes bmdust{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-90px) translateX(20px);opacity:0}}
+
+/* personnage d'arrière-plan : derrière les objets, jamais interactif */
+.bmchar{position:absolute;left:50%;bottom:calc(var(--face) + var(--top) - 4px);top:20px;width:min(72%,520px);transform:translateX(-50%);z-index:1;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;
+ -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
+.bmchar img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease;filter:drop-shadow(0 0 14px #0009) brightness(.92)}
+.bmchar img.out{opacity:0}
+
+/* table */
+.bmtable{position:absolute;left:0;right:0;bottom:0;height:calc(var(--face) + var(--top));z-index:3;
+ filter:drop-shadow(0 -6px 14px #000c)}
+.bmtop{position:absolute;left:1.5%;right:1.5%;top:0;height:var(--top);border-radius:6px 6px 0 0;
+ background:
+  repeating-linear-gradient(90deg,transparent 0 0,transparent 0),
+  linear-gradient(180deg,#7a5232 0%,#5d3b22 60%,#4a2e1a 100%);
+ box-shadow:inset 0 2px 0 #ffffff22,inset 0 -6px 10px #0006}
+.bmtop::before,.bmface::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:
+  repeating-linear-gradient(90deg,transparent 0 118px,#0000004d 118px 120px),
+  repeating-linear-gradient(0deg,#00000014 0 3px,transparent 3px 7px),
+  repeating-linear-gradient(0deg,transparent 0 14px,#ffffff0d 14px 15px)}
+.bmtop::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse 40% 90% at 50% 0%,#ffb86a33,transparent 70%)}
+.bmface{position:absolute;left:0;right:0;top:var(--top);bottom:0;
+ background:linear-gradient(180deg,#4a2e1a 0%,#3b2415 50%,#26160c 100%);box-shadow:inset 0 3px 6px #0008,inset 0 -10px 20px #000a}
+.bmface::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(#2a1810,#4a2e1a);opacity:.9}
+
+/* rangée des 5 objets */
+.bmrow{position:absolute;left:2%;right:2%;bottom:0;height:calc(var(--face) + var(--top) + var(--obj));z-index:5;display:flex;gap:1.2%;align-items:flex-end}
+.bmi{position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;--rc:#999}
+.bmv{position:relative;width:100%;height:var(--obj);margin-bottom:22px;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(34px,6vw,76px);line-height:1}
+.bmv>span{display:block;transform-origin:50% 100%;filter:drop-shadow(0 6px 4px #000a);position:relative;z-index:1}
+.bmv>div{position:relative;z-index:1;width:min(92%,96px)!important;height:min(100%,110px)!important;border-radius:8px;overflow:hidden;border:2px solid #0008;box-shadow:0 6px 8px #000a,0 0 0 1px var(--rc);background-size:cover;background-position:center}
+.bmv .ca{background-size:cover;background-position:center}
+.bmv::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 70%);z-index:0}
+/* aura de rareté (discrète) */
+.bmv::before{content:"";position:absolute;left:50%;bottom:-4px;width:130%;height:80%;transform:translateX(-50%);border-radius:50%;z-index:0;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at 50% 85%,var(--rc),transparent 65%)}
+.r-SR .bmv::before{opacity:.18}
+.r-SSR .bmv::before{opacity:.3}
+.r-UR .bmv::before{opacity:.38;animation:bmpulse 3.2s ease-in-out infinite}
+.r-LR .bmv::before{opacity:.5;animation:bmpulse 2.6s ease-in-out infinite}
+.r-SEC .bmv::before{opacity:.55;background:radial-gradient(ellipse at 50% 85%,#ff3df2,#7a5cff 40%,transparent 68%);animation:bmpulse 2.2s ease-in-out infinite}
+.r-SH .bmv::before{opacity:.6;background:radial-gradient(ellipse at 50% 85%,#ffd54a,#fff3 40%,transparent 68%);animation:bmpulse 2s ease-in-out infinite}
+.r-LR .bmv>span,.r-SEC .bmv>span,.r-SH .bmv>span{animation:bmfloat 3.6s ease-in-out infinite}
+.r-SEC .bmv>div,.r-SH .bmv>div,.r-LR .bmv>div{animation:bmfloat 3.6s ease-in-out infinite}
+.r-SH .bmv::after{box-shadow:0 -30px 0 -6px transparent}
+@keyframes bmpulse{0%,100%{transform:translateX(-50%) scale(.94);filter:brightness(.9)}50%{transform:translateX(-50%) scale(1.06);filter:brightness(1.25)}}
+@keyframes bmfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bmi.sold .bmv>*{filter:grayscale(.85) brightness(.6)}
+
+/* étiquette (sur la face avant du présentoir) */
+.bmtag{position:relative;width:100%;height:calc(var(--face) - 10px);margin-bottom:8px;box-sizing:border-box;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+ background:linear-gradient(#e8d6a8,#cdb582);color:#2a1a0c;border-radius:4px;box-shadow:0 3px 6px #000a,inset 0 0 0 1px #0002;transform:rotate(var(--rot,0deg));min-width:0}
+.bmi:nth-child(odd) .bmtag{--rot:-.7deg}.bmi:nth-child(even) .bmtag{--rot:.6deg}
+.bmtag::before{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#3a2412;box-shadow:inset 0 1px 1px #000a}
+.bmtag .bmr{margin-top:6px;display:inline-block;max-width:100%;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:900;letter-spacing:.05em;color:#fff;font-style:normal;text-shadow:0 1px 1px #0008;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmtag b{font-size:12px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;color:#2a1a0c}
+.bmtag .bmp{font-size:10px;line-height:1.1;color:#5a4328}
+.bmtag .bmp s{opacity:.7}.bmtag .bmp .bmd{color:#0b7a42;font-weight:800;margin-left:3px}
+.bmtag .shb{margin-top:auto;width:100%;box-sizing:border-box;font-size:12px;font-weight:800;padding:6px 2px;border-radius:8px;background:linear-gradient(#26b676,#16875a);color:#fff;border:0;cursor:pointer;box-shadow:0 2px 0 #0b4d33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmtag .shb:hover:not(:disabled){filter:brightness(1.12)}
+.bmtag .shb:disabled{opacity:.55;cursor:default}
+.bmtag .shb.done{background:#6b5a44;box-shadow:none;color:#eee;opacity:.8}
+
+/* accessoires de marchand (décor discret, sans toucher aux objets) */
+.bmprop{position:absolute;z-index:4;pointer-events:none}
+.bmcrate{left:.5%;bottom:calc(var(--face) + var(--top) - 6px);width:44px;height:34px;border-radius:3px;background:repeating-linear-gradient(90deg,#5a3a1f 0 10px,#432a15 10px 12px);box-shadow:0 4px 8px #000a,inset 0 0 0 2px #2a180b}
+.bmjar{right:1%;bottom:calc(var(--face) + var(--top) - 6px);width:22px;height:34px;border-radius:6px 6px 9px 9px;background:linear-gradient(#7af0c4aa,#2b9c7caa);box-shadow:0 0 14px #5fffd266,inset 0 0 0 2px #ffffff40,0 4px 6px #000a}
+.bmjar::before{content:"";position:absolute;left:3px;right:3px;top:-6px;height:6px;border-radius:2px;background:#4a2e1a}
+.bmscroll{right:6%;bottom:calc(var(--face) + var(--top) - 2px);width:32px;height:10px;border-radius:5px;background:linear-gradient(#e8d6a8,#b99a62);box-shadow:0 3px 4px #000a;display:none}
+
+.bmstage ~ .fl{margin-top:4px}
+
+@media(max-width:620px){
+ .bmstage{--face:136px;--top:38px;--obj:78px;height:470px}
+ .bmsign{font-size:11px;padding:4px 12px}
+ .bmv{margin-bottom:22px;font-size:clamp(28px,9vw,40px)}
+ .bmv>div{width:94%!important;height:74px!important}
+ .bmtag{padding:6px 1px 4px;height:calc(var(--face) - 8px)}
+ .bmtag b{font-size:9.5px}.bmtag .bmr{font-size:8px;padding:1px 4px}.bmtag .bmp{font-size:8.5px}
+ .bmtag .shb{font-size:10px;padding:5px 0}
+ .bmcrate,.bmjar{display:none}
+ .bmchar{width:90%}
+}
+@media(prefers-reduced-motion:reduce){.bmstage *,.bmstage *::before{animation:none!important}}

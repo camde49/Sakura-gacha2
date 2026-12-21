@@ -114,6 +114,7 @@ function view(){
   <p class="dj-sub">Articles exclusifs : on ne les trouve nulle part ailleurs. Les limites d’achat sont définitives (à vie).</p>
   ${msg?`<div class="dj-msg">${msg}</div>`:""}
   ${grp("✨ Exclusivités",ex)}${grp("💰 Ressources",rs)}
+  ${window.EQUI?EQUI.shopHTML():""}
   <button class="dj-b alt" onclick="djTab('hub')">◀ Retour</button></div></div></div>`}
 
 /* ---------- Branchement : remplace l'écran « boutique » du donjon (hors partie en cours) ---------- */
