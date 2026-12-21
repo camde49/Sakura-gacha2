@@ -47,5 +47,25 @@ function give(){
   else return;
   done[t+l]=1;n++}));
  if(n)save()}
-setInterval(give,1000);
+/* ---------- Transformations des skins + ticket Secret Boss (branchés une fois tout le jeu chargé) ---------- */
+const FORM={vegeta:{oozaruVegita:"vegeta-oozaru"},goku:{gkk:"goku-kaioken",gkssj:"goku-ssj"}};
+for(const id in FORM)for(const k in FORM[id])CS.textContent+=`.bpsk_${FORM[id][k]}{background-image:url(${A}bp/skin-${FORM[id][k]}.gif)!important;background-size:cover!important;background-position:center!important}`;
+let hooked=0;
+function hook(){
+ if(hooked||!window.GOKU||!window.LEITEST)return;hooked=1;   /* les derniers modules concernés sont chargés */
+ const _bacl=bacl;
+ bacl=function(u){
+  if(u&&u.artO&&u.side=="p")for(const id in FORM){const f=FORM[id][u.artO];
+   if(f&&u.n==SK[id]&&S.eq[u.sh?u.n+"|sh":u.n]=="bp_"+id)return"bpsk_"+f}
+  return _bacl.apply(this,arguments)};
+ const _html=btHTML;
+ btHTML=function(){let h=_html.apply(this,arguments);const n=(S.tk&&S.tk.secret_boss)||0;
+  if(!B&&BT=="free"&&n>0&&typeof h=="string")h+=`<div class="row1"><button onclick="bpBoss()">🎫 Invoquer Lei Heng (${n})</button></div>`;return h}}
+/* Même lancement que l'essai admin (série de victoires intacte, pas de 💎). Ticket consommé seulement si le combat démarre. */
+window.bpBoss=function(){
+ if(B||!(S.tk&&S.tk.secret_boss>0)||!S.team.some(Boolean))return;
+ const adm=window.SG_ADMIN;window.SG_ADMIN=true;try{leiTest()}finally{window.SG_ADMIN=adm}   /* ADM() lit SG_ADMIN */
+ const b=B;if(!b||!b.lh6)return;
+ const t=setInterval(()=>{if(B!==b)return clearInterval(t);if(b.lhMusic){clearInterval(t);S.tk.secret_boss--;save()}},500)};
+setInterval(()=>{give();hook()},1000);
 })();
