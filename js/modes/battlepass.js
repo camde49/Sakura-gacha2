@@ -172,7 +172,9 @@ function tab(t){const r=el();if(!r)return;
 /* ---------- CSS ---------- */
 const css=document.createElement("style");css.textContent=`
 #bp{position:fixed;inset:0;z-index:9990;background:#0a0204;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#f3e6e9;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#bp .bp-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;opacity:0;transition:opacity .9s}
+/* Fond étendu derrière la scène : remplit les ratios mobiles sans étirer ni rogner les commandes. */
+#bp:before{content:"";position:absolute;inset:-24px;z-index:0;background:url(${BG}) center/cover no-repeat;filter:blur(22px) brightness(.42);transform:scale(1.08);pointer-events:none}
+#bp .bp-stage{position:absolute;left:0;top:0;z-index:1;width:${W}px;height:${H}px;transform-origin:0 0;opacity:0;transition:opacity .9s}
 #bp.rv .bp-stage{opacity:1}
 .bp-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .bp-fire{position:absolute;inset:0;z-index:5;pointer-events:none}
