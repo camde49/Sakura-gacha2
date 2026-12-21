@@ -13,25 +13,25 @@
 if(typeof S=="undefined"||typeof hdr!="function"||typeof renderTab!="function"||typeof POOL=="undefined"||typeof RK=="undefined")return;
 
 const NB_D=4, NB_W=4;                         /* nombre de quêtes tirées au hasard (+1 fixe en hebdo) */
-const BONUS_D={d:120,e:40}, BONUS_W={d:600,e:150};
+const BONUS_D={d:180,e:60}, BONUS_W={d:600,e:150};
 
 /* ---------- Quêtes quotidiennes ---------- */
 const hasSkin=()=>Object.keys(S.sk||{}).some(k=>S.sk[k]);
 const hasItem=()=>Object.keys(S.it||{}).some(k=>S.it[k]>0)||Object.keys(S.ci||{}).length>0;
 const DQ=[
- {id:"d_sum",   t:"Fais 3 invocations",                      ev:"summon",   g:3,  d:60},
- {id:"d_sum10", t:"Fais une invocation ×10",                 ev:"summon10", g:1,  d:100},
- {id:"d_cards", t:"Obtiens 12 cartes",                       ev:"cards",    g:12, e:25},
- {id:"d_rare",  t:"Obtiens 3 cartes R ou mieux",             ev:"rplus",    g:3,  e:30},
- {id:"d_bat",   t:"Lance 3 combats",                         ev:"battle",   g:3,  d:60},
- {id:"d_win",   t:"Gagne 2 combats",                         ev:"win",      g:2,  d:90},
- {id:"d_flaw",  t:"Gagne un combat sans perdre d’allié",     ev:"flawless", g:1,  d:100},
- {id:"d_ult",   t:"Utilise 3 attaques ultimes",              ev:"ult",      g:3,  e:25},
- {id:"d_tower", t:"Gagne un combat dans la Tour",            ev:"towin",    g:1,  d:100, ok:()=>typeof TOWERS!="undefined"},
- {id:"d_buy",   t:"Achète 1 article au shop",                ev:"buy",      g:1,  e:20},
- {id:"d_sell",  t:"Vends 5 cartes",                          ev:"sell",     g:5,  d:40},
- {id:"d_skin",  t:"Change le skin d’une carte",              ev:"equipskin",g:1,  d:40,  ok:hasSkin},
- {id:"d_item",  t:"Équipe un objet sur une carte",           ev:"equipitem",g:1,  d:40,  ok:hasItem}
+ {id:"d_sum",   t:"Fais 3 invocations",                      ev:"summon",   g:3,  d:90},
+ {id:"d_sum10", t:"Fais une invocation ×10",                 ev:"summon10", g:1,  d:150},
+ {id:"d_cards", t:"Obtiens 12 cartes",                       ev:"cards",    g:12, e:40},
+ {id:"d_rare",  t:"Obtiens 3 cartes R ou mieux",             ev:"rplus",    g:3,  e:45},
+ {id:"d_bat",   t:"Lance 3 combats",                         ev:"battle",   g:3,  d:90},
+ {id:"d_win",   t:"Gagne 2 combats",                         ev:"win",      g:2,  d:135},
+ {id:"d_flaw",  t:"Gagne un combat sans perdre d’allié",     ev:"flawless", g:1,  d:150},
+ {id:"d_ult",   t:"Utilise 3 attaques ultimes",              ev:"ult",      g:3,  e:40},
+ {id:"d_tower", t:"Gagne un combat dans la Tour",            ev:"towin",    g:1,  d:150, ok:()=>typeof TOWERS!="undefined"},
+ {id:"d_buy",   t:"Achète 1 article au shop",                ev:"buy",      g:1,  e:30},
+ {id:"d_sell",  t:"Vends 5 cartes",                          ev:"sell",     g:5,  d:60},
+ {id:"d_skin",  t:"Change le skin d’une carte",              ev:"equipskin",g:1,  d:60,  ok:hasSkin},
+ {id:"d_item",  t:"Équipe un objet sur une carte",           ev:"equipitem",g:1,  d:60,  ok:hasItem}
 ];
 /* ---------- Quêtes hebdomadaires ---------- */
 const WQ=[
