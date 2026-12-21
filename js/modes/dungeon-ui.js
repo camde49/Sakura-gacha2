@@ -129,6 +129,7 @@ function resLines(x){
  if(x.bk)h+=`<span>🏆 Premier boss vaincu : ${esc(x.bk)} (+${x.bm} 🏅)</span>`;
  if(x.bank)h+=`<span class="ok">✅ Palier validé : ${pn(x.bank.d,x.bank.em,x.bank.med)}</span>`;
  if(x.first)h+=`<span class="ok">🎁 Première victoire du palier : ${pn(x.first.d,x.first.em,x.first.med)}</span>`;
+ try{if(window.EQUI)h+=EQUI.resHTML(x)}catch(e){console.error("[équipements] bilan",e)}
  return h+"</div>"}
 function viewTp(r){
  const tp=V.tp,l=eligible(r,tp.need);

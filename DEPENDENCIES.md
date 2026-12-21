@@ -248,3 +248,14 @@ Le pont commence par `{P, PB}`, puis expose `T`, `SD`, `NAMES`, `SUPERZ` et `mat
 - `frieren-animations.js` consomme `FRIEREN_CORE`, enregistre 57 animations `NV.fr*` et publie `window.frShield`, appelé par `frieren.js`.
 - `frieren-fx.js` doit rester après `frieren-animations.js` : il enveloppe `bacl`, `kzTick`, `doAct`, `hit`, `stx`, `ko`, `duoCheck`, redéfinit 9 animations `fr*` et patche `btRun` en remplaçant une séquence source via `eval`.
 - Le patch de `btRun` dépend du motif `kzTick(); chkOver()`. C'est une dépendance fragile au code source du moteur ; tout changement du déroulement des tours doit vérifier ce patch et les actions différées.
+
+## Système d'équipement (Fleur/Plume/Sablier/Coupe/Collier/Couronne)
+
+Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (données pures : sets, raretés, coûts, drops, illustrations SVG ; publie `window.EQD`) → `equip-core.js` (inventaire, génération, boîtes, amélioration, recyclage ; publie `window.EQ`) → `equip-combat.js` (bonus 4 pièces et passifs) → `equip-ui.js` (menu Équipement, boutique, bilan donjon ; publie `window.EQUI`).
+
+- Données dans `S.eg` (sauvegarde cloud existante, aucune clé parallèle). Toute écriture passe par `EQ` ; chaque pièce porte un sceau (`g`) contrôlé par `EQ.fix()` au chargement. Ce n'est PAS une validation serveur : la sauvegarde cloud est un bloc recopié tel quel.
+- `equip-core.js` enveloppe `applyIt` : toutes les équipes de tous les modes sont construites par `applyIt(mkU(...), ciOf(nom))`, donc un seul point couvre donjon, tours, raid et combat en ligne (les unités construites sont envoyées à l'hôte avec `eqs`/`eqT`). Garde-fou `u.eqA` : jamais appliqué deux fois ; uniquement `side==="p"`.
+- `equip-combat.js` enveloppe `hit` (via `hit.bm`), `doAct`, `kzTick`, `spd`. Sans `u.eqs` sur le terrain, `doAct` appelle directement la version précédente.
+- `equip-ui.js` enveloppe `md` (section dans le menu de carte). Hooks dans `dungeon.js` (`EQ.dungeonPend` à la victoire d'une salle, `EQ.dungeonBank` au palier), `dungeon-ui.js` (`EQUI.resHTML`) et `dungeon-shop.js` (`EQUI.shopHTML`).
+- Ajouter un set : une entrée dans `EQD.SETS` (+ passif dans `equip-combat.js`). Set limité : champ `lim:{from,until}`. Nouveau donjon : entrée dans `EQD.DUNGEONS` et appel `EQ.dungeonPend` depuis son moteur.
+- Test : `npm run test:equip` (navigateur ; connexion simulée, serveur de sauvegarde simulé).
