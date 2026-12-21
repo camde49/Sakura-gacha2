@@ -268,7 +268,7 @@ Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (
 - Test : `npm run test:economy` (faux serveur, aucun accès réseau).
 
 ## Mode Draft (indépendant, base du futur Ranked) — `js/modes/draft-core.js`, `js/modes/draft.js`
-- Chargés juste après `online.js` (qui expose `OL.draftStart` / `OL.draftState` et la carte d'accès « DRAFT » dans l'accueil Combat en ligne). Aucun wrapper de fonction globale ajouté.
+- Chargés juste après `online.js` (qui expose `OL.draftStart` / `OL.draftState` ; le Draft est un mode de jeu du **salon privé**, à côté de « Classique » : `MODES`, `launchDraft`, `guestDraft`, événements Realtime `draftgo` / `draftfail`). Aucun wrapper de fonction globale ajouté.
 - `draft-core.js` = règles pures (`window.SG_DRAFT_CORE`), miroir EXACT de `supabase/migrations/20261221000100_sg_draft.sql` (table `sg_drafts` sans RLS, fonctions `sg_draft_*` SECURITY DEFINER pour comptes connectés). Toute règle modifiée doit l'être aux deux endroits ; `npm run test:draft` couvre le JS.
-- `draft.js` = interface (overlay `#sgdr`) + sondage serveur ~0,8 s via `SGCloud.rpc` ; la fin du draft appelle `SGDRAFT.handoff` → `OL.draftStart` (salon Realtime technique `D<code>`, équipe 4+4 ; l'hôte = joueur 1 refuse le lancement si les équipes ne correspondent pas au draft).
-- Connexion future au Ranked : créer/rejoindre via `sg_draft_create` / `sg_draft_join`, puis `SGDRAFT.attach(id)` ; remplacer `SGDRAFT.handoff` pour enregistrer un résultat. **À garder** : la migration doit être appliquée sur Supabase avant de tester.
+- `draft.js` = interface (overlay `#sgdr`) + sondage serveur ~0,8 s via `SGCloud.rpc` ; l'hôte appelle `SGDRAFT.host()` puis envoie le code à l'invité (`draftgo`) qui appelle `SGDRAFT.guest(code)` ; la fin du draft appelle `SGDRAFT.handoff` → `OL.draftStart`, qui réutilise le MÊME salon (équipes 4+4 ; l'hôte refuse le lancement si les équipes ne correspondent pas au draft).
+- Connexion future au Ranked : appeler `SGDRAFT.host()` / `SGDRAFT.guest(code)` ; remplacer `SGDRAFT.handoff` pour enregistrer un résultat. **À garder** : la migration doit être appliquée sur Supabase avant de tester.

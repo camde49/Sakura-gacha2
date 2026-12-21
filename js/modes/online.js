@@ -26,7 +26,8 @@ if(typeof btHTML!="function"||typeof btSub!="function"||typeof btRun!="function"
 const SB_URL="https://gbqrsuvshcpnmfenuovy.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdicXJzdXZzaGNwbm1mZW51b3Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDQ5NTcsImV4cCI6MjExMzI4MDk1N30.H_hcNQPj5OgMbmBoRaiAF3jJEPFgqgYsLXqNQKjwQl8";   /* clé « anon » (JWT, publique par conception) : plus compatible avec Realtime que la clé sb_publishable */
 const LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 const TEAM=4,MAXT=10,BIG=70000,WAIT_MS=60000,TURN_MS=45000,GRACE_MS=20000,ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",LSK="sg-online-team";
-const MODES=[{id:"classic",n:"Classique",e:"⚔️",d:"Chaque joueur choisit autant de personnages qu’il veut (1 à 10), puis les deux équipes s’affrontent."}];
+const MODES=[{id:"classic",n:"Classique",e:"⚔️",d:"Chaque joueur choisit autant de personnages qu’il veut (1 à 10), puis les deux équipes s’affrontent."},
+ {id:"draft",n:"Draft",e:"🛡️",d:"Preban, sélection (5 emplacements dont un ANTI-BAN) puis ban : combat 4 contre 4. Sans récompense."}];
 const RO=["Special","SEC","LR","UR","SSR","SR","R","N"];
 
 /* ---------- Outils ---------- */
@@ -94,7 +95,7 @@ async function connect(code,role){
  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
  const ch=client.channel("sgroom:"+code,{config:{broadcast:{self:false,ack:false},presence:{key:pid}}});
  NET={client,ch,pid,role,code,guest:null,jt:0};
- ["chunk","ack","vdone","loaded","join","joined","full","mode","hteam","team","start","resync","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
+ ["chunk","ack","vdone","loaded","join","joined","full","mode","hteam","team","draftgo","draftfail","start","resync","snap","stream","vid","vend","aud","mu","cmd","forfeit","closed"].forEach(ev=>ch.on("broadcast",{event:ev},m=>{try{onMsg(ev,(m&&m.payload)||{})}catch(e){console.error("[combat en ligne]",ev,e)}}));
  ch.on("presence",{event:"leave"},p=>{try{onLeave(p||{})}catch(e){console.error(e)}});
  await new Promise((ok,ko)=>{let d=0;ch.subscribe((st,err)=>{if(d)return;if(st=="SUBSCRIBED"){d=1;ok()}else if(st=="CHANNEL_ERROR"||st=="TIMED_OUT"||st=="CLOSED"){d=1;ko(new Error(st+((err&&err.message)?" : "+err.message:"")))}})});
  try{ch.track({name:OV.name,role})}catch(e){}}
@@ -135,6 +136,9 @@ function onMsg(ev,p){
    OV.opp.ready=!!p.ready&&Array.isArray(p.units)&&p.units.length>=1&&p.units.length<=MAXT;OV.opp.units=OV.opp.ready?p.units:null;OV.opp.names=Array.isArray(p.names)?p.names.slice(0,MAXT).map(x=>String(x).slice(0,40)):[];
    if(inTab())redraw()}
   else if(ev=="resync"&&p.pid==NET.guest){snapNow()}
+  else if(ev=="draftfail"&&p.pid==NET.guest&&OV.mode=="draft"){   /* l'invité n'a pas pu rejoindre le Draft : on annule celui de l'hôte */
+   OV.msg="Draft annulé : "+(OV.opp?OV.opp.name:"l’adversaire")+" ne peut pas le rejoindre ("+String(p.msg||"erreur").slice(0,120)+").";
+   OV.draft=null;guard(()=>SGDRAFT.leave());if(inTab())redraw()}
   else if(ev=="cmd"){
    const b=B;if(b&&b.pvp&&b.pvp.role=="host"&&b.pvp.wait&&p.seq==b.pvp.wait.seq)finishWait({k:+p.k,ti:+p.ti,pass:!!p.pass})}
   else if(ev=="ack"&&p.pid==NET.guest){gstAck=+p.q||0;gstBusy=!!p.busy;gstHb=Date.now()}
@@ -148,6 +152,7 @@ function onMsg(ev,p){
    OV.opp={name:String(p.host||"Hôte"),ready:true,names:Array.isArray(p.hostTeam)?p.hostTeam:[]};if(inTab())redraw()}
   else if(ev=="full"&&p.to==NET.pid){closeNet("Ce salon est déjà complet.");if(inTab())redraw()}
   else if(ev=="mode"){OV.mode=p.mode||"classic";if(inTab())redraw()}
+  else if(ev=="draftgo"&&OV.view=="lobby"&&!B){guestDraft(String(p.code||""))}
   else if(ev=="hteam"&&OV.opp){OV.opp.names=Array.isArray(p.names)?p.names:[];if(inTab())redraw()}
   else if(ev=="start"){OV.picking=null;gq=[];gnext=1;vidClear();pendingMu=null;OV.view="starting";GL=true;PS=null;startGuestHb();
    guard(()=>{if(TAB!="bt")tab("bt");else redraw()});send("resync",{pid:NET.pid});
@@ -404,7 +409,18 @@ async function preloadFor(names){
  const worker=async()=>{while(i<list.length){const u=list[i++];PRE.add(u);try{const r=await fetch(u,{cache:"force-cache"});await r.blob()}catch(e){PRE.delete(u)}}};
  await Promise.all([worker(),worker(),worker(),worker()])}
 
+async function launchDraft(){
+ if(OV.role!="host"||!NET||!NET.guest||!OV.opp||OV.busy)return;
+ if(!window.SGDRAFT){OV.msg="Le module Draft est indisponible.";return redraw()}
+ OV.busy=true;OV.msg="";redraw();
+ try{const d=await SGDRAFT.host();send("draftgo",{code:d.code});guard(()=>sfx("click"))}
+ catch(e){OV.msg="Draft impossible : "+SGDRAFT.msg(e)}
+ OV.busy=false;redraw()}
+async function guestDraft(code){
+ try{OV.ready=false;await SGDRAFT.guest(code)}
+ catch(e){const m=SGDRAFT.msg(e);send("draftfail",{pid:NET&&NET.pid,msg:m});OV.msg="Draft impossible : "+m;if(inTab())redraw()}}
 function launch(){
+ if(OV.mode=="draft"&&!OV.draft)return launchDraft();
  if(OV.role!="host"||!NET||!NET.guest||!OV.opp||!OV.opp.ready||!OV.opp.units)return;
  const mine=buildTeam(OV.team);if(!mine){OV.msg="Ton équipe est vide ou contient une carte que tu ne possèdes plus.";return redraw()}
  if(OV.draft){   /* Draft : seules les équipes validées par le serveur peuvent combattre (ni banni ni prébanni) */
@@ -500,7 +516,7 @@ btReset=function(){
  const r=_btReset.apply(this,arguments);
  if(was){
   guestMuOff();vidClear();
-  if(OV.draft){closeNet();OV.team=null;guard(()=>{BT="online"});redraw();return r}
+  if(OV.draft){OV.draft=null;OV.team=null;initTeam()}   /* Draft terminé : retour au salon, équipes libres pour la suite */
   if(NET){OV.view="lobby";OV.ready=false;if(OV.opp&&OV.role=="host"){OV.opp.ready=false;OV.opp.units=null}if(OV.role=="guest")send("team",{pid:NET.pid,ready:false})}
   guard(()=>{BT="online"});redraw()}
  return r};
@@ -522,9 +538,6 @@ const CSS=`
 .ol-rki{font-size:62px;line-height:1;filter:drop-shadow(0 4px 6px #0005)}
 .ol-rk b{display:block;font-size:32px;letter-spacing:.14em;margin-top:4px}
 .ol-rk small{display:block;margin-top:4px;font-size:13px;font-weight:600;opacity:.85}
-.ol-dr{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(120deg,#0b0b14,#1a1530 55%,#2a1030);border:1px solid #4fd0ff88;box-shadow:0 0 18px -4px #4fd0ff88,inset 0 0 0 1px #ff4f7a33}
-.ol-dr>span{font-size:30px}.ol-dr b{display:block;font-size:19px;letter-spacing:.16em}.ol-dr b i{font-style:normal;font-size:9px;margin-left:6px;padding:2px 6px;border-radius:99px;background:#4fd0ff;color:#06101a;letter-spacing:.05em;vertical-align:middle}
-.ol-dr small{display:block;margin-top:3px;font-size:12px;opacity:.75;font-weight:500}
 .ol-bd{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:99px;background:#2a1840;color:#ffd34a;font-size:11px;font-weight:900;letter-spacing:.06em}
 .ol-ip{margin:14px auto 0;max-width:320px;padding:10px 12px;border-radius:12px;background:#2a1840;color:#ffd34a;font-size:14px;font-weight:800}
 .ol-card{margin:0 0 12px;padding:14px;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -590,7 +603,6 @@ btHTML=function(){
 function homeHTML(){
  return `<div class="ol">
  <section class="ol-rk" id="olrk" onclick="OL.ranked()"><span class="ol-bd">🚧 IN PROGRESS</span><div class="ol-rki">🏆</div><b>RANKED</b><small>Affronte des joueurs du monde entier et grimpe dans le classement.</small>${OV.ranked?`<div class="ol-ip">🚧 In progress — ce mode arrive bientôt !</div>`:""}</section>
- <button class="ol-dr" onclick="SGDRAFT&&SGDRAFT.open()" aria-label="Draft"><span>⚔️</span><div><b>DRAFT <i>BETA</i></b><small>Preban · sélection · ban — puis combat. Mode de test indépendant, sans classement.</small></div></button>
  <button class="ol-bp" onclick="BP.open()" aria-label="Battle Pass"><div><b>Battle Pass</b><small>50 niveaux · Saison 1</small></div><svg class="bpa" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <section class="ol-card"><div class="ol-ht"><span class="ol-ic">🔒</span><div><b>Partie privée</b><small>Crée un salon et invite un ami avec le code</small></div></div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
@@ -607,22 +619,24 @@ function slotsHTML(){
 const slotCtl=()=>`<div class="ol-opp" style="margin-top:8px">${OV.team.length<MAXT?`<button class="ol-go alt" style="flex:1;margin:0;padding:9px" onclick="OL.addSlot()">＋ Emplacement</button>`:""}${OV.team.length>1?`<button class="ol-go alt" style="flex:1;margin:0;padding:9px" onclick="OL.delSlot()">－ Emplacement</button>`:""}</div>`;
 function lobbyHTML(){
  const host=OV.role=="host",n=OV.team.filter(Boolean).length,full=n>=1,opp=OV.opp;
- const meOk=host?full:OV.ready;
- const me=`<div class="ol-pl"><b>${esc(OV.name)}</b><small>${host?"👑 Hôte":"Invité"} · toi</small><em class="${meOk?"ok":""}">${host?(full?"✅ Équipe prête":"⏳ Aucun personnage"):(OV.ready?"✅ Prêt":"⏳ Pas prêt")}</em></div>`;
- const foe=opp?`<div class="ol-pl"><b>${esc(opp.name)}</b><small>${host?"Invité":"👑 Hôte"}</small><em class="${opp.ready?"ok":""}">${opp.ready?"✅ Prêt":"⏳ Pas prêt"}</em></div>`:`<div class="ol-pl wait"><b>En attente d’un joueur…</b><small>Donne-lui le code</small><em>⏳</em></div>`;
+ const dr=OV.mode=="draft",meOk=dr||(host?full:OV.ready);
+ const me=`<div class="ol-pl"><b>${esc(OV.name)}</b><small>${host?"👑 Hôte":"Invité"} · toi</small><em class="${meOk?"ok":""}">${dr?"✅ Connecté":host?(full?"✅ Équipe prête":"⏳ Aucun personnage"):(OV.ready?"✅ Prêt":"⏳ Pas prêt")}</em></div>`;
+ const foe=opp?`<div class="ol-pl"><b>${esc(opp.name)}</b><small>${host?"Invité":"👑 Hôte"}</small><em class="${dr||opp.ready?"ok":""}">${dr?"✅ Connecté":opp.ready?"✅ Prêt":"⏳ Pas prêt"}</em></div>`:`<div class="ol-pl wait"><b>En attente d’un joueur…</b><small>Donne-lui le code</small><em>⏳</em></div>`;
  const modes=MODES.map(m=>`<button class="${OV.mode==m.id?"on":""}" ${host?`onclick="OL.mode('${m.id}')"`:"disabled"}><b>${m.e} ${m.n}</b><small>${m.d}</small></button>`).join("");
- const canGo=host&&full&&opp&&opp.ready&&opp.units;
- const act=host
+ const canGo=dr?(host&&!!opp&&!OV.busy):host&&full&&opp&&opp.ready&&opp.units;
+ const act=dr
+  ?(host?`<button class="ol-go" ${canGo?"":"disabled"} onclick="OL.launch()">${OV.busy?"Création du Draft…":canGo?"🛡️ Lancer le Draft":"En attente d’un joueur…"}</button>`:`<p class="ol-hint" style="text-align:center">L’hôte lance le Draft quand vous êtes prêts.</p>`)
+  :host
   ?`<button class="ol-go" ${canGo?"":"disabled"} onclick="OL.launch()">${canGo?"⚔️ Lancer la partie":!opp?"En attente d’un joueur…":!full?"Choisis au moins 1 personnage":"En attente de l’adversaire…"}</button>`
   :`<button class="ol-go" onclick="OL.ready()">${OV.ready?"✋ Annuler (pas prêt)":"✅ Je suis prêt"}</button>`;
- const pv=opp&&opp.names&&opp.names.length?`<div class="ol-sh"><h4>Équipe de ${esc(opp.name)}</h4></div><div class="ol-opp">${opp.names.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+ const pv=!dr&&opp&&opp.names&&opp.names.length?`<div class="ol-sh"><h4>Équipe de ${esc(opp.name)}</h4></div><div class="ol-opp">${opp.names.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
  return `<div class="ol"><section class="ol-card">
   <div class="ol-code"><b>${esc(OV.code)}</b><button onclick="OL.copy()" title="Copier le code">📋</button></div>
   <div class="ol-vs">${me}<span>VS</span>${foe}</div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
   <div class="ol-sh" style="margin-top:0"><h4>Mode de jeu${host?"":" (choisi par l’hôte)"}</h4></div><div class="ol-md">${modes}</div>
-  <div class="ol-sh"><h4>Ton équipe · ${n} personnage${n>1?"s":""}</h4></div>${slotsHTML()}${slotCtl()}
-  ${pv}
+  ${dr?`<p class="ol-hint">Les équipes se composent pendant le Draft, à partir de ta collection (6 personnages différents minimum). Un compte en ligne est nécessaire.</p>`:`<div class="ol-sh"><h4>Ton équipe · ${n} personnage${n>1?"s":""}</h4></div>${slotsHTML()}${slotCtl()}
+  ${pv}`}
   <div style="margin-top:14px">${act}<button class="ol-go alt" onclick="OL.leave()">🚪 Quitter le salon</button></div>
   <p class="ol-hint">${host?"Tu lances la partie quand ton adversaire est prêt.":"L’hôte lance la partie quand tu es prêt."} Les combats en ligne ne donnent ni récompense ni EXP.</p></section></div>`}
 
@@ -697,25 +711,23 @@ window.OL={
  launch,
  /* Passerelle utilisée par js/modes/draft.js : ouvre le salon technique (code « D<code du draft> »), les deux équipes validées sont
     construites comme pour un combat en ligne normal ; l'hôte (joueur 1) vérifie qu'elles sont conformes puis lance. */
- draftState(){return{view:OV.view,hasB:!!B,draft:!!OV.draft}},
+ draftState(){return{view:OV.view,hasB:!!B,draft:!!OV.draft,room:!!NET}},
  async draftStart(c){
-  if(NET||B||OV.busy)throw new Error("Un combat en ligne est déjà en cours.");
-  if(!c||!Array.isArray(c.mine)||!Array.isArray(c.foe)||c.mine.length!=4||c.foe.length!=4||(c.role!="host"&&c.role!="guest"))throw new Error("Équipes du Draft invalides.");
+  if(!NET||B)throw new Error("Le salon n’est plus disponible.");
+  if(!c||!Array.isArray(c.mine)||!Array.isArray(c.foe)||c.mine.length!=4||c.foe.length!=4||OV.role!=c.role)throw new Error("Équipes du Draft invalides.");
   OV.name=myName();OV.team=c.mine.map(n=>({n,sh:0}));
-  if(!OV.team.every(ownedOk)){OV.team=null;throw new Error("Un personnage du Draft n’est plus dans ta collection.")}
-  OV.draft={mine:c.mine.slice(),foe:c.foe.slice()};OV.msg="";OV.join="";
-  const fail=e=>{if(NET&&!B)closeNet();OV.draft=null;OV.team=null;throw e instanceof Error?e:new Error(String(e))};
+  if(!OV.team.every(ownedOk)){OV.team=null;initTeam();throw new Error("Un personnage du Draft n’est plus dans ta collection.")}
+  OV.draft={mine:c.mine.slice(),foe:c.foe.slice()};OV.msg="";OV.view="lobby";OV.mode="draft";
+  const key=a=>a.slice().sort().join("|"),fail=e=>{OV.draft=null;OV.team=null;initTeam();throw e instanceof Error?e:new Error(String(e))};
   try{
-   OV.role=c.role;await connect("D"+c.code,c.role);OV.code=c.code;OV.view="lobby";OV.opp=null;OV.mode="classic";OV.ready=c.role=="host";
    guard(()=>{BT="online";if(TAB!="bt")tab("bt");else redraw()});
-   const t0=Date.now();let n=0,sent=0;
-   if(c.role=="guest"){const hello=()=>send("join",{pid:NET&&NET.pid,name:OV.name});NET.jt=setInterval(()=>{if(NET&&++n<=40)hello()},1200);hello()}
+   const t0=Date.now();let sent=0;
    await new Promise((ok,ko)=>{const iv=setInterval(()=>{
     if(!NET||!OV.draft){clearInterval(iv);return ko(new Error("Connexion au combat perdue."))}
     if(B||OV.view=="starting"){clearInterval(iv);return ok()}
-    if(c.role=="host"){
-     if(OV.opp&&OV.opp.ready&&OV.opp.units){clearInterval(iv);launch();return B?ok():ko(new Error(OV.msg||"Lancement impossible."))}}
-    else if(OV.view=="lobby"&&OV.opp&&!OV.ready&&!sent){sent=1;OL.ready()}
+    if(c.role=="host"){   /* attend l'équipe de l'invité, identique à celle du Draft (une équipe périmée est ignorée) */
+     if(OV.opp&&OV.opp.ready&&OV.opp.units&&key(OV.opp.units.map(u=>u.n))===key(OV.draft.foe)){clearInterval(iv);launch();return B?ok():ko(new Error(OV.msg||"Lancement impossible."))}}
+    else if(OV.view=="lobby"&&OV.opp&&!sent){sent=1;OV.ready=false;OL.ready()}
     if(Date.now()-t0>60000){clearInterval(iv);ko(new Error("L’adversaire n’a pas rejoint le combat."))}},250)})}
   catch(e){fail(e)}}
 };

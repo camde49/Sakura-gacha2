@@ -1,13 +1,15 @@
 /* =====================================================================
-   MODE DRAFT — interface + synchronisation (accès : Combat → Combat en ligne → carte « DRAFT »)
+   MODE DRAFT — interface + synchronisation (accès : Combat → Combat en ligne → Partie privée → mode de jeu « Draft »)
    Mode INDÉPENDANT : aucun classement, aucun ELO, aucune récompense, aucune file d'attente. Base du futur Ranked.
    · Règles : js/modes/draft-core.js (pur) = miroir de supabase/migrations/20261221000100_sg_draft.sql (le SERVEUR fait autorité :
      tour, phase, doublons, preban, ANTI-BAN, délais, déconnexions). Ici : affichage + envoi d'intentions (sg_draft_act).
    · Synchronisation : sondage du serveur (~0,8 s) ; chaque sondage sert aussi de « battement » (60 s sans nouvelles = draft annulé) et
      déclenche les délais côté serveur (coup automatique, 3 délais manqués = annulé).
    · Fin : les équipes validées (4 + 4) sont transmises au combat en ligne existant via OL.draftStart (js/modes/online.js).
-   CONNEXION AU FUTUR RANKED : un matchmaking n'aura qu'à créer/joindre un draft (sg_draft_create / sg_draft_join) puis appeler
-   SGDRAFT.attach(draftId) ; le point de sortie est SGDRAFT.handoff (remplaçable) — ex. pour enregistrer un résultat classé.
+   DANS LE SALON PRIVÉ : l'hôte lance le Draft → SGDRAFT.host() crée le draft serveur et envoie son code à l'invité par le salon
+   (événement « draftgo ») → l'invité appelle SGDRAFT.guest(code). Le combat final réutilise le même salon (OL.draftStart).
+   CONNEXION AU FUTUR RANKED : un matchmaking n'aura qu'à appeler host() / guest(code) ; le point de sortie est
+   SGDRAFT.handoff (remplaçable) — ex. pour enregistrer un résultat classé.
    ===================================================================== */
 (function(){
 "use strict";
@@ -19,18 +21,17 @@ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLo
 const cardOf=n=>guard(()=>POOL.find(c=>c.n==n),null);
 const rcol=r=>{const x=guard(()=>R[r],null)||{c:"#9aa3b2"};return x.p||x.c};
 const art=n=>{const a=guard(()=>acl(n,0),"");if(a)return`<i class="ca ${a}"></i>`;const c=cardOf(n)||{};return`<i class="em">${c.e||"❔"}</i>`};
-const LSK="sg-draft-id",POLL=800,HANDOFF_MS=4500;
+const POLL=800,HANDOFF_MS=4500;
 const STAGE={preban:"PREBAN",select:"SÉLECTION",ban:"BAN",done:"COMBAT"};
 const ORDER=["preban","select","ban","done"];
 const sfx=n=>guard(()=>window.sfx&&sfx(n));
-const store={get:()=>guard(()=>localStorage.getItem(LSK)),set:v=>guard(()=>v?localStorage.setItem(LSK,v):localStorage.removeItem(LSK))};
 
 /* ---------- État local ---------- */
 const V={open:false,screen:"home",d:null,prev:null,off:0,sel:null,q:"",busy:false,err:"",join:"",poll:0,fx:null,handed:false,hand:0,id:null,title:null};
 let root=null;
 const sess=()=>guard(()=>SGCloud.session(),null);
 const rpc=(fn,a)=>SGCloud.rpc(fn,a);
-const errMsg=e=>{const m=String((e&&e.message)||e||"");return C.ERR[m]||(/Failed to fetch|NetworkError|injoignable/i.test(m)?"Serveur injoignable (es-tu hors ligne ?).":(e&&e.auth)?"Session expirée : reconnecte-toi.":/function .* does not exist|PGRST202/i.test(m)?"Le serveur Draft n'est pas encore installé (migration SQL à appliquer).":m||"Erreur inconnue.")};
+const errMsg=e=>{const m=String((e&&e.message)||e||"");return C.ERR[m]||(/Failed to fetch|NetworkError|injoignable/i.test(m)?"Serveur injoignable (es-tu hors ligne ?).":(e&&e.auth)?"Session expirée : reconnecte-toi.":/function .* does not exist|PGRST202|Could not find the function|schema cache/i.test(m)?"Le serveur Draft n'est pas encore installé (migration SQL à appliquer).":m||"Erreur inconnue.")};
 const myPool=()=>guard(()=>POOL.filter(c=>S.col[c.n]>0).map(c=>c.n),[]);
 
 /* ---------- Profils (pseudo + icône) ---------- */
@@ -47,16 +48,18 @@ const nameOf=side=>esc((V.d&&V.d.players[side]&&V.d.players[side].name)||"…");
 async function fetchNow(){
  if(!V.id)return;
  try{const d=await rpc("sg_draft_get",{p_id:V.id});apply(d)}
- catch(e){const m=String((e&&e.message)||"");if(m=="notfound"||m=="forbidden"){store.set(null);V.id=null;V.d=null;V.screen="home";V.err=errMsg(e);draw()}else if(V.screen!="home"){/* erreur réseau passagère : on réessaie */}}}
+ catch(e){const m=String((e&&e.message)||"");if(m=="notfound"||m=="forbidden"){closeAll()}else if(V.screen!="home"){/* erreur réseau passagère : on réessaie */}}}
 function loop(){
  clearTimeout(V.poll);if(!V.open)return;
  V.poll=setTimeout(async()=>{
-  if(V.open&&V.id&&V.screen!="home"&&!V.handed){await fetchNow()}
+  const st=guard(()=>OL.draftState(),null);
+  if(V.open&&st&&!st.room&&!V.handed){leave();return}   /* salon fermé : le draft n'a plus de sens */
+  if(V.open&&V.id&&!V.handed){await fetchNow()}
   else if(V.open&&V.handed)watchCombat();
   loop()},POLL)}
 function watchCombat(){
  const st=guard(()=>OL.draftState(),null);
- if(st&&(st.hasB||st.view=="starting"))close(true)}
+ if(st&&(st.hasB||st.view=="starting"))closeAll()}
 
 function apply(d){
  if(!d||(V.d&&d.rev<V.d.rev))return;
@@ -67,8 +70,8 @@ function apply(d){
  if(changed){V.fx=diff(V.prev,d);if(V.prev&&V.prev.state&&d.state&&V.prev.state.phase!=d.state.phase)V.sel=null;
   if(V.prev&&V.prev.state&&d.state&&(V.prev.state.turn!==d.state.turn||V.prev.state.phase!=d.state.phase))V.sel=null;
   draw()}
- if(d.status=="done"&&!V.handed){V.handed=true;store.set(null);V.hand=setTimeout(()=>SGDRAFT.handoff(d),HANDOFF_MS)}
- if(d.status=="cancelled"||d.status=="ended")store.set(null)}
+ if(d.status=="done"&&!V.handed){V.handed=true;V.hand=setTimeout(()=>SGDRAFT.handoff(d),HANDOFF_MS)}
+}
 
 /* Nouveautés depuis le dernier état (pour les animations) */
 function diff(a,b){
@@ -83,27 +86,16 @@ function diff(a,b){
  return fx}
 
 /* ---------- Actions ---------- */
-async function create(){
- if(V.busy)return;
- if(!sess()){V.err=C.ERR.auth;return draw()}
- const pool=myPool();if(pool.length<C.MIN_POOL){V.err=C.ERR.pool;return draw()}
- V.busy=true;V.err="";draw();
- try{const d=await rpc("sg_draft_create",{p_pool:pool});attach(d)}
- catch(e){V.err=errMsg(e)}
- V.busy=false;draw()}
-async function join(){
- if(V.busy)return;
- const code=(V.join||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
- if(code.length!=6){V.err="Entre un code de 6 caractères.";return draw()}
- if(!sess()){V.err=C.ERR.auth;return draw()}
- const pool=myPool();if(pool.length<C.MIN_POOL){V.err=C.ERR.pool;return draw()}
- V.busy=true;V.err="";draw();
- try{const d=await rpc("sg_draft_join",{p_code:code,p_pool:pool});attach(d)}
- catch(e){V.err=errMsg(e)}
- V.busy=false;draw()}
-function attach(d){
- if(typeof d=="string"){V.id=d;V.d=null;V.prev=null;V.handed=false;store.set(d);V.screen="wait";V.open||open();loop();return fetchNow()}
- V.id=d.id;V.d=null;V.prev=null;V.handed=false;store.set(d.id);apply(d);loop()}
+/* Points d'entrée (salon privé). Lèvent Error(code serveur) : l'appelant affiche SGDRAFT.msg(e). */
+async function enter(fn,args){
+ if(!sess())throw new Error("auth");
+ const pool=myPool();if(pool.length<C.MIN_POOL)throw new Error("pool");
+ const d=await rpc(fn,Object.assign({p_pool:pool},args));
+ ensure();clearTimeout(V.hand);
+ Object.assign(V,{open:true,err:"",q:"",sel:null,id:d.id,d:null,prev:null,fx:null,handed:false,busy:false,title:null,screen:"wait"});
+ root.style.display="";apply(d);loop();return d}
+const host=()=>enter("sg_draft_create",{});
+const guest=code=>enter("sg_draft_join",{p_code:String(code||"").toUpperCase()});
 async function act(card){
  if(!V.d||V.busy||!card)return;
  const s=V.d.state,p=V.d.me,t=s.phase=="preban"?"preban":s.phase=="select"?"pick":"ban";
@@ -111,8 +103,11 @@ async function act(card){
  try{apply(await rpc("sg_draft_act",{p_id:V.id,p_act:{t,card},p_rev:V.d.rev}));V.err=""}
  catch(e){V.err=errMsg(e);if(String(e&&e.message)=="stale")fetchNow()}
  V.busy=false;V.sel=null;draw()}
+function closeAll(){
+ clearTimeout(V.poll);clearTimeout(V.hand);V.open=false;V.id=null;V.d=null;V.prev=null;V.handed=false;V.sel=null;V.busy=false;V.title=null;
+ if(root){root.style.display="none";root.innerHTML=""}}
 async function leave(){
- const id=V.id;V.id=null;store.set(null);V.d=null;V.prev=null;V.screen="home";V.handed=false;clearTimeout(V.hand);draw();
+ const id=V.id;closeAll();
  if(id)guard(()=>rpc("sg_draft_leave",{p_id:id}).catch(()=>{}))}
 
 /* Transmission des équipes validées au système de combat existant (point d'ancrage du futur Ranked) */
@@ -196,21 +191,9 @@ function tick(){
  if(b)b.style.width=Math.min(100,left/tot*100)+"%";if(t){t.textContent=Math.ceil(left/1000)+"s";t.className=left<8000?"low":""}}
 setInterval(tick,250);
 
-function homeView(){
- const ok=!!sess();
- return`<div class="dr-card"><div class="dr-logo">DRAFT</div><p class="dr-sub">Preban · Sélection · Ban — puis combat 4 contre 4.<br><small>Mode de test indépendant : aucun classement, aucune récompense.</small></p>
- ${!ok?`<div class="dr-msg">Connecte-toi à ton compte en ligne pour jouer au Draft.</div>`:""}
- ${V.err?`<div class="dr-msg">${esc(V.err)}</div>`:""}
- <button class="dr-go select" ${V.busy||!ok?"disabled":""} onclick="SGDRAFT.create()">${V.busy?"Connexion…":"➕ Créer un Draft"}</button>
- <div class="dr-or">ou rejoindre</div>
- <div class="dr-jn"><input id="drj" maxlength="6" placeholder="CODE" autocomplete="off" value="${esc(V.join)}" oninput="SGDRAFT.code(this.value)" onkeydown="if(event.key=='Enter')SGDRAFT.join()"><button ${V.busy||!ok?"disabled":""} onclick="SGDRAFT.join()">Rejoindre ▶</button></div>
- <p class="dr-hint">Il faut au moins ${C.MIN_POOL} personnages différents dans ta collection.</p>
- <button class="dr-go alt" onclick="SGDRAFT.close()">Fermer</button></div>`}
-
 function waitView(){
- return`<div class="dr-card"><div class="dr-logo sm">DRAFT</div><p class="dr-sub">Donne ce code à ton adversaire</p>
- <div class="dr-code"><b>${esc(V.d.code)}</b><button onclick="SGDRAFT.copy()">📋</button></div>
- <div class="dr-pulse">En attente d’un joueur…</div>${V.err?`<div class="dr-msg">${esc(V.err)}</div>`:""}
+ return`<div class="dr-card"><div class="dr-logo sm">DRAFT</div><p class="dr-sub">Connexion de l’adversaire au Draft…</p>
+ <div class="dr-pulse">En attente…</div>${V.err?`<div class="dr-msg">${esc(V.err)}</div>`:""}
  <button class="dr-go alt" onclick="SGDRAFT.leave()">Annuler</button></div>`}
 
 function endedView(){
@@ -236,7 +219,7 @@ function playView(){
 function draw(){
  if(!V.open||!root)return;
  const keepQ=document.activeElement&&document.activeElement.id=="drq";
- root.innerHTML=`<div class="dr-in">${V.screen=="home"?homeView():V.screen=="wait"&&V.d?waitView():V.screen=="ended"&&V.d?endedView():V.screen=="fail"?failView():V.d&&V.d.state?playView():`<div class="dr-card"><div class="dr-pulse">Chargement…</div></div>`}</div>`;
+ root.innerHTML=`<div class="dr-in">${V.screen=="wait"&&V.d?waitView():V.screen=="ended"&&V.d?endedView():V.screen=="fail"?failView():V.d&&V.d.state?playView():`<div class="dr-card"><div class="dr-pulse">Chargement…</div></div>`}</div>`;
  root.dataset.ph=V.d&&V.d.state?V.d.state.phase:"";
  if(keepQ){const q=document.getElementById("drq");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
  if(V.fx&&V.fx.phase)sfx("click");
@@ -331,21 +314,10 @@ function ensure(){
  root=document.createElement("div");root.id="sgdr";document.body.appendChild(root)}
 
 /* ---------- API publique ---------- */
-function open(){
- ensure();V.open=true;V.err="";V.q="";V.sel=null;root.style.display="";
- const id=store.get();
- if(id&&!V.id&&sess()){V.screen="home";draw();attach(id);return}
- if(V.id&&V.d){draw();loop();return}
- V.screen="home";draw()}
-function close(keep){
- V.open=false;clearTimeout(V.poll);if(root){root.style.display="none";root.innerHTML=""}
- if(!keep&&V.id&&V.d&&V.d.status!="done")store.set(V.id)}
 const SGDRAFT=window.SGDRAFT={
- open,close,attach,create,join,leave,
+ host,guest,leave,close:closeAll,msg:errMsg,
  handoff,                                   /* remplaçable (ex. : Ranked) : reçoit la vue serveur d'un draft terminé */
  retry(){if(V.d){V.err="";V.screen="play";V.handed=true;draw();handoff(V.d)}},
- code(v){V.join=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);const i=document.getElementById("drj");if(i&&i.value!==V.join)i.value=V.join},
- copy(){guard(()=>navigator.clipboard.writeText(V.d.code));sfx("click")},
  search(v){
   V.q=v;const q=norm(v);
   root.querySelectorAll(".dr-grid .dr-t").forEach(t=>t.classList.toggle("hide",!!q&&!norm(t.dataset.n).includes(q)))},
