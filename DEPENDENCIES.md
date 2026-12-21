@@ -266,3 +266,9 @@ Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (
 - Base : `supabase/migrations/20260101000000_sg_economy_phase1.sql` (tables sg_wallet / sg_ledger / sg_pool / sg_rates / sg_config, fonctions sg_*, trigger `sg_save_guard` sur `player_saves`). **À garder synchrones avec le client** : pool de cartes (`POOL`), taux (`R`), boutique du raid (`CFG.shop` de `raid.js`), prix 50/450. Plafonds réglables dans `sg_config` (clé `caps`).
 - Pas encore côté serveur (phase 2) : collection `S.col/S.sh`, objets `S.it`, garanties du marché noir (`S.tp`, fournies par le client et bornées), boutiques standard/marché noir/donjon (le serveur ne fait que débiter), équipements `S.eg`, récompenses de combat (plafonnées, non vérifiées).
 - Test : `npm run test:economy` (faux serveur, aucun accès réseau).
+
+## Mode Draft (indépendant, base du futur Ranked) — `js/modes/draft-core.js`, `js/modes/draft.js`
+- Chargés juste après `online.js` (qui expose `OL.draftStart` / `OL.draftState` et la carte d'accès « DRAFT » dans l'accueil Combat en ligne). Aucun wrapper de fonction globale ajouté.
+- `draft-core.js` = règles pures (`window.SG_DRAFT_CORE`), miroir EXACT de `supabase/migrations/20261221000100_sg_draft.sql` (table `sg_drafts` sans RLS, fonctions `sg_draft_*` SECURITY DEFINER pour comptes connectés). Toute règle modifiée doit l'être aux deux endroits ; `npm run test:draft` couvre le JS.
+- `draft.js` = interface (overlay `#sgdr`) + sondage serveur ~0,8 s via `SGCloud.rpc` ; la fin du draft appelle `SGDRAFT.handoff` → `OL.draftStart` (salon Realtime technique `D<code>`, équipe 4+4 ; l'hôte = joueur 1 refuse le lancement si les équipes ne correspondent pas au draft).
+- Connexion future au Ranked : créer/rejoindre via `sg_draft_create` / `sg_draft_join`, puis `SGDRAFT.attach(id)` ; remplacer `SGDRAFT.handoff` pour enregistrer un résultat. **À garder** : la migration doit être appliquée sur Supabase avant de tester.

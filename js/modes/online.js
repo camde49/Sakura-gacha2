@@ -104,7 +104,7 @@ function closeNet(note){
   if(host){try{const p=ch.send({type:"broadcast",event:"closed",payload:{}});(p&&p.then?p:Promise.resolve()).then(rm,rm)}catch(e){rm()}}else rm()}
  if(B&&B.pvp){if(B.pvp.wait)finishWait(null);B=null}
  guestMuOff();vidClear();Object.keys(CHK).forEach(k=>delete CHK[k]);clearInterval(gstT);clearInterval(hbT);pendV.clear();gstAck=0;gstBusy=false;GL=false;PS=null;
- OV.view="home";OV.role="";OV.code="";OV.opp=null;OV.ready=false;OV.busy=false;OV.picking=null;if(note)OV.msg=note}
+ OV.draft=null;OV.view="home";OV.role="";OV.code="";OV.opp=null;OV.ready=false;OV.busy=false;OV.picking=null;if(note)OV.msg=note}
 
 function onLeave(p){
  if(!NET)return;
@@ -407,6 +407,9 @@ async function preloadFor(names){
 function launch(){
  if(OV.role!="host"||!NET||!NET.guest||!OV.opp||!OV.opp.ready||!OV.opp.units)return;
  const mine=buildTeam(OV.team);if(!mine){OV.msg="Ton équipe est vide ou contient une carte que tu ne possèdes plus.";return redraw()}
+ if(OV.draft){   /* Draft : seules les équipes validées par le serveur peuvent combattre (ni banni ni prébanni) */
+  const key=a=>a.slice().sort().join("|");
+  if(key(OV.opp.units.map(u=>u.n))!==key(OV.draft.foe)||key(mine.map(u=>u.n))!==key(OV.draft.mine)){OV.msg="Les équipes ne correspondent pas au Draft : combat refusé.";return redraw()}}
  const foe=OV.opp.units.map(u=>{u.side="e";u.xpd=1;u.pvpFoe=1;return u});
  OV.msg="";lastSnap="";gstLoaded=false;gstAck=0;gstBusy=false;gstHb=Date.now();pendV.clear();
  const all=mine.map(u=>u.n).concat(foe.map(u=>u.n));
@@ -497,6 +500,7 @@ btReset=function(){
  const r=_btReset.apply(this,arguments);
  if(was){
   guestMuOff();vidClear();
+  if(OV.draft){closeNet();OV.team=null;guard(()=>{BT="online"});redraw();return r}
   if(NET){OV.view="lobby";OV.ready=false;if(OV.opp&&OV.role=="host"){OV.opp.ready=false;OV.opp.units=null}if(OV.role=="guest")send("team",{pid:NET.pid,ready:false})}
   guard(()=>{BT="online"});redraw()}
  return r};
@@ -518,6 +522,9 @@ const CSS=`
 .ol-rki{font-size:62px;line-height:1;filter:drop-shadow(0 4px 6px #0005)}
 .ol-rk b{display:block;font-size:32px;letter-spacing:.14em;margin-top:4px}
 .ol-rk small{display:block;margin-top:4px;font-size:13px;font-weight:600;opacity:.85}
+.ol-dr{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(120deg,#0b0b14,#1a1530 55%,#2a1030);border:1px solid #4fd0ff88;box-shadow:0 0 18px -4px #4fd0ff88,inset 0 0 0 1px #ff4f7a33}
+.ol-dr>span{font-size:30px}.ol-dr b{display:block;font-size:19px;letter-spacing:.16em}.ol-dr b i{font-style:normal;font-size:9px;margin-left:6px;padding:2px 6px;border-radius:99px;background:#4fd0ff;color:#06101a;letter-spacing:.05em;vertical-align:middle}
+.ol-dr small{display:block;margin-top:3px;font-size:12px;opacity:.75;font-weight:500}
 .ol-bd{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:99px;background:#2a1840;color:#ffd34a;font-size:11px;font-weight:900;letter-spacing:.06em}
 .ol-ip{margin:14px auto 0;max-width:320px;padding:10px 12px;border-radius:12px;background:#2a1840;color:#ffd34a;font-size:14px;font-weight:800}
 .ol-card{margin:0 0 12px;padding:14px;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -583,6 +590,7 @@ btHTML=function(){
 function homeHTML(){
  return `<div class="ol">
  <section class="ol-rk" id="olrk" onclick="OL.ranked()"><span class="ol-bd">🚧 IN PROGRESS</span><div class="ol-rki">🏆</div><b>RANKED</b><small>Affronte des joueurs du monde entier et grimpe dans le classement.</small>${OV.ranked?`<div class="ol-ip">🚧 In progress — ce mode arrive bientôt !</div>`:""}</section>
+ <button class="ol-dr" onclick="SGDRAFT&&SGDRAFT.open()" aria-label="Draft"><span>⚔️</span><div><b>DRAFT <i>BETA</i></b><small>Preban · sélection · ban — puis combat. Mode de test indépendant, sans classement.</small></div></button>
  <button class="ol-bp" onclick="BP.open()" aria-label="Battle Pass"><div><b>Battle Pass</b><small>50 niveaux · Saison 1</small></div><svg class="bpa" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <section class="ol-card"><div class="ol-ht"><span class="ol-ic">🔒</span><div><b>Partie privée</b><small>Crée un salon et invite un ami avec le code</small></div></div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
@@ -686,6 +694,29 @@ window.OL={
   OV.msg="";OV.ready=true;
   try{send("team",{pid:NET.pid,ready:true,units:JSON.parse(ser(u)),names:names()})}catch(e){OV.ready=false;OV.msg="Impossible d’envoyer ton équipe."}
   redraw()},
- launch
+ launch,
+ /* Passerelle utilisée par js/modes/draft.js : ouvre le salon technique (code « D<code du draft> »), les deux équipes validées sont
+    construites comme pour un combat en ligne normal ; l'hôte (joueur 1) vérifie qu'elles sont conformes puis lance. */
+ draftState(){return{view:OV.view,hasB:!!B,draft:!!OV.draft}},
+ async draftStart(c){
+  if(NET||B||OV.busy)throw new Error("Un combat en ligne est déjà en cours.");
+  if(!c||!Array.isArray(c.mine)||!Array.isArray(c.foe)||c.mine.length!=4||c.foe.length!=4||(c.role!="host"&&c.role!="guest"))throw new Error("Équipes du Draft invalides.");
+  OV.name=myName();OV.team=c.mine.map(n=>({n,sh:0}));
+  if(!OV.team.every(ownedOk)){OV.team=null;throw new Error("Un personnage du Draft n’est plus dans ta collection.")}
+  OV.draft={mine:c.mine.slice(),foe:c.foe.slice()};OV.msg="";OV.join="";
+  const fail=e=>{if(NET&&!B)closeNet();OV.draft=null;OV.team=null;throw e instanceof Error?e:new Error(String(e))};
+  try{
+   OV.role=c.role;await connect("D"+c.code,c.role);OV.code=c.code;OV.view="lobby";OV.opp=null;OV.mode="classic";OV.ready=c.role=="host";
+   guard(()=>{BT="online";if(TAB!="bt")tab("bt");else redraw()});
+   const t0=Date.now();let n=0,sent=0;
+   if(c.role=="guest"){const hello=()=>send("join",{pid:NET&&NET.pid,name:OV.name});NET.jt=setInterval(()=>{if(NET&&++n<=40)hello()},1200);hello()}
+   await new Promise((ok,ko)=>{const iv=setInterval(()=>{
+    if(!NET||!OV.draft){clearInterval(iv);return ko(new Error("Connexion au combat perdue."))}
+    if(B||OV.view=="starting"){clearInterval(iv);return ok()}
+    if(c.role=="host"){
+     if(OV.opp&&OV.opp.ready&&OV.opp.units){clearInterval(iv);launch();return B?ok():ko(new Error(OV.msg||"Lancement impossible."))}}
+    else if(OV.view=="lobby"&&OV.opp&&!OV.ready&&!sent){sent=1;OL.ready()}
+    if(Date.now()-t0>60000){clearInterval(iv);ko(new Error("L’adversaire n’a pas rejoint le combat."))}},250)})}
+  catch(e){fail(e)}}
 };
 })();
