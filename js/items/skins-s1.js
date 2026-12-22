@@ -68,11 +68,15 @@ const DEF=[
 ["R","Wirbel","wirbel-coin","Sourire en Coin","skWr1",0],
 ["SR","Edel","edel-estivale","Robe Estivale","skEd1",0]];
 
-BN.push({n:"Skins saison 1",e:"🎨",i:"bimgSk1",c:["#ff8ac0","#7b5cff"],sk:1});
+BN.push({n:"Skins saison 1",e:"🎨",i:"bimgSk1",pk:"pimgSk1",c:["#ff8ac0","#7b5cff"],sk:1});
 const SKB=BN.length-1;                                        /* indice du booster : doit valoir 4 (voir sg_pool côté serveur) */
 if(SKB!==4)console.warn("[skins S1] indice de booster",SKB,"≠ 4 : mets à jour sg_pool et sg_config.summon_em côté serveur");
 
-let css="";
+/* illustration du booster : ouverture, portail et bannière */
+let css=".pimgSk1{background-image:url(assets/images/pack-skin1.webp)}"
+ +".ptl .ptth.bimgSk1{background:url(assets/images/pack-skin1.webp) center/contain no-repeat,#2a1b4a}"
+ +".ban.cov.ptb.bimgSk1{min-height:240px;justify-content:flex-start;text-align:left;background:url(assets/images/pack-skin1.webp) right 16px center/auto 92% no-repeat,linear-gradient(90deg,#120a2ce6,#120a2c55),url(assets/images/bimg-skin1.webp) center/cover}"
+ +".ban.cov.ptb.bimgSk1>div{max-width:52%}";
 const RARID={};
 const CARDS=DEF.map(([r,c,id,nm,cls,an])=>{
  const n=c+" · "+nm;
