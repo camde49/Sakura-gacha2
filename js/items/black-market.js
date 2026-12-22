@@ -13,7 +13,7 @@
        SHINY   Ticket Pity Shiny
    Pour équilibrer : modifie WEIGHTS (probabilités), DISC (réduction min/max), TK (prix de base et seuils des tickets), ITEM_BASE (prix inventé des objets hors shop, ex. raid) et GEN (contenu de chaque rareté).
 
-   Exclusivités « Femme Soûle » (EXCL), par offre : carte Special 0,5 % · icône 0,1 % · bannière 0,1 %.
+   Exclusivités « Femme Soûle » (EXCL), par offre : carte Special 0,05 % · icône 0,1 % · bannière 0,1 %.
 
    Tickets (S.tk = {id:quantité}) : rangés dans Inventaire → Ressources.
      Pity LR      un LR garanti après 750 invocations sans LR, sur UNE bannière (S.tp[bannière].lr)
@@ -81,7 +81,7 @@ function init(){
    Icône et bannière : retirées du tirage une fois possédées (p:0 dans SGCUS = jamais vendues ailleurs). */
 const FS="Femme Soûle",SHINY_RATE=.01;
 const EXCL=[
- {id:FS,k:"card",n:FS,r:"Special",base:10000,odds:.005},
+ {id:FS,k:"card",n:FS,r:"Special",base:10000,odds:.0005},
  {id:"pf-femme-soule",k:"icon",n:FS,r:"LR",base:3000,odds:.001},
  {id:"pb-femme-soule",k:"banner",n:FS,r:"LR",base:5000,odds:.001}];
 function registerExcl(){
