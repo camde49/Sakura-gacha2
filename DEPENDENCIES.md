@@ -64,7 +64,7 @@ Les modules suivants ont également été repérés comme enveloppant ou rempla�
 - **Ginyu** : `mkU`, `hit`, `doAct`, `av`, `kzInit`.
 - **Chopper** : `mkU0`.
 - **Franky** : `mkU0`, `kzInit`.
-- **SFX / UI** : `sfx-combat.js` enveloppe `hit`, `castAnim`, `doAct`, `ko`, `sfx`; `combat-ui.js` enveloppe `btHTML` et `render`; `combatmenu.js` enveloppe `btHTML`; `battle-result.js` enveloppe `btHTML`; `cardmenu.js` enveloppe `md`; `camera.js` enveloppe `castAnim`; `form-view.js` et `transform-view.js` enveloppent `icoRow`.
+- **SFX / UI** : `sfx-combat.js` enveloppe `hit`, `castAnim`, `doAct`, `ko`, `sfx`; `combat-ui.js` enveloppe `btHTML` et `render`; `battle-journal.js` (fin de `postLogin`) enveloppe `hit`, `doAct`, `rb` et `btHTML` en observation seule ; `combatmenu.js` enveloppe `btHTML`; `battle-result.js` enveloppe `btHTML`; `cardmenu.js` enveloppe `md`; `camera.js` enveloppe `castAnim`; `form-view.js` et `transform-view.js` enveloppent `icoRow`.
 
 Ces éléments confirment qu'un fichier de personnage ou d'interface peut participer au calcul du combat. Le suffixe `-fx` ou un dossier `ui` ne garantit pas une séparation purement visuelle.
 
