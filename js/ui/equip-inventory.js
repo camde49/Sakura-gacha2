@@ -15,27 +15,77 @@ window.SGBOXICON=function(r,px){
 
 const col=r=>(D.RAR[r]||{}).c||"#888",label=p=>D.slotName(p.slot)+" · "+D.SETS[p.set].n;
 const boxes=()=>(S.bpBoxes||[]).filter(b=>!(S.bpDone||{})[b.key]);
+
+/* ---------- Style commun des fiches (équipement, objet de combat, ressource) ---------- */
+const css=document.createElement("style");css.textContent=`
+#md .mb.pm.sgs{position:relative;max-width:390px;max-height:100%;align-items:stretch;gap:10px;padding:18px 14px 14px;border-radius:24px;box-sizing:border-box;
+ background:radial-gradient(120% 50% at 50% 0,color-mix(in srgb,var(--rc) 48%,transparent),transparent 75%),linear-gradient(165deg,#2e1b58,#150f31);
+ border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);box-shadow:0 20px 60px #000a,0 0 34px -8px var(--rc);animation:sgsIn .25s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes sgsIn{from{opacity:0;transform:translateY(14px) scale(.93)}to{opacity:1;transform:none}}
+.sgs-x{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border-radius:50%;font-size:14px;background:#0008;border:1px solid #fff3}
+.sgs-ico{align-self:center;width:104px;height:104px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,#150f31),#150f31 75%);border:2px solid var(--rc);box-shadow:0 0 22px -4px var(--rc),inset 0 0 18px #0008}
+#md .sgs h2{margin:0;font-size:20px;line-height:1.2;text-align:center}
+.sgs-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.sgs-chips span{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px;background:#ffffff1f}
+.sgs-chips span:first-child{background:var(--rc);text-shadow:0 1px 2px #000c}
+.sgs-box{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:16px;background:#ffffff11;border:1px solid #ffffff17;font-size:13px;line-height:1.4;text-align:left}
+.sgs-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.sgs-row b{color:#ffd34a;text-align:right}
+.sgs-row.main{font-size:16px;font-weight:800;padding-bottom:6px;border-bottom:1px solid #ffffff1f}.sgs-row.main b{font-size:20px}
+.sgs-bar{height:8px;border-radius:6px;background:#0007;overflow:hidden}.sgs-bar i{display:block;height:100%;background:linear-gradient(90deg,#5ad1ff,var(--rc))}
+.sgs-btns{display:flex;gap:7px}.sgs-btns button{flex:1;padding:11px 8px;font-size:13.5px;border-radius:13px;box-shadow:0 3px 10px #0005}
+.sgs-btns .go{background:linear-gradient(135deg,#ffbd45,#ff7a2f)}.sgs-btns .alt{background:#ffffff22}.sgs-btns .red{background:#a8304a}
+.sgs select,.eqf-bar select{font:inherit;color:#fff;background:#2a1b45;border:1px solid #ffffff30;border-radius:12px;padding:9px;min-width:0}
+.sgs select{flex:2}
+.sgs-msg{text-align:center;font-weight:800;color:#7dffb5;font-size:13px}
+.eqf-bar{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;margin:6px 0 10px;border-radius:16px;background:#ffffff11;border:1px solid #ffffff17}
+.eqf-bar select{font-size:12.5px}.eqf-bar button{grid-column:1/-1;padding:8px;font-size:12.5px;border-radius:12px;background:#ffffff22}
+#w .itg .itc{cursor:pointer;background:linear-gradient(170deg,color-mix(in srgb,var(--rc,#8a7bd0) 34%,#221346),#1a1038 75%);border:1.5px solid color-mix(in srgb,var(--rc,#8a7bd0) 70%,transparent);box-shadow:0 4px 12px #0005}
+#md .mb.pm:has(.itrow){border-radius:24px;padding:16px 14px;background:linear-gradient(165deg,#2e1b58,#150f31);border:2px solid #ff6fa877;box-shadow:0 20px 60px #000a}
+#md .itrow{border:1px solid color-mix(in srgb,var(--rc,#8a7bd0) 70%,transparent);border-radius:15px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#8a7bd0) 28%,transparent),#ffffff0d)}
+@media (prefers-reduced-motion:reduce){#md .mb.pm.sgs{animation:none}}`;
+document.head.appendChild(css);
+
+/* fiche commune : {color, icon, title, chips:[], body, actions, close} */
+function sheet(o){
+ const m=box();m.innerHTML=`<div class="mb pm sgs" style="--rc:${o.color}"><button class="sgs-x" aria-label="Fermer" onclick="${o.close||"cm2()"}">✕</button><div class="sgs-ico">${o.icon}</div><h2>${o.title}</h2><div class="sgs-chips">${(o.chips||[]).filter(Boolean).map(c=>`<span>${c}</span>`).join("")}</div>${o.body||""}${o.actions||""}</div>`}
+
+/* ---------- Inventaire des équipements + filtres ---------- */
+const F={set:"",r:"",slot:"",use:"",sort:"rar"};
+window.eqInvFilter=function(k,v){sfx("click");if(k=="reset")Object.assign(F,{set:"",r:"",slot:"",use:"",sort:"rar"});else F[k]=v;render()};
+function filtered(all){
+ const rk=p=>D.RK.indexOf(p.r);
+ return all.filter(p=>(!F.set||p.set==F.set)&&(!F.r||p.r==F.r)&&(!F.slot||p.slot==F.slot)&&(!F.use||(F.use=="on")==!!EQ.wearer(p.id)))
+  .sort(F.sort=="lv"?(a,b)=>b.lv-a.lv||rk(b)-rk(a):F.sort=="new"?(a,b)=>+b.id.slice(1)-+a.id.slice(1):(a,b)=>rk(b)-rk(a)||b.lv-a.lv)}
+function filterBar(){
+ const sel=(k,label,opts)=>`<select aria-label="${label}" onchange="eqInvFilter('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}"${F[k]==v?" selected":""}>${t}</option>`).join("")}</select>`;
+ return `<div class="eqf-bar">${sel("set","Set",[["","Tous les sets"],...Object.keys(D.SETS).map(i=>[i,D.SETS[i].n])])}${sel("r","Rareté",[["","Toutes raretés"],...D.RK.map(r=>[r,D.RAR[r].n])])}${sel("slot","Emplacement",[["","Tous emplacements"],...D.SLOTS.map(s=>[s.id,s.n])])}${sel("use","État",[["","Équipées et libres"],["on","Équipées"],["off","Libres"]])}${sel("sort","Tri",[["rar","Tri : rareté"],["lv","Tri : niveau"],["new","Tri : récentes"]])}${F.set||F.r||F.slot||F.use||F.sort!="rar"?`<button onclick="eqInvFilter('reset')">Réinitialiser les filtres</button>`:""}</div>`}
 window.eqInvHTML=function(){
- const bx=boxes(),l=EQ.pieces().slice().sort((a,b)=>D.RK.indexOf(b.r)-D.RK.indexOf(a.r)||b.lv-a.lv);
- const bh=bx.map(b=>`<div class="itc N" style="cursor:pointer" onclick="eqInvOpen('${b.key}')"><i>${SGBOXICON(b.id,60)}</i><b>${NAME[b.id]}</b><span>Battle Pass</span><small>Toucher pour ouvrir</small></div>`).join("");
- const ph=l.map(p=>`<div class="itc N" style="cursor:pointer;border-color:${col(p.r)}" onclick="eqInvPiece('${p.id}')"><i>${D.icon(p.slot,p.set,52)}</i><b>${label(p)}</b><span style="color:${col(p.r)}">${D.RAR[p.r].n}</span><small>+${p.lv}${EQ.wearer(p.id)?" · "+EQ.wearer(p.id):""}</small></div>`).join("");
- return `<h3>Inventaire · Équipements (${l.length}/${EQ.CAP})</h3>${colTabs()}${invSub()}
+ const bx=boxes(),all=EQ.pieces(),l=filtered(all);
+ const bh=bx.map(b=>`<div class="itc N" style="--rc:${col({R:"R",E:"SR",L:"SSR"}[b.id])}" onclick="eqInvOpen('${b.key}')"><i>${SGBOXICON(b.id,60)}</i><b>${NAME[b.id]}</b><span>Battle Pass</span><small>Toucher pour ouvrir</small></div>`).join("");
+ const ph=l.map(p=>`<div class="itc N" style="--rc:${col(p.r)}" onclick="eqInvPiece('${p.id}')"><i>${D.icon(p.slot,p.set,52)}</i><b>${label(p)}</b><span style="color:${col(p.r)}">${D.RAR[p.r].n}</span><small>+${p.lv}${EQ.wearer(p.id)?" · "+EQ.wearer(p.id):""}</small></div>`).join("");
+ return `<h3>Inventaire · Équipements (${all.length}/${EQ.CAP})</h3>${colTabs()}${invSub()}
   <h4 class="bh">Boîtes d’équipement</h4>${bx.length?`<div class="itg">${bh}</div>`:`<p class="hint">Aucune boîte à ouvrir. Les boîtes du Pass apparaissent ici après une visite du Battle Pass.</p>`}
-  <h4 class="bh">Pièces</h4>${l.length?`<div class="itg">${ph}</div>`:`<p class="hint">Aucune pièce pour le moment.</p>`}`};
+  <h4 class="bh">Pièces (${l.length})</h4>${all.length?filterBar():""}${l.length?`<div class="itg">${ph}</div>`:`<p class="hint">${all.length?"Aucune pièce ne correspond à ces filtres.":"Aucune pièce pour le moment."}</p>`}`};
 window.eqInvOpen=function(key){sfx("click");
  if(window.BPBOX&&BPBOX.pick(key))return;
  if(window.BP)BP.open()};   /* pass pas encore chargé : le bouton « Ouvrir mes boîtes » y est */
+
+/* ---------- Fiche d'une pièce ---------- */
 let CONF=null,MSG="";
 window.eqInvPiece=function(id,keep){const p=EQ.pieces().find(x=>x.id==id);if(!p)return;if(!keep){sfx("click");MSG="";CONF=null}
- const line=(k,v)=>`<p class="hint">${D.statName(k)} : ${D.fmtV(k,v)}</p>`,w=EQ.wearer(p.id),M=EQ.mats();
+ const row=(k,v,c)=>`<div class="sgs-row${c||""}"><span>${D.statName(k)}</span><b>${D.fmtV(k,v)}</b></div>`,w=EQ.wearer(p.id),M=EQ.mats(),S2=D.SETS[p.set];
  const max=p.lv>=D.CFG.maxLv,cost=EQ.costOf(p),core=EQ.coreOf(p),can=!max&&M.shard>=cost&&M.core>=core,rv=EQ.recVal(p);
  const cards=[...new Set(POOL.filter(c=>EQ.owned(c.n)).map(c=>c.n))].sort((a,b)=>a.localeCompare(b,"fr"));
  const opts=cards.map((n,i)=>`<option value="${i}"${n==w?" selected":""}>${n}</option>`).join("");
- box().innerHTML=`<div class="mb pm"><div class="itbig">${D.icon(p.slot,p.set,80)}</div><h2>${label(p)}</h2><p style="color:${col(p.r)}">${D.RAR[p.r].n} · niveau ${p.lv}/${D.CFG.maxLv}</p>${line(p.m,EQ.mainVal(p))}${p.s.map(x=>line(x[0],EQ.subVal(x[1]))).join("")}<p class="hint">${w?"Portée par "+w:"Non équipée"}</p>
- <p class="hint">${D.matIcon("shard",16)} ${M.shard} · ${D.matIcon("core",16)} ${M.core}</p>${MSG?`<p><b>${MSG}</b></p>`:""}
- <div class="fl"><button ${can?"":"disabled"} onclick="eqInvDo('up','${p.id}')">${max?"Niveau max":`Améliorer · ${cost} ${D.matIcon("shard",14)}${core?` + ${core} ${D.matIcon("core",14)}`:""}`}</button></div>
- ${cards.length?`<div class="fl"><select id="eqsel" style="max-width:60%;padding:8px;border-radius:9px">${opts}</select><button onclick="eqInvDo('equip','${p.id}')">Équiper</button></div>`:""}
- <div class="fl">${w?`<button onclick="eqInvDo('off','${p.id}')">Retirer</button>`:`<button onclick="eqInvDo('rec','${p.id}')">${CONF==p.id?"Confirmer le recyclage":`Recycler · +${rv.sh} Éclats`}</button>`}<button onclick="cm2();render()">Fermer</button></div></div>`};
+ sheet({color:col(p.r),icon:D.icon(p.slot,p.set,80),title:label(p),close:"cm2();render()",
+  chips:[D.RAR[p.r].n,D.slotName(p.slot),w?"Portée par "+w:"Libre"],
+  body:`<div class="sgs-box"><div class="sgs-row"><span>Niveau</span><b>${p.lv} / ${D.CFG.maxLv}</b></div><div class="sgs-bar"><i style="width:${p.lv/D.CFG.maxLv*100}%"></i></div></div>
+  <div class="sgs-box">${row(p.m,EQ.mainVal(p)," main")}${p.s.map(x=>row(x[0],EQ.subVal(x[1]))).join("")}</div>
+  <div class="sgs-box"><b>${S2.n}</b><span>2 pièces : ${S2.b2.txt}</span><span>4 pièces : ${S2.b4.txt}</span></div>${MSG?`<div class="sgs-msg">${MSG}</div>`:""}`,
+  actions:`<div class="sgs-btns"><button class="go" ${can?"":"disabled"} onclick="eqInvDo('up','${p.id}')">${max?"Niveau max":`Améliorer · ${cost} ${D.matIcon("shard",14)}${core?` + ${core} ${D.matIcon("core",14)}`:""}`}</button></div>
+  <div class="sgs-row" style="justify-content:center;font-size:12px">Tu as ${D.matIcon("shard",15)} ${M.shard} ${D.matIcon("core",15)} ${M.core}</div>
+  ${cards.length?`<div class="sgs-btns"><select id="eqsel" aria-label="Carte">${opts}</select><button onclick="eqInvDo('equip','${p.id}')">Équiper</button></div>`:""}
+  <div class="sgs-btns">${w?`<button class="alt" onclick="eqInvDo('off','${p.id}')">Retirer</button>`:`<button class="red" onclick="eqInvDo('rec','${p.id}')">${CONF==p.id?"Confirmer le recyclage":`Recycler · +${rv.sh} Éclats`}</button>`}</div>`})};
 window.eqInvDo=function(op,id){const p=EQ.pieces().find(x=>x.id==id);if(!p)return;sfx("click");MSG="";
  if(op!="rec")CONF=null;
  if(op=="up"){const r=EQ.upgrade(id);MSG=r.ok?"Niveau "+EQ.G().inv[id].lv+" atteint."+(r.sub?" "+D.statName(r.sub[0])+" "+D.fmtV(r.sub[0],EQ.subVal(r.sub[1])):""):r.msg}
@@ -44,15 +94,27 @@ window.eqInvDo=function(op,id){const p=EQ.pieces().find(x=>x.id==id);if(!p)retur
  else if(op=="rec"){if(CONF!=id){CONF=id;MSG="Appuie à nouveau : la pièce sera détruite."}else{const r=EQ.recycle(id);if(r.ok){cm2();render();return}MSG=r.msg}}
  render();eqInvPiece(id,1)};
 
-/* Ressources (monnaies, nourriture, tickets) : toucher une case ouvre son détail et son utilisation */
-const css=document.createElement("style");css.textContent=".itg .itc{cursor:pointer}";document.head.appendChild(css);
+/* ---------- Fiche d'un objet de combat (reprend la description de la fiche d'origine) ---------- */
+if(typeof io=="function"){const _io=io;
+ io=function(id){const r=_io.apply(this,arguments);try{
+  const it=itOf(id),mb=document.querySelector("#md .mb.pm");if(!it||!mb)return r;
+  const desc=mb.querySelectorAll(":scope > p")[1],on=Object.keys(S.ci||{}).filter(n=>(S.ci[n]||[]).includes(id));
+  sheet({color:itCol(it),icon:it.e,title:it.name,chips:[itR(it),"Objet de combat",it.only?"Cartes "+it.only:""],
+   body:`<div class="sgs-box">${desc?desc.innerHTML:itD(it)}</div>
+    <div class="sgs-box">${itP(it)?`<div class="sgs-row"><span>Puissance totale</span><b>+${itP(it)} %</b></div>`:""}<div class="sgs-row"><span>Possédés</span><b>×${S.it[id]||0}</b></div><div class="sgs-row"><span>Libres</span><b>×${itFree(id)}</b></div><div class="sgs-row"><span>Équipé sur</span><b>${on.join(", ")||"aucune carte"}</b></div></div>`,
+   actions:`<div class="sgs-btns"><button onclick="cm2();COLT='card';tab('col')">Équiper sur une carte</button></div>`})
+ }catch(e){console.error("[fiche objet]",e)}return r}}
+
+/* ---------- Ressources (monnaies, nourriture, tickets) ---------- */
 document.addEventListener("click",e=>{
  if(typeof TAB=="undefined"||TAB!="col"||COLT!="res")return;
  const c=e.target.closest&&e.target.closest("#w .itc");if(!c||e.target.closest("button"))return;
  const q=s=>{const x=c.querySelector(s);return x?x.innerHTML:""},use=c.querySelector("button.shb");
- const name=q("b"),n=q("small"),money=name=="Diamants"||name=="Émeraudes",ticket=q("span")&&!q("span").includes("EXP chacun");
- const desc=name=="Diamants"?"Servent à invoquer des cartes dans l’onglet Gacha.":name=="Émeraudes"?"Monnaie du Shop, gagnée notamment en vendant des doublons.":q("span");
- const btn=use?`<button onclick="${use.getAttribute("onclick")}">Utiliser</button>`:money?`<button onclick="cm2();tab('${name=="Diamants"?"gacha":"shop"}')">${name=="Diamants"?"Aller au Gacha":"Aller au Shop"}</button>`:ticket?"":`<button onclick="cm2();COLT='card';tab('col')">Nourrir une carte</button>`;
+ const name=q("b"),n=q("small").replace("×",""),dia=name=="Diamants",money=dia||name=="Émeraudes",food=q("span").includes("EXP chacun"),ticket=!money&&!food;
+ const desc=dia?"Servent à invoquer des cartes dans l’onglet Gacha.":money?"Monnaie du Shop, gagnée notamment en vendant des doublons.":q("span");
+ const btn=use?`<button class="go" onclick="${use.getAttribute("onclick")}">Utiliser</button>`:money?`<button onclick="cm2();tab('${dia?"gacha":"shop"}')">${dia?"Aller au Gacha":"Aller au Shop"}</button>`:food?`<button onclick="cm2();COLT='card';tab('col')">Nourrir une carte</button>`:"";
  sfx("click");
- box().innerHTML=`<div class="mb pm"><div class="itbig">${q("i")}</div><h2>${name}</h2><p>${desc}</p><p class="hint">Possédé : ${n.replace("×","")}</p><div class="fl">${btn}<button onclick="cm2()">Fermer</button></div></div>`});
+ sheet({color:dia?"#5ad1ff":money?"#3ec97a":food?"#ff9a3f":c.style.getPropertyValue("--rc")||"#c58cff",icon:q("i"),title:name,chips:[money?"Monnaie":ticket?"Ticket":"Nourriture"],
+  body:`<div class="sgs-box">${desc}</div><div class="sgs-box"><div class="sgs-row main"><span>Possédé</span><b>${n}</b></div></div>`,
+  actions:btn?`<div class="sgs-btns">${btn}</div>`:""})});
 })();
