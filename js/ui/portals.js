@@ -8,7 +8,7 @@
                         Konosuba · Frieren · Solo Leveling (les mêmes pour tous les joueurs, calculé d'après l'horloge).
                         Chaque tranche de 3 × 2 h = 6 h contient chacune des 3 bannières une fois, dans un ordre aléatoire,
                         et la même bannière ne revient jamais deux fois de suite.
-   2. Skins saison 1  : ne change jamais. VIDE pour l'instant (aucune carte) : invocation désactivée « Bientôt disponible ».
+   2. Skins saison 1  : ne change jamais. Booster « Skins saison 1 » (js/items/skins-s1.js) : 20 skins à débloquer.
    3. Permanent       : le booster permanent existant (booster-permanent.js).
 
    Les cartes, les garanties (S.pity / S.ur) et les tickets de pity (S.tp, black-market.js) restent rangés PAR BANNIÈRE
@@ -16,8 +16,8 @@
    Les compteurs de pity sont affichés sur chaque portail, et le détail des pity de tickets sous la bannière.
 
    POUR RÉGLER :  SLOT (durée d'une rotation) · SEASON (bannières de la saison) · image du portail skins : assets/images/bimg-skin1.webp
-   POUR REMPLIR LE PORTAIL SKINS plus tard : crée un booster dans BN avec ses cartes (b = indice) puis mets son indice dans
-   SKIN_POOL ci-dessous : le portail devient automatiquement jouable.
+   PORTAIL SKINS : SKIN_POOL est trouvé automatiquement (booster dont le nom commence par « Skins saison 1 », voir skins-s1.js).
+   S'il n'existe pas, le portail reste « Bientôt disponible ».
    ===================================================================== */
 (function(){
 "use strict";
@@ -27,7 +27,7 @@ const SLOT=2*3600*1000;                                        /* durée d'une r
 const idx=(rx,fb)=>{const i=BN.findIndex(b=>rx.test(b.n||""));return i>=0?i:fb};
 const SEASON=[idx(/^Konosuba/i,0),idx(/^Frieren/i,1),idx(/^Solo/i,2)];   /* indices de BN : Konosuba · Frieren · Solo Leveling */
 const PERM=idx(/^Permanent/i,BN.findIndex(b=>b.i=="bimg3"));
-const SKIN_POOL=null;                                          /* indice de BN du futur booster « Skins saison 1 » (null = vide) */
+const SKIN_POOL=idx(/^Skins saison 1/i,null);                  /* indice de BN du booster « Skins saison 1 » (null = absent → portail vide) */
 
 const PT=[
  {id:"s1", t:"Saison 1",  e:"🌸"},
@@ -62,7 +62,7 @@ const miniBars=pool=>{const r=pityRows(pool);
 
 function portalCard(p,c){
  const pool=poolOf(p.id),b=pool!=null?BN[pool]:null,img=p.img||(b&&b.i)||"";
- const sub=p.id=="s1"?`<small class="ptcd" data-ptend="${seasonEnd()}">⏱ ${fmt(seasonEnd()-Date.now())}</small>`:p.id=="sk1"?`<small>Bientôt</small>`:`<small>Toujours là</small>`;
+ const sub=p.id=="s1"?`<small class="ptcd" data-ptend="${seasonEnd()}">⏱ ${fmt(seasonEnd()-Date.now())}</small>`:p.id=="sk1"?`<small>${SKIN_POOL==null?"Bientôt":"Toujours là"}</small>`:`<small>Toujours là</small>`;
  return `<button class="ptl${c==p.id?" on":""}" onclick="ptSel('${p.id}')" aria-label="${p.t}">
   <span class="ptth ${img}">${img?"":p.e}</span><b>${p.t}</b>${p.id=="s1"&&b?`<small class="ptnm">${short(b)}</small>`:""}${sub}${miniBars(pool)}</button>`}
 
@@ -72,7 +72,7 @@ function bnr_(){
  let big;
  if(c=="s1"){const b=BN[seasonPool()];
   big=`<div class="ban cov ptb ${b.i||""}"><div><span class="bnm${String(b.n).length>20?" lg":""}">Booster ${b.n}</span><small>Bannière Saison 1 · change dans <b class="ptcd" data-ptend="${seasonEnd()}">${fmt(seasonEnd()-Date.now())}</b></small></div></div>`}
- else if(c=="sk1")big=`<div class="ban cov ptb bimgSk1"><div><span class="bnm">Bannière skins · Saison 1</span><small>🔒 Bientôt disponible</small></div></div>`;
+ else if(c=="sk1")big=`<div class="ban cov ptb bimgSk1"><div><span class="bnm">Bannière skins · Saison 1</span><small>${SKIN_POOL==null?"🔒 Bientôt disponible":"20 skins exclusifs · ne change jamais"}</small></div></div>`;
  else{const b=BN[PERM];big=`<div class="ban cov ptb ${b.i||""}"><div><span class="bnm">Booster Permanent</span><small>Toujours disponible</small></div></div>`}
  return row+big}
 bnr=bnr_;
@@ -81,23 +81,23 @@ bnr=bnr_;
 const _pity=pityHTML;
 pityHTML=function(){
  const c=cur();
- if(c=="sk1")return `<div class="pty"><div class="pth">🎯 Garanties · Skins saison 1</div><p class="hint" style="margin:6px 0">Les garanties seront disponibles avec les skins.</p></div>`;
+ if(c=="sk1"&&SKIN_POOL==null)return `<div class="pty"><div class="pth">🎯 Garanties · Skins saison 1</div><p class="hint" style="margin:6px 0">Les garanties seront disponibles avec les skins.</p></div>`;
  return _pity.apply(this,arguments)+ticketPity(c)};
 function ticketPity(c){
- const pools=c=="s1"?SEASON:[PERM];let rows="",any=false;
+ const pools=c=="s1"?SEASON:c=="sk1"?[SKIN_POOL]:[PERM];let rows="",any=false;
  pools.forEach(pool=>{const a=S.tp&&S.tp[pool]||{};
   TKR.forEach(([k,l,t,col])=>{const x=a[k];if(!x)return;any=true;const n=x.n||0,m=x.max||1,left=Math.max(0,m-n);
    rows+=`<div class="ptr${left<=Math.ceil(m*.05)?" hot":""}" style="--c:${col}"><span class="pi">${tki(t)}</span><div class="pm"><div class="pl"><span>Pity ${l}${pools.length>1?" · "+short(BN[pool]):""}</span><span>dans <b>${left}</b></span></div><div class="pbar"><i style="width:${Math.min(100,n/m*100)}%"></i></div></div></div>`})});
- return `<div class="pty ptk"><div class="pth">🎫 Pity des tickets${c=="s1"?" · Saison 1":" · Permanent"}</div>${any?rows:`<p class="hint" style="margin:6px 0">Aucun ticket de pity actif ici. Active-en un depuis Inventaire → Ressources (achat au Black market).</p>`}</div>`}
+ return `<div class="pty ptk"><div class="pth">🎫 Pity des tickets${c=="s1"?" · Saison 1":c=="sk1"?" · Skins S1":" · Permanent"}</div>${any?rows:`<p class="hint" style="margin:6px 0">Aucun ticket de pity actif ici. Active-en un depuis Inventaire → Ressources (achat au Black market).</p>`}</div>`}
 
 /* ---------- Invocation : bloquée tant que le portail skins est vide ---------- */
 const _sm=summon;
 summon=function(){
- if(cur()=="sk1"||(cur()=="s1"&&poolOf("s1")==null)){try{sfx("no")}catch(e){}msg="🔒 Cette bannière sera bientôt disponible";return render()}
+ if((cur()=="sk1"&&SKIN_POOL==null)||(cur()=="s1"&&poolOf("s1")==null)){try{sfx("no")}catch(e){}msg="🔒 Cette bannière sera bientôt disponible";return render()}
  syncBST();return _sm.apply(this,arguments)};
 const _bc=bc;
 bc=function(){
- if(cur()=="sk1"){try{sfx("click")}catch(e){}
+ if(cur()=="sk1"&&SKIN_POOL==null){try{sfx("click")}catch(e){}
   box().innerHTML=`<div class="mb pm"><h2>🎨 Bannière skins · Saison 1</h2><p class="hint">Cette bannière est vide pour l’instant : les skins arriveront bientôt.</p><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`;return}
  syncBST();return _bc.apply(this,arguments)};
 
@@ -106,7 +106,7 @@ const _rd=render;
 render=function(){
  syncBST();
  const r=_rd.apply(this,arguments);
- try{if(TAB=="gacha"&&cur()=="sk1")document.querySelectorAll("#w .row button").forEach(b=>{b.disabled=true})}catch(e){}
+ try{if(TAB=="gacha"&&cur()=="sk1"&&SKIN_POOL==null)document.querySelectorAll("#w .row button").forEach(b=>{b.disabled=true})}catch(e){}
  return r};
 
 window.ptSel=function(id){
@@ -147,5 +147,5 @@ st.textContent=`
 `;
 document.head.appendChild(st);
 
-window.PORTALS={PT,SEASON,PERM,seasonPool,seasonEnd,slotOf,order};
+window.PORTALS={PT,SEASON,PERM,SKIN_POOL,seasonPool,seasonEnd,slotOf,order};
 })();
