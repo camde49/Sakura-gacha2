@@ -66,9 +66,9 @@ window.eqInvHTML=function(){
  return `<h3>Inventaire · Équipements (${all.length}/${EQ.CAP})</h3>${colTabs()}${invSub()}
   <h4 class="bh">Boîtes d’équipement</h4>${bx.length?`<div class="itg">${bh}</div>`:`<p class="hint">Aucune boîte à ouvrir. Les boîtes du Pass apparaissent ici après une visite du Battle Pass.</p>`}
   <h4 class="bh">Pièces (${l.length})</h4>${all.length?filterBar():""}${l.length?`<div class="itg">${ph}</div>`:`<p class="hint">${all.length?"Aucune pièce ne correspond à ces filtres.":"Aucune pièce pour le moment."}</p>`}`};
-window.eqInvOpen=function(key){sfx("click");
- if(window.BPBOX&&BPBOX.pick(key))return;
- if(window.BP)BP.open()};   /* pass pas encore chargé : le bouton « Ouvrir mes boîtes » y est */
+window.eqInvOpen=async function(key){sfx("click");
+ if(!window.BPBOX||BPBOX.pick(key))return;
+ try{await BP.refresh();BPBOX.pick(key)}catch(e){alert("Connexion au serveur impossible. Réessaie dans un instant.")}};
 
 /* ---------- Fiche d'une pièce ---------- */
 let CONF=null,MSG="";
