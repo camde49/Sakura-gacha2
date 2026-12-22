@@ -124,6 +124,25 @@ A("a_wq1",C7,"📆","Objectifs de la semaine","Termine une quête hebdomadaire",
 A("a_wq10",C7,"📆","Hebdo master","Termine 10 quêtes hebdomadaires",10,()=>st("wqdone"),1000,200);
 A("a_all",C7,"🏅","Chasseur de succès","Réclame tous les autres succès",()=>AC.length-1,()=>Object.keys(Qs().ach).filter(i=>i!=="a_all").length,3000,1000);
 
+/* Succès ajoutés : récompenses volontairement modestes */
+const C9="🛡️ Équipement";
+const skinsN=()=>Object.keys(S.sk||{}).filter(k=>S.sk[k]).length;
+const eqL=()=>{try{return window.EQ?EQ.pieces():[]}catch(e){return[]}};
+const setN=()=>{const n={};eqL().forEach(p=>{const w=EQ.wearer(p.id);if(w){const k=w+"|"+p.set;n[k]=(n[k]||0)+1}});return Math.max(0,...Object.values(n))};
+A("a_s500",C1,"🎴","Invocateur acharné","Fais 500 invocations",500,()=>st("summon"),300);
+A("a_col75",C3,"📚","Archiviste","Possède 75 cartes différentes",75,owned,300);
+A("a_shiny5",C3,"🌈","Collection irisée","Possède 5 cartes shiny différentes",5,shinies,300,50);
+A("a_w100",C4,"🎖️","Gladiateur","Gagne 100 combats",100,()=>st("win"),300);
+A("a_fl10",C4,"🛡️","Défense parfaite","Gagne 10 combats sans perdre d’allié",10,()=>st("flawless"),200);
+A("a_t50",C5,"🏔️","Sommet","Franchis 50 étages de la Tour (au total)",50,floors,400);
+A("a_sk5",C6,"👘","Garde-robe","Possède 5 skins",5,skinsN,150);
+A("a_sk15",C6,"💃","Défilé","Possède 15 skins",15,skinsN,300);
+A("a_dq50",C7,"🗓️","Habitué","Termine 50 quêtes quotidiennes",50,()=>st("dqdone"),300);
+A("a_eq1",C9,"🔧","Premier équipement","Possède une pièce d’équipement",1,()=>eqL().length,50);
+A("a_eq25",C9,"🧰","Arsenal","Possède 25 pièces d’équipement",25,()=>eqL().length,150);
+A("a_eqset",C9,"🧩","Panoplie","Équipe 4 pièces d’un même set sur une carte",4,setN,200);
+A("a_eqmax",C9,"⚒️","Maître forgeron","Monte une pièce au niveau 15",15,()=>Math.max(0,...eqL().map(p=>p.lv)),300,50);
+
 const ICON={summon:"🎴",summon10:"🔟",cards:"🃏",rplus:"⭐",srplus:"💜",ssrplus:"🌟",battle:"⚔️",win:"🏆",flawless:"🛡️",ult:"💥",towin:"🗼",boss:"👑",buy:"🛒",sell:"♻️",equipskin:"🎨",equipitem:"🎒",dailyall:"📅"};
 const val=a=>{try{return+a.v()||0}catch(e){return 0}};
 const goal=a=>typeof a.g=="function"?a.g():a.g;
@@ -230,24 +249,47 @@ function nextToast(){
 setInterval(()=>{if(!TB&&TQ.length&&!inBattle())nextToast()},500);
 
 /* ---------- Affichage ---------- */
-function card(k,df,e){const p=Math.min(e.p,df.g),ok=e.p>=df.g;
- return `<div class="qc${ok?" ok":""}${e.c?" cl":""}"><div class="qi">${ICON[df.ev]||"📜"}</div><div class="qm"><b>${df.t}</b><div class="qb"><i style="width:${p/df.g*100}%"></i></div><small>${p} / ${df.g}</small></div><div class="qr"><span>${rwTxt(df)}</span>${e.c?`<button disabled>Réclamée ✓</button>`:ok?`<button onclick="qClaim('${k}','${df.id}')">Réclamer</button>`:`<button disabled>En cours</button>`}</div></div>`}
-function listQ(k){const rows=rowsOf(k),nd=rows.filter(x=>x.e.p>=x.df.g).length,all=allDone(k),bc=bonusClaimed(k),n=cntK(k),B=bonusOf(k);
- const left=(k=="d"?nextDay():nextWeek())-Date.now();
- return `<p class="hint">Toutes les quêtes ${k=="d"?"du jour = +1 niveau":"de la semaine = +3 niveaux"} de Battle Pass</p><p class="hint">Nouvelles quêtes dans <b id="qcd" data-k="${k}">${cd(left)}</b></p>`
- +`<div class="fl"><button class="qall" ${n?"":"disabled"} onclick="qAll('${k}')">🎁 Tout réclamer${n?" ("+n+")":""}</button></div>`
- +rows.map(x=>card(k,x.df,x.e)).join("")
- +`<div class="qc qbon${all?" ok":""}${bc?" cl":""}"><div class="qi">🎁</div><div class="qm"><b>Bonus : toutes les quêtes ${k=="d"?"du jour":"de la semaine"}</b><div class="qb"><i style="width:${rows.length?nd/rows.length*100:0}%"></i></div><small>${nd} / ${rows.length}</small></div><div class="qr"><span>${rwTxt(B)}</span>${bc?`<button disabled>Réclamé ✓</button>`:all?`<button onclick="qBonus('${k}')">Réclamer</button>`:`<button disabled>En cours</button>`}</div></div>`}
-function listA(){const q=Qs(),cl=AC.filter(a=>q.ach[a.id]).length,n=cntA(),cats=[];AC.forEach(a=>{if(!cats.includes(a.c))cats.push(a.c)});
- let h=`<p class="hint">Chaque succès ne se réalise qu’<b>une seule fois</b> · ${cl} / ${AC.length} réclamés</p><div class="fl"><button class="qall" ${n?"":"disabled"} onclick="qAll('a')">🎁 Tout réclamer${n?" ("+n+")":""}</button>${typeof ADM=="function"&&ADM()?`<button class="qall" style="background:#7b5cff!important;color:#fff!important" onclick="qAdmin()">🧪 Admin : tout réclamer</button>`:""}</div>`;
- for(const c of cats){const l=AC.filter(a=>a.c===c);h+=`<h4 class="qh">${c} · ${l.filter(a=>q.ach[a.id]).length}/${l.length}</h4>`;
-  for(const a of l){const v=val(a),g=goal(a),ok=v>=g,got=q.ach[a.id],hide=a.secret&&!ok,p=Math.min(v,g);
-   h+=`<div class="qc${ok?" ok":""}${got?" cl":""}"><div class="qi">${hide?"❔":a.ic}</div><div class="qm"><b>${hide?"???":a.n}</b><span class="qd">${hide?"Succès secret : à toi de le découvrir…":a.t}</span><div class="qb"><i style="width:${g?p/g*100:0}%"></i></div><small>${hide?"?":p.toLocaleString("fr-FR")+" / "+g.toLocaleString("fr-FR")}</small></div><div class="qr"><span>${rwTxt(a)}</span>${got?`<button disabled>Réclamé ✓</button>`:ok?`<button onclick="qClaim('a','${a.id}')">Réclamer</button>`:`<button disabled>🔒</button>`}</div></div>`}}
+let QC="all";                                     /* catégorie de succès affichée */
+window.qCat=c=>{QC=c;try{sfx("click")}catch(e){}render()};
+const chips=r=>[r.d?`<span class="qx d">💎 ${r.d}</span>`:"",r.e?`<span class="qx e">💚 ${r.e}</span>`:"",...skList(r).map(id=>`<span class="qx s">🎨 ${skName(id)}</span>`),...cuList(r).map(id=>`<span class="qx s">${/^pf-/.test(id)?"👤":"🖼️"} ${cuName(id)}</span>`)].join("");
+function item(o){   /* o : {ic,title,desc,p,g,rw,ok,got,claim,cls} */
+ const pc=o.g?Math.min(100,o.p/o.g*100):0,ok=o.ok&&!o.got;
+ return `<div class="qc${ok?" ok":""}${o.got?" cl":""}${o.cls||""}"><div class="qi">${o.ic}</div>
+  <div class="qm"><b>${o.title}</b>${o.desc?`<span class="qd">${o.desc}</span>`:""}
+   <div class="qb"><i style="width:${pc}%"></i><small>${Math.min(o.p,o.g)} / ${o.g}</small></div><div class="qr">${chips(o.rw)}</div></div>
+  ${o.got?`<span class="qstamp" aria-label="Réclamé">✓</span>`:ok?`<button class="qget" onclick="${o.claim}">Réclamer</button>`:""}</div>`}
+function hero(tone,title,sub,done,tot,extra,n,k){
+ return `<div class="qhero ${tone}"><div class="qring" style="--p:${tot?done/tot*100:0}"><span><b>${done}</b>/${tot}</span></div>
+  <div class="qht"><h4>${title}</h4><small>${sub}</small>${extra||""}</div>
+  <button class="qall" ${n?"":"disabled"} onclick="qAll('${k}')">🎁 Tout réclamer${n?" ("+n+")":""}</button></div>`}
+function listQ(k){
+ const rows=rowsOf(k),nd=rows.filter(x=>x.e.p>=x.df.g).length,all=allDone(k),bc=bonusClaimed(k),B=bonusOf(k),day=k=="d";
+ const left=(day?nextDay():nextWeek())-Date.now();
+ const rank=x=>x.e.c?2:x.e.p>=x.df.g?0:1;
+ return hero(day?"day":"week",day?"Quêtes du jour":"Quêtes de la semaine",`⏱ Nouvelles quêtes dans <b id="qcd" data-k="${k}">${cd(left)}</b>`,nd,rows.length,`<em>🎖️ Tout terminer : +${day?"1 niveau":"3 niveaux"} de Battle Pass</em>`,cntK(k),k)
+ +[...rows].sort((a,b)=>rank(a)-rank(b)).map(({e,df})=>item({ic:ICON[df.ev]||"📜",title:df.t,p:e.p,g:df.g,rw:df,ok:e.p>=df.g,got:e.c,claim:`qClaim('${k}','${df.id}')`})).join("")
+ +item({ic:"🎁",title:"Coffre bonus",desc:`Termine toutes les quêtes ${day?"du jour":"de la semaine"}`,p:nd,g:rows.length,rw:B,ok:all,got:bc,claim:`qBonus('${k}')`,cls:" qbon"})}
+function listA(){
+ const q=Qs(),cl=AC.filter(a=>q.ach[a.id]).length,n=cntA(),cats=[];AC.forEach(a=>{if(!cats.includes(a.c))cats.push(a.c)});
+ const ready=a=>!q.ach[a.id]&&val(a)>=goal(a),ratio=a=>Math.min(1,val(a)/(goal(a)||1));
+ const rank=a=>q.ach[a.id]?2:ready(a)?0:1;
+ if(QC!="all"&&!cats.includes(QC))QC="all";
+ const chip=(c,label,i)=>{const l=c=="all"?AC:AC.filter(a=>a.c===c),r=l.filter(ready).length;
+  return `<button class="${QC==c?"on":""}" onclick="qCat(${i<0?"'all'":`window.SGQ.cats[${i}]`})">${label}<small>${l.filter(a=>q.ach[a.id]).length}/${l.length}</small>${r?`<i>${r}</i>`:""}</button>`};
+ window.SGQ.cats=cats;
+ const admin=typeof ADM=="function"&&ADM()?`<button class="qadm" onclick="qAdmin()">🧪 Admin : tout réclamer</button>`:"";
+ let h=hero("ach","Succès",`Chacun ne se réalise qu’<b>une seule fois</b>`,cl,AC.length,"",n,"a")+admin
+  +`<div class="qcats">${chip("all","🏅 Tous",-1)}${cats.map((c,i)=>chip(c,c,i)).join("")}</div>`;
+ for(const c of QC=="all"?cats:[QC]){
+  h+=`<h4 class="qh"><span>${c}</span></h4>`;
+  for(const a of AC.filter(a=>a.c===c).sort((x,y)=>rank(x)-rank(y)||ratio(y)-ratio(x))){
+   const v=val(a),g=goal(a),ok=v>=g,hide=a.secret&&!ok;
+   h+=item({ic:hide?"❔":a.ic,title:hide?"???":a.n,desc:hide?"Succès secret : à toi de le découvrir…":a.t,p:v,g,rw:a,ok,got:q.ach[a.id],claim:`qClaim('a','${a.id}')`})}}
  return h}
 function questHTML(){
- const sb=(k,t,n)=>`<button class="${QT==k?"on":""}" onclick="qSub('${k}')">${t}${n?`<b class="qbd s">${n}</b>`:""}</button>`;
- return `<h3>📜 Quêtes</h3><div class="tabs qtabs">${sb("d","📅 Quotidiennes",cntK("d"))}${sb("w","📆 Hebdo",cntK("w"))}${sb("a","🏆 Succès",cntA())}</div>`
-  +(QMSG?`<p class="qmsg">${QMSG}</p>`:"")+(QT=="d"?listQ("d"):QT=="w"?listQ("w"):listA())}
+ const sb=(k,i,t,n)=>`<button class="${QT==k?"on":""}" onclick="qSub('${k}')"><span>${i}</span>${t}${n?`<b class="qbd">${n}</b>`:""}</button>`;
+ return `<div class="qtabs">${sb("d","☀️","Quotidiennes",cntK("d"))}${sb("w","📆","Hebdo",cntK("w"))}${sb("a","🏆","Succès",cntA())}</div>`
+  +(QMSG?`<p class="qmsg">${QMSG}</p>`:"")+`<div class="qlist">${QT=="d"?listQ("d"):QT=="w"?listQ("w"):listA()}</div>`}
 
 /* ---------- Branchement sur le jeu ---------- */
 const rt=renderTab;
@@ -289,28 +331,37 @@ hook("ie",function(o,a){const c=()=>Object.keys(S.ci||{}).reduce((s,n)=>s+(S.ci[
 const css=document.createElement("style");
 css.textContent=`.tabs button{position:relative}
 .qbd{position:absolute;top:-5px;right:-1px;min-width:17px;height:17px;border-radius:9px;background:#ff3b5c;color:#fff;font-size:10px;line-height:17px;font-weight:800;padding:0 4px;box-sizing:border-box;text-align:center;box-shadow:0 0 6px rgba(255,59,92,.8)}
-.qbd.s{position:static;display:inline-block;margin-left:5px;vertical-align:middle}
-.qtabs button{font-size:12.5px;padding:9px 2px}
-.qc{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border-radius:14px;background:var(--pn);border:2px solid transparent;color:var(--tx)}
-.qc .qi{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(128,128,160,.22)}
-.qc .qm{flex:1;min-width:0;text-align:left}
-.qc .qm b{display:block;font-size:13px;line-height:1.25}
-.qc .qm .qd{display:block;font-size:11px;opacity:.8;line-height:1.3;margin-top:1px}
-.qc .qm small{font-size:11px;opacity:.85}
-.qb{height:7px;border-radius:5px;background:rgba(128,128,160,.3);overflow:hidden;margin:6px 0 3px}
-.qb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .4s}
-.qc.ok{border-color:#ffcf4a;box-shadow:0 0 12px -2px #ffcf4a}
-.qc.ok .qb i{background:linear-gradient(90deg,#ffcf4a,#ff9a2f)}
-.qc.cl{opacity:.55}.qc.cl.ok{box-shadow:none}
-.qc.qbon{background:linear-gradient(160deg,rgba(255,207,74,.16),var(--pn))}
-.qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:84px}
-.qr span{font-size:12px;font-weight:700;text-align:center;line-height:1.25;max-width:140px}
-.qr button{width:100%;font-size:12px;padding:7px 6px;border-radius:10px;background:#1faa6b;color:#fff}
-.qr button:disabled{background:var(--pn);color:var(--tx);opacity:.55}
-.qall{background:linear-gradient(135deg,#ffcf4a,#ff9a2f)!important;color:#2a1b4a!important;font-weight:800}
-.qall:disabled{opacity:.4}
-.qh{margin:16px 2px 2px;font-size:13px;text-align:left;opacity:.95}
-.qmsg{text-align:center;font-size:14px;font-weight:700;color:#6dffb4;margin:6px 0}
+.qtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;margin:10px 0;border-radius:18px;background:#171033}
+.qtabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;border-radius:14px;font-size:12px;font-weight:800;background:transparent;color:#ffffffaa}
+.qtabs button span{font-size:20px}.qtabs button.on{background:linear-gradient(135deg,#ff6fa8,#7b5cff);color:#fff;box-shadow:0 4px 12px #0005}
+.qlist{display:flex;flex-direction:column;gap:9px}
+.qhero{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:14px;border-radius:20px;color:#fff;text-align:left;box-shadow:0 8px 20px #0004}
+.qhero.day{background:linear-gradient(130deg,#ff8a3d,#d9467f 60%,#5b2d8e)}.qhero.week{background:linear-gradient(130deg,#2fb6e8,#4a5fe0 60%,#3a2a7a)}.qhero.ach{background:linear-gradient(130deg,#e8a91f,#a8482f 60%,#4a2158)}
+.qhero h4{margin:0;font-size:18px}.qhero small,.qhero em{display:block;font-size:12px;font-style:normal;margin-top:3px}.qhero em{font-weight:800;color:#fff3b0}
+.qhero .qall{grid-column:1/-1}
+.qring{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ffe27a calc(var(--p)*1%),#0005 0)}
+.qring span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1d1240;font-size:11px}.qring b{font-size:19px}
+.qall{padding:11px;border-radius:13px;background:#fff!important;color:#2a1b4a!important;font-weight:800}.qall:disabled{opacity:.35}
+.qadm{padding:9px;border-radius:12px;background:#7b5cff;color:#fff}
+.qcats{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
+.qcats button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:13px;font-size:12px;font-weight:800;background:#2a1b4f;color:#fff;border:1.5px solid transparent}
+.qcats button.on{border-color:#ffd54a;background:#452a6e}.qcats small{font-size:10px;opacity:.7}
+.qcats i{position:absolute;top:-4px;right:-3px;min-width:16px;border-radius:8px;background:#ff3b5c;font-size:10px;font-style:normal;line-height:16px}
+.qh{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:13px}.qh::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#8a7bd088,transparent)}
+.qc{display:flex;align-items:center;gap:10px;padding:11px;border-radius:17px;color:#fff;text-align:left;background:linear-gradient(160deg,#2e1b58,#171033);border:1.5px solid #ffffff1c;box-shadow:0 5px 12px #0004}
+.qc .qi{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:radial-gradient(circle,#7b5cff66,#0006);border:1px solid #ffffff26}
+.qc .qm{flex:1;min-width:0}.qc .qm>b{display:block;font-size:13.5px;line-height:1.25}.qc .qd{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
+.qb{position:relative;height:15px;margin:6px 0;border-radius:8px;background:#0008;overflow:hidden}
+.qb i{display:block;height:100%;background:linear-gradient(90deg,#4bc3ff,#b36bff);transition:width .4s}
+.qb small{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;text-shadow:0 1px 2px #000}
+.qr{display:flex;flex-wrap:wrap;gap:4px}.qx{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1c}
+.qx.d{background:#2f8fd055}.qx.e{background:#1faa6b66}.qx.s{background:#d9467f66}
+.qc.ok{border-color:#ffcf4a;background:linear-gradient(160deg,#5a3a20,#24123f);box-shadow:0 0 14px -3px #ffcf4a}.qc.ok .qb i{background:linear-gradient(90deg,#ffcf4a,#ff9a2f)}
+.qc.cl{opacity:.55}
+.qget{flex:none;padding:10px 11px;border-radius:12px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ffbd45,#ff6a2f);color:#fff}
+.qstamp{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:#1faa6b}
+.qc.qbon{border:1.5px dashed #ffcf4a99}
+.qmsg{text-align:center;font-size:14px;font-weight:700;color:#1f9a62;margin:6px 0}
 #qtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-160%);z-index:90;display:flex;gap:10px;align-items:center;max-width:min(92vw,420px);padding:10px 14px;border-radius:14px;background:var(--cd);color:var(--tx);border:2px solid #ffcf4a;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 16px rgba(255,207,74,.5);pointer-events:none;transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
 #qtoast.show{transform:translate(-50%,0)}
 #qtoast i{font-style:normal;font-size:26px}
