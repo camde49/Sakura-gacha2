@@ -67,7 +67,8 @@ window.tkIco=tkIco;
 
 function init(){
  if(!S.tk||typeof S.tk!="object"||Array.isArray(S.tk))S.tk={};
- if(!S.tp||typeof S.tp!="object"||Array.isArray(S.tp))S.tp={};
+ tpMigrate();                              /* anciens presets rangés dans S.tp : déplacés avant remise à zéro */
+ if(!S.tp||typeof S.tp!="object")S.tp={};
  if(!S.fd||typeof S.fd!="object"||Array.isArray(S.fd))S.fd={};
  if(!S.cus||typeof S.cus!="object")S.cus={};
  if(!S.sk||typeof S.sk!="object")S.sk={}}
