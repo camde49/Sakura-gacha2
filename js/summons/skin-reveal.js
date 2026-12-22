@@ -10,6 +10,10 @@
 if(typeof render!="function"||typeof kard!="function"||!window.SKINS_S1)return;
 
 const css=document.createElement("style");css.textContent=`
+#ov.skx .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#ov.skx .grid .k{min-width:0}
+#ov.skx .grid .k span{font-size:8px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;max-width:100%}
+#ov.skx .grid .k>small{text-shadow:0 0 3px #000,0 0 3px #000}
 #ov.skr-on>.grid,#ov.skr-on>.bt{display:none!important}
 .skr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;overflow:hidden;animation:skrFade .6s ease-in both}
 .skr-bg{position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 45%,var(--rc) 0,color-mix(in srgb,var(--rc) 45%,#000) 38%,#05020c 80%)}
@@ -78,6 +82,9 @@ const prev=render;
 render=function(res,fake){
  const mine=!SKIP&&TAB=="gacha"&&res&&res.length&&res.every(c=>c.sk);
  const r=prev.call(this,res,mine?false:fake);                          /* pas de faux-semblant sur les skins */
+ if(res&&res.length&&res.every(c=>c.sk)){                             /* grille des skins (animation jouée OU passée) */
+  const o=document.getElementById("ov");if(o)o.classList.add("skx");
+  res.forEach(c=>{const a=ART[c.n];if(a)new Image().src="assets/images/"+a.n+".webp"})}   /* images prêtes avant l’affichage des 10 cartes */
  if(mine)try{
   const ov=document.getElementById("ov");if(!ov)return r;
   ov.classList.add("skr-on");

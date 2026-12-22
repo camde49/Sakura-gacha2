@@ -13,6 +13,8 @@
        SHINY   Ticket Pity Shiny
    Pour équilibrer : modifie WEIGHTS (probabilités), DISC (réduction min/max), TK (prix de base et seuils des tickets), ITEM_BASE (prix inventé des objets hors shop, ex. raid) et GEN (contenu de chaque rareté).
 
+   Arrivage spécial « Femme Soûle » (EXCL) : carte Special, icône et bannière, en vente en permanence sous le présentoir.
+
    Tickets (S.tk = {id:quantité}) : rangés dans Inventaire → Ressources.
      Pity LR      un LR garanti après 750 invocations sans LR, sur UNE bannière (S.tp[bannière].lr)
      Pity Secret  un SECRET garanti après 2000 invocations sans SECRET, sur UNE bannière (S.tp[bannière].sec)
@@ -72,6 +74,38 @@ function init(){
  if(!S.fd||typeof S.fd!="object"||Array.isArray(S.fd))S.fd={};
  if(!S.cus||typeof S.cus!="object")S.cus={};
  if(!S.sk||typeof S.sk!="object")S.sk={}}
+
+/* ---------- Arrivage spécial « Femme Soûle » : toujours en vente (hors tirage hebdomadaire) ----------
+   Carte Special (poids 0 : jamais tirée au gacha), rachetable : SHINY_RATE de chance d’obtenir la version shiny.
+   Icône et bannière : achat unique (p:0 dans SGCUS = jamais vendues ailleurs). */
+const FS="Femme Soûle",SHINY_RATE=.01;
+const EXCL=[
+ {id:"card",k:"card",n:FS,price:10000},
+ {id:"pf-femme-soule",k:"icons",n:"Femme Soûle",price:3000},
+ {id:"pb-femme-soule",k:"banners",n:"Femme Soûle",price:5000}];
+function registerExcl(){
+ if(typeof POOL!="undefined"&&!POOL.some(c=>c.n==FS)){
+  if(!R.Special)R.Special=Object.assign({},R.SEC,{w:0});
+  POOL.push({n:FS,e:"🍷",r:"Special",a:8,h:8,b:Math.max(0,BN.findIndex(b=>b.i=="bimg3")),s:"✨",kit:1});
+  /* stats et attaques provisoires, comme les autres cartes spéciales */
+  KITS[FS]={mh:100,atk:60,spa:60,def:60,sdf:60,spd:55,ps:[],mv:[{k:0,t:"p",nm:"Attaque (provisoire)",pw:45},{k:1,t:"s",nm:"Compétence (provisoire)",pw:80,cd:3},{k:2,t:"s",nm:"Ultime (provisoire)",pw:140}]};
+  ART[FS]={n:"permFs",s:"permFss"}}
+ const C=window.SGCUS;
+ if(C)EXCL.forEach(x=>{if(x.k!="card"&&C[x.k]&&!C[x.k].some(y=>y.id==x.id))C[x.k].push({id:x.id,n:x.n,r:"LR",p:0,g:"",free:0,bg:`url(assets/images/${x.id}.webp) center/cover`})})}
+registerExcl();
+const exclOwned=x=>x.k!="card"&&!!(S.cus&&S.cus[x.id]);
+function exclHTML(){
+ const rows=EXCL.map(x=>{const own=exclOwned(x),card=x.k=="card",n=card?+S.col[FS]||0:0,sh=card?+S.sh[FS]||0:0;
+  const vis=card?`<i class="ca permFs bmx-v card"></i>`:`<i class="bmx-v ${x.k}" style="background:url(assets/images/${x.id}.webp) center/cover"></i>`;
+  const info=card?`Carte Special · 1 % de chance d’être shiny${n?` · possédée ×${n}${sh?` (✨ ×${sh})`:""}`:""}`:x.k=="icons"?"Icône de profil":"Bannière de profil";
+  return `<div class="bmx-it ${x.k}">${vis}<b>${x.n}</b><small>${info}</small><button class="shb${own?" done":""}" ${own||S.em<x.price?"disabled":""} onclick="bmBuyX('${x.id}')">${own?"Possédé ✓":"💚 "+x.price}</button></div>`}).join("");
+ return `<h4 class="bh">🍷 Arrivage spécial · Femme Soûle</h4><div class="bmx">${rows}</div>`}
+function bmBuyX(id){init();const x=EXCL.find(y=>y.id==id);if(!x||exclOwned(x))return;if(S.em<x.price){sfx("no");return}
+ S.em-=x.price;let shiny=0;
+ if(x.k=="card"){shiny=Math.random()<SHINY_RATE;S.col[FS]=(S.col[FS]||0)+1;if(shiny)S.sh[FS]=(S.sh[FS]||0)+1}
+ else S.cus[x.id]=1;
+ save();try{coin()}catch(e){}render();
+ if(x.k=="card")box().innerHTML=`<div class="mb pm"><h2>${shiny?"✨ SHINY !":"Carte obtenue"}</h2><div class="bmx-got">${kard({...POOL.find(c=>c.n==FS),sh:!!shiny},0,"res")}</div><div class="fl"><button onclick="cm2()">Continuer</button></div></div>`}
 
 /* ---------- Semaine ---------- */
 const weekNo=()=>Math.floor((Date.now()/DAY+3)/7);                  /* semaine qui commence le lundi */
@@ -147,6 +181,7 @@ function bmHTML(){const b=bmGen(),left=weekEnd(b.wk)-Date.now();bmCharInit();
    <div class="bmtable"><div class="bmface"></div><div class="bmtop"></div></div>
    <div class="bmprop bmcrate"></div><div class="bmprop bmjar"></div>
    <div class="bmrow">${cards}</div></div>
+  ${exclHTML()}
   ${typeof ADM=="function"&&ADM()?`<div class="fl"><button onclick="bmRef()">🧪 Actualiser le Black market</button></div>`:""}`}
 function bmRef(){if(typeof ADM!="function"||!ADM())return;sfx("click");S.bm=null;bmGen();save();render()}
 function bmGrant(o){init();
@@ -212,8 +247,12 @@ window.tkLv=function(i){init();const c=LVL[i];if(!c||!(S.tk.lv100>0))return;
 
 /* ---------- Styles ---------- */
 const st=document.createElement("style");
-st.textContent=".bmv svg,.itc i svg,.itbig svg{display:inline-block;vertical-align:middle}";
+st.textContent=".bmv svg,.itc i svg,.itbig svg{display:inline-block;vertical-align:middle}"
+ +".permFs{background-image:url(assets/images/permFs.webp)}.permFss{background-image:url(assets/images/permFss.webp)}"
+ +".bmx{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bmx-it{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px;border-radius:12px;text-align:center;color:#fff;background:linear-gradient(160deg,#3a1030,#14061a);border:1px solid #ff5ad1}"
+ +".bmx-it.banners{grid-column:1/-1}.bmx-v{display:block;background-size:cover;background-position:center;border-radius:8px}.bmx-v.card{width:100%;max-width:120px;aspect-ratio:3/4}.bmx-v.icons{width:96px;height:96px;border-radius:50%}.bmx-v.banners{width:100%;aspect-ratio:764/401;max-width:460px}"
+ +".bmx-it small{opacity:.8;font-size:11px}.bmx-it .shb{width:100%;max-width:220px}.bmx-got{width:170px;margin:0 auto 10px}";
 document.head.appendChild(st);
 
-window.bmHTML=bmHTML;window.bmBuy=bmBuy;window.bmRef=bmRef;window.bmGen=bmGen;
+window.bmHTML=bmHTML;window.bmBuyX=bmBuyX;window.bmBuy=bmBuy;window.bmRef=bmRef;window.bmGen=bmGen;
 })();
