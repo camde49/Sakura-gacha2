@@ -1,10 +1,10 @@
 /* Presets d'équipe — chargé après game.js (et filters.js).
-   Stockés dans S.tp (donc sauvegardés avec le jeu et inclus dans le code de sauvegarde 💾).
+   Stockés dans S.presets (donc sauvegardés avec le jeu et inclus dans le code de sauvegarde 💾).
    Ajoute : section « Presets d'équipe » dans Team, barre « Équipe rapide » dans Combat. */
 const TP_MAX=10;
 let tpM="";
 const tpE=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const tpL=()=>{if(!Array.isArray(S.tp))S.tp=[];return S.tp};
+const tpL=()=>{tpMigrate();if(!Array.isArray(S.presets))S.presets=[];return S.presets};
 const tpIt=t=>[null,null];   /* les objets sont équipés par carte (Collection) : ils ne font plus partie des presets */
 const tpSlots=T=>{const a=T.slice(0,4).map(t=>t?{n:t.n,sh:t.sh?1:0,it:tpIt(t)}:null);while(a.length<4)a.push(null);return a};
 const tpFind=id=>tpL().find(p=>p.id==id);
@@ -56,7 +56,7 @@ function tpOv(id){const p=tpFind(id);if(!p)return;
 function tpOvOk(id){const p=tpFind(id);if(p){p.t=tpSlots(S.team);tpM="Preset « "+tpE(p.n)+" » mis à jour.";save()}cm2();render()}
 function tpDl(id){const p=tpFind(id);if(!p)return;
  tpClick();tpBox(`<h2>Supprimer ?</h2><p>Supprimer le preset « ${tpE(p.n)} » ? Tes cartes ne sont pas touchées.</p><div class="fl"><button style="background:#d6383f" onclick="tpDlOk('${id}')">Supprimer</button><button onclick="cm2()">Annuler</button></div>`)}
-function tpDlOk(id){const p=tpFind(id);if(p){S.tp=tpL().filter(x=>x.id!=id);tpM="Preset « "+tpE(p.n)+" » supprimé.";save()}cm2();render()}
+function tpDlOk(id){const p=tpFind(id);if(p){S.presets=tpL().filter(x=>x.id!=id);tpM="Preset « "+tpE(p.n)+" » supprimé.";save()}cm2();render()}
 
 function tpLd(id){
  if(tpBusy())return;
