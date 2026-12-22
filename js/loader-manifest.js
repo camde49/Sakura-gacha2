@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   window.SG_LOAD_MANIFEST = Object.freeze({
-    cacheVersion: 128,
+    cacheVersion: 129,
     game: Object.freeze([
   "assets/audio/megumin-audio.js",
   "assets/audio/frieren-audio.js",
@@ -153,7 +153,8 @@
   "js/ui/equip-ui.js",
   "js/ui/equip-inventory.js",
   "js/accounts/economy.js",
-  "js/items/skins-s1.js"
+  "js/items/skins-s1.js",
+  "js/ui/skins-inventory.js"
 ]),
     postLogin: Object.freeze([
   "js/accounts/player-level.js",
