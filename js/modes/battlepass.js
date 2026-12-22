@@ -25,6 +25,19 @@ const QUAD=[[30,188],[330,310],[422,820],[108,732]];           /* coins (HG, HD,
 const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const snd=k=>{try{sfx(k)}catch(e){}};
 const tn=(...a)=>{try{tone(...a)}catch(e){}};
+const ns=(...a)=>{try{noise(...a)}catch(e){}};
+const arp=(l,step,d,ty,v,t0)=>l.forEach((f,i)=>tn(f,(t0||0)+i*step,d,ty,v));
+const FX={
+ reveal:()=>{arp([392,523,659,784],.07,.5,"triangle",.07);ns(0,.35,.08)},
+ close:()=>{tn(620,0,.16,"triangle",.08,220);ns(0,.08,.05)},
+ page:d=>{ns(0,.07,.14);tn(d>0?520:760,0,.1,"triangle",.07,d>0?820:470)},
+ free:()=>{tn(880,0,.09,"triangle",.09);tn(1320,.06,.14,"triangle",.07)},
+ prem:()=>{arp([988,1319,1760],.05,.2,"sine",.07);ns(0,.2,.05)},
+ open:()=>{tn(220,0,.35,"sawtooth",.05,660);arp([784,1047],.1,.3,"triangle",.07,.12)},
+ claim:()=>{ns(0,.06,.1);arp([988,1319,1976],.06,.22,"triangle",.09)},
+ all:()=>{arp([784,988,1175,1568,1976,2349],.055,.25,"triangle",.08);ns(.3,.3,.08)},
+ buy:()=>{tn(80,0,1,"sawtooth",.1,160);ns(0,.5,.18);arp([523,659,784,1047,1319],.09,.55,"triangle",.1,.1)},
+ level:()=>arp([523,784,1047],.08,.25,"square",.05)};
 
 const V={page:0,st:null,busy:false,msg:"",err:"",modal:false,loading:true};
 const el=()=>document.getElementById("bp");
@@ -62,19 +75,19 @@ async function act(fn){            /* exécute une action serveur avec verrou an
  V.busy=false;draw()}
 const has=(a,l)=>Array.isArray(a)&&a.indexOf(l)>=0;
 const claimOne=(tr,l)=>act(async()=>{
- const r=await rpc("bp_claim",{p_track:tr,p_lvl:l});V.st=r.state;give(r.grant);snd("coin");tn(1250,0,.08,"triangle",.1)});
+ const r=await rpc("bp_claim",{p_track:tr,p_lvl:l});V.st=r.state;give(r.grant);FX.claim()});
 const claimAll=()=>act(async()=>{
  const r=await rpc("bp_claim_all");V.st=r.state;give(r.grant);
  V.msg=r.count?`${r.count} récompense${r.count>1?"s":""} récupérée${r.count>1?"s":""}`:"Rien à récupérer pour l’instant";
- if(r.count){tn(1250,0,.08,"triangle",.1);tn(1700,.07,.14,"triangle",.1)}});
+ if(r.count)FX.all();else snd("no")});
 const buy=bundle=>act(async()=>{
  const price=bundle?PRICE_B:PRICE;
  if((+S.em||0)<price){V.msg=`Il te faut ${nf(price)} émeraudes (tu en as ${nf(+S.em||0)}).`;snd("no");return}
  const r=await rpc("bp_buy",{p_bundle:!!bundle});         /* le serveur valide l'achat unique … */
  S.em=(+S.em||0)-price;save();V.st=r;V.modal=false;       /* … puis on débite les émeraudes */
- V.msg=bundle?`Pass Premium débloqué + ${BONUS} niveaux`:"Pass Premium débloqué";tn(1250,0,.08,"triangle",.1);tn(1700,.07,.14,"triangle",.1)});
-const adminAdd=n=>act(async()=>{V.st=await rpc("bp_admin_add",{p_n:n});V.msg="Admin : niveaux ajoutés"});
-const page=d=>{V.page=Math.max(0,Math.min(MAXL/PER-1,V.page+d));draw()};
+ V.msg=bundle?`Pass Premium débloqué + ${BONUS} niveaux`:"Pass Premium débloqué";FX.buy()});
+const adminAdd=n=>act(async()=>{V.st=await rpc("bp_admin_add",{p_n:n});V.msg="Admin : niveaux ajoutés";FX.level()});
+const page=d=>{const p=Math.max(0,Math.min(MAXL/PER-1,V.page+d));if(p!=V.page)FX.page(d);V.page=p;draw()};
 
 /* ---------- Rendu de la scène ---------- */
 function slot(l,pm,x,y,h){
@@ -124,11 +137,17 @@ function homography(s,d){      /* rect → quadrilatère, renvoie matrix3d CSS *
   for(let r=0;r<8;r++){if(r==i)continue;const f=A[r][i]/A[i][i];for(let c=i;c<8;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
  const h=b.map((v,i)=>v/A[i][i]);
  return`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`}
+/* Plein écran sans bandes : la scène est étirée pour remplir l'écran (30 % au maximum, pour ne pas la déformer). */
 function fit(){
  const e=el();if(!e)return;const st=e.querySelector(".bp-stage");if(!st)return;
- const w=innerWidth,h=innerHeight;
- if(h>w){const s=Math.min(h/W,w/H);st.style.transform=`translate(${(w+H*s)/2}px,${(h-W*s)/2}px) rotate(90deg) scale(${s})`}
- else{const s=Math.min(w/W,h/H);st.style.transform=`translate(${(w-W*s)/2}px,${(h-H*s)/2}px) scale(${s})`}}
+ const w=e.clientWidth||innerWidth,h=e.clientHeight||innerHeight,rot=h>w,L=rot?h:w,T=rot?w:h;
+ const s=Math.min(L/W,T/H),sx=Math.min(L/W,s*1.3),sy=Math.min(T/H,s*1.3);
+ st.style.transform=rot?`translate(${(w+H*sy)/2}px,${(h-W*sx)/2}px) rotate(90deg) scale(${sx},${sy})`
+  :`translate(${(w-W*sx)/2}px,${(h-H*sy)/2}px) scale(${sx},${sy})`}
+/* après une rotation, certains mobiles ne donnent la bonne taille qu'avec un léger retard */
+function refit(){fit();setTimeout(fit,120);setTimeout(fit,400)}
+function listen(on){const f=on?"addEventListener":"removeEventListener";window[f]("resize",refit);window[f]("orientationchange",refit);
+ if(window.visualViewport)visualViewport[f]("resize",refit)}
 
 /* ---------- Flammes rouge sombre à l'ouverture ---------- */
 function flames(done){
@@ -157,19 +176,19 @@ function open(){
  e.innerHTML=`<div class="bp-stage"><img class="bp-bg" src="${BG}" alt="" draggable="false"><div class="bp-card"><img src="${ART}" alt="Arlecchino" draggable="false"><i></i></div><div class="bp-ui"></div></div>`;
  document.body.appendChild(e);
  e.querySelector(".bp-card").style.transform=homography([[0,0],[423,0],[423,725],[0,725]],QUAD);
- V.page=0;V.msg="";V.err="";V.modal=false;V.busy=false;fit();addEventListener("resize",fit);
+ V.page=0;V.msg="";V.err="";V.modal=false;V.busy=false;fit();listen(1);
  window.SG_BPMUSIC=true;try{setMUV(MUV())}catch(_){}
  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  snd("click");
  if(reduce){e.classList.add("rv");load()}
- else{tn(90,0,1.4,"sawtooth",.05,40);try{noise(0,1.2,.12)}catch(_){}flames(()=>{e.classList.add("rv");load()})}}
+ else{tn(90,0,1.4,"sawtooth",.05,40);try{noise(0,1.2,.12)}catch(_){}flames(()=>{e.classList.add("rv");FX.reveal();load()})}}
 function close(){
- const e=el();if(e)e.remove();removeEventListener("resize",fit);
+ const e=el();if(e){e.remove();FX.close()}listen(0);
  window.SG_BPMUSIC=false;try{setMUV(MUV())}catch(_){}
  try{if(typeof render=="function")render()}catch(_){}}
 function tab(t){const r=el();if(!r)return;
- if(t=="p"&&V.st&&!V.st.premium){V.modal=true;draw();return}
- r.classList.remove("pf","pp");void r.offsetWidth;r.classList.add(t=="p"?"pp":"pf");snd("click")}
+ if(t=="p"&&V.st&&!V.st.premium){V.modal=true;FX.open();draw();return}
+ r.classList.remove("pf","pp");void r.offsetWidth;r.classList.add(t=="p"?"pp":"pf");t=="p"?FX.prem():FX.free()}
 
 /* ---------- CSS ---------- */
 const css=document.createElement("style");css.textContent=`
@@ -247,5 +266,5 @@ const css=document.createElement("style");css.textContent=`
 `;
 document.head.appendChild(css);
 
-window.BP={open,close,adminAdd,claim:claimOne,claimAll,buy,page,tab,modal:v=>{V.modal=!!v;draw()},get state(){return V.st}};
+window.BP={open,close,adminAdd,claim:claimOne,claimAll,buy,page,tab,modal:v=>{V.modal=!!v;v?FX.open():FX.close();draw()},async refresh(){V.st=await rpc("bp_get")},get state(){return V.st}};
 })();

@@ -65,11 +65,6 @@ function decorate(){
   if(!r||!NAME[r.k])return;
   const b=e.querySelector("b"),i=e.querySelector(".bp-ic"),src=IMG[r.k+":"+r.id];
   b.textContent=NAME[r.k](r);b.style.fontSize="13px";
-  i.innerHTML=src?'<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':r.k=="box"&&window.SGBOXICON?SGBOXICON(r.id,54):'<b style="font-size:34px">'+(r.k=="food"?"🍱":"🎫")+"</b>"});
- const n=pending().length;let o=document.getElementById("bpo");
- if(!n){if(o)o.remove();return}
- if(!o){o=document.createElement("button");o.id="bpo";o.onclick=()=>pick();
-  o.style.cssText="position:absolute;left:12px;top:12px;z-index:7;padding:10px 16px;background:#b5122a;color:#fff;border:1px solid #fff;border-radius:20px";root.appendChild(o)}
- const t="Ouvrir mes boîtes ("+n+")";if(o.textContent!=t)o.textContent=t}
+  i.innerHTML=src?'<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':r.k=="box"&&window.SGBOXICON?SGBOXICON(r.id,54):'<b style="font-size:34px">'+(r.k=="food"?"🍱":"🎫")+"</b>"});}
 new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
 })();
