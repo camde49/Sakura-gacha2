@@ -24,7 +24,7 @@ function pending(kind){
 const WHO={bennett:"Bennett",yelan:"Yelan",arlecchino:"Arlecchino"};
 function register(){const C=window.SGCUS;if(!C||!C.icons||!C.banners)return 0;
  [["icons","icon","Icône "],["banners","banner","Bannière "]].forEach(([list,k,label])=>Object.keys(WHO).forEach(w=>{
-  const id="bp_"+k+"_"+w;if(!C[list].some(x=>x.id==id))C[list].push({id,n:label+WHO[w],r:"LR",p:0,bg:"url("+IMG[k+":"+w]+") center/cover"})}));return 1}
+  const id="bp_"+k+"_"+w;if(!C[list].some(x=>x.id==id))C[list].push({id,n:label+WHO[w],r:"LR",p:0,g:"",bg:"url("+IMG[k+":"+w]+") center/cover"})}));return 1}
 const timer=setInterval(()=>{if(register())clearInterval(timer)},1000);
 
 /* Remise automatique : nourriture, tickets, icônes, bannières */
