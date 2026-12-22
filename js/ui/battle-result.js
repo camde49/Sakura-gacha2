@@ -3,8 +3,8 @@
    Chargé EN DERNIER (voir FILES dans js/accounts/accounts.js). S'affiche tout seul à la fin d'un combat
    (combat libre, tour, donjon… tous les modes qui affichent le bloc « Victoire ! / Défaite… » habituel).
    Ce fichier ne change AUCUNE mécanique et ne touche pas aux récompenses : il présente le résultat.
-   · Victoire : rayons dorés, pluie de confettis, titre doré, 💎 gagnés avec compteur animé.
-   · Défaite : ambiance sombre, braises qui tombent, titre rouge, rappel de ce qui restait à vaincre.
+   · Plein écran : grande illustration (ton MVP en victoire, l'adversaire le plus fort en défaite), titre incliné,
+     compteur de 💎, liste de ton équipe avec PV et dégâts. Or et confettis en victoire, rouge et braises en défaite.
    · Dans les deux cas : récapitulatif de ton équipe et des adversaires (barres de vie, K.O.), tours, survivants,
      infos du mode (série du combat libre, première victoire de la tour…) et les mêmes boutons que d'habitude
      (Rejouer, Étage suivant, Retour à la tour…). « Voir le combat » ferme l'écran ; « Résultat » le rouvre.
@@ -35,15 +35,22 @@ const METRICS=[["dmg","⚔️","Dégâts infligés"],["taken","🛡️","Dégât
 let view=null;   /* combat affiché : {b,tab,metric,filter} */
 const stats=()=>window.SGJ?SGJ.stats(view.b):[];
 const portrait=u=>{const a=art(u);return a?`<i class="ca ${a}"></i>`:`<i class="em">${u.e}</i>`};
-/* MVP de ton équipe : dégâts + soins + une part des dégâts encaissés, bonus par K.O. */
+/* meilleur combattant d'un camp : dégâts + soins + une part des dégâts encaissés, bonus par K.O. */
 const score=r=>r.dmg+r.heal+r.taken*.35+r.kills*150;
-function mvp(){
- const r=stats().filter(x=>x.side=="p"&&score(x)>0).sort((a,b)=>score(b)-score(a))[0];if(!r)return"";
- return`<div class="rsmvp"><div class="rsmi">${portrait(r.u)}</div><div><small>👑 Meilleur combattant</small><b>${r.u.n}</b><span>⚔️ ${num(r.dmg)} · 🛡️ ${num(r.taken)} · 💚 ${num(r.heal)} · ☠️ ${r.kills}</span></div></div>`}
-function totals(){
- const t={p:{dmg:0},e:{dmg:0}};stats().forEach(r=>t[r.side].dmg+=r.dmg);
- const all=t.p.dmg+t.e.dmg;if(!all)return"";
- return`<div class="rsvs"><div><b>${num(t.p.dmg)}</b><small>Dégâts : toi / eux</small><b>${num(t.e.dmg)}</b></div><p><i style="width:${t.p.dmg/all*100}%"></i></p></div>`}
+const best=side=>stats().filter(x=>x.side==side&&score(x)>0).sort((a,b)=>score(b)-score(a))[0];
+/* illustration d'en-tête : ton MVP en victoire, l'adversaire le plus fort en défaite */
+function hero(win,P,E){
+ const r=best(win?"p":"e"),L=win?P:E,u=r?r.u:(L.find(x=>x.hp>0)||L[0]);if(!u)return"";
+ const a=art(u);
+ return`<div class="rxart">${a?`<i class="ca ${a}"></i>`:`<i class="em">${u.e}</i>`}</div>
+  <div class="rxwho"><small>${win?"👑 MVP":"Vainqueur adverse"}</small><b>${u.n}</b>${r?`<span>⚔️ ${num(r.dmg)}${r.heal?` · 💚 ${num(r.heal)}`:""}${r.kills?` · ☠️ ${r.kills}`:""}</span>`:""}</div>`}
+/* ton équipe, une ligne par personnage : PV restants et part des dégâts */
+function roster(P){
+ const L=stats(),of=u=>L.find(r=>r.u===u),total=P.reduce((n,u)=>n+((of(u)||{}).dmg||0),0);
+ return P.map((u,i)=>{const r=of(u)||{dmg:0},pc=total?Math.round(r.dmg/total*100):0,ko=u.hp<=0;
+  return`<div class="rxrow${ko?" ko":""}" style="--i:${i}"><div class="rxpic">${portrait(u)}</div>
+   <div class="rxinfo"><b>${u.n}</b><div class="rxhp"><i style="width:${hpp(u)}%"></i></div><small>${ko?"K.O.":`${num(Math.ceil(u.hp))} / ${num(u.mh)} PV`}</small></div>
+   <div class="rxdmg"><b>${num(r.dmg)}</b><small>dégâts · ${pc} %</small></div></div>`}).join("")}
 function statsHTML(){
  const m=view.metric,list=stats().filter(r=>REAL(r.u)||r.dmg||r.heal||r.taken);
  const max=Math.max(1,...list.map(r=>r[m]));
@@ -111,25 +118,25 @@ function show(b){
   const oc=x.getAttribute("onclick")||"";
   return`<button class="${i?"sec":"pri"}" onclick="rsClose();${oc.replace(/"/g,"&quot;")}">${x.innerHTML}</button>`}).join("");
  const o=document.createElement("div");o.id="rsv";o.className=win?"win":"lose";
- o.innerHTML=`<div class="rsc"></div><div class="rsk">
-  ${win?'<div class="rsy"></div>':""}
-  <div class="rsh"><small>Combat terminé</small><h2>${win?"VICTOIRE !":"DÉFAITE…"}</h2><p>${sub}</p></div>
-  <div class="rstabs">${[["sum","🏁 Résumé"],["stats","📊 Statistiques"],["log","📜 Journal"]].map(([t,n])=>`<button data-t="${t}" class="${t=="sum"?"on":""}" onclick="rsTab('${t}')">${n}</button>`).join("")}</div>
-  <div class="rsbody">
-   <div class="rsp rsp0">
-    ${b.gain>0?`<div class="rxgain"><span>💎</span><b>+<em id="rsn">0</em></b><small>diamants gagnés</small></div>`:""}
-    ${chips.length?`<div class="rschips">${chips.map(c=>`<span>${c}</span>`).join("")}</div>`:""}
-    <div class="rsst">${kpis.map(([i,a,v])=>`<div><small>${i} ${a}</small><b>${v}</b></div>`).join("")}</div>
-    ${mvp()}${totals()}
-    <div class="rsr"><div class="rst">Ton équipe</div><div class="rsrow">${P.map(unit).join("")}</div>
-     <div class="rst">Adversaires</div><div class="rsrow">${E.map(unit).join("")}</div></div>
-    ${notes.length?`<div class="rsn">${notes.map(n=>`<p>${n}</p>`).join("")}</div>`:""}
-    ${win?"":`<p class="rstip">💡 ${pick(TIPS)}</p>`}
+ o.innerHTML=`<div class="rsc"></div><div class="rxbox">
+  <header class="rxhero">${hero(win,P,E)}
+   ${b.gain>0?`<div class="rxgain">💎 <b>+<em id="rsn">0</em></b></div>`:""}
+   <div class="rxtitle"><h2>${win?"VICTOIRE":"DÉFAITE"}</h2><p>${sub}</p></div></header>
+  <section class="rxpanel">
+   <div class="rstabs">${[["sum","Résumé"],["stats","Statistiques"],["log","Journal"]].map(([t,n])=>`<button data-t="${t}" class="${t=="sum"?"on":""}" onclick="rsTab('${t}')">${n}</button>`).join("")}</div>
+   <div class="rsbody">
+    <div class="rsp rsp0">
+     <div class="rxkpi">${kpis.map(([i,a,v])=>`<div><b>${v}</b><small>${a}</small></div>`).join("")}</div>
+     ${chips.length?`<div class="rschips">${chips.map(c=>`<span>${c}</span>`).join("")}</div>`:""}
+     <div class="rst">Ton équipe</div>${roster(P)}
+     <div class="rst">Adversaires</div><div class="rsrow">${E.map(unit).join("")}</div>
+     ${notes.length?`<div class="rsn">${notes.map(n=>`<p>${n}</p>`).join("")}</div>`:""}
+     ${win?"":`<p class="rstip">💡 ${pick(TIPS)}</p>`}
+    </div>
+    <div class="rsp rsp1" hidden></div>
    </div>
-   <div class="rsp rsp1" hidden></div>
-  </div>
-  <div class="rsbt">${btn}</div>
-  <button class="rsv" onclick="rsPeek()">Voir le combat</button></div>`;
+   <footer class="rsbt">${btn}<button class="rsv" onclick="rsPeek()">👁️<span>Voir le combat</span></button></footer>
+  </section></div>`;
  document.body.appendChild(o);
  confetti(o,win);
  if(b.gain>0)setTimeout(()=>countUp(document.getElementById("rsn"),b.gain),450)}
@@ -140,84 +147,92 @@ btHTML=function(){
  try{
   const b=typeof B!="undefined"?B:null;
   if(!b||!b.over||(view&&view.b!==b)){close()}
-  else if(b.over&&!b.rsd&&typeof h=="string"&&h.indexOf('class="bres"')>=0){
+  if(b&&b.over&&!b.rsd&&typeof h=="string"&&h.indexOf('class="bres"')>=0){
    b.rsd=1;setTimeout(()=>{try{show(b)}catch(e){console.error("[écran de fin]",e)}},850)}}
  catch(e){console.error("[écran de fin]",e)}
  return h};
 
 const css=document.createElement("style");css.id="rscss";css.textContent=`
-#rsv{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;color:#fff;overflow:hidden;animation:rsFade .35s both}
-#rsv.win{background:radial-gradient(circle at 50% 30%,rgba(255,200,80,.5),rgba(40,18,90,.93) 62%)}
-#rsv.lose{background:radial-gradient(circle at 50% 35%,rgba(140,20,40,.5),rgba(8,4,16,.95) 66%)}
-.rsc{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rsv{--ac:#ffd34a;--ac2:#ff9a2f;--bg:#150f2e;position:fixed;inset:0;z-index:32;display:flex;justify-content:center;color:#fff;overflow:hidden;background:rgba(6,3,16,.92);animation:rsFade .35s both}
+#rsv.lose{--ac:#ff4d63;--ac2:#b3122b;--bg:#160a14}
+.rsc{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .rsf{position:absolute;top:0;display:block}
-.rsk{position:relative;width:100%;max-width:440px;max-height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px 16px;border-radius:24px;box-sizing:border-box;-webkit-overflow-scrolling:touch;animation:rsPop .55s cubic-bezier(.2,1.25,.4,1) both}
-#rsv.win .rsk{background:linear-gradient(180deg,rgba(63,40,130,.96),rgba(30,18,70,.97));border:2px solid #ffd34a;box-shadow:0 0 40px -4px rgba(255,211,74,.7),0 16px 50px rgba(0,0,0,.6)}
-#rsv.lose .rsk{background:linear-gradient(180deg,rgba(42,22,52,.97),rgba(16,8,26,.98));border:2px solid #b3122b;box-shadow:0 0 36px -6px rgba(255,40,70,.6),0 16px 50px rgba(0,0,0,.7)}
-.rsy{position:absolute;left:50%;top:-30px;width:520px;height:520px;margin-left:-260px;pointer-events:none;opacity:.6;animation:rsSpin 14s linear infinite;
- background:repeating-conic-gradient(rgba(255,214,90,.5) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%)}
-.rsh{position:relative;text-align:center;flex:none}
-.rstabs{position:relative;flex:none;display:flex;gap:4px;width:100%;padding:4px;box-sizing:border-box;border-radius:14px;background:rgba(0,0,0,.35)}
-.rstabs button{flex:1;padding:9px 2px;font-size:12.5px;border-radius:11px;background:transparent;color:#ffffffbb}
-.rstabs button.on{background:rgba(255,255,255,.2);color:#fff;font-weight:800}
-.rsbody{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.rsp{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rxbox{position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;height:100%;background:var(--bg);overflow:hidden}
+.rxhero{position:relative;flex:none;height:36%;min-height:190px;overflow:hidden;background:linear-gradient(160deg,var(--ac2),var(--bg) 80%)}
+.rxart{position:absolute;inset:0;animation:rxZoom 1.2s cubic-bezier(.2,.8,.2,1) both}
+.rxart i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:90px;background-size:cover;background-position:center 15%}
+#rsv.lose .rxart{filter:saturate(.55) brightness(.75)}
+.rxhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 45%,var(--bg) 98%),linear-gradient(90deg,color-mix(in srgb,var(--ac2) 45%,transparent),transparent 55%)}
+.rxwho{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));left:0;padding:6px 16px 7px 14px;background:rgba(8,4,18,.72);border-left:4px solid var(--ac);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:62%}
+.rxwho small,.rxwho b,.rxwho span{display:block}
+.rxwho small{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.rxwho b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rxwho span{font-size:11px;opacity:.85}
+.rxgain{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));right:12px;padding:7px 14px;border-radius:99px;font-size:18px;background:rgba(8,4,18,.75);border:1.5px solid var(--ac);animation:rsPop .5s .5s both}
+.rxgain b{color:var(--ac)}.rxgain em{font-style:normal}
+.rxtitle{position:absolute;z-index:1;left:16px;right:16px;bottom:2px}
+.rxtitle h2{margin:0;font-size:clamp(46px,14vw,68px);line-height:.95;font-weight:900;font-style:italic;letter-spacing:-.01em;color:#fff;text-shadow:3px 3px 0 var(--ac2),0 0 24px color-mix(in srgb,var(--ac) 70%,transparent);animation:rxSlide .55s .15s cubic-bezier(.2,1.3,.4,1) both}
+.rxtitle p{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ac)}
+.rxpanel{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 14px}
+.rstabs{flex:none;display:flex;gap:18px;border-bottom:1px solid rgba(255,255,255,.14)}
+.rstabs button{padding:11px 2px 9px;border-radius:0;background:none;box-shadow:none;color:#ffffff80;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid transparent}
+.rstabs button.on{color:#fff;border-bottom-color:var(--ac)}
+.rsbody{flex:1;min-height:0;overflow-y:auto;padding:12px 0;-webkit-overflow-scrolling:touch}
+.rsp{display:flex;flex-direction:column;gap:8px}
 .rsp[hidden]{display:none}
 .rsp>*{flex:none}
-.rsp1{align-items:stretch;gap:7px}
-.rsmvp{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:9px 11px;border-radius:14px;background:rgba(255,211,74,.14);border:1px solid rgba(255,211,74,.5)}
-.rsmvp small,.rsmvp b,.rsmvp span{display:block}.rsmvp small{font-size:10.5px;font-weight:800;color:#ffd34a;text-transform:uppercase}.rsmvp span{font-size:11.5px;opacity:.85}
-.rsmi{position:relative;flex:none;width:40px;height:48px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1)}
-.rsmi i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;background-position:center 8%}
-.rsvs{width:100%}.rsvs div{display:flex;justify-content:space-between;align-items:center;font-size:13px}.rsvs small{font-size:10.5px;opacity:.75}
-.rsvs p{margin:4px 0 0;height:7px;border-radius:4px;overflow:hidden;background:#ff5d6c}.rsvs i{display:block;height:100%;background:#5ab8ff}
+.rxkpi{display:flex}
+.rxkpi div{flex:1;text-align:center;border-left:1px solid rgba(255,255,255,.14)}.rxkpi div:first-child{border-left:0}
+.rxkpi b{display:block;font-size:22px;font-weight:900;font-style:italic;line-height:1.1}.rxkpi small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.rschips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rschips span{padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;background:var(--ac);color:var(--bg)}
+.rst{font-size:10.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-top:6px}
+.rxrow{display:flex;align-items:center;gap:11px;padding:6px 12px 6px 6px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.11),rgba(255,255,255,.03));animation:rxSlide .4s calc(.25s + var(--i) * .08s) both}
+.rxpic{position:relative;flex:none;width:48px;height:56px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1)}
+.rxpic i,.rsmi i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;background-position:center 8%}
+.rxrow.ko .rxpic{filter:grayscale(1) brightness(.55)}
+.rxinfo{flex:1;min-width:0}.rxinfo b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxhp{height:5px;margin:5px 0 3px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}.rxhp i{display:block;height:100%;background:#4cd964}
+.rxinfo small,.rxdmg small{display:block;font-size:10px;opacity:.65}
+.rxrow.ko .rxinfo small{color:#ff6b7d;opacity:1;font-weight:900}
+.rxdmg{flex:none;text-align:right}.rxdmg b{font-size:19px;font-weight:900;font-style:italic;color:var(--ac)}
+.rsrow{display:flex;flex-wrap:wrap;gap:6px}
+.rsu{position:relative;width:46px;height:58px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1)}
+.rsu .ca,.rsu .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+.rsu .ca{background-position:center 8%}
+.rsu.bs{box-shadow:0 0 0 2px #ffcf4a inset}
+.rsu.ko .ca,.rsu.ko .em{filter:grayscale(1) brightness(.45)}
+.rsu s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
+.rsb{position:absolute;left:3px;right:3px;bottom:3px;height:4px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}
+.rsb div{height:100%;background:#4cd964}
+.rsn{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:10px;border-left:3px solid var(--ac);background:rgba(255,255,255,.06)}
+.rsn p,.rstip{margin:0;font-size:12.5px}
+.rstip{opacity:.75;text-align:center}
 .rsp1 .jrf{flex-wrap:wrap}.rsp1 .jrf button{flex:1 0 40%}
 .rxline{display:flex;gap:9px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07)}
 .rxline>div:last-child{flex:1;min-width:0}
 .rxline span{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}.rxline b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rxline em{font-style:normal;font-weight:900}
 .rxline p{margin:3px 0;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}.rxline p i{display:block;height:100%;background:#5ab8ff}.rxline.s-e p i{background:#ff5d6c}
 .rxline small{display:block;font-size:10.5px;opacity:.75}
+.rsmi{position:relative;flex:none;width:40px;height:48px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1)}
 .rslog{display:flex;flex-direction:column;gap:4px}
+.rsbt{flex:none;display:flex;gap:8px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.14)}
+.rsbt button{padding:14px 10px;font-size:15px;border-radius:12px;box-shadow:none}
+.rsbt .pri{flex:1.4;color:var(--bg);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+#rsv.lose .rsbt .pri{color:#fff}
+.rsbt .sec{flex:1;background:rgba(255,255,255,.14);color:#fff}
+.rsbt .rsv{flex:none;min-width:56px;background:rgba(255,255,255,.08);color:#fff}
+.rsbt .rsv span{display:none}
+.rsbt .rsv:only-child{flex:1}.rsbt .rsv:only-child span{display:inline;margin-left:8px}
+@media (min-width:900px){
+ #rsv{align-items:center}
+ .rxbox{flex-direction:row;max-width:920px;height:min(620px,92vh);border-radius:20px;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+ .rxhero{width:44%;height:auto}
+ .rxpanel{padding:6px 22px 0}}
 #rsre{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;padding:11px 16px;border-radius:99px;font-weight:900;color:#2a1b4a;background:linear-gradient(135deg,#ffe27a,#ffb02f);box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.rsh small{display:block;font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
-.rsh h2{margin:4px 0 2px;font-size:44px;line-height:1.05;font-weight:900;letter-spacing:.06em;animation:rsTitle .7s .15s cubic-bezier(.2,1.5,.4,1) both}
-#rsv.win .rsh h2{background:linear-gradient(180deg,#fff7c2,#ffd34a 55%,#ff9a2f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,200,60,.8)) drop-shadow(0 3px 0 rgba(120,60,0,.6))}
-#rsv.lose .rsh h2{background:linear-gradient(180deg,#ffb3b3,#d6283f 55%,#6e0a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(220,30,60,.7)) drop-shadow(0 3px 0 #000);animation:rsTitle .7s .15s cubic-bezier(.2,1.5,.4,1) both,rsShake .5s .8s}
-.rsh p{margin:0;font-size:14px;font-weight:700;opacity:.92}
-.rxgain{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;border-radius:16px;background:rgba(255,211,74,.16);border:1px solid rgba(255,211,74,.55);animation:rsPop .5s .35s both}
-.rxgain span{font-size:28px}.rxgain b{font-size:30px;font-weight:900;color:#ffd34a;text-shadow:0 0 12px rgba(255,200,60,.6)}.rxgain em{font-style:normal}
-.rxgain small{font-size:11px;opacity:.85;align-self:flex-end;padding-bottom:5px}
-.rschips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.rschips span{padding:4px 10px;border-radius:10px;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ffd34a,#ff9a2f);color:#2a1b4a}
-.rsr{width:100%;display:flex;flex-direction:column;gap:4px}
-.rst{font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-top:2px}
-.rsrow{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
-.rsu{position:relative;width:54px;height:72px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25)}
-.rsu .ca,.rsu .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}
-.rsu .ca{background-position:center 8%}
-.rsu.bs{border-color:#ffcf4a}
-.rsu.ko .ca,.rsu.ko .em{filter:grayscale(1) brightness(.45)}
-.rsu s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:22px}
-.rsb{position:absolute;left:3px;right:3px;bottom:3px;height:5px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}
-.rsb div{height:100%;background:#4cd964}
-.rsu.ko .rsb div{background:#ff4d6d}
-.rsst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
-.rsst div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.09)}
-.rsst small{font-size:10.5px;opacity:.8;text-align:center}.rsst b{font-size:17px}
-.rsn{width:100%;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07)}
-.rsn p{margin:0;font-size:12.5px;text-align:center}
-.rstip{margin:0;font-size:12px;opacity:.85;text-align:center}
-.rsbt{position:relative;flex:none;display:flex;flex-direction:column;gap:8px;width:100%}
-.rsbt button{width:100%;padding:13px 10px;font-size:16px;border-radius:14px}
-.rsbt .pri{color:#2a1b4a;font-weight:900;background:linear-gradient(135deg,#ffe27a,#ffb02f);box-shadow:0 4px 0 #c27a12}
-#rsv.lose .rsbt .pri{color:#fff;background:linear-gradient(135deg,#e0394a,#a8122b);box-shadow:0 4px 0 #5e0716}
-.rsbt .sec{background:rgba(255,255,255,.16);color:#fff}
-.rsv{background:none!important;color:#fff;opacity:.75;font-size:13px;padding:6px;text-decoration:underline;font-weight:600}
 @keyframes rsFade{from{opacity:0}to{opacity:1}}
-@keyframes rsPop{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
-@keyframes rsTitle{from{opacity:0;transform:scale(2.4);letter-spacing:.4em}to{opacity:1;transform:none;letter-spacing:.06em}}
-@keyframes rsSpin{to{transform:rotate(360deg)}}
-@keyframes rsShake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes rsPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes rxZoom{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+@keyframes rxSlide{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#rsv *{animation:none!important}}
 `;
 if(!document.getElementById("rscss"))document.head.appendChild(css);
