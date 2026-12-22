@@ -31,6 +31,27 @@ const CFG={
  rank:["E","E","E","E","D","D","D","D","C","C","C","C","B","B","B","B","A","A","A","S"]
 };
 
+/* =====================================================================
+   DIFFICULTÉS — "norm" reprend exactement les réglages de CFG (ancien donjon).
+   rw : multiplicateur des 💎/💚 · mm : des 🏅 · gm : du butin d'équipement
+   slots : salle de boss → liste de boss (champ room de BOSSES) dans laquelle tirer
+   gear : palier → rareté mini de la pièce de 1re victoire (1 = SR, 2 = SSR)
+   ===================================================================== */
+const span=(...l)=>l.flatMap(([v,n])=>Array(n).fill(v));
+const DIFFS={
+ easy:{id:"easy",n:"Facile",ic:"🟢",rooms:10,base:.45,step:.045,miles:[5,10],rw:.5,mm:.5,gm:.6,
+  first:{5:[20,10,2],10:[60,30,6]},gear:{},slots:{5:5,10:10},
+  rar:span([0,4],[1,3],[2,3]),rank:span(["E",5],["D",4],["C",1])},
+ norm:{id:"norm",n:"Normal",ic:"🔵",rooms:CFG.rooms,base:CFG.base,step:CFG.step,miles:CFG.miles,rw:1,mm:1,gm:1,
+  first:CFG.first,gear:{10:1,20:2},slots:{5:5,10:10,15:15,20:20},rar:CFG.rar,rank:CFG.rank},
+ hard:{id:"hard",n:"Difficile",ic:"🔴",rooms:50,base:.8,step:.055,miles:[5,10,15,20,25,30,35,40,45,50],rw:1.2,mm:1.2,gm:1.3,
+  first:{10:[100,40,10],20:[200,80,20],30:[300,120,30],40:[400,160,40],50:[800,400,80]},gear:{20:1,40:2,50:2},
+  slots:{5:5,10:10,15:15,20:10,25:5,30:15,35:15,40:10,45:5,50:20},
+  rar:span([0,2],[1,3],[2,5],[3,10],[4,23],[5,7]),
+  rank:span(["E",4],["D",4],["C",6],["B",6],["A",10],["S",10],["SS",9],["SSS",1])}
+};
+const diffOf=r=>DIFFS[r&&r.diff]||DIFFS.norm;
+
 /* ---------- Pièges à éviter : cartes qui ne servent jamais d'ennemis normaux ---------- */
 const NOMOB=new Set(["Sung Jin Woo","Beru","Goto Ryuji","Cha Hae-In","Wolbach","Serie","Spiegel","Megumin","Frieren"]);
 
@@ -120,6 +141,15 @@ const BL={
  eveil:{n:"Éveil du chasseur",ic:"✨",r:"E",mx:3,d:s=>`Commence chaque combat avec ${40*s} % de jauge d’ultime`,fx:(f,s)=>{f.start+=.4*s}},
  domaine:{n:"Domaine du Monarque",ic:"👑",r:"L",mx:1,d:s=>`+40 % de dégâts infligés et −25 % de dégâts reçus`,fx:(f,s)=>{f.dmg+=.4;f.red+=.25}},
  souffle:{n:"Souffle de l’ombre",ic:"🌑",r:"L",mx:1,d:s=>`Un personnage qui tombe est ranimé une fois par combat avec 40 % de ses PV`,fx:(f,s)=>{f.rev=.4}},
+ ouverture:{n:"Frappe d’ouverture",ic:"🏹",r:"C",mx:3,d:s=>`+${25*s} % de dégâts pendant le premier tour`,fx:(f,s)=>{f.open+=.25*s}},
+ cupidite:{n:"Flair du pilleur",ic:"🪙",r:"C",mx:3,d:s=>`+${25*s} % de pièces gagnées dans le donjon`,fx:(f,s)=>{f.coin+=.25*s}},
+ glaneur:{n:"Glaneur",ic:"🎒",r:"C",mx:3,d:s=>`+${15*s} % de chances de trouver un objet après un combat simple`,fx:(f,s)=>{f.drop+=.15*s}},
+ executeur:{n:"Exécuteur",ic:"🪓",r:"R",mx:3,d:s=>`+${25*s} % de dégâts contre les ennemis sous 35 % de PV`,fx:(f,s)=>{f.exec+=.25*s}},
+ sangfroid:{n:"Sang-froid",ic:"🧊",r:"R",mx:3,d:s=>`+${15*s} % de dégâts tant que le personnage est au-dessus de 80 % de PV`,fx:(f,s)=>{f.full+=.15*s}},
+ bastion:{n:"Bastion",ic:"🏰",r:"R",mx:3,d:s=>`Sous 50 % de PV : −${12*s} % de dégâts reçus`,fx:(f,s)=>{f.low+=.12*s}},
+ moisson:{n:"Moisson d’âmes",ic:"👻",r:"E",mx:2,d:s=>`Chaque ennemi vaincu soigne l’équipe de ${6*s} % des PV max`,fx:(f,s)=>{f.harv+=.06*s}},
+ extraction:{n:"Extraction d’ombre",ic:"🫴",r:"E",mx:2,d:s=>`Après un mini-boss ou un boss : ${s==1?"un personnage K.O. revient":"tous les personnages K.O. reviennent"} avec 25 % de ses PV`,fx:(f,s)=>{f.raise+=s}},
+ jugement:{n:"Jugement du Monarque",ic:"⚖️",r:"L",mx:1,d:s=>`+25 % de chances de critique et +50 % de dégâts critiques`,fx:(f,s)=>{f.crit+=.25;f.critd+=.5}},
  butin:{n:"Butin du Monarque",ic:"💰",r:"L",mx:1,d:s=>`+50 % de pièces, de diamants, d’émeraudes et de médaillons gagnés dans le donjon`,fx:(f,s)=>{f.loot+=.5}},
  roi:{n:"Roi des Ombres",ic:"🌌",r:"L",mx:1,d:s=>`+25 % de dégâts, +20 % de vitesse, jauge d’ultime −30 %`,fx:(f,s)=>{f.dmg+=.25;f.spd+=.2;f.ultc+=.3}}
 };
@@ -136,7 +166,13 @@ const ITM={
  potion_g:{n:"Potion de groupe",ic:"⚗️",d:"Restaure 15 % des PV de toute l’équipe",tg:"all",cost:50,w:25},
  pierre:{n:"Pierre de résurrection",ic:"🔮",d:"Réanime un personnage K.O. avec 30 % de ses PV",tg:"one",cost:90,w:12},
  cristal:{n:"Cristal de puissance",ic:"💠",d:"+30 % de dégâts d’un personnage pendant 3 combats",tg:"one",cost:60,w:15},
- relique:{n:"Relique dimensionnelle",ic:"🌀",d:"Donne une bénédiction aléatoire",tg:"none",cost:120,w:8}
+ relique:{n:"Relique dimensionnelle",ic:"🌀",d:"Donne une bénédiction aléatoire",tg:"none",cost:120,w:8},
+ ration:{n:"Ration de chasseur",ic:"🍖",d:"Restaure 30 % des PV de toute l’équipe",tg:"all",cost:85,w:12},
+ elixir:{n:"Élixir royal",ic:"🏆",d:"Restaure tous les PV d’un personnage",tg:"one",cost:110,w:6},
+ phenix:{n:"Plume de phénix",ic:"🪶",d:"Réanime tous les personnages K.O. avec 25 % de leurs PV",tg:"all",cost:170,w:4},
+ talisman:{n:"Talisman de fureur",ic:"📿",d:"+20 % de dégâts pour l’équipe pendant 2 combats",tg:"all",cost:75,w:12,buff:{k:"dmg",v:.2,n:2}},
+ parchemin:{n:"Parchemin de barrière",ic:"📜",d:"Bouclier de 30 % des PV max au prochain combat",tg:"all",cost:55,w:14,buff:{k:"sh0",v:.3,n:1}},
+ sablier:{n:"Sablier brisé",ic:"⏳",d:"Jauge d’ultime à +60 % au début du prochain combat",tg:"all",cost:65,w:11,buff:{k:"start",v:.6,n:1}}
 };
 
 /* Améliorations vendues par le marchand (ciblent un personnage) */
@@ -149,5 +185,5 @@ const UPG={
 /* Boutique du donjon (médaillons) : VIDE pour le moment. Format : {id,t:"item"|"skin"|"dia"|"em",ref,price,per?,cap?} */
 const SHOP=[];
 
-window.DJ={CFG,BOSSES,BL,BW,RARN,ITM,UPG,SHOP,EXTRA,NOMOB,addBoss};
+window.DJ={CFG,DIFFS,diffOf,BOSSES,BL,BW,RARN,ITM,UPG,SHOP,EXTRA,NOMOB,addBoss};
 })();

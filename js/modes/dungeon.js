@@ -15,7 +15,7 @@ try{
   typeof kzInit!="function"||typeof kzTick!="function"||typeof btHTML!="function"||typeof btSub!="function"||typeof render!="function"){
   console.error("[donjon] moteur de combat introuvable : mode désactivé");return}
 }catch(e){console.error("[donjon]",e);return}
-const {CFG,BOSSES,BL,BW,RARN,ITM,UPG,SHOP,EXTRA,NOMOB}=D;
+const {CFG,DIFFS,diffOf,BOSSES,BL,BW,RARN,ITM,UPG,SHOP,EXTRA,NOMOB}=D;
 const RAR=["N","R","SR","SSR","UR","LR"];
 const RT={combat:{n:"Combat",ic:"⚔️",c:"#4da3ff"},elite:{n:"Élite",ic:"💀",c:"#ff5ad1"},mini:{n:"Mini-boss",ic:"👹",c:"#ff9a3c"},
  treasure:{n:"Trésor",ic:"💰",c:"#ffcf4a"},event:{n:"Événement",ic:"❓",c:"#a06bff"},rest:{n:"Repos",ic:"🔥",c:"#4cd964"},
@@ -45,14 +45,22 @@ function dS(){
  d.best=+d.best||0;d.wins=+d.wins||0;d.runs=+d.runs||0;d.med=+d.med||0;
  if(!d.fc||typeof d.fc!="object")d.fc={};if(!d.bk||typeof d.bk!="object")d.bk={};
  if(d.run===undefined)d.run=null;
+ if(!DIFFS[d.diff])d.diff="norm";if(!d.df||typeof d.df!="object")d.df={};
  return d}
 const run=()=>dS().run;
+/* progression par difficulté : le normal garde les champs historiques (best, wins, fc) */
+function prog(id){const d=dS();if(!DIFFS[id]||id=="norm")return d;
+ const p=d.df[id]=d.df[id]||{};p.best=+p.best||0;p.wins=+p.wins||0;p.fc=p.fc||{};return p}
+/* le difficile compte aussi pour les succès historiques (plafonné à la salle 20) */
+function record(id,room,won){const p=prog(id),d=dS();p.best=Math.max(p.best,room);if(won)p.wins++;
+ if(id=="hard"){d.best=Math.max(d.best,Math.min(room,CFG.rooms));if(won)d.wins++}}
 
 /* =====================================================================
    BÉNÉDICTIONS : cumul des effets, tirage des propositions
    ===================================================================== */
 function bfOf(r){
- const f={dmg:0,red:0,regen:0,hpp:0,spd:0,ultc:0,crit:0,critd:0,lr:0,vamp:0,pen:0,boss:0,thorn:0,bloodl:0,sh0:0,ult:0,start:0,rev:0,loot:0};
+ const f={dmg:0,red:0,regen:0,hpp:0,spd:0,ultc:0,crit:0,critd:0,lr:0,vamp:0,pen:0,boss:0,thorn:0,bloodl:0,sh0:0,ult:0,start:0,rev:0,loot:0,
+  coin:0,drop:0,open:0,exec:0,full:0,low:0,harv:0,raise:0};
  for(const id in r.bl){const b=BL[id];if(b)b.fx(f,r.bl[id])}
  f.dmg+=(r.xtra&&r.xtra.dmg)||0;
  f.red=clamp(f.red,-.5,.65);f.ultc=clamp(f.ultc,0,.6);f.pen=clamp(f.pen,0,.6);f.vamp=clamp(f.vamp,0,.5);f.crit=clamp(f.crit,0,.6);
@@ -93,6 +101,10 @@ function useItem(r,id,i){
  else if(id=="pierre"){if(!m||!m.dead)return{ok:0,msg:"Il faut un personnage K.O."};revive(r,i,.3);msg=`${esc(m.n)} revient à la vie (30 % des PV).`}
  else if(id=="cristal"){if(!m||m.dead)return{ok:0,msg:"Choisis un personnage en vie."};m.cr=3;msg=`${esc(m.n)} : +30 % de dégâts pendant 3 combats.`}
  else if(id=="relique"){const l=rollBless(r,"norm",1);if(!l.length)return{ok:0,msg:"Toutes tes bénédictions sont au maximum."};giveBless(r,l[0]);msg=`Bénédiction obtenue : ${BL[l[0]].ic} ${BL[l[0]].n} (niv. ${r.bl[l[0]]}).`}
+ else if(id=="ration"){if(!alive(r).some(k=>r.team[k].hp<1))return{ok:0,msg:"Toute l’équipe est en pleine forme."};healT(r,.3);msg="L’équipe récupère 30 % de ses PV."}
+ else if(id=="elixir"){if(!m||m.dead||m.hp>=1)return{ok:0,msg:"Inutile sur ce personnage."};m.hp=1;msg=`${esc(m.n)} récupère tous ses PV.`}
+ else if(id=="phenix"){if(!dead(r).length)return{ok:0,msg:"Personne n’est K.O."};dead(r).forEach(k=>revive(r,k,.25));msg="La plume s’embrase : les personnages K.O. se relèvent."}
+ else if(it.buff){r.buff=r.buff||{};if(r.buff[it.buff.k])return{ok:0,msg:"Cet effet est déjà actif."};r.buff[it.buff.k]={v:it.buff.v,n:it.buff.n};msg=`${it.ic} ${it.n} activé : ${it.d}.`}
  r.inv[id]--;if(r.inv[id]<=0)delete r.inv[id];
  return{ok:1,msg}}
 
@@ -100,8 +112,20 @@ function useItem(r,id,i){
    GÉNÉRATION DES SALLES ET DES COMBATS
    ===================================================================== */
 const rngFor=(r,room,salt)=>mul32((r.seed|0)+room*977+(salt||0)*131);
-function genRooms(rng){
- const N=CFG.rooms,T=Array(N+1).fill(null),W=o=>wpick(o,rng),cnt=(a,b,t)=>{let n=0;for(let i=a;i<=b;i++)if(T[i]==t)n++;return n};
+/* Donjons de 10 ou 50 salles : on répète des tranches de 10 (mini-boss au milieu, boss au bout) */
+function genBlocks(rng,N){
+ const T=Array(N+1).fill(null),W=o=>wpick(o,rng);
+ for(let b=0;b<N;b+=10){
+  for(let i=1;i<=4;i++)T[b+i]=b==0?(i==1?"combat":W({combat:55,event:45})):W({combat:38,elite:30,event:20,treasure:12});
+  T[b+5]=(b%20==10&&rng()<.35)?"special":"mini";
+  for(let i=6;i<=9;i++)T[b+i]=b==0?W({combat:50,elite:18,treasure:20,event:12}):W({combat:36,elite:36,event:18,treasure:10});
+  const s=shuf([6,7,8,9],rng);T[b+s[0]]="rest";T[b+s[1]]="shop";
+  T[b+10]="boss"}
+ if(N>10)T[N-1]="rest";
+ return T}
+function genRooms(rng,diff){
+ const N=diffOf({diff}).rooms;if(N!=CFG.rooms)return genBlocks(rng,N);
+ const T=Array(N+1).fill(null),W=o=>wpick(o,rng),cnt=(a,b,t)=>{let n=0;for(let i=a;i<=b;i++)if(T[i]==t)n++;return n};
  T[1]="combat";for(let i=2;i<=4;i++)T[i]=W({combat:55,event:45});
  T[5]="mini";
  for(let i=6;i<=9;i++)T[i]=W({combat:42,elite:26,treasure:22,event:10});
@@ -114,13 +138,15 @@ function genRooms(rng){
  T[pickOf([16,17,18],rng)]="shop";
  T[19]="rest";T[20]="boss";
  return T}
-function pickBosses(rng){
- const o={};for(const room of CFG.miles){const l=BOSSES.filter(b=>b.room==room);if(l.length)o[room]=pickOf(l,rng).id}
+function pickBosses(rng,diff){
+ const o={},slots=diffOf({diff}).slots,used=new Set();
+ for(const room in slots){const l=BOSSES.filter(b=>b.room==slots[room]),free=l.filter(b=>!used.has(b.id));
+  if(l.length){o[room]=pickOf(free.length?free:l,rng).id;used.add(o[room])}}
  return o}
-const roomPow=room=>CFG.base+CFG.step*(room-1);
-const RANK=room=>CFG.rank[room-1]||"S";
+const roomPow=(room,c=DIFFS.norm)=>c.base+c.step*(room-1);
+const RANK=(room,c=diffOf(run()))=>c.rank[room-1]||"S";
 function compFor(r,room,type,rng){
- const base=CFG.rar[Math.min(room,CFG.rooms)-1]||0;
+ const cf=diffOf(r),base=cf.rar[Math.min(room,cf.rooms)-1]||0;
  let n=room<=2?1+(rng()<.5?1:0):room<=6?2+(rng()<.4?1:0):room<=11?3:3+(rng()<.5?1:0),vn="patrouille",k=1;
  if(type=="combat"){const v=rng();if(v<.2&&room>=3){vn="horde";n=Math.min(4,n+1);k=.85}else if(v<.34){vn="duel";n=Math.max(1,Math.min(2,n-1));k=1.35}}
  if(type=="elite"){n=clamp(n,2,4);vn="élite"}
@@ -140,7 +166,7 @@ function mkBossUnit(spec,m,leader){
  u.dm.forEach(x=>{const p="dj"+x.t;if(PS[p]&&!u.ps.includes(p))u.ps.push(p)});
  return u}
 function buildEnemies(r,c){
- const room=r.room,m0=roomPow(room),E=[];
+ const room=r.room,m0=roomPow(room,diffOf(r)),E=[];
  if(c.bossId){
   const bs=BOSSES.find(x=>x.id==c.bossId);if(!bs)return null;
   const m=m0*(bs.pm||1);
@@ -174,9 +200,10 @@ function fightStart(){
  c.type=type;
  if(!c.bossId&&!c.comp){
   if(type=="mini"||type=="boss"){
-   const id=c.forced||(r.boss&&r.boss[room]);c.bossId=id||(BOSSES.find(b=>b.room==room)||{}).id}
+   const id=c.forced||(r.boss&&r.boss[room]);c.bossId=id||(BOSSES.find(b=>b.room==diffOf(r).slots[room])||BOSSES.find(b=>b.t==type)||{}).id}
   else c.comp=compFor(r,room,type,rngFor(r,room,type=="elite"?5:1))}
  const bf=bfOf(r),en=buildEnemies(r,c);
+ for(const k in r.buff||{}){bf[k]+=r.buff[k].v}   /* effets temporaires des objets */
  if(!en||!en.E.length){console.error("[donjon] composition introuvable");say("Erreur de génération : salle ignorée.");r.ph="done";c.res={msg:"Le portail se referme…"};sv();rr();return}
  const P=mkPlayers(r,bf);
  if(!P.length){lose(r,null);rr();return}
@@ -184,7 +211,7 @@ function fightStart(){
  const bs=en.bs,boss=bs||null;
  const meta={room,type,m:en.m,bossId:c.bossId||null,bonus:c.bonus?1:0,final:!!(bs&&bs.final),bossNm:bs?bs.nm:"",sub:bs?bs.sub:"",col:bs?bs.col:"",ic:bs?bs.ic:""};
  r.ph="battle";c.resolved=0;sv();
- const lines=[`🌀 Double Donjon — salle ${room}/${CFG.rooms} · ${RT[type].n} · rang ${RANK(room)}`];
+ const lines=[`🌀 Double Donjon (${diffOf(r).n}) — salle ${room}/${diffOf(r).rooms} · ${RT[type].n} · rang ${RANK(room,diffOf(r))}`];
  if(bs)lines.push(`${bs.ic} ${bs.nm}`);else lines.push(`Adversaires : ${en.E.map(u=>u.n).join(", ")}`);
  const b=B={P,E:en.E,round:1,order:[],cur:null,mv:null,info:null,over:null,res:null,paid:1,log:lines,dj:meta,djf:bf};
  render();
@@ -204,56 +231,57 @@ function resolve(b){
  if(b.over=="p"&&r.team.some(m=>!m.dead))win(r,b);else lose(r,b);
  sv()}
 function win(r,b){
- const c=r.cur,room=r.room,type=c.type,f=b.djf,lm=1+f.loot,bn=c.bonus?2:1,res=c.res={};
+ const c=r.cur,room=r.room,type=c.type,f=b.djf,cf=diffOf(r),lm=1+f.loot,bn=c.bonus?2:1,res=c.res={};
  r.st.kills+=b.djKills||0;r.st.fights++;
- res.coin=Math.round((CFG.coins[type]||CFG.coins.combat)(room)*bn*lm);r.coins+=res.coin;
- res.pd=Math.round((CFG.pend[type]||CFG.pend.combat)(room)*bn*lm);
- res.pe=Math.round((CFG.pendEm[type]||0)*bn*lm);res.pm=Math.round((CFG.pendMed[type]||0)*lm);
+ res.coin=Math.round((CFG.coins[type]||CFG.coins.combat)(room)*bn*(lm+f.coin));r.coins+=res.coin;
+ res.pd=Math.round((CFG.pend[type]||CFG.pend.combat)(room)*bn*lm*cf.rw);
+ res.pe=Math.round((CFG.pendEm[type]||0)*bn*lm*cf.rw);res.pm=Math.round((CFG.pendMed[type]||0)*lm*cf.mm);
  const bs=c.bossId&&BOSSES.find(x=>x.id==c.bossId);
- if(bs&&bs.rw){res.pd+=Math.round((bs.rw.d||0)*lm);res.pe+=Math.round((bs.rw.em||0)*lm);res.pm+=Math.round((bs.rw.med||0)*lm)}
+ if(bs&&bs.rw){res.pd+=Math.round((bs.rw.d||0)*lm*cf.rw);res.pe+=Math.round((bs.rw.em||0)*lm*cf.rw);res.pm+=Math.round((bs.rw.med||0)*lm*cf.mm)}
  r.pend.d+=res.pd;r.pend.em+=res.pe;r.pend.med+=res.pm;
  if(f.regen){healT(r,f.regen);res.regen=Math.round(f.regen*100)}
  r.team.forEach(m=>{if(!m.dead&&m.cr>0)m.cr--});
- if(type!="combat"||Math.random()<.3){const id=rollItem(null);res.item=addItem(r,id)}
- try{if(window.EQ)res.eq=EQ.dungeonPend(r,type,room,!!c.bonus,lm)}catch(e){console.error("[équipements] butin",e)}   /* butin d'équipement : en attente, validé aux paliers comme 💎/💚/🏅 */
+ for(const k in r.buff||{})if(--r.buff[k].n<=0)delete r.buff[k];
+ if(f.raise&&(type=="mini"||type=="boss")){const l=dead(r).slice(0,f.raise>1?4:1);l.forEach(i=>revive(r,i,.25));if(l.length)res.raised=l.map(i=>r.team[i].n).join(", ")}
+ if(type!="combat"||Math.random()<.3+f.drop){const id=rollItem(null);res.item=addItem(r,id)}
+ try{if(window.EQ)res.eq=EQ.dungeonPend(r,type,room,!!c.bonus,lm*cf.gm)}catch(e){console.error("[équipements] butin",e)}   /* butin d'équipement : en attente, validé aux paliers comme 💎/💚/🏅 */
  const d=dS();
  if(bs){const first=!d.bk[bs.id];d.bk[bs.id]=(d.bk[bs.id]||0)+1;if(first){res.bm=bs.final?15:bs.t=="boss"?5:2;bankAdd(r,0,0,res.bm);res.bk=bs.nm}}
  let offer=null;
- if(room<CFG.rooms){
+ if(room<cf.rooms){
   if(type=="boss")offer="boss";else if(type=="mini")offer="rare";else if(type=="elite")offer="elite";
   else{r.nb=(r.nb||0)+1;if(r.nb>=3||Math.random()<.38)offer="norm"}
   if(c.bonus)offer="epic";
   if(offer)r.nb=0}
  c.offer=offer;
- if(CFG.miles.includes(room))milestone(r,room,res);
+ if(cf.miles.includes(room))milestone(r,room,res);
  r.ph="done"}
 function milestone(r,room,res){
- const d=dS();
+ const d=dS(),cf=diffOf(r),p=prog(cf.id);
  bankAdd(r,r.pend.d,r.pend.em,r.pend.med);res.bank={d:r.pend.d,em:r.pend.em,med:r.pend.med};r.pend={d:0,em:0,med:0};
- const fr=CFG.first[room];
- if(fr&&!d.fc[room]){d.fc[room]=1;bankAdd(r,fr[0],fr[1],fr[2]);res.first={d:fr[0],em:fr[1],med:fr[2]}}
+ const fr=cf.first[room];
+ if(fr&&!p.fc[room]){p.fc[room]=1;bankAdd(r,fr[0],fr[1],fr[2]);res.first={d:fr[0],em:fr[1],med:fr[2]}}
  try{if(window.EQ)EQ.dungeonBank(r,room,res)}catch(e){console.error("[équipements] validation",e)}   /* butin d'équipement validé avec le palier */
- d.best=Math.max(d.best,room);
- if(room>=CFG.rooms){d.wins++;r.won=1}}
+ const won=room>=cf.rooms;record(cf.id,room,won);if(won)r.won=1}
 function lose(r,b){
  const d=dS();
  r.lost={...r.pend};r.pend={d:0,em:0,med:0};r.ph="end";r.out="lose";
- if(r.room>1)d.best=Math.max(d.best,r.room-1);
+ if(r.room>1)record(diffOf(r).id,r.room-1,false);
  if(b&&r.cur)r.cur.type=r.cur.type||"combat"}
 function nextRoom(r){
  r.room++;r.cur=null;
- if(r.room>CFG.rooms){r.ph="end";r.out="win";sv();return}
+ if(r.room>diffOf(r).rooms){r.ph="end";r.out="win";sv();return}
  r.ph="room";sv()}
 function advance(){
  const r=run();if(!r)return;
  const c=r.cur||{};
  if(c.offer){const src=c.offer;r.cur={...c,offer:null,bl:rollBless(r,src,3),bsrc:src};r.ph="bless";sv();return}
- if(r.room>=CFG.rooms&&r.won){r.ph="end";r.out="win";sv();return}
+ if(r.room>=diffOf(r).rooms&&r.won){r.ph="end";r.out="win";sv();return}
  nextRoom(r)}
 
 /* ---------- Événements ---------- */
 const ok1=r=>true;
-const gold=(r,a,b)=>{const g=Math.round((a+Math.random()*(b-a))*(1+bfOf(r).loot));r.coins+=g;return g};
+const gold=(r,a,b)=>{const f=bfOf(r),g=Math.round((a+Math.random()*(b-a))*(1+f.loot+f.coin));r.coins+=g;return g};
 const EV={
  autel:{ic:"🩸",n:"Autel maudit",d:"Un autel noir, gravé de runes qui pulsent comme un cœur, réclame un tribut de sang.",o:[
   {t:"Sacrifier 20 % des PV max de toute l’équipe",s:"Bénédiction rare (ou mieux) · ne peut pas tuer",f:r=>{hurtT(r,.2);return{msg:"L’autel boit votre sang… puis vous accorde sa puissance.",offer:"rare"}}},
@@ -286,6 +314,35 @@ const EV={
  pierre:{ic:"💎",n:"Pierre d’ombre",d:"Un éclat de pierre noire flotte au-dessus d’un piédestal. L’énergie qui s’en dégage vous donne le vertige.",o:[
   {t:"Absorber l’énergie",s:"+20 % d’attaque (et att. spé) pour un personnage, −15 % de PV max",tg:"alive",f:(r,i)=>{const m=r.team[i];m.mods=m.mods||{};m.mods.atk=(m.mods.atk||0)+.2;m.mods.hp=(m.mods.hp||0)-.15;return{msg:`${esc(m.n)} absorbe la pierre : +20 % d’attaque, −15 % de PV max.`}}},
   {t:"Briser la pierre",s:"+80 pièces",f:r=>({msg:`+${gold(r,70,90)} 🪙`})}]},
+ ambulant:{ic:"🐪",n:"Colporteur égaré",d:"Un petit homme encapuchonné traîne un sac bien trop grand pour lui.",o:[
+  {t:"Acheter un sac surprise (60 pièces)",s:"Deux objets au hasard",ok:r=>r.coins>=60,f:r=>{r.coins-=60;return{msg:`${addItem(r,rollItem(null))} · ${addItem(r,rollItem(null))}`}}},
+  {t:"Lui indiquer la sortie",s:"Il laisse un parchemin de barrière",f:r=>({msg:addItem(r,"parchemin")})}]},
+ jeu:{ic:"🎲",n:"Table du démon",d:"Un démon souriant lance ses dés d’os et vous invite à vous asseoir.",o:[
+  {t:"Miser 50 pièces",s:"45 % de récupérer 150 pièces",ok:r=>r.coins>=50,f:r=>{r.coins-=50;if(Math.random()<.45){r.coins+=150;return{msg:"Les dés vous sourient : +150 🪙 !"}}return{msg:"Le démon ramasse votre mise en ricanant."}}},
+  {t:"Miser votre sang",s:"50 % bénédiction rare · 50 % −25 % PV",f:r=>{if(Math.random()<.5)return{msg:"Le démon paie ses dettes.",offer:"rare"};hurtT(r,.25);return{msg:"Perdu : l’équipe perd 25 % de ses PV max."}}},
+  {t:"Refuser de jouer",s:"Rien",f:r=>({msg:"Vous passez votre chemin."})}]},
+ biblio:{ic:"📚",n:"Bibliothèque interdite",d:"Des grimoires enchaînés murmurent sur leurs étagères.",o:[
+  {t:"Lire un grimoire",s:"Bénédiction · −12 % de PV",f:r=>{hurtT(r,.12);return{msg:"Le savoir a un prix.",offer:"norm"}}},
+  {t:"Emporter les parchemins",s:"Parchemin de barrière et Sablier brisé",f:r=>({msg:`${addItem(r,"parchemin")} · ${addItem(r,"sablier")}`})}]},
+ camp:{ic:"⛺",n:"Camp abandonné",d:"Des braises rougeoient encore. Les occupants sont partis en hâte.",o:[
+  {t:"Manger les provisions",s:"Soigne l’équipe de 20 %",ok:r=>alive(r).some(i=>r.team[i].hp<1),f:r=>{healT(r,.2);return{msg:"Un repas chaud : +20 % de PV."}}},
+  {t:"Fouiller les tentes",s:"70 % un objet · 30 % embuscade (−12 % PV)",f:r=>{if(Math.random()<.7)return{msg:addItem(r,rollItem(null))};hurtT(r,.12);return{msg:"Embuscade ! L’équipe perd 12 % de ses PV max."}}}]},
+ duel:{ic:"🤺",n:"Duel d’honneur",d:"Un spectre en armure lève son épée et désigne l’un de vous.",o:[
+  {t:"Relever le défi",s:"Un personnage : −30 % de PV, mais +25 % de dégâts (partie)",tg:"alive",f:(r,i)=>{const m=r.team[i];m.hp=Math.max(.02,m.hp-.3);m.mods=m.mods||{};m.mods.dmg=(m.mods.dmg||0)+.25;return{msg:`${esc(m.n)} sort vainqueur : +25 % de dégâts.`}}},
+  {t:"Saluer et partir",s:"Talisman de fureur",f:r=>({msg:addItem(r,"talisman")})}]},
+ puits:{ic:"🕳️",n:"Puits des souhaits",d:"Au fond du puits, des milliers de pièces brillent faiblement.",o:[
+  {t:"Jeter 40 pièces",s:"45 % objet · 30 % bénédiction · 25 % rien",ok:r=>r.coins>=40,f:r=>{r.coins-=40;const x=Math.random();if(x<.45)return{msg:addItem(r,rollItem(null))};if(x<.75)return{msg:"Le puits exauce votre vœu.",offer:"norm"};return{msg:"Seul l’écho vous répond."}}},
+  {t:"Repêcher des pièces",s:"+40 à 70 pièces · −8 % de PV",f:r=>{const g=gold(r,40,70);hurtT(r,.08);return{msg:`+${g} 🪙, au prix de quelques écorchures.`}}}]},
+ armurerie:{ic:"🗄️",n:"Armurerie des ombres",d:"Des râteliers d’armes noires attendent de nouveaux porteurs.",o:[
+  {t:"Équiper des bottes légères",s:"Toute l’équipe : +8 % de vitesse (partie)",f:r=>{alive(r).forEach(i=>{const m=r.team[i];m.mods=m.mods||{};m.mods.spd=(m.mods.spd||0)+.08});return{msg:"Vos pas se font plus rapides."}}},
+  {t:"Enfiler des cottes de mailles",s:"Toute l’équipe : +8 % de PV max (partie)",f:r=>{alive(r).forEach(i=>{const m=r.team[i];m.mods=m.mods||{};m.mods.hp=(m.mods.hp||0)+.08});return{msg:"Vos armures se renforcent."}}}]},
+ ames:{ic:"👻",n:"Âmes errantes",d:"Des silhouettes translucides tournoient et implorent qu’on les libère.",o:[
+  {t:"Les libérer",s:"Ranime un K.O. (20 %) ou soigne l’équipe de 15 %",f:r=>{const k=dead(r)[0];if(k!=null){revive(r,k,.2);return{msg:`Les âmes reconnaissantes relèvent ${esc(r.team[k].n)}.`}}healT(r,.15);return{msg:"Les âmes reconnaissantes vous soignent (+15 %)."}}},
+  {t:"Les absorber",s:"+8 % de dégâts (partie) · −10 % de PV",f:r=>{r.xtra.dmg+=.08;hurtT(r,.1);return{msg:"Leur force devient la vôtre : +8 % de dégâts."}}}]},
+ trone:{sp:1,ic:"🪑",n:"Le trône vide",d:"Un trône d’obsidienne attend son Monarque. L’air devient lourd.",o:[
+  {t:"S’asseoir sur le trône",s:"Bénédiction épique (ou mieux) · −30 % de PV",f:r=>{hurtT(r,.3);return{msg:"Le trône juge votre valeur…",offer:"epic"}}},
+  {t:"Piller les offrandes",s:"Une Plume de phénix et un Élixir royal",f:r=>({msg:`${addItem(r,"phenix")} · ${addItem(r,"elixir")}`})},
+  {t:"S’incliner",s:"Soigne l’équipe de 25 %",f:r=>{healT(r,.25);return{msg:"Une ombre bienveillante vous soigne."}}}]},
  rouge:{sp:1,ic:"🔴",n:"Portail rouge",d:"Un portail rouge sang s’ouvre devant vous. Des hurlements en sortent. Récompenses doublées… si vous survivez.",o:[
   {t:"Entrer dans le portail rouge",s:"Combat contre un mini-boss · récompenses ×2 · bénédiction épique garantie",f:r=>({fight:1})},
   {t:"Ignorer le portail",s:"Une potion de groupe",f:r=>({msg:addItem(r,"potion_g")})}]},
@@ -355,19 +412,19 @@ function newRun(){
  const d=dS(),T=d.team.filter(Boolean);
  if(!T.length){sfx("no");say("Choisis au moins un personnage.");rr();return}
  const seed=(Math.random()*2147483647)|0,rng=mul32(seed);
- d.run={v:1,seed,room:1,ph:"room",rooms:genRooms(rng),boss:pickBosses(rng),
+ d.run={v:1,diff:d.diff,seed,room:1,ph:"room",rooms:genRooms(rng,d.diff),boss:pickBosses(rng,d.diff),
   team:T.map(t=>({n:t.n,sh:t.sh?1:0,hp:1,dead:0,mods:{},cr:0})),
   bl:{},xtra:{dmg:0},inv:{potion:1},coins:20,pend:{d:0,em:0,med:0},bank:{d:0,em:0,med:0},
   st:{kills:0,fights:0},seen:{},nb:0,cur:null,t:Date.now()};
  d.runs++;V.tab="hub";V.tp=null;sv();sfx("click");rr();
- portalIntro()}
+ portalIntro(diffOf(d.run).rooms)}
 function enterRoom(){
  const r=run();if(!r||r.ph!="room")return;
  const t=r.rooms[r.room];sfx("click");
  if(FIGHT.has(t)){r.cur={};fightStart();return}
  if(t=="treasure"){
   const g=gold(r,35,60)+r.room*3,id=rollItem(rngFor(r,r.room,3)),lines=[`+${g} 🪙`,addItem(r,id)];
-  r.pend.d+=Math.round(CFG.pend.treasure(r.room)*(1+bfOf(r).loot));
+  r.pend.d+=Math.round(CFG.pend.treasure(r.room)*(1+bfOf(r).loot)*diffOf(r).rw);
   let off=null;if(Math.random()<.2){off="rare";lines.push("Une aura étrange émane du coffre…")}
   closeRoom(r,lines.join(" · "),off);return}
  if(t=="event"||t=="special"){openEvent(r);rr();return}
@@ -398,7 +455,7 @@ function abandonRun(){
 
 /* Pont explicite entre le moteur du donjon et son interface séparée. */
 window.DJ_CORE=Object.freeze({
- CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RAR,RT,FIGHT,EV,esc,clamp,cardOf,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,resolve,RANK,V
+ CFG,DIFFS,diffOf,prog,BOSSES,BL,RARN,ITM,UPG,SHOP,RAR,RT,FIGHT,EV,esc,clamp,cardOf,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,resolve,RANK,V
 });
 
 /* L'interface et ses wrappers sont chargés par dungeon-ui.js juste après le moteur. */
@@ -410,8 +467,8 @@ function overlay(html,cls,ms){
    const o=document.createElement("div");o.className="dj-ov "+(cls||"");o.innerHTML=html;document.body.appendChild(o);
    let done=0;const end=()=>{if(done)return;done=1;o.classList.add("out");setTimeout(()=>{try{o.remove()}catch(e){}res()},350)};
    o.onclick=end;setTimeout(end,ms||2600)}catch(e){res()}})}
-function portalIntro(){
- return overlay(`<div class="dj-pt"><i></i><i></i><i></i><i></i></div><div class="dj-ot"><small>[ SYSTÈME ]</small><b>ENTRÉE DANS LE PORTAIL</b><em>Double Donjon — 20 salles</em></div>`,"pt",2100)}
+function portalIntro(n){
+ return overlay(`<div class="dj-pt"><i></i><i></i><i></i><i></i></div><div class="dj-ot"><small>[ SYSTÈME ]</small><b>ENTRÉE DANS LE PORTAIL</b><em>Double Donjon — ${n} salles</em></div>`,"pt",2100)}
 function bossIntro(m){
  const fin=m.final;
  return overlay(`<div class="dj-pt big"><i></i><i></i><i></i><i></i></div><div class="dj-ot" style="--c:${m.col||"#ff3d6f"}"><small>${fin?"[ ALERTE · BOSS FINAL ]":m.type=="mini"?"[ ALERTE · MINI-BOSS ]":"[ ALERTE · BOSS ]"}</small><b>${m.ic||""} ${esc(m.bossNm)}</b><em>${esc(m.sub||"")}</em>${fin?`<strong>ARISE</strong>`:""}</div>`,"boss"+(fin?" fin":""),fin?3600:2800)}
@@ -422,6 +479,7 @@ function bossIntro(m){
 const W=window;
 W.djTab=k=>{sfx("click");V.tab=k;V.msg="";rr()};
 W.djRules=()=>{sfx("click");V.rules=V.rules?0:1;rr()};
+W.djDiff=k=>{if(!DIFFS[k]||run())return;sfx("click");dS().diff=k;sv();rr()};
 W.djSlot=i=>{sfx("click");V.slot=i;V.q="";V.rf="all";rr()};
 W.djRar=f=>{sfx("click");V.rf=f;rr()};
 W.djSearch=v=>{V.q=v;rr();setTimeout(()=>{const e=document.getElementById("djq");if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(x){}}},0)};

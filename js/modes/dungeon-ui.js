@@ -9,6 +9,7 @@ const C=window.DJ_CORE;
 if(!C||typeof C.dS!=="function"){console.error("[donjon UI] moteur introuvable : interface désactivée");return}
 const {CFG,BOSSES,BL,RARN,ITM,UPG,SHOP,RT,FIGHT,EV,esc,clamp,norm,guard,sv,rr,say,dS,run,bfOf,blTxt,invN,alive,dead,eligible,RANK}=C;
 const V=C.V;
+const {DIFFS,diffOf,prog}=C;
 
 /* =====================================================================
    VUES
@@ -29,20 +30,25 @@ function djView(){
  return h+"</div>"}
 function msgBox(){const m=V.msg;V.msg="";return m?`<div class="dj-msg">${m}</div>`:""}
 
+const diffBar=d=>`<div class="dj-row">${Object.values(DIFFS).map(x=>btn(`${x.ic} ${x.n}<br><small>${x.rooms} salles</small>`,`djDiff('${x.id}')`,d.diff==x.id?"go":"alt")).join("")}</div>`;
+const diffNote={easy:"Ennemis plus faibles · 💎💚🏅 ×0,5",norm:"Le Double Donjon classique · récompenses ×1",hard:"Ennemis plus forts · 💎💚🏅 ×1,2 par salle et gros paliers"};
+
 /* ----- Accueil (portail) ----- */
 function viewHub(d){
- const rules=V.rules?`<ul class="dj-rl"><li>20 salles générées au hasard à chaque partie : combats, élites, événements, trésors, repos, marchand, mini-boss (salles 5 et 15), boss (salles 10 et 20).</li><li>Tu choisis jusqu’à 4 personnages. Leurs PV restent entre les salles ; un personnage K.O. ne peut plus combattre (sauf Pierre de résurrection, statue, repos…).</li><li>Après certains combats : choix d’une <b>bénédiction</b> parmi 3. Elles se cumulent et durent toute la partie.</li><li>Les objets du donjon sont limités (3 par type, 8 au total) et s’utilisent entre les salles.</li><li>Diamants, émeraudes et médaillons gagnés sont « en attente » et <b>validés aux salles 5, 10, 15 et 20</b>. Si tu perds, l’attente est perdue, le reste est conservé.</li><li>Ta collection n’est jamais modifiée : tes personnages retrouvent leur état normal à la fin.</li></ul>`:"";
+ const cf=DIFFS[d.diff],p=prog(d.diff),ms=cf.slots,list=t=>Object.keys(ms).filter(n=>(n%10==0)==t).join(", ");
+ const rules=V.rules?`<ul class="dj-rl"><li>${cf.rooms} salles générées au hasard à chaque partie : combats, élites, événements, trésors, repos, marchand, mini-boss (salles ${list(false)}), boss (salles ${list(true)}).</li><li>Tu choisis jusqu’à 4 personnages. Leurs PV restent entre les salles ; un personnage K.O. ne peut plus combattre (sauf Pierre de résurrection, statue, repos…).</li><li>Après certains combats : choix d’une <b>bénédiction</b> parmi 3. Elles se cumulent et durent toute la partie.</li><li>Les objets du donjon sont limités (3 par type, 8 au total) et s’utilisent entre les salles.</li><li>Diamants, émeraudes et médaillons gagnés sont « en attente » et <b>validés aux salles ${cf.miles.join(", ")}</b>. Si tu perds, l’attente est perdue, le reste est conservé.</li><li>Ta collection n’est jamais modifiée : tes personnages retrouvent leur état normal à la fin.</li></ul>`:"";
  return win_("[ SYSTÈME ] PORTAIL DÉTECTÉ",`<div class="dj-portal"><i></i><i></i><i></i><b>🌀</b></div>
-  <h2 class="dj-ti">DOUBLE DONJON</h2><p class="dj-sub">Un portail dimensionnel instable. 20 salles. Un Monarque t’attend au bout.</p>
-  <div class="dj-stats"><span>🏁 Meilleure salle<b>${d.best}/${CFG.rooms}</b></span><span>👑 Victoires<b>${d.wins}</b></span><span>🏅 Médaillons<b>${d.med}</b></span></div>
+  <h2 class="dj-ti">DOUBLE DONJON</h2><p class="dj-sub">Un portail dimensionnel instable. Choisis ta difficulté.</p>
+  ${diffBar(d)}<p class="dj-sub">${diffNote[d.diff]}</p>
+  <div class="dj-stats"><span>🏁 Meilleure salle<b>${p.best}/${cf.rooms}</b></span><span>👑 Victoires<b>${p.wins}</b></span><span>🏅 Médaillons<b>${d.med}</b></span></div>
   ${msgBox()}
   ${btn("⚔️ Entrer dans le portail","djTab('team')","go")}
   <div class="dj-row">${btn("🛒 Boutique du donjon","djTab('shop')")}${btn("🏆 Trophées","djTab('trophy')")}</div>
   ${btn((V.rules?"▲":"▼")+" Règles du donjon","djRules()","alt")}${rules}`)}
 function viewTrophy(d){
- const rows=BOSSES.map(b=>{const n=d.bk[b.id]||0;return`<div class="dj-tr${n?" on":""}"><i>${n?b.ic:"❔"}</i><div><b>${n?esc(b.nm):"???"}</b><small>${n?`Vaincu ${n} fois · salle ${b.room}`:`Salle ${b.room} · pas encore vaincu`}</small></div></div>`}).join("");
- const fc=CFG.miles.map(m=>`<span class="${d.fc[m]?"on":""}">Salle ${m} ${d.fc[m]?"✅":"🔒"}</span>`).join("");
- return win_("[ TROPHÉES ]",`<h3 class="dj-h">Boss vaincus</h3>${rows}<h3 class="dj-h">Première victoire des paliers</h3><div class="dj-chips">${fc}</div>${btn("◀ Retour","djTab('hub')","alt")}`)}
+ const rows=BOSSES.map(b=>{const n=d.bk[b.id]||0;return`<div class="dj-tr${n?" on":""}"><i>${n?b.ic:"❔"}</i><div><b>${n?esc(b.nm):"???"}</b><small>${n?`Vaincu ${n} fois`:`Pas encore vaincu`}</small></div></div>`}).join("");
+ const fc=Object.values(DIFFS).map(x=>{const p=prog(x.id);return`<h3 class="dj-h">${x.ic} ${x.n} · première victoire des paliers</h3><div class="dj-chips">${Object.keys(x.first).map(m=>`<span class="${p.fc[m]?"on":""}">Salle ${m} ${p.fc[m]?"✅":"🔒"}</span>`).join("")}</div>`}).join("");
+ return win_("[ TROPHÉES ]",`<h3 class="dj-h">Boss vaincus</h3>${rows}${fc}${btn("◀ Retour","djTab('hub')","alt")}`)}
 function viewShopHub(d){
  const rows=SHOP.map(x=>`<div class="dj-tr"><i>🛒</i><div><b>${esc(x.ref||x.id)}</b><small>${x.price} 🏅</small></div></div>`).join("");
  return win_("[ BOUTIQUE DU DONJON ]",`<div class="dj-stats"><span>🏅 Médaillons<b>${d.med}</b></span></div>${rows||`<div class="dj-empty"><span>🕳️</span>La boutique du donjon est vide pour le moment.<br><small>Les médaillons que tu gagnes sont conservés pour la prochaine mise à jour.</small></div>`}${btn("◀ Retour","djTab('hub')","alt")}`)}
@@ -66,16 +72,17 @@ function viewTeam(d){
  const slots=d.team.map((t,i)=>t?`<div class="dj-sl on" style="--rc:${rcol((POOL.find(c=>c.n==t.n)||{}).r)}" onclick="djSlot(${i})">${por(t.n,t.sh)}<b>${esc(t.n)}${t.sh?" ✨":""}</b><button class="dj-x" onclick="event.stopPropagation();djClr(${i})">✕</button></div>`:`<div class="dj-sl" onclick="djSlot(${i})"><span>＋</span><small>Emplacement ${i+1}</small></div>`).join("");
  return win_("[ COMPOSE TON ÉQUIPE ]",`<p class="dj-sub">4 personnages maximum, choisis librement dans ta collection.</p><div class="dj-sls">${slots}</div>${msgBox()}
   <div class="dj-row">${btn("📋 Copier mon équipe Team","djCopy()","alt")}${btn("🗑️ Vider","djClrAll()","alt")}</div>
+  <p class="dj-sub">${DIFFS[d.diff].ic} ${DIFFS[d.diff].n} · ${DIFFS[d.diff].rooms} salles</p>
   ${btn(`🌀 Lancer l’exploration (${n}/4)`,"djLaunch()","go",!n)}${btn("◀ Retour","djTab('hub')","alt")}`)}
 
 /* ----- Partie en cours ----- */
 function hud(r){
- const t=r.rooms[r.room]||"combat",ty=RT[t]||RT.combat;
- return`<div class="dj-hd"><div><small>DOUBLE DONJON</small><b>Salle ${Math.min(r.room,CFG.rooms)}/${CFG.rooms}</b><em>Rang ${RANK(Math.min(r.room,CFG.rooms))}</em></div><div class="dj-hr">${money(r)}<span class="dj-st" title="En attente">⏳ ${pn(r.pend.d,r.pend.em,r.pend.med)}</span></div></div>`}
+ const cf=diffOf(r);
+ return`<div class="dj-hd"><div><small>DOUBLE DONJON · ${cf.n.toUpperCase()}</small><b>Salle ${Math.min(r.room,cf.rooms)}/${cf.rooms}</b><em>Rang ${RANK(Math.min(r.room,cf.rooms),cf)}</em></div><div class="dj-hr">${money(r)}<span class="dj-st" title="En attente">⏳ ${pn(r.pend.d,r.pend.em,r.pend.med)}</span></div></div>`}
 function mapHTML(r){
- const reveal=i=>i<=r.room+2||CFG.miles.includes(i)&&i!=15;
- return`<div class="dj-map">${Array.from({length:CFG.rooms},(_,k)=>{const i=k+1,t=r.rooms[i],ty=RT[t]||RT.combat,st=i<r.room||(i==r.room&&r.ph=="done")?"done":i==r.room?"cur":"nx";
-  return`<div class="dj-n ${st}${i==CFG.rooms?" fin":""}" style="--c:${ty.c}" title="Salle ${i}"><i>${reveal(i)?ty.ic:"❔"}</i><small>${i}</small></div>`}).join("")}</div>`}
+ const cf=diffOf(r),reveal=i=>i<=r.room+2||cf.miles.includes(i)&&i%10!=5||i==5;
+ return`<div class="dj-map">${Array.from({length:cf.rooms},(_,k)=>{const i=k+1,t=r.rooms[i],ty=RT[t]||RT.combat,st=i<r.room||(i==r.room&&r.ph=="done")?"done":i==r.room?"cur":"nx";
+  return`<div class="dj-n ${st}${i==cf.rooms?" fin":""}" style="--c:${ty.c}" title="Salle ${i}"><i>${reveal(i)?ty.ic:"❔"}</i><small>${i}</small></div>`}).join("")}</div>`}
 function viewRun(r,d){
  if(r.ph=="end")return viewEnd(r,d);
  let h=hud(r)+mapHTML(r)+msgBox();
@@ -118,13 +125,14 @@ function viewDone(r){
  const c=r.cur||{},x=c.res||{};let body="";
  if(x.msg)body+=`<p class="dj-res">${x.msg}</p>`;
  else body+=resLines(x);
- const lbl=c.offer?"✨ Choisir une bénédiction":r.room>=CFG.rooms?"🏁 Terminer":"➡️ Salle suivante";
+ const lbl=c.offer?"✨ Choisir une bénédiction":r.room>=diffOf(r).rooms?"🏁 Terminer":"➡️ Salle suivante";
  return win_("[ SALLE TERMINÉE ]",`${body}${btn(lbl,"djNext()","go")}`)}
 function resLines(x){
  let h=`<div class="dj-rw">`;
  if(x.coin)h+=`<span>🪙 +${x.coin}</span>`;
  if(x.pd||x.pe||x.pm)h+=`<span>⏳ en attente : ${pn(x.pd,x.pe,x.pm)}</span>`;
  if(x.regen)h+=`<span>💚 Régénération +${x.regen} % PV</span>`;
+ if(x.raised)h+=`<span>🫴 Extraction d’ombre : ${esc(x.raised)} revient au combat</span>`;
  if(x.item)h+=`<span>${x.item}</span>`;
  if(x.bk)h+=`<span>🏆 Premier boss vaincu : ${esc(x.bk)} (+${x.bm} 🏅)</span>`;
  if(x.bank)h+=`<span class="ok">✅ Palier validé : ${pn(x.bank.d,x.bank.em,x.bank.med)}</span>`;
@@ -140,7 +148,8 @@ function teamHTML(r){
  return`<details class="dj-dt" open><summary>👥 Équipe</summary><div class="dj-tms">${cards}</div></details>`}
 function invHTML(r){
  const ids=Object.keys(r.inv).filter(k=>ITM[k]&&r.inv[k]>0);
- const rows=ids.map(k=>`<button class="dj-iv" onclick="djUse('${k}')"><i>${ITM[k].ic}</i><b>${ITM[k].n} ×${r.inv[k]}</b><small>${ITM[k].d}</small></button>`).join("");
+ const act=Object.keys(r.buff||{}).map(k=>({dmg:"📿 Fureur",sh0:"📜 Barrière",start:"⏳ Sablier"}[k]||k)+` (${r.buff[k].n} combat${r.buff[k].n>1?"s":""})`).join(" · ");
+ const rows=(act?`<p class="dj-sub">Actif : ${act}</p>`:"")+ids.map(k=>`<button class="dj-iv" onclick="djUse('${k}')"><i>${ITM[k].ic}</i><b>${ITM[k].n} ×${r.inv[k]}</b><small>${ITM[k].d}</small></button>`).join("");
  return`<details class="dj-dt" open><summary>🎒 Objets (${invN(r)}/${CFG.invTotal})</summary>${rows||`<p class="dj-sub">Aucun objet.</p>`}</details>`}
 function blHTML(r){
  const ids=Object.keys(r.bl).filter(k=>BL[k]);
@@ -148,10 +157,10 @@ function blHTML(r){
  const x=r.xtra&&r.xtra.dmg?`<div class="dj-bl rR"><i>🗿</i><div><b>Bénédiction de la statue</b><small>+${Math.round(r.xtra.dmg*100)} % de dégâts</small></div></div>`:"";
  return`<details class="dj-dt"><summary>✨ Bénédictions (${ids.length})</summary>${rows+x||`<p class="dj-sub">Aucune bénédiction pour le moment.</p>`}</details>`}
 function viewEnd(r,d){
- const win=r.out=="win",rooms=Math.min(CFG.rooms,win?CFG.rooms:r.room-1);
+ const cf=diffOf(r),win=r.out=="win",rooms=Math.min(cf.rooms,win?cf.rooms:r.room-1);
  const bl=Object.keys(r.bl).map(k=>`<span>${BL[k].ic} ${BL[k].n} ${r.bl[k]>1?"×"+r.bl[k]:""}</span>`).join("")||"<span>—</span>";
- return win_(win?"[ DONJON CONQUIS ]":"[ ÉQUIPE ANÉANTIE ]",`<div class="dj-end ${win?"w":"l"}"><b>${win?"👑":"💀"}</b><h2>${win?"VICTOIRE":"DÉFAITE"}</h2><p class="dj-sub">${win?"Le Monarque des Ombres est tombé. Le portail se referme.":"Le portail t’expulse. Ta collection est intacte."}</p></div>
-  <div class="dj-stats"><span>Salles franchies<b>${rooms}/${CFG.rooms}</b></span><span>Ennemis vaincus<b>${r.st.kills}</b></span><span>Combats<b>${r.st.fights}</b></span></div>
+ return win_(win?"[ DONJON CONQUIS ]":"[ ÉQUIPE ANÉANTIE ]",`<div class="dj-end ${win?"w":"l"}"><b>${win?"👑":"💀"}</b><h2>${win?"VICTOIRE":"DÉFAITE"}</h2><p class="dj-sub">${win?(cf.id=="easy"?"Le gardien est tombé. Le portail se referme.":"Le Monarque des Ombres est tombé. Le portail se referme."):"Le portail t’expulse. Ta collection est intacte."}</p></div>
+  <div class="dj-stats"><span>Salles franchies<b>${rooms}/${cf.rooms}</b></span><span>Ennemis vaincus<b>${r.st.kills}</b></span><span>Combats<b>${r.st.fights}</b></span></div>
   <h3 class="dj-h">Récompenses validées</h3><p class="dj-res ok">${pn(r.bank.d,r.bank.em,r.bank.med)}</p>
   ${r.lost&&(r.lost.d||r.lost.em||r.lost.med)?`<h3 class="dj-h">Perdues (non validées)</h3><p class="dj-res bad">${pn(r.lost.d,r.lost.em,r.lost.med)}</p>`:""}
   <h3 class="dj-h">Bénédictions de la partie</h3><div class="dj-chips">${bl}</div>
@@ -163,13 +172,13 @@ function viewEnd(r,d){
 function hudBattle(b){
  const m=b.dj,ty=RT[m.type]||RT.combat,bl=Object.keys((run()||{}).bl||{}).filter(k=>BL[k]).map(k=>`<i title="${esc(BL[k].n)} niv. ${run().bl[k]}">${BL[k].ic}</i>`).join("");
  const ld=b.E.find(u=>u.boss);
- let h=`<div class="dj-bh"><div><small>🌀 DOUBLE DONJON</small><b>Salle ${m.room}/${CFG.rooms} · ${ty.n}${m.bonus?" rouge":""}</b></div><div class="dj-bbl">${bl}</div></div>`;
+ let h=`<div class="dj-bh"><div><small>🌀 DOUBLE DONJON</small><b>Salle ${m.room}/${diffOf(run()).rooms} · ${ty.n}${m.bonus?" rouge":""}</b></div><div class="dj-bbl">${bl}</div></div>`;
  if(m.bossId&&ld){const p=clamp(ld.hp/ld.mh*100,0,100);
   h+=`<div class="dj-bb" style="--c:${m.col||"#ff3d6f"}"><b>${m.ic} ${esc(m.bossNm)}</b><div class="dj-hp bossbar"><i style="width:${p}%"></i></div><small>${m.sub?esc(m.sub)+" · ":""}${Math.round(p)} %</small></div>`}
  return h}
 function resPanel(b){
  const r=run();let x="";
- if(b.over=="p"&&r&&r.ph=="done"){x=`🏆 Salle ${r.room} vaincue !<div class="hint dj-rwp">${resLines(r.cur.res||{}).replace(/<\/?div[^>]*>/g,"")}</div><div class="row1"><button onclick="djAdvB()">${r.cur.offer?"✨ Bénédiction":r.room>=CFG.rooms?"🏁 Terminer":"➡️ Continuer"}</button></div>`}
+ if(b.over=="p"&&r&&r.ph=="done"){x=`🏆 Salle ${r.room} vaincue !<div class="hint dj-rwp">${resLines(r.cur.res||{}).replace(/<\/?div[^>]*>/g,"")}</div><div class="row1"><button onclick="djAdvB()">${r.cur.offer?"✨ Bénédiction":r.room>=diffOf(r).rooms?"🏁 Terminer":"➡️ Continuer"}</button></div>`}
  else x=`💀 L’équipe est tombée…<div class="hint">Les récompenses en attente sont perdues.</div><div class="row1"><button onclick="djAdvB()">📜 Voir le bilan</button></div>`;
  return x}
 function post(){

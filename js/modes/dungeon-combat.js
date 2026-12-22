@@ -33,8 +33,11 @@ hit=function(a,d,mv){
    let m=1+bf.dmg+(B.djK||0)+(a.djC||0);
    if(mv.k==2)m+=bf.ult;
    if((d.boss||d.elite)&&bf.boss)m+=bf.boss;
+   if(bf.open&&B.round<=1)m+=bf.open;
+   if(bf.exec&&d.hp<d.mh*.35)m+=bf.exec;
+   if(bf.full&&a.hp>a.mh*.8)m+=bf.full;
    pw*=Math.max(.2,m);crit+=bf.crit;pen+=bf.pen}
-  if(d.side=="p")pw*=1-bf.red;
+  if(d.side=="p")pw*=1-Math.min(.75,bf.red+(bf.low&&d.hp<d.mh*.5?bf.low:0));
   n=_hit.call(this,a,d,{...mv,pw,crit:Math.min(1,crit),pen:Math.min(.7,pen)});
   cr=hit.crit;dg=hit.dg;ab=hit.ab;
   if(!dg&&n>0){
@@ -56,7 +59,8 @@ ko=function(u){
    u.djRv=1;u.hp=Math.max(1,Math.round(u.mh*b.djf.rev));u.fx="✨ "+u.hp;b.log.push(`🌑 ${u.e} ${u.n} est ranimé par le souffle de l’ombre (${u.hp} PV) !`);return}
  }catch(e){console.error("[donjon] ko",e)}
  const was=u&&u.dead,r=_ko.apply(this,arguments);
- try{if(inDj()&&u&&!was&&u.dead&&u.side=="e"){b.djKills=(b.djKills||0)+1;if(b.djf.bloodl)b.djK=(b.djK||0)+b.djf.bloodl}}catch(e){}
+ try{if(inDj()&&u&&!was&&u.dead&&u.side=="e"){b.djKills=(b.djKills||0)+1;if(b.djf.bloodl)b.djK=(b.djK||0)+b.djf.bloodl;
+  if(b.djf.harv)b.P.forEach(x=>{if(x.hp>0)x.hp=Math.min(x.mh,x.hp+Math.round(x.mh*b.djf.harv))})}}catch(e){}
  return r};
 const _kzInit=kzInit;
 kzInit=function(b){

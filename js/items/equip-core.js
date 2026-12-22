@@ -127,8 +127,9 @@ function dungeonPend(r,type,room,bonus,lm){
 function dungeonBank(r,room,res){
  const e=r.eqp;if(!e)return;const g=G();let auto=0;
  /* palier 10 et 20 (première victoire) : une pièce garantie de rareté au moins SR / SSR */
- if(res&&res.first&&(room==10||room==20)){const sets=dungeonSets();
-  if(sets.length){const min=room==20?2:1;let rr=wpick(C.dropBoss);while(D.RK.indexOf(rr)<min)rr=wpick(C.dropBoss);e.p.push(gen(sets[Math.floor(Math.random()*sets.length)],rr))}}
+ const gmin=(window.DJ&&DJ.diffOf?DJ.diffOf(r).gear:{10:1,20:2})[room];
+ if(res&&res.first&&gmin){const sets=dungeonSets();
+  if(sets.length){const min=gmin;let rr=wpick(C.dropBoss);while(D.RK.indexOf(rr)<min)rr=wpick(C.dropBoss);e.p.push(gen(sets[Math.floor(Math.random()*sets.length)],rr))}}
  const got=[];
  for(const p of e.p){const x=grant(p);got.push(p);if(x.auto)auto++}
  g.m.shard+=e.sh;g.m.core+=e.co;
