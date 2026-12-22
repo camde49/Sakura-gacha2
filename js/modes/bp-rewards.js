@@ -12,7 +12,7 @@ const P="assets/images/bp/",IMG={"item:oeuf_teyvat":P+"oeuf-teyvat.webp","item:d
  "banner:bennett":P+"banniere-bennett.webp","banner:yelan":P+"banniere-yelan.webp","banner:arlecchino":P+"banniere-arlecchino.webp",
  "skin:vegeta":P+"skin-vegeta.gif","skin:goku":P+"skin-goku.gif","skin:zoro":P+"skin-zoro.gif",
  "card:bennett":"assets/images/permBn.webp","shiny:bennett":"assets/images/permBns.webp","card:yelan":"assets/images/permYe.webp",
- "shiny:yelan":"assets/images/permYes.webp","card:arlecchino":"assets/images/permAr.webp","shiny:arlecchino":"assets/images/permArs.gif"};
+ "shiny:yelan":"assets/images/permYes.webp","card:arlecchino":"assets/images/permAc.webp","shiny:arlecchino":"assets/images/permAcs.gif"};
 
 function pending(kind){
  const st=BP.state,out=[];if(!st||!st.rewards)return out;const done=S.bpDone||{};
