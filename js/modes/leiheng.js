@@ -428,8 +428,8 @@ btStart=function(){
   if(test){delete b.frs;S.fpend=0;save()}          /* essai admin : la série n'est pas touchée */
   else{if(!f.boss)f.rw*=2;f.boss=true;f.n=1;b.log.push(`🔥 Série de ${f.s} victoires : 💎 ${f.rw} à gagner`)}
   render();
-  (window.bossAlert?bossAlert():Promise.resolve())      /* sirène + WARNING : le boss n'est visible qu'après */
-   .then(()=>{if(B===b)return overlay("[ ALERTE · BOSS ]","LEI HENG","The Thumb's Officer, Capo IIII",3000)})
+  const card=()=>overlay("[ ALERTE · BOSS ]","LEI HENG","The Thumb's Officer, Capo IIII",3000);   /* secours si l'alerte manque */
+  (window.bossAlert?bossAlert({img:IMG,name:"LEI HENG",title:"The Thumb's Officer, Capo IIII"}):card())   /* le boss est révélé par l'alerte */
    .then(()=>{if(B===b)return pickTeam(b,!!test)})
    .then(ok=>{
     if(B!==b||ok===undefined)return;
