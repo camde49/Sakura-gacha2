@@ -2,6 +2,11 @@
 const K="sakura-gacha";
 let S={d:1000,em:0,shop:null,sk:{},eq:{},col:{},sh:{},team:[null,null,null,null],pity:{},ur:{}},msg="";
 try{const v=localStorage.getItem(K);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
+/* Les presets d'équipe (S.presets) partageaient S.tp avec les compteurs des tickets de pity : on les sépare. */
+function tpMigrate(){if(!Array.isArray(S.tp))return;
+ const a=Array.isArray(S.presets)?S.presets:[];
+ S.presets=a.concat(S.tp.filter(p=>p&&p.id&&!a.some(q=>q.id==p.id)));S.tp={}}
+tpMigrate();
 S.em=+S.em||0;S.sk=S.sk||{};S.it=(S.it&&typeof S.it=="object")?S.it:{};S.eq=S.eq||{};S.tw=(S.tw&&typeof S.tw=="object")?S.tw:{};
 try{for(const k of["pity","ur"])if(typeof S[k]!="object"||S[k]===null)S[k]={0:+S[k]||0}}catch(e){}
 try{for(const o of[S.col,S.sh])if(o["Chibi Ninja"]){o["Luna"]=(o["Luna"]||0)+o["Chibi Ninja"];delete o["Chibi Ninja"]}S.team=S.team.map(t=>t&&t.n=="Chibi Ninja"?{...t,n:"Luna"}:t)}catch(e){}
