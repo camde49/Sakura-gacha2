@@ -23,7 +23,7 @@ kzTick=function(){const r=_tick.apply(this,arguments);
 /* ---------- Cartes spéciales : STATS, ATTAQUES ET PASSIFS PROVISOIRES ---------- */
 if(!R.Special)R.Special=Object.assign({},R.SEC,{w:0});   /* poids 0 : jamais tirée au gacha */
 const PB=Math.max(0,BN.findIndex(b=>b.i=="bimg3"));
-const CARDS={bennett:["Bennett","Bn","🔥","webp"],yelan:["Yelan","Ye","💧","webp"],arlecchino:["Arlecchino","Ar","🩸","gif"]};
+const CARDS={bennett:["Bennett","Bn","🔥","webp"],yelan:["Yelan","Ye","💧","webp"],arlecchino:["Arlecchino","Ac","🩸","gif"]};
 Object.values(CARDS).forEach(([n,c,e,ext])=>{
  if(POOL.some(x=>x.n==n))return;
  POOL.push({n,e,r:"Special",a:8,h:8,b:PB,s:"✨",kit:1});
