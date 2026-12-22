@@ -72,7 +72,7 @@ function bnr_(){
  let big;
  if(c=="s1"){const b=BN[seasonPool()];
   big=`<div class="ban cov ptb ${b.i||""}"><div><span class="bnm${String(b.n).length>20?" lg":""}">Booster ${b.n}</span><small>Bannière Saison 1 · change dans <b class="ptcd" data-ptend="${seasonEnd()}">${fmt(seasonEnd()-Date.now())}</b></small></div></div>`}
- else if(c=="sk1")big=`<div class="ban cov ptb bimgSk1"><div><span class="bnm">Bannière skins · Saison 1</span><small>${SKIN_POOL==null?"🔒 Bientôt disponible":"20 skins exclusifs · ne change jamais"}</small></div></div>`;
+ else if(c=="sk1")big=`<div class="ban cov ptb bimgSk1"><div><span class="bnm">Bannière skins · Saison 1</span><small>${SKIN_POOL==null?"🔒 Bientôt disponible":(window.SKINS_S1?SKINS_S1.CARDS.length:"")+" skins exclusifs · ne change jamais"}</small></div></div>`;
  else{const b=BN[PERM];big=`<div class="ban cov ptb ${b.i||""}"><div><span class="bnm">Booster Permanent</span><small>Toujours disponible</small></div></div>`}
  return row+big}
 bnr=bnr_;
