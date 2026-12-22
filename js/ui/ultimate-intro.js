@@ -20,7 +20,7 @@ async function ultIntro(u,mv,u2,u3){
  const tof=x=>UTH[x.n]||[R[x.r]?(R[x.r].p||R[x.r].c):"#ff6fa8","#1a1030","#ffffff"];
  let lv=Math.max(0,RK.indexOf(u.r));if(u2)lv=Math.max(lv,RK.indexOf(u2.r),5);
  if(u3)lv=Math.max(lv,RK.indexOf(u3.r));const T=u2?3:UDUR[Math.min(lv,6)],t1=tof(u),t2=u2?tof(u2):t1,th=u2?[t2[0],t2[1],t1[0]]:t1;
- const artOf=x=>x.artO||(x.side=="p"?acl(x.n,x.sh):(ART[x.n]?(x.sh&&ART[x.n].s?ART[x.n].s:ART[x.n].n):""));   /* artO : nouvelle illustration après une transformation / libération */
+ const artOf=x=>(window.bpFormArt&&bpFormArt(x))||x.artO||(x.side=="p"?acl(x.n,x.sh):(ART[x.n]?(x.sh&&ART[x.n].s?ART[x.n].s:ART[x.n].n):""));   /* artO : nouvelle illustration après une transformation / libération */
  const ic=(x,t,c)=>{const a=artOf(x);return `<div class="uf-ic ${c}" style="--ic:${t[0]}">${a?`<i class="ca ${a}"></i>`:`<i class="em">${x.e||"✨"}</i>`}</div>`};
  const sp=Array.from({length:8+lv*4},(_,i)=>`<i class="ufs" style="--y:${(i*37)%100}%;--d:${((i*.137)%1.1).toFixed(2)}s;--h:${2+(i*3)%4}px;--w:${40+(i*13)%70}px"></i>`).join("");
  const em=lv>=4?Array.from({length:10+lv*2},(_,i)=>`<i class="ufe" style="--x:${(i*53)%100}%;--d:${((i*.11)%1).toFixed(2)}s;--s:${3+(i*2)%5}px"></i>`).join(""):"";

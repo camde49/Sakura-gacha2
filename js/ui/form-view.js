@@ -13,9 +13,10 @@
 if(typeof dbx!="function"||typeof mkU!="function"||typeof POOL=="undefined")return;
 const KIND=["Attaque de base","Attaque avancée","Attaque ultime"],ST=[["atk","🗡️","Attaque"],["spa","✨","Att. spé"],["def","🛡️","Défense"],["sdf","🔰","Déf. spé"],["spd","⚡","Vitesse"]];
 const cache={};
-const clone=P=>({unit:{...P,artO:P.artO||(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}},art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
+const skinArt=P=>(window.bpFormArt&&bpFormArt(P))||"";
+const clone=P=>({unit:{...P,artO:skinArt(P)||P.artO||(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}},art:(()=>{try{return bacl(P)}catch(e){return""}})(),mv:(P.mv||[]).map(m=>m?{...m}:m),ps:[...(P.ps||[])],fst:{...(P.fst||{})}});
 function build(u){
- const key=u.n+"|"+(u.sh?1:0)+"|"+(window.MKSKIN?1:0);
+ const key=u.n+"|"+(u.sh?1:0)+"|"+(window.MKSKIN?1:0)+"|"+((S.eq||{})[u.sh?u.n+"|sh":u.n]||"");
  const c=POOL.find(x=>x.n==u.n);if(!c&&u.n!=="Sung Jin Woo")return null;
  const out=[];const regs=window.FORMVIEW&&FORMVIEW[u.n];
  const svB=B,svR=rb;
@@ -28,7 +29,7 @@ function build(u){
  catch(e){console.error("[formes]",e);return null}
  finally{B=svB;rb=svR}
  return out}
-const forms=u=>{if(!u)return null;const k=u.n+"|"+(u.sh?1:0);try{return cache[k]||(cache[k]=build(u))}catch(e){return null}};
+const forms=u=>{if(!u)return null;const k=u.n+"|"+(u.sh?1:0)+"|"+((S.eq||{})[u.sh?u.n+"|sh":u.n]||"");try{return cache[k]||(cache[k]=build(u))}catch(e){return null}};
 window.FVDEBUG={forms,build};
 const has=u=>!!(u&&((window.FORMVIEW&&FORMVIEW[u.n])||(window._trfInfo&&_trfInfo(u))));
 

@@ -50,14 +50,17 @@ function give(){
 /* ---------- Transformations des skins + ticket Secret Boss (branchés une fois tout le jeu chargé) ---------- */
 const FORM={vegeta:{oozaruVegita:"vegeta-oozaru"},goku:{gkk:"goku-kaioken",gkssj:"goku-ssj"}};
 for(const id in FORM)for(const k in FORM[id])CS.textContent+=`.bpsk_${FORM[id][k]}{background-image:url(${A}bp/skin-${FORM[id][k]}.gif)!important;background-size:cover!important;background-position:center!important}`;
+/* Classe de l'illustration du skin équipé pour la forme en cours, "" sinon */
+window.bpFormArt=function(u){
+ if(u&&u.artO&&u.side=="p")for(const id in FORM){const f=FORM[id][u.artO];
+  if(f&&u.n==SK[id]&&S.eq[u.sh?u.n+"|sh":u.n]=="bp_"+id)return"bpsk_"+f}
+ return""};
 let hooked=0;
 function hook(){
  if(hooked||!window.GOKU||!window.LEITEST)return;hooked=1;   /* les derniers modules concernés sont chargés */
  const _bacl=bacl;
- bacl=function(u){
-  if(u&&u.artO&&u.side=="p")for(const id in FORM){const f=FORM[id][u.artO];
-   if(f&&u.n==SK[id]&&S.eq[u.sh?u.n+"|sh":u.n]=="bp_"+id)return"bpsk_"+f}
-  return _bacl.apply(this,arguments)};
+ bacl=function(u){return bpFormArt(u)||_bacl.apply(this,arguments)};
+ bacl.__artO=1;   /* les personnages chargés après ne doivent pas repasser devant le skin */
  const _html=btHTML;
  btHTML=function(){let h=_html.apply(this,arguments);const n=(S.tk&&S.tk.secret_boss)||0;
   if(!B&&BT=="free"&&n>0&&typeof h=="string")h+=`<div class="row1"><button onclick="bpBoss()">🎫 Invoquer Lei Heng (${n})</button></div>`;return h}}
