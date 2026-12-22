@@ -51,7 +51,7 @@ function start(id,remember){
   s.onload=()=>load(i+1);s.onerror=()=>{console.error("[comptes] échec de chargement :",FILES[i]);load(i+1)};document.body.appendChild(s)})(0);
  function loadPostLogin(i){
   const files=window.SG_LOAD_MANIFEST.postLogin;
-  if(i>=files.length){try{render()}catch(e){console.error("[comptes] rendu final impossible",e)}if(LD)LD.done(700);return}
+  if(i>=files.length){try{render()}catch(e){console.error("[comptes] rendu final impossible",e)}if(LD)LD.done(0);return}
   if(LD)LD.set(.83+.16*(i/files.length),"Chargement du profil et des fonctionnalités…");
   const f=files[i],s=document.createElement("script");
   s.src=f+"?v="+encodeURIComponent(window.SG_LOAD_MANIFEST.cacheVersion||"1");
@@ -62,11 +62,17 @@ function start(id,remember){
 
 }
 
+/* Télécharge tous les fichiers du jeu en parallèle ; ils sont toujours exécutés un par un, dans l'ordre du manifeste. */
+function preload(){
+ const m=window.SG_LOAD_MANIFEST,v="?v="+encodeURIComponent(m.cacheVersion||"1");
+ [...m.game,...m.skinAssets,...m.postLogin].forEach(f=>{const l=document.createElement("link");l.rel="preload";l.as="script";l.href=f+v;document.head.appendChild(l)})}
+
 /* Point d'entrée : synchronise avec le serveur avant de charger le jeu. */
 async function begin(id,remember){
  const a=accs()[id],LD=window.SGLoad;
  if(!a||!a.cloud||!window.SGCloud){showLogin();if(LD)LD.done(0);err("Le compte en ligne est indisponible.");return}
  if(LD){LD.show();LD.set(.04,"Synchronisation du compte en ligne…")}
+ preload();
  const r=await SGCloud.open(id,keyOf(id));
  if(r=="auth"){if(LD)LD.done(0);onName=a.name;showLogin();err("Session expirée : reconnecte-toi.");return}
  start(id,remember)}
