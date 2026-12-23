@@ -295,8 +295,10 @@ function questHTML(){
 const rt=renderTab;
 renderTab=function(){if(TAB!="qu")return rt.apply(this,arguments);ensure();checkAch();document.getElementById("w").innerHTML=hdr()+questHTML()};
 const oh=hdr;
-hdr=function(){let h=oh.apply(this,arguments);try{ensure();const n=claimable(),i=h.lastIndexOf("</div>");
- h=h.slice(0,i)+`<button class="${TAB=="qu"?"on":""}"${typeof lk=="function"&&lk()?" disabled":""} onclick="tab('qu')">📜<br>Quêtes<b class="qbd" id="qbd"${n?"":' style="display:none"'}>${n}</b></button>`+h.slice(i)}catch(e){console.error("[quêtes]",e)}return h};
+hdr=function(){let h=oh.apply(this,arguments);try{ensure();const n=claimable(),mark='</span></div><nav';
+ /* Quêtes : bouton en haut de l'écran (la barre du bas garde 5 onglets) */
+ const b=`<button class="nq${TAB=="qu"?" on":""}"${typeof lk=="function"&&lk()?" disabled":""} onclick="tab('qu')">Quêtes<b class="qbd" id="qbd"${n?"":' style="display:none"'}>${n}</b></button>`;
+ h=h.replace(mark,b+mark)}catch(e){console.error("[quêtes]",e)}return h};
 
 const hook=(name,fn)=>{if(typeof window[name]!="function")return;const o=window[name];window[name]=function(){return fn.call(this,o,arguments)}};
 /* invocations */
