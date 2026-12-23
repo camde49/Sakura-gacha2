@@ -129,27 +129,43 @@ function btStart(){const T=S.team.filter(Boolean);if(!T.length)return;sfx("click
  B={P,E,round:1,order:[],cur:null,mv:null,info:null,log:["Le combat commence !"],over:null,res:null};btRun().catch(e=>console.error(e));render()}
 /* Garde-fou : une étape du tour (animation, vidéo, enchaînement) qui plante ou ne se termine jamais ne doit pas figer le combat. */
 function sgSafe(fn,ms,label){let t=0;return Promise.race([new Promise(r=>r(fn())),new Promise(r=>{t=setTimeout(()=>{console.warn("[combat] étape trop longue, on continue :",label);r(null)},ms)})]).catch(e=>{console.error("[combat] "+label,e);return null}).finally(()=>clearTimeout(t))}
-async function btRun(){const b=B;
+async function btRun(){const b=B;if(!b)return;const g=b.gen=(b.gen||0)+1,dead=()=>B!==b||b.gen!==g;b.crash=0;
+ try{
  if(!b.rvd){b.rvd=1;kzInit(b);[...b.P,...b.E].forEach(u=>{if(has(u,"dkp")){u.tnt=1;b.log.push(`📣 ${u.e} ${u.n} attire toutes les attaques ce tour-ci !`)}});const A=[...b.P,...b.E];if(A.some(z=>z.n=="Megumin"))A.forEach(u=>{if(has(u,"riv")){u.mh=Math.round(u.mh*1.2);u.hp=u.mh;for(const q of["atk","spa","def","sdf","spd"])u[q]=Math.round(u[q]*1.2);u.need=Math.round(u.mh*(u.ndr||.8));u.rvb=1;b.log.push(`🔥 Rival : ${u.n} gagne +20 % dans chaque stat !`)}})}
  if(!b.o0){b.o0=1;[...b.P,...b.E].forEach(u=>{u.o={atk:u.atk,spa:u.spa,def:u.def,sdf:u.sdf,spd:u.spd}})}
-  while(!b.over&&B===b){
-  b.order=[...b.P,...b.E].filter(u=>u.hp>0).sort((x,y)=>spd(y)-spd(x)||Math.random()-.5);
-  for(const u of b.order){
-   if(B!==b||b.over)return;if(u.hp<=0)continue;
-   [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});b.cur=u;b.mv=null;b.info=u;u.dft=0;rb();await sgSafe(()=>duoCheck(b),90000,"début de tour");if(B!==b||b.over)return;rb();
+  while(!b.over&&!dead()){
+  if(!b.resume){b.order=[...b.P,...b.E].filter(u=>u.hp>0).sort((x,y)=>spd(y)-spd(x)||Math.random()-.5);b.oi=-1}b.resume=0;
+  while(++b.oi<b.order.length){const u=b.order[b.oi];
+   if(dead()||b.over)return;if(u.hp<=0)continue;
+   [...b.P,...b.E].forEach(x=>{x.fx="";x.va=x.vs=""});b.cur=u;b.mv=null;b.info=u;u.dft=0;rb();await sgSafe(()=>duoCheck(b),90000,"début de tour");if(dead()||b.over)return;rb();
    if(u.imm>0){u.imm--;if(u.jd>0)u.jd--;b.log.push(`${u.frz?"❄️":"⛓️"} ${u.e} ${u.n} est ${u.frz?"gelé":"immobilisé"} et passe son tour.`);if(!u.imm&&u.frz){u.frz=0;u.slw=25;u.slt=2}rb();await sl(900);continue}
-   if(has(u,"wso")&&!u.wsd&&(u.side=="p"?b.P:b.E).filter(z=>z.hp>0).length==1){u.wsd=1;await wolSolo(u);if(B!==b)return;await sl(900);continue}
-    if(u.side=="e"){await sl(800);if(B!==b||b.over)return;
-     try{if(duoOK(u)){await sgSafe(()=>duoSeq(u),90000,"duo");if(B!==b)return}else{btAI(u);if(b.pend){const f=b.pend;b.pend=null;await sgSafe(()=>ultIntro(u,u.mv[2]),60000,"intro ultime");if(B!==b)return;f()}const po=await sgSafe(()=>castAnim(),110000,"animation d’attaque");if(B!==b)return;rb();typeof po=="function"&&po();await sgSafe(()=>kzChain(),110000,"enchaînement")}}
-     catch(e){console.error("[combat] tour adverse",e);if(B!==b)return;b.pend=null;b.la=null;chkOver();rb()}}
-   else if(av(u).length)await new Promise(r=>{b.res=r;rb()});
+   if(has(u,"wso")&&!u.wsd&&(u.side=="p"?b.P:b.E).filter(z=>z.hp>0).length==1){u.wsd=1;await wolSolo(u);if(dead())return;await sl(900);continue}
+    if(u.side=="e"){await sl(800);if(dead()||b.over)return;
+     try{if(duoOK(u)){await sgSafe(()=>duoSeq(u),90000,"duo");if(dead())return}else{btAI(u);if(b.pend){const f=b.pend;b.pend=null;await sgSafe(()=>ultIntro(u,u.mv[2]),60000,"intro ultime");if(dead())return;f()}const po=await sgSafe(()=>castAnim(),110000,"animation d’attaque");if(dead())return;rb();typeof po=="function"&&po();await sgSafe(()=>kzChain(),110000,"enchaînement")}}
+     catch(e){console.error("[combat] tour adverse",e);if(dead())return;b.pend=null;b.la=null;chkOver();rb()}}
+   else if(av(u).length)await new Promise(r=>{b.res=r;try{rb()}catch(e){console.error("[combat] affichage",e)}});
    else{b.log.push(`${u.e} ${u.n} ne peut pas agir.`);rb()}
-   if(B!==b)return;await sl(900)}
-  if(b.over)return;
+   if(dead())return;await sl(900)}
+  if(b.over)return;b.ending=1;
   for(const u of [...b.P,...b.E]){if(u.hp<=0)continue;wolTick(u);if(u.cd>0)u.cd--;if(u.tnt>0)u.tnt--;dkTick(u);if(u.bcd>0)u.bcd--;if(u.sdb>0)u.sdb--;if(u.dgt>0)u.dgt--;if(u.slt>0)u.slt--;if(u.spt>0)u.spt--;if(u.rev>0)u.rev--;if(u.sdd>0)u.sdd--;if(u.cur&&u.cur.t>0)u.cur.t--;if(has(u,"reg"))u.hp=Math.min(u.mh,u.hp+Math.round(u.mh*.06));if(has(u,"cim"))u.hp=Math.min(u.mh,u.hp+Math.round(u.mh*.05));if(has(u,"aqp"))aquaPas(u);if(u.brn>0){u.brn--;const bd=Math.max(1,Math.round(u.mh*.1));u.hp-=bd;u.fx="🔥−"+bd;b.log.push(`🔥 ${u.e} ${u.n} subit la brûlure (−${bd})`);ko(u)}}
   if(b.round>=EPUI){const pc=Math.min(50,5*(b.round-EPUI+1));for(const u of[...b.P,...b.E])if(u.hp>0){const d=Math.max(1,Math.round(u.mh*pc/100));u.hp-=d;u.fx="⌛−"+d;ko(u)}b.log.push(`⌛ Épuisement : toutes les unités perdent ${pc} % de leurs PV max`)}
    kzTick();chkOver();if(b.over){rb();return}
-  b.round++;b.log.push(`— Tour ${b.round} —`)}}
+  b.ending=0;b.round++;b.log.push(`— Tour ${b.round} —`)}
+ }catch(e){console.error("[combat] boucle de tour",e);if(!dead())b.crash=1}}
+/* Reprise automatique : quelle que soit la cause, un combat ne reste jamais figé. La boucle relancée passe au combattant suivant. */
+function sgUnstick(){const b=B;if(!b||b.over||!b.gen)return;console.warn("[combat] tour bloqué : reprise automatique",b.cur&&b.cur.n);
+ if(b.ending){b.ending=0;b.resume=0;b.round++}else b.resume=1;
+ b.res=b.mv=b.la=b.pend=null;b.busy=0;b.fr=[];b.fq=[];b.log.push("⚠️ Tour bloqué : reprise automatique");
+ try{chkOver();rb()}catch(e){console.error("[combat] reprise",e)}
+ if(!b.over)btRun().catch(e=>console.error(e))}
+{let sig="",idle=0;setInterval(()=>{try{const b=typeof B!="undefined"&&B;
+ /* b.gen : seulement l'appareil qui fait tourner le combat (pas l'invité en ligne) */
+ if(!b||b.over||!b.gen||document.hidden){idle=0;return}
+ const s=[b.gen,b.round,b.oi,b.log.length,b.cur&&b.cur.n,!!b.res,!!b.busy].join();
+ if(s!==sig){sig=s;idle=0;return}idle++;
+ if(b.crash){if(idle>=2){idle=0;sgUnstick()}return}
+ if(b.res){if(b.busy&&idle>=60){idle=0;b.busy=0;rb()}return} /* le jeu attend le joueur */
+ if(idle>=(b.pvp?130:60)){idle=0;sgUnstick()}}catch(e){console.error("[combat] surveillance",e)}},1000)}
 function btDo(i){const b=B;if(!b||!b.res||b.mv==null)return;const t=(b.cur.mv[b.mv].sup?b.P:b.E)[i];if(!t||(b.cur.mv[b.mv].ex&&t===b.cur)||(b.cur.mv[b.mv].rez?t.hp>0:t.hp<=0))return;
  const u=b.cur,k=b.mv,r=b.res;b.mv=null;b.res=null;
  const go=async()=>{if(B!==b)return;
@@ -164,7 +180,7 @@ function btDo(i){const b=B;if(!b||!b.res||b.mv==null)return;const t=(b.cur.mv[b.
    try{await Promise.race([kzChain(),new Promise(resolve=>setTimeout(resolve,15000))])}
    catch(e){console.error("[combat] chaîne d’actions",e)}
   }catch(e){console.error("[combat] action",e)}
-  finally{if(B===b){rb();r()}}
+  finally{if(B===b){try{rb()}catch(e){console.error("[combat] affichage",e)}r()}}
  };
  if(k==2)sgSafe(()=>ultIntro(u,u.mv[2]),60000,"intro ultime").then(go);else go()}
 function btMove(k){const b=B;if(!b||!b.res||b.over)return;if(b.mv===k){sfx("click");b.mv=null;rb();return}/* re-cliquer sur l’attaque choisie = la désélectionner */
