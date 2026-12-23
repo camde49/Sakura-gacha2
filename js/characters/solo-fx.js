@@ -70,7 +70,7 @@ document.head.appendChild(st);
 
 /* ---------- Outils ---------- */
 /* ---------- Outils partagés depuis fx-toolkit.js ---------- */
-const {R,N,E,go,gone,full,wait,who,els,foesOf,alliesOf,ctrs,shakeScr,hitS,swS,snd,nz,flash,rot,dist,glow,bump,slash,orb,beam,burst,sparks,smoke,shock,ring,circle,pillar,plus,gather,glowDisc,dim,bars,closeUp,vanish,STAR4}=window.SXH;
+const {R,N,E,go,gone,full,wait,who,els,foesOf,alliesOf,ctrs,shakeScr,hitS,swS,snd,nz,flash,rot,dist,glow,bump,slash,orb,beam,burst,sparks,smoke,shock,ring,circle,pillar,plus,gather,glowDisc,dim,bars,closeUp,vanish,STAR4,WING,HAND,AXE,ANT}=window.SXH;
 const PI=Math.PI,D2R=PI/180;
 const poly=(n,r,a0)=>Array.from({length:n},(_,i)=>{const a=((a0||0)+i*360/n)*D2R;return(Math.cos(a)*r).toFixed(1)+","+(Math.sin(a)*r).toFixed(1)}).join(" ");
 function ghost(u,x,y,col,op){const a=uEl(u);if(!a)return null;const r=a.getBoundingClientRect(),art=bacl(u)||"";
