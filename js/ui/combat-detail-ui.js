@@ -10,7 +10,7 @@ _combatDetailStyle.textContent=`
 `;
 document.head.appendChild(_combatDetailStyle);
 const ICO={p:["🗡️","⚔️","💥"],s:["✨","🔮","🌠"]},PI="💠";
-function mi(m,k){return ICO[m.t][k]||"✨"}
+function mi(m,k){return m&&ICO[m.t]&&ICO[m.t][k]||"✨"}
 function icoRow(u,s){return `<div class="ico">${u.mv.map((m,k)=>m&&m.nm?`<button onclick="dt('${s}',${k})"><i>${mi(m,k)}</i><small>${m.nm}</small></button>`:"").join("")}<button class="pa${u.ps.length?"":" none"}" onclick="dt('${s}','p')"><i>${PI}</i><small>Passif${u.ps.length>1?"s":""}</small></button></div>`}
 function dbx(h){let d=document.getElementById("dt");if(!d){d=document.createElement("div");d.id="dt";d.onclick=e=>{if(e.target==d)dc()};document.body.appendChild(d)}d.innerHTML=`<div class="dp">${h}</div>`}
 function stH(u,live){const L=live&&B,v=(b,e)=>e>b?`${e} ▲`:e<b?`${e} ▼`:b,
