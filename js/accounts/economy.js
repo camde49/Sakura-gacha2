@@ -61,6 +61,8 @@ const SGE=window.SGE={
  on:true,
  ready:null,
  flush:()=>flush("manual"),
+ /* reprend le solde serveur (ex. : récompense de saison Ranked versée directement dans le portefeuille) */
+ async refresh(){await ensure();applyW(await SGCloud.rpc("sg_wallet_sync",{p:{}}));paint()},
  rsh:()=>W&&W.rsh||null,next:()=>W&&W.next||0,own:()=>W&&W.own||{},
  /* Version test : sg_summon2 enregistre en plus chaque carte tirée dans la collection serveur (sg_cards). */
  async summon(n,bst,tp){const r=await call("sg_summon2",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},

@@ -272,3 +272,10 @@ Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (
 - `draft-core.js` = règles pures (`window.SG_DRAFT_CORE`), miroir EXACT de `supabase/migrations/20261221000100_sg_draft.sql` (table `sg_drafts` sans RLS, fonctions `sg_draft_*` SECURITY DEFINER pour comptes connectés). Toute règle modifiée doit l'être aux deux endroits ; `npm run test:draft` couvre le JS.
 - `draft.js` = interface (overlay `#sgdr`) + sondage serveur ~0,8 s via `SGCloud.rpc` ; l'hôte appelle `SGDRAFT.host()` puis envoie le code à l'invité (`draftgo`) qui appelle `SGDRAFT.guest(code)` ; la fin du draft appelle `SGDRAFT.handoff` → `OL.draftStart`, qui réutilise le MÊME salon (équipes 4+4 ; l'hôte refuse le lancement si les équipes ne correspondent pas au draft).
 - Connexion future au Ranked : appeler `SGDRAFT.host()` / `SGDRAFT.guest(code)` ; remplacer `SGDRAFT.handoff` pour enregistrer un résultat. **À garder** : la migration doit être appliquée sur Supabase avant de tester.
+
+## Mode Ranked — `js/modes/ranked.js`
+- Chargé après `draft.js`. Ouvert par `OL.ranked()` (overlay `#sgrk`, `window.SGRANK`). Enveloppe `btReset` (envoie le résultat avant que `B` soit effacé).
+- Match : `rk_search` → l'hôte `OL.create` + `rk_room`, l'invité `OL.join` → Draft imposé (`OL.mode("draft")`, `OL.launch`) → combat en ligne → `rk_report`.
+- Serveur (autorité) : `supabase/migrations/20261223171215_sg_ranked.sql` — saisons de 14 jours depuis le lundi 21/12/2026, +25 points par victoire, +1 niveau Battle Pass, récompenses versées dans `sg_wallet` (`SGE.refresh()` côté client), admins exclus.
+- Paliers et récompenses dupliqués dans `ranked.js` (`TIERS`, `REWARD`) et `rk_home` : à modifier ensemble.
+- Test : `npm run test:ranked` (deux navigateurs, faux serveur).

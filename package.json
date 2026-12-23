@@ -11,6 +11,7 @@
     "test:draft": "node scripts/test-draft.cjs",
     "test:luffy": "node scripts/browser-luffy.cjs",
     "test:equip": "node scripts/browser-equip.cjs",
-    "test:economy": "node scripts/browser-economy.cjs"
+    "test:economy": "node scripts/browser-economy.cjs",
+    "test:ranked": "node scripts/browser-ranked.cjs"
   }
 }

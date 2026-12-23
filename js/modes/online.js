@@ -3,7 +3,7 @@
    Chargé juste AVANT js/ui/combatmenu.js (voir js/loader-manifest.js) : il enveloppe btSub / btHTML (comme dungeon-ui.js)
    et le menu des onglets est ensuite mis en « pilules » par combatmenu.js.
 
-   · Ranked : carte principale, affiche « In progress » (pas encore disponible).
+   · Ranked : carte principale, ouvre js/modes/ranked.js (matchmaking → salon → Draft → combat).
    · Partie privée : un joueur crée un salon (code à 6 caractères), l'autre le rejoint avec le code.
      Dans le salon : choix du mode de jeu (hôte) + choix des personnages de chaque joueur (nombre libre), puis l'hôte lance la partie.
    · Mode « Classique » : chaque joueur choisit le nombre de personnages qu'il veut (1 à MAXT), les deux équipes s'affrontent.
@@ -50,7 +50,7 @@ const inTab=()=>guard(()=>TAB=="bt"&&BT=="online"&&!B,false);
 const redraw=()=>{try{render()}catch(e){console.error("[combat en ligne]",e)}};
 
 /* ---------- État de l'interface ---------- */
-const OV={view:"home",msg:"",code:"",role:"",name:"",mode:"classic",team:null,ready:false,opp:null,picking:null,q:"",rf:"all",join:"",busy:false,ranked:false};
+const OV={view:"home",msg:"",code:"",role:"",name:"",mode:"classic",team:null,ready:false,opp:null,picking:null,q:"",rf:"all",join:"",busy:false};
 let NET=null;   /* {client,ch,pid,role,code,guest,jt} */
 /* Synchronisation hôte ↔ invité : l'invité envoie un « ack » (dernier message traité + occupé ou non) toutes les 600 ms ;
    l'hôte attend (60 s max) que l'invité ait fini ses animations / vidéos avant de reprendre. */
@@ -545,8 +545,6 @@ const CSS=`
 .ol-rki{font-size:62px;line-height:1;filter:drop-shadow(0 4px 6px #0005)}
 .ol-rk b{display:block;font-size:32px;letter-spacing:.14em;margin-top:4px}
 .ol-rk small{display:block;margin-top:4px;font-size:13px;font-weight:600;opacity:.85}
-.ol-bd{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:99px;background:#2a1840;color:#ffd34a;font-size:11px;font-weight:900;letter-spacing:.06em}
-.ol-ip{margin:14px auto 0;max-width:320px;padding:10px 12px;border-radius:12px;background:#2a1840;color:#ffd34a;font-size:14px;font-weight:800}
 .ol-card{margin:0 0 12px;padding:14px;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .ol-ht{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .ol-ht>div{flex:1;min-width:0}.ol-ht b{display:block;font-size:18px}.ol-ht small{display:block;font-size:12px;opacity:.75;margin-top:2px}
@@ -609,7 +607,7 @@ btHTML=function(){
 /* ---------- Vues ---------- */
 function homeHTML(){
  return `<div class="ol">
- <section class="ol-rk" id="olrk" onclick="OL.ranked()"><span class="ol-bd">🚧 IN PROGRESS</span><div class="ol-rki">🏆</div><b>RANKED</b><small>Affronte des joueurs du monde entier et grimpe dans le classement.</small>${OV.ranked?`<div class="ol-ip">🚧 In progress — ce mode arrive bientôt !</div>`:""}</section>
+ <section class="ol-rk" id="olrk" onclick="OL.ranked()"><div class="ol-rki">🏆</div><b>RANKED</b><small>Affronte des joueurs du monde entier et grimpe dans le classement.</small></section>
  <button class="ol-bp" onclick="BP.open()" aria-label="Battle Pass"><div><b>Battle Pass</b><small>50 niveaux · Saison 1</small></div><svg class="bpa" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <section class="ol-card"><div class="ol-ht"><span class="ol-ic">🔒</span><div><b>Partie privée</b><small>Crée un salon et invite un ami avec le code</small></div></div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
@@ -677,10 +675,9 @@ function afterTeamChange(){
  if(OV.role=="guest"&&OV.ready){OV.ready=false;send("team",{pid:NET.pid,ready:false})}
  if(OV.role=="host")send("hteam",{names:names()})}
 window.OL={
- ranked(){
-  guard(()=>sfx("click"));OV.ranked=true;redraw();
-  const el=document.getElementById("olrk");if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
-  clearTimeout(OL._rt);OL._rt=setTimeout(()=>{OV.ranked=false;if(inTab())redraw()},4000)},
+ ranked(){if(window.SGRANK)SGRANK.open()},
+ /* lecture seule de l'état du salon (utilisée par js/modes/ranked.js) */
+ peek(){return{view:OV.view,code:OV.code,opp:!!OV.opp,msg:OV.msg,room:!!NET}},
  code(v){OV.join=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);const i=document.getElementById("olj");if(i&&i.value!==OV.join)i.value=OV.join},
  async create(){
   if(OV.busy||NET)return;OV.busy=true;OV.msg="";OV.name=myName();initTeam();redraw();
