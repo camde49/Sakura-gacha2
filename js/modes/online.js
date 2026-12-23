@@ -210,13 +210,13 @@ if(typeof castAnim=="function"){const _ca=castAnim;
     if(i&&k>=0){const j=ser(snapObj(b));lastSnap=j;clearTimeout(snapTimer);snapTimer=0;streamSend({t:"cast",j,u:i,k,sf:takeSf(),mu:muNow()});sent=1}}
   }catch(e){console.error("[combat en ligne] animation",e)}
   const r=_ca.apply(this,arguments);
-  return sent?Promise.resolve(r).then(async v=>{await gate();return v}):r}}
+  return sent?sgSafe(()=>r,45000,"animation en ligne").then(async v=>{await gate();return v}):r}}
 if(typeof ultIntro=="function"){const _ui=ultIntro;
  ultIntro=function(u,mv){
   let sent=0;try{if(hostLive()){const i=ixOf(B,u),k=u&&u.mv?u.mv.indexOf(mv):-1;if(i&&k>=0){snapNow();streamSend({t:"ult",u:i,k});sent=1}}}
   catch(e){console.error("[combat en ligne] intro ultime",e)}
   const r=_ui.apply(this,arguments);
-  return sent?Promise.resolve(r).then(async v=>{await gate();return v}):r}}
+  return sent?sgSafe(()=>r,45000,"intro ultime en ligne").then(async v=>{await gate();return v}):r}}
 try{if(typeof sfx=="function"){const _sx=sfx;
  sfx=function(n){try{const b=B;if(hostLive()&&b.pvp.sfq&&b.pvp.sfq.length<12)b.pvp.sfq.push(n)}catch(e){}return _sx.apply(this,arguments)}}}
 catch(e){console.error("[combat en ligne] sfx",e)}
@@ -496,10 +496,12 @@ const _btDo=btDo;
 btDo=function(i){
  if(!isGuest())return _btDo.apply(this,arguments);
  const b=B;if(!b.res||b.mv==null||!b.cur)return;
- const mv=b.cur.mv[b.mv],t=mv&&(mv.sup?b.P:b.E)[i];
- if(!mv||!t||(mv.ex&&t===b.cur)||(mv.rez?t.hp>0:t.hp<=0))return;
+ const mv=b.cur.mv[b.mv];if(!mv)return;
+ /* attaque sur soi ou sur tout le monde : pas de cible à vérifier (l'hôte la choisit lui-même) */
+ const free=mv.self||mv.all,t=(mv.sup?b.P:b.E)[i];
+ if(!free&&(!t||(mv.ex&&t===b.cur)||(mv.rez?t.hp>0:t.hp<=0)))return;
  const k=b.mv;b.mv=null;b.res=null;
- send("cmd",{seq:b.pvp.seq,k,ti:i});guard(()=>sfx("click"));redraw()};
+ send("cmd",{seq:b.pvp.seq,k,ti:Math.max(0,i|0)});guard(()=>sfx("click"));redraw()};
 const _btPass=btPass;
 btPass=function(){
  if(!isGuest())return _btPass.apply(this,arguments);
