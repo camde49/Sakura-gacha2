@@ -277,5 +277,6 @@ Quatre scripts en fin de la liste `game` (ordre obligatoire) : `equip-data.js` (
 - Chargé après `draft.js`. Ouvert par `OL.ranked()` (overlay `#sgrk`, `window.SGRANK`). Enveloppe `btReset` (envoie le résultat avant que `B` soit effacé).
 - Match : `rk_search` → l'hôte `OL.create` + `rk_room`, l'invité `OL.join` → Draft imposé (`OL.mode("draft")`, `OL.launch`) → combat en ligne → `rk_report`.
 - Serveur (autorité) : `supabase/migrations/20261223171215_sg_ranked.sql` — saisons de 14 jours depuis le lundi 21/12/2026, +25 points par victoire, +1 niveau Battle Pass, récompenses versées dans `sg_wallet` (`SGE.refresh()` côté client), admins exclus.
+- Anti-triche : `*_sg_ranked_anticheat.sql` (`rk_ping`, victoire seule validée seulement si l'adversaire a disparu, 60 s minimum, 5 victoires/24 h par adversaire, équipe vérifiée). Le combat reste calculé par l'hôte.
 - Paliers et récompenses dupliqués dans `ranked.js` (`TIERS`, `REWARD`) et `rk_home` : à modifier ensemble.
 - Test : `npm run test:ranked` (deux navigateurs, faux serveur).

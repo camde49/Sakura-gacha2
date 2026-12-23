@@ -49,6 +49,7 @@ function rpc(u, fn, a) {
     const m = db.matches.find(x => x.id === q[u].m);
     return { match: m.id, host: m.p1 === u, foe: NAMES[m.p1 === u ? m.p2 : m.p1] };
   }
+  if (fn === "rk_ping") { db.pings = (db.pings || 0) + 1; return null; }
   if (fn === "rk_cancel") { delete db.queue[u]; return null; }
   if (fn === "rk_room") { const m = match(); if (a.p_code && u === m.p1) m.code = a.p_code; return m.code; }
   if (fn === "rk_report") {
@@ -57,7 +58,7 @@ function rpc(u, fn, a) {
     m["r" + u] = a.p_won;
     if (!a.p_won) { m.done = true; const w = u === m.p1 ? m.p2 : m.p1;
       for (const [k, won] of [[w, true], [u, false]]) { const s = db.pts[k] || (db.pts[k] = { pts: 0, w: 0, l: 0 }); if (won) { s.pts += 25; s.w++; } else s.l++;
-        db.hist.push({ u: k, row: { foe: NAMES[k === w ? u : w], won, gain: won ? 25 : 0, at: new Date().toISOString() } }); } }
+        db.hist.push({ u: k, row: { id: m.id, foe: NAMES[k === w ? u : w], won, gain: won ? 25 : 0, at: new Date().toISOString() } }); } }
     return null;
   }
   if (fn === "sg_draft_create") { const d = { id: "d" + (db.drafts.length + 1), code: "DRF" + (100 + db.drafts.length), p1: u, p2: null, pool1: a.p_pool, status: "waiting", state: null, rev: 0 }; db.drafts.push(d); return view(d, u); }
@@ -166,9 +167,11 @@ async function playDraft(pages) {
       for (const p of pages) await p.waitForSelector("#sgrk .rk-res", { state: "visible" });
       const res = await Promise.all(pages.map(p => p.locator("#sgrk .rk-res b").innerText()));
       assert(res[winner].includes("VICTOIRE") && res[quitter].includes("DÉFAITE"), label + " : résultat affiché chez les deux");
+      await pages[winner].waitForFunction(() => /\+25 points/.test(document.querySelector("#sgrk .rk-res small").textContent));
       await a.waitForTimeout(5500);
       assert((await Promise.all(pages.map(p => p.evaluate(() => OL.peek().room)))).every(x => !x), label + " : salon fermé après le match");
     }
+    assert(db.pings >= 4, "signal de présence envoyé pendant les matchs");
     await a.locator("#sgrk nav button", { hasText: "Classement" }).click();
     assert(await a.locator("#sgrk .rk-row").count() === 2, "classement : les 2 joueurs");
     await a.locator("#sgrk nav button", { hasText: "Historique" }).click();

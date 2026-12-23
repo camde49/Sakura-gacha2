@@ -5,7 +5,9 @@
      +1 niveau de Battle Pass par victoire. Ici : affichage + enchaînement d'un match.
    · Un match réutilise l'existant : salon en ligne (OL.create / OL.join) → mode Draft imposé (OL.launch → SGDRAFT)
      → combat en ligne. Le joueur qui attendait dans la file est l'hôte.
-   · Résultat : chaque client déclare sa victoire / défaite (rk_report) ; le serveur tranche.
+   · Résultat : chaque client déclare sa victoire / défaite (rk_report) ; le serveur tranche. Anti-triche côté serveur
+     (*_sg_ranked_anticheat.sql) : pendant le match chaque client envoie un signal (rk_ping) ; une victoire non confirmée
+     n'est accordée que si l'adversaire ne répond plus.
    ===================================================================== */
 (function(){
 "use strict";
@@ -75,7 +77,7 @@ const draftOpen=()=>guard(()=>!!SGDRAFT.state.open,false);
 /* Adversaire trouvé : salon → Draft imposé */
 async function play(r){
  const m=M={id:r.match,host:!!r.host,foe:r.foe||"Adversaire",phase:"found",reported:null,idle:0};
- snd("click");draw();
+ snd("click");draw();ping();
  try{
   await rpc("rk_cancel");
   if(m.host){
@@ -110,13 +112,19 @@ async function finish(){
  const m=M;if(!m)return;
  const won=m.reported;
  M=null;
- V.result=won===null?null:{won,foe:m.foe};
+ V.result=won===null?null:{won,foe:m.foe,id:m.id};
  if(won===null)V.msg="Match interrompu : aucun résultat enregistré.";
  V.tab="rank";show(true);
  /* on laisse le temps à l'adversaire de voir la fin du combat avant de fermer le salon */
  setTimeout(()=>{if(!M&&!battle()&&OL.peek().room){OL.leave();guard(()=>{BT="online"})}},4000);
  await sleep(2500);await load();
- if(won)guard(()=>window.BP&&BP.refresh().catch(()=>{}))}
+ if(won){
+  guard(()=>window.BP&&BP.refresh().catch(()=>{}));
+  if(!row(m.id))setTimeout(load,70000)}}   /* adversaire parti sans répondre : le serveur valide après 60 s */
+const row=id=>guard(()=>V.home.history.find(x=>x.id===id),null);
+/* signal de présence : sans lui, l'autre joueur pourrait se déclarer vainqueur à notre place */
+const ping=()=>{if(M)guard(()=>rpc("rk_ping",{p_match:M.id}).catch(()=>{}))};
+setInterval(ping,10000);
 
 /* Surveillance du match : fin de combat, abandon du Draft, salon perdu */
 function watch(){
@@ -138,11 +146,12 @@ const left=ms=>{const s=Math.max(0,Math.floor((ms-Date.now())/1000)),d=Math.floo
 function rankView(){
  const h=V.home,p=h.me.pts,t=tierOf(p),cur=TIERS[t],nx=TIERS[t+1];
  const pct=nx?Math.min(100,(p-cur.min)/(nx.min-cur.min)*100):100;
- const res=V.result?`<div class="rk-res ${V.result.won?"win":"lose"}"><b>${V.result.won?"🏆 VICTOIRE":"💀 DÉFAITE"}</b><small>contre ${esc(V.result.foe)}${V.result.won?(h.admin?" · admin : aucun point":" · +25 points · +1 niveau Battle Pass"):""}</small></div>`:"";
+ const x=V.result&&row(V.result.id),info=!V.result||!V.result.won?"":h.admin?" · admin : aucun point":!x?" · en attente de validation par le serveur":x.gain?` · +${x.gain} points · +1 niveau Battle Pass`:` · aucun point : ${x.note||"non comptée"}`;
+ const res=V.result?`<div class="rk-res ${V.result.won?"win":"lose"}"><b>${V.result.won?"🏆 VICTOIRE":"💀 DÉFAITE"}</b><small>contre ${esc(V.result.foe)}${esc(info)}</small></div>`:"";
  let action;
  if(M)action=`<div class="rk-find"><div class="rk-spin">⚔️</div><b>Adversaire trouvé : ${esc(M.foe)}</b><small>Préparation du Draft…</small></div>`;
  else if(V.search)action=`<div class="rk-find"><div class="rk-spin">🔎</div><b>Recherche d’un adversaire…</b><small id="rk-el">${Math.floor((Date.now()-V.search.t0)/1000)} s</small><button class="rk-go alt" onclick="SGRANK.cancel()">Annuler</button></div>`;
- else action=`<button class="rk-go" onclick="SGRANK.search()">⚔️ Jouer en classé</button><p class="rk-hint">Match en mode Draft · ${nf(25)} points par victoire · pas de point perdu sur une défaite.</p>`;
+ else action=`<button class="rk-go" onclick="SGRANK.search()">⚔️ Jouer en classé</button><p class="rk-hint">Match en mode Draft · ${nf(25)} points par victoire · pas de point perdu sur une défaite.</p><p class="rk-hint">Anti-triche : un combat de moins de 60 s ne rapporte rien, et 5 victoires maximum par jour contre le même joueur.</p>`;
  return`${res}<div class="rk-card rk-me">${badge(t,"big")}<h3 style="color:${cur.c}">${cur.n}</h3><b class="rk-pts">${nf(p)} points</b>
   <div class="rk-bar"><i style="width:${pct}%;background:${cur.c}"></i></div>
   <small>${nx?`Encore ${nx.min-p} points pour ${nx.n}`:"Rang maximal atteint"}</small>
@@ -158,7 +167,7 @@ function boardView(){
 function histView(){
  const l=V.home.history;
  if(!l.length)return`<div class="rk-card"><p class="rk-hint">Aucun combat classé pour le moment.</p></div>`;
- return`<div class="rk-list">${l.map(x=>`<div class="rk-row ${x.won?"win":"lose"}"><em>${x.won?"🏆":"💀"}</em><div><b>${x.won?"Victoire":"Défaite"} contre ${esc(x.foe)}</b><small>${esc(new Date(x.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</small></div><strong>${x.gain?"+"+x.gain:"0"}</strong></div>`).join("")}</div>`}
+ return`<div class="rk-list">${l.map(x=>`<div class="rk-row ${x.won?"win":"lose"}"><em>${x.won?"🏆":"💀"}</em><div><b>${x.won?"Victoire":"Défaite"} contre ${esc(x.foe)}</b><small>${esc(new Date(x.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}${x.note?" · non comptée : "+esc(x.note):""}</small></div><strong>${x.gain?"+"+x.gain:"0"}</strong></div>`).join("")}</div>`}
 
 function rewardsView(){
  const t=tierOf(V.home.me.pts);
