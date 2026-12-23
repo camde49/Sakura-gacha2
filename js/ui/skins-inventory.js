@@ -60,7 +60,7 @@ window.sknEq=function(id){if(!SKN)return;if(id&&cnt(id)<1)return;sfx("click");if
 /* vente : toujours 1 exemplaire gardé ; 💚 versés selon la rareté du skin */
 function sell(id,all){const d=cnt(id)-1,p=price(id);if(d<=0||!p)return 0;const q=all?d:1;S.sk[id]=cnt(id)-q;S.em=(S.em||0)+p*q;return p*q}
 /* Version test : la vente est faite et payée par le serveur (sg_sell_skin). */
-const srvOn=()=>!!(window.SG_TEST&&window.SGE&&SGE.on&&SGE.sellSkin);
+const srvOn=()=>!!(window.SGE&&SGE.on&&SGE.sellSkin);
 let BUSY=0;
 async function sellSrv(ids,all){
  if(BUSY)return;BUSY=1;let g=0,q=0,err="";

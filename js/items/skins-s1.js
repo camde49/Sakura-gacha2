@@ -123,10 +123,11 @@ function claimWaiting(){
  for(const n in w){const c=byN(n);if(c){S.sk=S.sk||{};S.sk[c.sk]=(+S.sk[c.sk]||0)+w[n];delete w[n];got=1}}
  if(got)save()}
 
-/* Version test : pour les skins du portail (qui ne s'obtiennent que par tirage), la collection serveur fait foi. */
+/* Pour les skins du portail (qui ne s'obtiennent que par tirage), la collection serveur fait foi. */
 let GEN=0;
 async function pull(){
- if(!(window.SG_TEST&&window.SGE&&SGE.on&&SGE.cards))return;
+ if(!(window.SGE&&SGE.on&&SGE.cards))return;
+ if(!SGCloud.synced())return setTimeout(pull,15000);   /* sauvegarde pas encore reprise par le serveur : ne rien retirer */
  const g=GEN;
  try{const rows=await SGE.cards();
   if(g!==GEN||!Array.isArray(rows))return pull();   /* un tirage a eu lieu entre-temps : on relit */

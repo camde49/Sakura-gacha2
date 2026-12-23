@@ -1,9 +1,9 @@
-/* Boutique de cartes tenue par le serveur — version /test/ uniquement (window.SG_TEST).
+/* Boutique de cartes tenue par le serveur.
    Le serveur choisit les 7 offres du créneau, fixe les prix, débite les 💚 et enregistre la carte (sg_shop / sg_shop_buy).
    À charger en dernier (postLogin) : après quests.js, raid.js et dungeon-shop.js, qui enveloppent shopGen / buyCard. */
 (function(){
 "use strict";
-if(!(window.SG_TEST&&window.SGE&&SGE.on&&SGE.shop)||typeof shopGen!="function"||typeof buyCard!="function")return;
+if(!(window.SGE&&SGE.on&&SGE.shop)||typeof shopGen!="function"||typeof buyCard!="function")return;
 let SV=null,busy=0,loading=0,retryAt=0;
 const paint=()=>{if(TAB=="shop"&&!(typeof B!="undefined"&&B))render()};
 

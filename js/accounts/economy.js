@@ -63,7 +63,7 @@ const SGE=window.SGE={
  flush:()=>flush("manual"),
  rsh:()=>W&&W.rsh||null,next:()=>W&&W.next||0,own:()=>W&&W.own||{},
  /* Version test : sg_summon2 enregistre en plus chaque carte tirée dans la collection serveur (sg_cards). */
- async summon(n,bst,tp){const r=await call(window.SG_TEST?"sg_summon2":"sg_summon",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},
+ async summon(n,bst,tp){const r=await call("sg_summon2",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},
  async cards(){await ensure();return SGCloud.select("sg_cards?select=n,qty,sh")},
  async sellSkin(name,q){const r=await call("sg_sell_skin",{p_name:name,p_qty:q});if(r&&r.w)applyW(r.w);return r},
  async shop(){return call("sg_shop")},

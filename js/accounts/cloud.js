@@ -1,9 +1,9 @@
 /* =====================================================================
    COMPTE EN LIGNE (Supabase) — chargé avant accounts.js (voir index.html)
    Un compte ☁️ = pseudo + mot de passe (Supabase Auth). Sa sauvegarde du jeu (la même chaîne
-   que la clé locale « sakura-gacha ») est copiée dans la table public.player_saves (1 ligne par joueur,
-   protégée par RLS : chaque joueur ne voit que sa ligne).
-   - À la connexion : on compare la sauvegarde locale et celle du serveur, la plus récente gagne.
+   que la clé locale « sakura-gacha ») est tenue par le serveur (table public.sg_state, accessible seulement
+   par les fonctions sg_save / sg_load).
+   - À la connexion : on envoie ce qui n'est pas encore parti, puis la version du serveur fait foi.
    - Pendant le jeu : chaque écriture de la clé de sauvegarde déclenche un envoi (5 s après la dernière).
    - Hors ligne : le jeu reste jouable avec la sauvegarde locale, l'envoi reprend plus tard.
    Aucune e-mail réelle : le pseudo est converti en adresse technique (empreinte + domaine fixe).
@@ -47,33 +47,27 @@ async function token(){
   adopt(j,S.pseudo,S.id);persist()}
  return S.at}
 
-async function push(key,id,ts,ka){
+async function push(key,id,ts,ka,first){
  const d=get(key);if(d==null)return;const at=await token();
- if(TEST){   /* la sauvegarde passe par sg_save : le serveur vérifie chaque gain avant de l'enregistrer */
-  let data;try{data=JSON.parse(d)}catch(e){return}
-  const r=await api("/rest/v1/rpc/sg_save",{method:"POST",token:at,keepalive:!!ka&&d.length<60000,body:{p_data:data}});
-  if(r&&r.clip)console.warn("[sauvegarde serveur] certains gains dépassent les limites et n'ont pas été enregistrés");
-  put(TSP+id+":srv",String(ts||Date.now()));return}
- await api("/rest/v1/player_saves?on_conflict=user_id",{method:"POST",token:at,keepalive:!!ka&&d.length<60000,
-  headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
-  body:[{user_id:S.uid,pseudo:String(S.pseudo||"joueur").slice(0,20),data:d,updated_at:new Date(ts||Date.now()).toISOString()}]})}
+ let data;try{data=JSON.parse(d)}catch(e){return}
+ /* La sauvegarde est tenue par le serveur : sg_save vérifie chaque gain avant de l'enregistrer.
+    first = cet appareil n'a encore jamais été synchronisé (reprise de la sauvegarde locale existante). */
+ const r=await api("/rest/v1/rpc/sg_save",{method:"POST",token:at,keepalive:!!ka&&d.length<60000,body:{p_data:data,p_first:!!first||!get(TSP+id+":srv")}});
+ if(r&&r.ok===false)throw E("La sauvegarde a été refusée par le serveur",{code:"save"});
+ if(r&&r.ignored)return;   /* le serveur garde sa version : elle sera reprise à l'ouverture */
+ if(r&&r.clip)console.warn("[sauvegarde serveur] certains gains dépassent les limites et n'ont pas été enregistrés");
+ put(TSP+id+":srv",String(ts||Date.now()))}
 
-/* Compare local / serveur : la plus récente gagne (tolérance 1 s). */
+/* Le serveur fait foi. On envoie d'abord ce qui n'est pas encore parti, puis on reprend sa version. */
 async function reconcile(key,id){
- const at=await token();
- if(TEST){   /* version test : le serveur fait foi. On envoie d'abord ce qui n'est pas encore parti, puis on reprend sa version. */
-  const lts=+get(TSP+id)||0;
-  if(get(key)!=null&&lts>(+get(TSP+id+":srv")||0))await push(key,id,lts);
-  const r=await rpc("sg_load");
-  if(r&&r.data){put(key,JSON.stringify(r.data));const now=String(Date.now());put(TSP+id,now);put(TSP+id+":srv",now);return"pulled"}
-  return"empty"}
- const rows=await api("/rest/v1/player_saves?select=data,updated_at&user_id=eq."+S.uid,{token:at});
- const row=rows&&rows[0],ldata=get(key),lts=+get(TSP+id)||0;
- if(row){const cts=Date.parse(row.updated_at)||0;
-  if(!ldata||cts>lts+1000){put(key,row.data);put(TSP+id,String(cts));return"pulled"}
-  if(lts>cts+1000){await push(key,id,lts);return"pushed"}
-  return"same"}
- if(ldata){const ts=lts||Date.now();put(TSP+id,String(ts));await push(key,id,ts);return"pushed"}
+ await token();
+ const lts=+get(TSP+id)||0,synced=+get(TSP+id+":srv")||0,local=get(key);
+ if(local!=null&&(!synced||lts>synced)){
+  if(!synced&&!get(key+":avant-serveur"))put(key+":avant-serveur",local);   /* copie de secours avant la première reprise */
+  await push(key,id,lts||Date.now(),false,!synced)}
+ rpc("sg_ping").catch(()=>{});
+ const r=await rpc("sg_load");
+ if(r&&r.data){put(key,JSON.stringify(r.data));const now=String(Date.now());put(TSP+id,now);put(TSP+id+":srv",now);return"pulled"}
  return"empty"}
 
 function sched(){pending=true;clearTimeout(timer);timer=setTimeout(()=>flush(false),5000)}
@@ -108,7 +102,7 @@ function panel(){
    return}
   let rows=[];try{rows=await rpc("admin_list_players")||[]}catch(e){box(`<p>${esc(SGCloud.msg(e))}</p><button id="sgax" style="${btn}">Fermer</button>`);P.querySelector("#sgax").onclick=close;return}
   box(`<h3 style="margin:0 0 8px">🛡️ Joueurs (${rows.length})</h3>`+
-   (rows.length?rows.map(r=>`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ffffff22"><div style="flex:1;min-width:0"><b>${esc(r.pseudo)}</b>${r.is_admin?" 🛡️":""}<div style="font-size:11px;opacity:.65">créé ${fmt(r.created_at)} · sauvegarde ${fmt(r.updated_at)} · ${Math.round((r.save_size||0)/1024)} Ko</div></div>${r.is_admin?"":`<button data-del="${esc(r.user_id)}" data-name="${esc(r.pseudo)}" style="${btn};background:#c0344f">Supprimer</button>`}</div>`).join(""):"<p>Aucun joueur.</p>")+
+   (rows.length?rows.map(r=>`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ffffff22"><div style="flex:1;min-width:0"><b>${esc(r.pseudo)}</b>${r.is_owner?" 👑":r.is_admin?" 🛡️":""}<div style="font-size:11px;opacity:.65">dernière connexion ${fmt(r.last_seen)}<br>créé ${fmt(r.created_at)} · sauvegarde ${fmt(r.updated_at)} · ${Math.round((r.save_size||0)/1024)} Ko</div></div>${r.can_delete?`<button data-del="${esc(r.user_id)}" data-name="${esc(r.pseudo)}" style="${btn};background:#c0344f">Supprimer</button>`:""}</div>`).join(""):"<p>Aucun joueur.</p>")+
    `<div style="margin-top:10px"><button id="sgar" style="${btn};background:#ffffff22">Actualiser</button><button id="sgax" style="${btn};background:#ffffff22">Fermer</button></div><div id="sgam" style="color:#ffb3b3;font-size:13px;min-height:18px"></div>`);
   P.querySelector("#sgax").onclick=close;P.querySelector("#sgar").onclick=render;
   P.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
@@ -156,8 +150,8 @@ window.SGCloud={
    return r};
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush(true)});
   addEventListener("pagehide",()=>flush(true))},
- flush,rpc,async select(q){return api("/rest/v1/"+q,{token:await token()})},session:()=>S?{uid:S.uid,pseudo:S.pseudo}:null,token,isAdmin:()=>window.SG_ADMIN===true,
- forget(id){del(SESP+id);del(TSP+id);if(S&&S.id===id)S=null},
+ flush,rpc,synced:()=>!!(CUR&&get(TSP+CUR.id+":srv")),async select(q){return api("/rest/v1/"+q,{token:await token()})},session:()=>S?{uid:S.uid,pseudo:S.pseudo}:null,token,isAdmin:()=>window.SG_ADMIN===true,
+ forget(id){del(SESP+id);del(TSP+id);del(TSP+id+":srv");if(S&&S.id===id)S=null},
  msg(e){const c=(e&&e.code)||"",m=(e&&e.message)||"";
   if(c=="invalid_credentials"||/invalid login/i.test(m))return"Pseudo ou mot de passe incorrect.";
   if(c=="user_already_exists"||/already registered/i.test(m))return"Ce pseudo est déjà pris.";
