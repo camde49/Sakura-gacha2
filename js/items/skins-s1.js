@@ -1,4 +1,4 @@
-/* Booster « Skins saison 1 » — 40 skins exclusifs (Konosuba, Frieren), tirés dans le portail « Skins S1 ».
+/* Booster « Skins saison 1 » — 60 skins exclusifs (Konosuba, Frieren, Solo Leveling), tirés dans le portail « Skins S1 ».
    À charger dans la liste `game` du manifeste, après js/accounts/economy.js (voir js/loader-manifest.js) :
    ce module ajoute un booster à BN, enregistre les skins dans SKINS et enveloppe summon() / bc() / render().
 
@@ -66,7 +66,28 @@ const DEF=[
 ["N","Lawine","lawine-manga","Portrait Manga","skLn1",0],
 ["SSR","Kanne","kanne-falaise","Falaise au Crépuscule","skKn1",1],
 ["R","Wirbel","wirbel-coin","Sourire en Coin","skWr1",0],
-["SR","Edel","edel-estivale","Robe Estivale","skEd1",0]];
+["SR","Edel","edel-estivale","Robe Estivale","skEd1",0],
+/* lot 3 */
+["LR","Edel","edel-silence","Ombre Silencieuse","skEd2",1],
+["UR","Serie","serie-parasol","Parasol sous la Pluie","skSr1",1],
+["SSR","Ubel","ubel-sourire","Sourire Tranchant","skUb1",1],
+["UR","Ubel","ubel-cendres","Robe de Cendres","skUb2",0],
+["R","Ubel","ubel-lance","Lance au Vent","skUb3",0],
+["SR","Fern","fern-eclat","Éclat Magique","skFn1",0],
+["SSR","Fern","fern-baton","Bâton de Bois","skFn2",0],
+["UR","Fern","fern-nocturne","Promenade Nocturne","skFn3",1],
+["LR","Frieren","frieren-bassin","Reflet du Bassin","skFr3",0],
+["SEC","Frieren","frieren-argent","Argent Éclatant","skFr4",0],
+["UR","Serie","serie-doree","Chevelure Dorée","skSr2",1],
+["R","Baek Yoonho","baek-bras","Bras Blindés","skBk1",0],
+["SSR","Baek Yoonho","baek-tigre","Regard de Tigre","skBk2",1],
+["SR","Choi Jong-in","choi-dos","Dos Écarlate","skCj1",1],
+["SSR","Choi Jong-in","choi-flammes","Flammes Ardentes","skCj2",0],
+["R","Choi Jong-in","choi-mage","Mage Élégant","skCj3",0],
+["N","Goto Ryuji","goto-costume","Président en Costume","skGt1",0],
+["SR","Sung Jin Woo","jinwoo-lame","Lame Foudroyante","skJw1",0],
+["SSR","Sung Jin Woo","jinwoo-ombres","Armée des Ombres","skJw2",0],
+["LR","Megumin","megumin-chomusuke","Chomusuke sur le Chapeau","skMg6",1]];
 
 BN.push({n:"Skins saison 1",e:"🎨",i:"bimgSk1",pk:"pimgSk1",c:["#ff8ac0","#7b5cff"],sk:1});
 const SKB=BN.length-1;                                        /* indice du booster : doit valoir 4 (voir sg_pool côté serveur) */
