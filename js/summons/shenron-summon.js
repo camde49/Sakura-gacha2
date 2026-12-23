@@ -15,13 +15,17 @@ st.textContent=`
 .shf-sky{left:0;right:0;bottom:0;height:200%;background:linear-gradient(#02010a,#101a3c 35%,#1b1030 60%,#0b0716)}
 .shf canvas{inset:0;width:100%;height:100%;pointer-events:none}
 .shf-w{inset:0}
-.shf-pk{left:50%;top:50%;width:150px;height:225px;margin:-112px 0 0 -75px;--rc:#4da3ff;border-radius:16px;border:4px solid var(--rc);box-shadow:0 0 30px 10px var(--rc),0 0 90px 30px var(--rc);transition:box-shadow .25s,border-color .25s}
-.shf-art{position:absolute;inset:0;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:64px;background-size:cover!important;background-position:center!important}
-.shf-tint{position:absolute;inset:0;border-radius:12px;background:var(--rc);mix-blend-mode:color;opacity:.85}
-.shf-lab{position:absolute;left:8px;right:8px;bottom:10px;border-radius:8px;background:var(--rc);text-align:center;font-weight:900;font-size:22px;letter-spacing:.1em;text-shadow:0 1px 4px #000,0 0 8px #000}
+.shf-pk{left:50%;top:50%;width:150px;height:233px;margin:-137px 0 0 -75px;--rc:#4da3ff}
+.shf-au{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;border-radius:50%;background:radial-gradient(circle,var(--rc) 0%,transparent 66%);opacity:.55}
+.shf-pk>.pb{position:absolute;inset:0;filter:drop-shadow(0 0 14px var(--rc)) drop-shadow(0 0 30px var(--rc));transition:filter .25s}
+.shf-lab{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);min-width:74px;padding:3px 14px;border-radius:20px;border:2px solid #fff;background:var(--rc);text-align:center;font-weight:900;font-size:20px;letter-spacing:.1em;text-shadow:0 1px 4px #000,0 0 8px #000;box-shadow:0 0 20px var(--rc)}
+.shf-orb{left:50%;top:50%;width:64px;height:64px;margin:-52px 0 0 -32px;border-radius:50%;background:radial-gradient(#fff 15%,#c8ff9a 35%,#3dff7a 55%,transparent 72%);box-shadow:0 0 40px 18px #3dff7a99;opacity:0;pointer-events:none}
 .shf-b{left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:url(assets/images/pb-db-boules.webp) no-repeat;box-shadow:0 0 16px 5px #ffb52e;opacity:0}
-.shf-sh{left:50%;top:40%;width:min(94vw,80vh,640px);transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 0 24px #5cff8a)}
-.shf-sh img{display:block;width:100%}
+.shf-sh{left:50%;top:38%;width:min(108vw,84vh,720px);transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 0 24px #5cff8a)}
+.shf-bob{position:relative;animation:shfBob 2.6s ease-in-out infinite alternate}
+.shf-bob img{display:block;width:100%}
+@keyframes shfBob{from{transform:translateY(-8px) rotate(-1.2deg)}to{transform:translateY(8px) rotate(1.2deg)}}
+.shf-cl{inset:-20% -40%;opacity:0;background:radial-gradient(ellipse 40% 18% at 25% 30%,#1f5a46cc,transparent 70%),radial-gradient(ellipse 45% 20% at 75% 22%,#173a52cc,transparent 70%),radial-gradient(ellipse 55% 22% at 55% 62%,#12382bcc,transparent 70%),radial-gradient(ellipse 40% 16% at 15% 70%,#101c3acc,transparent 70%)}
 .shf-eye{position:absolute;top:23.8%;width:4.4%;aspect-ratio:1;margin:-2.2%;border-radius:50%;background:radial-gradient(#fff,#ff2020 35%,transparent 70%);box-shadow:0 0 22px 10px #ff1010;opacity:0}
 .shf-fl{inset:0;background:#fff;opacity:0;pointer-events:none}
 .shf button{right:14px;top:calc(14px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.5);color:#fff;border:1px solid #fff8;border-radius:20px;padding:8px 16px;font-weight:700}
@@ -31,12 +35,12 @@ document.head.appendChild(st);
 function play(best,done){
  const bn=BN[BST],real=R[best].p||R[best].c,W=innerWidth,H=innerHeight,timers=[],anims=[];
  const root=document.createElement("div");root.className="shf";
- root.innerHTML=`<div class="shf-sky"></div><div class="shf-sh"><img alt="Shenron" src="${SHEN}"><i class="shf-eye" style="left:43.4%"></i><i class="shf-eye" style="left:48.1%"></i></div>
+ root.innerHTML=`<div class="shf-sky"></div><div class="shf-cl"></div><div class="shf-sh"><div class="shf-bob"><img alt="Shenron" src="${SHEN}"><i class="shf-eye" style="left:43.4%"></i><i class="shf-eye" style="left:48.1%"></i></div></div>
  <div class="shf-w">${BALLS.map(([x,y,r])=>{const k=23/r;return `<i class="shf-b" style="background-size:${720*k}px ${405*k}px;background-position:${-(x-r)*k}px ${-(y-r)*k}px"></i>`}).join("")}
- <div class="shf-pk"><div class="shf-art${bn.pk?" pimg "+bn.pk:""}"${bn.pk?"":` style="background:linear-gradient(160deg,${bn.c[0]},${bn.c[1]})"`}>${bn.pk?"":bn.e}</div><div class="shf-tint"></div><div class="shf-lab">${FAKE}</div></div></div>
+ <div class="shf-pk"><div class="shf-au"></div><div class="pb${bn.pk?" pimg "+bn.pk:""}"${bn.pk?"":` style="background:linear-gradient(160deg,${bn.c[0]},${bn.c[1]})"`}>${bn.pk?"":bn.e}</div><div class="shf-lab">${FAKE}</div></div><div class="shf-orb"></div></div>
  <canvas></canvas><div class="shf-fl"></div><button>Passer ▸▸</button>`;
  document.body.appendChild(root);
- const q=s=>root.querySelector(s),pk=q(".shf-pk"),balls=[...root.querySelectorAll(".shf-b")],sh=q(".shf-sh"),sky=q(".shf-sky"),fl=q(".shf-fl");
+ const q=s=>root.querySelector(s),pk=q(".shf-pk"),balls=[...root.querySelectorAll(".shf-b")],sh=q(".shf-sh"),sky=q(".shf-sky"),fl=q(".shf-fl"),cl=q(".shf-cl"),orb=q(".shf-orb");
  const A=(el,kf,at,d,o)=>anims.push(el.animate(kf,{delay:at*1000,duration:d*1000,fill:"forwards",easing:"ease-in-out",...o}));
  const at=(t,f)=>timers.push(setTimeout(f,t*1000));
  const tr=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
@@ -57,12 +61,16 @@ function play(best,done){
  /* 4. Shenron, ses yeux, le vœu */
  A(sh,[{opacity:0,transform:"translate(-50%,20%) scale(.3)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],4.3,1.4,{easing:"cubic-bezier(.2,.8,.3,1)"});
  root.querySelectorAll(".shf-eye").forEach(e=>A(e,[{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.6)",offset:.2},{opacity:1,transform:"scale(1.3)",offset:.85},{opacity:0,transform:"scale(1)"}],6.2,1.2));
+ A(cl,[{opacity:0,transform:"translateX(-6%) scale(1.2)"},{opacity:1,transform:"translateX(0) scale(1)",offset:.3},{opacity:1,transform:"translateX(5%) scale(1.05)",offset:.85},{opacity:0,transform:"translateX(8%) scale(1.1)"}],3.6,5.2,{easing:"linear"});
+ [4.5,5.4,6.9].forEach(t=>flash(t,"#bfffd0",.22));
  flash(7.5,"#fff");
  A(sh,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-70%) scale(1.15)"}],8,.8);
  /* 5. la caméra redescend : le booster est de retour */
  A(sky,[{transform:"translateY(50%)"},{transform:"translateY(0)"}],8.7,1.2);
  A(pk,[{transform:`translateY(${-H}px)`},{transform:"none"}],8.8,1.1,{easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});
  A(pk,[{rotate:"0deg"},{rotate:"-5deg"},{rotate:"5deg"},{rotate:"-6deg"},{rotate:"6deg"},{rotate:"0deg"}],10.3,.7,{fill:"none"});
+ /* le vœu : une sphère d'énergie tombe du ciel dans le booster */
+ A(orb,[{opacity:0,transform:`translateY(${-H*.6}px) scale(.3)`},{opacity:1,transform:`translateY(${-H*.3}px) scale(1.4)`,offset:.35},{opacity:1,transform:"translateY(0) scale(1)",offset:.92},{opacity:0,transform:"translateY(0) scale(3)"}],10.1,1.05,{easing:"ease-in"});
  /* 6. révélation : la couleur change, bien après le retour, pour que l'œil la voie */
  flash(11,real,.9);
  at(11,()=>{pk.style.setProperty("--rc",real);q(".shf-lab").textContent=best;noise(0,.8,.5);tone(110,0,.9,"sawtooth",.12,880);[523,659,784,1047].forEach((f,i)=>tone(f,.25+i*.1,.9,"triangle",.09));boom=performance.now()});
