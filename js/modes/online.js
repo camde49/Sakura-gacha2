@@ -40,7 +40,12 @@ const por=(n,sh)=>{const a=guard(()=>acl(n,sh),"");if(a)return`<i class="ca ${a}
 const myName=()=>(window.SG_ACCOUNT&&SG_ACCOUNT.name)||"Joueur";
 const genCode=()=>{let s="";for(let i=0;i<6;i++)s+=ALPHA[Math.random()*ALPHA.length|0];return s};
 /* JSON sans fonctions ni références circulaires / répétées */
-function ser(o){const seen=new WeakSet();return JSON.stringify(o,(k,v)=>{if(typeof v=="function")return undefined;if(v&&typeof v=="object"){if(seen.has(v))return undefined;seen.add(v)}return v})}
+/* Attaques et listes simples : jamais dédoublonnées. Deux cartes identiques partagent les mêmes objets, qui disparaissaient chez l'autre joueur. */
+const isMv=v=>!!v&&typeof v=="object"&&typeof v.nm=="string"&&!("hp" in v);
+const isLeaf=v=>isMv(v)||(Array.isArray(v)&&v.every(x=>x==null||typeof x!="object"||isMv(x)));
+function ser(o){const seen=new WeakSet();return JSON.stringify(o,(k,v)=>{if(typeof v=="function")return undefined;if(v&&typeof v=="object"&&!isLeaf(v)){if(seen.has(v))return undefined;seen.add(v)}return v})}
+/* JSON transforme les cases vides d'un tableau d'attaques en « null », ce qui plantait l'affichage : on les revide */
+const fixU=u=>{if(u&&Array.isArray(u.mv))u.mv.forEach((m,i)=>{if(m===null)delete u.mv[i]});if(u&&!Array.isArray(u.ps))u.ps=[];return u};
 const inTab=()=>guard(()=>TAB=="bt"&&BT=="online"&&!B,false);
 const redraw=()=>{try{render()}catch(e){console.error("[combat en ligne]",e)}};
 
@@ -426,7 +431,7 @@ function launch(){
  if(OV.draft){   /* Draft : seules les équipes validées par le serveur peuvent combattre (ni banni ni prébanni) */
   const key=a=>a.slice().sort().join("|");
   if(key(OV.opp.units.map(u=>u.n))!==key(OV.draft.foe)||key(mine.map(u=>u.n))!==key(OV.draft.mine)){OV.msg="Les équipes ne correspondent pas au Draft : combat refusé.";return redraw()}}
- const foe=OV.opp.units.map(u=>{u.side="e";u.xpd=1;u.pvpFoe=1;return u});
+ const foe=OV.opp.units.map(u=>{fixU(u);u.side="e";u.xpd=1;u.pvpFoe=1;return u});
  OV.msg="";lastSnap="";gstLoaded=false;gstAck=0;gstBusy=false;gstHb=Date.now();pendV.clear();
  const all=mine.map(u=>u.n).concat(foe.map(u=>u.n));
  send("start",{n:all});
@@ -474,7 +479,7 @@ function applySnap(s,silent){
  let b=B;
  if(!(b&&b.pvp&&b.pvp.role=="guest")){b=B={P:[],E:[],round:1,order:[],cur:null,mv:null,info:null,log:[],over:null,res:null,paid:1,pvp:{role:"guest",tseq:0}};guestMuOn();if(pendingMu)guestMu(pendingMu)}
  const fl=x=>x=="p"?"e":x=="e"?"p":x;
- b.P=s.E.map(u=>Object.assign(u,{side:"p"}));b.E=s.P.map(u=>Object.assign(u,{side:"e"}));
+ b.P=s.E.map(u=>Object.assign(fixU(u),{side:"p"}));b.E=s.P.map(u=>Object.assign(fixU(u),{side:"e"}));
  const ref=r=>r?(r.s=="p"?b.E:b.P)[r.i]||null:null;   /* « p » de l'hôte = « e » ici, et inversement */
  b.cur=ref(s.cur);b.order=(s.order||[]).map(ref).filter(Boolean);b.info=ref(s.info)||b.cur||b.P[0]||null;
  b.round=s.round;b.log=s.log||[];b.over=fl(s.over);
