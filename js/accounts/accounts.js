@@ -8,7 +8,8 @@
    ===================================================================== */
 (function(){
 "use strict";
-const LEG="sakura-gacha",ACC="sg-accounts",AUTO="sg-auto",SES="sg-session",CLAIM="sg-legacy-claimed",PFX="sakura-gacha:save:";
+const T=window.SG_TEST?"-test":"";
+const LEG="sakura-gacha",ACC="sg-accounts",AUTO="sg-auto"+T,SES="sg-session"+T,CLAIM="sg-legacy-claimed",PFX="sakura-gacha:save:";
 const FILES=window.SG_LOAD_MANIFEST.game;
 const LS=window.localStorage,SS=window.sessionStorage;
 const sg=(s,k)=>{try{return s.getItem(k)}catch(e){return null}};
@@ -101,7 +102,7 @@ let busy=false,onName="";
 function showLogin(){
  if(!document.getElementById("sgs")){const st=document.createElement("style");st.id="sgs";st.textContent=CSS;document.head.appendChild(st)}
  let L=document.getElementById("sgl");if(!L){L=document.createElement("div");L.id="sgl";document.body.appendChild(L)}
- let h=`<div class="sgb"><h1>🌸 Sakura Gacha</h1><p>☁️ Jeu en ligne : connecte-toi ou crée un compte pour jouer et retrouver ta collection sur tous tes appareils.</p>
+ let h=`<div class="sgb"><h1>🌸 Sakura Gacha</h1><p>☁️ Jeu en ligne : connecte-toi ou crée un compte pour jouer et retrouver ta collection sur tous tes appareils.</p>${window.SG_TEST?"<p><b>🧪 Version test</b> : les comptes sont séparés du jeu principal. La première fois, choisis « Créer un compte ».</p>":""}
 <input id="sgn" type="text" maxlength="20" placeholder="Pseudo (2 à 20 caractères)" autocomplete="username" value="${esc(onName)}" onkeydown="if(event.key=='Enter')document.getElementById('sgp1').focus()">
 <input id="sgp1" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" onkeydown="if(event.key=='Enter')SGL.online('in')">`;
  h+=`<label><input id="sgr" type="checkbox" checked> Rester connecté sur cet appareil</label>

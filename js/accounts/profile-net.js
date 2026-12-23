@@ -43,7 +43,9 @@ async function http(path,o){
 /* ---------- Session : celle du compte en ligne du jeu ---------- */
 function me(){
  const c=C(),s=c&&typeof c.session=="function"?c.session():null;
- return s&&s.uid?{uid:s.uid,username:String(s.pseudo||"").slice(0,20)||null}:null}
+ /* Les pseudos publics sont uniques : en version test on ajoute un suffixe. */
+ const n=String(s&&s.pseudo||"");
+ return s&&s.uid?{uid:s.uid,username:(window.SG_TEST&&n?n.slice(0,13)+" (test)":n.slice(0,20))||null}:null}
 async function token(){
  const c=C();
  if(!c||typeof c.token!="function")throw new Error("Mets à jour js/accounts/cloud.js (ajout de session et token dans window.SGCloud).");

@@ -13,6 +13,9 @@
 "use strict";
 const API="https://gbqrsuvshcpnmfenuovy.supabase.co",KEY="sb_publishable_hllgz31KPpePt3_74St28A_JEeSued_",
  DOM="camde49.github.io",LEG="sakura-gacha",SESP="sg-cloud-session:",TSP="sg-cloud-ts:",LS=window.localStorage;
+/* Version /test/ : ses propres comptes (donc sa propre sauvegarde, son portefeuille et son Battle Pass côté serveur),
+   pour ne jamais toucher à la progression du jeu principal, qui est sur la même adresse. */
+const TEST=/\/test(\/|$)/.test(location.pathname);window.SG_TEST=TEST;
 const get=k=>{try{return LS.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{LS.setItem(k,v);return true}catch(e){return false}};
 const del=k=>{try{LS.removeItem(k)}catch(e){}};
@@ -29,7 +32,7 @@ async function api(path,o){o=o||{};
  return j}
 
 async function emailOf(pseudo){
- const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("sg|"+norm(pseudo)));
+ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode((TEST?"sg-test|":"sg|")+norm(pseudo)));
  return"p"+Array.from(new Uint8Array(b).slice(0,20),x=>x.toString(16).padStart(2,"0")).join("")+"@"+DOM}
 
 const ses=id=>{try{return JSON.parse(get(SESP+id)||"null")}catch(e){return null}};
@@ -123,7 +126,7 @@ window.SGCloud={
  /* kind : "in" (connexion) ou "up" (création). Renvoie {id,name}. */
  async login(kind,pseudo,pw){
   if(!(window.crypto&&crypto.subtle))throw E("Le navigateur ne permet pas le compte en ligne (HTTPS requis).");
-  const email=await emailOf(pseudo),id="cloud:"+norm(pseudo);let j;
+  const email=await emailOf(pseudo),id=(TEST?"cloud:test:":"cloud:")+norm(pseudo);let j;
   if(kind=="up"){j=await api("/auth/v1/signup",{method:"POST",body:{email,password:pw,data:{pseudo:pseudo.trim()}}});
    if(!j||!j.access_token)throw E("confirm",{code:"confirm"})}
   else j=await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password:pw}});
