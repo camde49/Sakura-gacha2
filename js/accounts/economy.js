@@ -66,6 +66,8 @@ const SGE=window.SGE={
  async summon(n,bst,tp){const r=await call(window.SG_TEST?"sg_summon2":"sg_summon",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},
  async cards(){await ensure();return SGCloud.select("sg_cards?select=n,qty,sh")},
  async sellSkin(name,q){const r=await call("sg_sell_skin",{p_name:name,p_qty:q});if(r&&r.w)applyW(r.w);return r},
+ async shop(){return call("sg_shop")},
+ async shopBuy(slot,i){const r=await call("sg_shop_buy",{p_slot:slot,p_i:i});if(r&&r.w)applyW(r.w);return r},
  async raidBuy(raid,item,q){const r=await call("sg_raid_buy",{p_raid:raid,p_item:item,p_q:q||0});if(r&&r.w)applyW(r.w);return r}
 };
 const boot=()=>ensure().catch(e=>{console.warn("[économie] serveur injoignable, nouvel essai dans 15 s",e);if(!dead)setTimeout(boot,15000)});
