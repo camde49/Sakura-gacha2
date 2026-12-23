@@ -49,6 +49,11 @@ async function token(){
 
 async function push(key,id,ts,ka){
  const d=get(key);if(d==null)return;const at=await token();
+ if(TEST){   /* la sauvegarde passe par sg_save : le serveur vérifie chaque gain avant de l'enregistrer */
+  let data;try{data=JSON.parse(d)}catch(e){return}
+  const r=await api("/rest/v1/rpc/sg_save",{method:"POST",token:at,keepalive:!!ka&&d.length<60000,body:{p_data:data}});
+  if(r&&r.clip)console.warn("[sauvegarde serveur] certains gains dépassent les limites et n'ont pas été enregistrés");
+  put(TSP+id+":srv",String(ts||Date.now()));return}
  await api("/rest/v1/player_saves?on_conflict=user_id",{method:"POST",token:at,keepalive:!!ka&&d.length<60000,
   headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
   body:[{user_id:S.uid,pseudo:String(S.pseudo||"joueur").slice(0,20),data:d,updated_at:new Date(ts||Date.now()).toISOString()}]})}
@@ -56,6 +61,12 @@ async function push(key,id,ts,ka){
 /* Compare local / serveur : la plus récente gagne (tolérance 1 s). */
 async function reconcile(key,id){
  const at=await token();
+ if(TEST){   /* version test : le serveur fait foi. On envoie d'abord ce qui n'est pas encore parti, puis on reprend sa version. */
+  const lts=+get(TSP+id)||0;
+  if(get(key)!=null&&lts>(+get(TSP+id+":srv")||0))await push(key,id,lts);
+  const r=await rpc("sg_load");
+  if(r&&r.data){put(key,JSON.stringify(r.data));const now=String(Date.now());put(TSP+id,now);put(TSP+id+":srv",now);return"pulled"}
+  return"empty"}
  const rows=await api("/rest/v1/player_saves?select=data,updated_at&user_id=eq."+S.uid,{token:at});
  const row=rows&&rows[0],ldata=get(key),lts=+get(TSP+id)||0;
  if(row){const cts=Date.parse(row.updated_at)||0;
