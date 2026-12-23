@@ -84,7 +84,10 @@ render=function(res,fake){
  const r=prev.call(this,res,mine?false:fake);                          /* pas de faux-semblant sur les skins */
  if(res&&res.length&&res.every(c=>c.sk)){                             /* grille des skins (animation jouée OU passée) */
   const o=document.getElementById("ov");if(o)o.classList.add("skx");
-  res.forEach(c=>{const a=ART[c.n];if(a)new Image().src="assets/images/"+a.n+".webp"})}   /* images prêtes avant l’affichage des 10 cartes */
+  if(o&&res.length>1)o.querySelectorAll(":scope > .grid .k").forEach((k,i)=>{   /* grille de 10 : miniatures fixes et légères (≤ 20 Ko) */
+   const a=res[i]&&ART[res[i].n],v=k.querySelector("i.ca");if(!a||!v)return;
+   const src="assets/images/th/"+a.n+".webp";new Image().src=src;                /* chargées dès le début de l’ouverture */
+   v.style.backgroundImage=`url(${src})`;k.style.animationDelay=(i*.04)+"s"})}
  if(mine)try{
   const ov=document.getElementById("ov");if(!ov)return r;
   ov.classList.add("skr-on");
