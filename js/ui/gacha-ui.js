@@ -22,10 +22,30 @@ function render(res,fake){
   <div id="msg">${msg}</div>${ADM()?`<div class="tst"><button onclick="tst('LR')">🧪 LR</button><button onclick="tst('SEC')">🧪 Secret</button><button onclick="tst('UR',1)">🧪 Fakeout</button><button onclick="tstSh()">🧪 Shiny</button></div>`:""}
   `+
  (res?`<div id="ov" class="${res.length==1?"one":res.length==10?"ov10"+(SKIP&&RK.indexOf(best)<RK.indexOf("UR")?" rv":""):""}">${res.length==10?(()=>{const bs=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m.r)||(RK.indexOf(c.r)==RK.indexOf(m.r)&&c.sh&&!m.sh)?c:m,res[0]);if(SKIP&&RK.indexOf(bs.r)<RK.indexOf("UR"))return"";window.SPT=Date.now()+D*1000;return `<div class="spot" style="--sd:${D}s;--rc:${bs.n=="Wolbach"?"#d61fff":(R[bs.r].p||R[bs.r].c)}" onclick="rv()"><h3>✨ Meilleure carte : ${bs.r}${bs.sh?" ✨ SHINY":""}</h3><div class="sk">${kard(bs,0,"res")}</div><p>Touche la carte pour voir les 10</p></div>`})():""}${SKIP?"":(W?wolHTML(SHN):M?megHTML(SHN):packHTML(fake,best,SHN))}${SKIP?"":`<button class="skip" style="--k:${D}s" onclick="skp()">Passer ⏩</button>`}<div class="grid">${(res.length==10&&(D=0),res.map((c,i)=>kard(c,i,"res")).join(""))}</div><button class="bt" style="animation-delay:${D+.5}s" onclick="sfx('click');render()">Continuer</button></div>`:"")}
+/* Barre de navigation principale, fixée en bas (icônes dessinées, sans emoji) */
+const nsvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const NAVI={col:nsvg('<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>'),
+ team:nsvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.6M18 14.6c2.2.8 3.5 2.8 3.5 5.4"/>'),
+ gacha:nsvg([0,72,144,216,288].map(r=>`<path transform="rotate(${r} 12 12)" d="M12 11C8.5 9 7.5 5.5 9.5 2.5L12 4.5l2.5-2C16.500 5.500 15.500 9 12 11Z"/>`).join("")+'<circle cx="12" cy="12" r="1.3"/>'),
+ shop:nsvg('<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>'),
+ bt:nsvg('<path d="M4 4h3l11 11M20 4h-3L6 15M4 17l3 3M3 21l3.5-3.500M20 17l-3 3M21 21l-3.500-3.500M14.500 18.500l4-4M5.500 14.500l4 4"/>')};
+{const c=document.createElement("style");c.textContent=`
+#w>.tabs.mnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(540px,calc(100% - 16px));max-width:none;margin:0;padding:0 4px;box-sizing:border-box;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--cd);border:1px solid #ffffff26;border-radius:20px;box-shadow:0 8px 24px #0007}
+#w>.tabs.mnav.hide{display:none}
+#w>.tabs.mnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding:0;background:none;color:var(--tx);font-size:11px;font-weight:700;border-radius:16px;cursor:pointer}
+#w>.tabs.mnav i{display:block;width:24px;height:24px}#w>.tabs.mnav svg{width:100%;height:100%}
+#w>.tabs.mnav button.on{color:var(--ac);background:#ff6fa824}
+#w>.tabs.mnav button.mn-gacha{height:74px;margin-top:-18px;background:var(--ac);color:#3a0b22;border:4px solid var(--bg1);border-radius:22px}
+#w>.tabs.mnav button.mn-gacha i{width:30px;height:30px}
+#w>.tabs.mnav button.mn-gacha.on{box-shadow:0 0 0 2px var(--ac),0 0 18px #ff6fa899}
+#w:has(>.mnav:not(.hide)){padding-bottom:104px}
+#ov{z-index:10}
+.top .nq{position:relative;font-size:13px;padding:8px 12px}.top .nq.on{background:var(--ac);color:#fff}`;document.head.appendChild(c)}
 render();
 function tab(t){if(lk()&&t!="bt"){sfx("no");return}sfx("click");TAB=t;cm2();render()}
-function hdr(){const t=(k,l)=>`<button class="${TAB==k?"on":""}" ${lk()&&k!="bt"?" disabled":""} onclick="tab('${k}')">${l.replace(" ","<br>")}</button>`;
- return `<div class="top"><span>💎 ${S.d} · 💚 ${S.em||0}</span><span><button onclick="vm()">${mute?"🔇":"🔊"}</button> <button onclick="bk()">💾</button>${ADM()?` <button onclick="free()">+1000 💎 (test)</button>`:""}</span></div><div class="tabs">${t("gacha","🎴 Gacha")}${t("col","📚 Collection")}${t("team","⚔️ Team")}${t("shop","🛒 Shop")}${t("bt","🥊 Combat")}</div>`}
+function hdr(){const off=k=>lk()&&k!="bt"?" disabled":"";
+ const t=(k,l)=>`<button class="mn-${k}${TAB==k?" on":""}"${off(k)}${TAB==k?' aria-current="page"':""} onclick="tab('${k}')"><i>${NAVI[k]}</i>${l}</button>`;
+ return `<div class="top"><span>💎 ${S.d} · 💚 ${S.em||0}</span><span><button onclick="vm()">${mute?"🔇":"🔊"}</button> <button onclick="bk()">💾</button>${ADM()?` <button onclick="free()">+1000 💎 (test)</button>`:""}</span></div><nav class="tabs mnav${lk()&&TAB=="bt"?" hide":""}">${t("col","Collection")}${t("team","Team")}${t("gacha","Gacha")}${t("shop","Shop")}${t("bt","Combat")}</nav>`}
 function cl(){const o=["Special","SEC","LR","UR","SSR","SR","R","N"],l=POOL.filter(c=>!["SEC","Special"].includes(c.r)||S.col[c.n]).sort((a,b)=>(a.b||0)-(b.b||0)||o.indexOf(a.r)-o.indexOf(b.r));
  return FIL=="sh"?l.filter(c=>S.sh[c.n]).map(c=>({...c,sh:1})):l}
 function fl(f){sfx("click");FIL=f;render()}
