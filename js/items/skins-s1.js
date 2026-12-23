@@ -94,10 +94,20 @@ function skRoll(min){
  let i=ORD.indexOf(r);while(i>0&&!CARDS.some(c=>c.r==ORD[i]))i--;   /* rareté sans skin → rareté inférieure */
  const l=CARDS.filter(c=>c.r==ORD[Math.max(i,0)]);return l[Math.random()*l.length|0]}
 
+/* Skins tirés côté serveur mais pas encore connus de cette version (sg_pool en avance sur DEF) :
+   la carte reste affichée et l'exemplaire est gardé par son nom dans S.skw, puis crédité dès que DEF le contient. */
+function claimWaiting(){
+ const w=S&&S.skw;if(!w)return;let got=0;
+ for(const n in w){const c=byN(n);if(c){S.sk=S.sk||{};S.sk[c.sk]=(+S.sk[c.sk]||0)+w[n];delete w[n];got=1}}
+ if(got)save()}
+
 /* Fin de tirage : +1 exemplaire du skin (rien dans S.col), puis même annonce que summonFinish */
 function skFinish(res){
- res=res.map(c=>{const n=+S.sk[c.sk]||0;S.sk[c.sk]=n+1;return{...c,sh:false,nw:!n}});
- save();msg="";
+ claimWaiting();let waiting=0;
+ res=res.map(c=>{
+  if(c.wait){S.skw=S.skw||{};const n=+S.skw[c.n]||0;S.skw[c.n]=n+1;waiting++;return{...c,sh:false,nw:!n}}
+  const n=+S.sk[c.sk]||0;S.sk[c.sk]=n+1;return{...c,sh:false,nw:!n}});
+ save();msg=waiting?`${waiting} skin${waiting>1?"s":""} pas encore disponible${waiting>1?"s":""} dans cette version : mis de côté, crédité${waiting>1?"s":""} à la prochaine mise à jour.`:"";
  const b=res.reduce((m,c)=>RK.indexOf(c.r)>RK.indexOf(m)?c.r:m,"N"),fk=["UR","LR","SEC"].includes(b)&&(FAKEF||Math.random()<.1);
  FAKEF=0;sfx(b,fk,false);LASTR=[res,fk];render(res,fk)}
 
@@ -109,8 +119,8 @@ async function skSrv(n){
  try{const r=await SGE.summon(n,BST,S.tp&&S.tp[BST]);
   if(!r||!r.ok){sfx("no");msg=r&&r.e=="poor"?"Pas assez d’émeraudes 💚":r&&r.e=="bst"?"Cette bannière n’est pas encore ouverte côté serveur":"Invocation refusée par le serveur";return render()}
   if(S.tp&&typeof S.tp=="object"){if(r.tp&&Object.keys(r.tp).length)S.tp[BST]=r.tp;else delete S.tp[BST]}
-  const res=[];for(const o of r.cards){const c=byN(o.n);if(c)res.push(c)}
-  if(!res.length){sfx("no");msg="Tirage reçu mais aucun skin reconnu (liste serveur à synchroniser)";return render()}
+  const res=r.cards.map(o=>byN(o.n)||{n:String(o.n),e:"🎨",r:ORD.includes(o.r)?o.r:"N",a:0,h:0,b:SKB,s:"✨",sk:"?"+o.n,wait:1});
+  if(!res.length){sfx("no");msg="Invocation refusée par le serveur";return render()}
   skFinish(res)}
  catch(e){console.warn("[skins S1] serveur injoignable",e);sfx("no");msg="Serveur injoignable : réessaie dans un instant.";render()}
  finally{SUMB=0}}
@@ -128,6 +138,7 @@ summon=function(n,c0){
 /* Écran Gacha : les boutons d'invocation de ce booster affichent le prix en 💚 (le HTML d'origine écrit 💎 50 / 450) */
 const _rd=render;
 render=function(){
+ claimWaiting();   /* skins mis de côté par une version précédente */
  const r=_rd.apply(this,arguments);
  try{if(TAB=="gacha"&&BST===SKB)document.querySelectorAll('#w .row button[onclick^="summon("]').forEach(b=>{
   const x10=/summon\(10\)/.test(b.getAttribute("onclick")),c=x10?COST10:COST1;
