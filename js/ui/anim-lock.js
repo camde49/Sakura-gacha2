@@ -16,7 +16,9 @@ window.SGLOCKED=locked;
 const close=()=>{if(locked()&&document.getElementById("dt"))dc()};
 
 /* les animations comptent aussi (dernier coup du combat : B.over est parfois déjà vrai) */
-const during=async f=>{anim++;try{close();return await f()}finally{anim--}};
+/* le verrou saute de lui-même après 60 s : une animation qui ne se termine jamais ne doit pas bloquer tous les clics */
+const during=async f=>{anim++;let done=0;const free=()=>{if(!done){done=1;anim--}},t=setTimeout(free,60000);
+ try{close();return await f()}finally{clearTimeout(t);free()}};
 if(typeof castAnim=="function"){const _ca=castAnim;
  castAnim=function(){const a=arguments;return B&&B.la?during(()=>_ca.apply(this,a)):_ca.apply(this,a)}}
 if(window.SGHUSH){const _h=window.SGHUSH;window.SGHUSH=f=>during(()=>_h(f))}
