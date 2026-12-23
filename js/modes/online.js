@@ -637,7 +637,7 @@ function lobbyHTML(){
   <div class="ol-vs">${me}<span>VS</span>${foe}</div>
   ${OV.msg?`<div class="ol-msg">${esc(OV.msg)}</div>`:""}
   <div class="ol-sh" style="margin-top:0"><h4>Mode de jeu${host?"":" (choisi par l’hôte)"}</h4></div><div class="ol-md">${modes}</div>
-  ${dr?`<p class="ol-hint">Les équipes se composent pendant le Draft, à partir de ta collection (6 personnages différents minimum). Un compte en ligne est nécessaire.</p>`:`<div class="ol-sh"><h4>Ton équipe · ${n} personnage${n>1?"s":""}</h4></div>${slotsHTML()}${slotCtl()}
+  ${dr?`<p class="ol-hint">Les équipes se composent pendant le Draft, à partir de ta collection (11 personnages différents minimum). Un compte en ligne est nécessaire.</p>`:`<div class="ol-sh"><h4>Ton équipe · ${n} personnage${n>1?"s":""}</h4></div>${slotsHTML()}${slotCtl()}
   ${pv}`}
   <div style="margin-top:14px">${act}<button class="ol-go alt" onclick="OL.leave()">🚪 Quitter le salon</button></div>
   <p class="ol-hint">${host?"Tu lances la partie quand ton adversaire est prêt.":"L’hôte lance la partie quand tu es prêt."} Les combats en ligne ne donnent ni récompense ni EXP.</p></section></div>`}

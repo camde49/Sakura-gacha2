@@ -26,6 +26,9 @@ const STAGE={preban:"PREBAN",select:"SÉLECTION",ban:"BAN",done:"COMBAT"};
 const ORDER=["preban","select","ban","done"];
 const sfx=n=>guard(()=>window.sfx&&sfx(n));
 
+/* Musique du Draft : de l'attente de l'adversaire jusqu'au lancement du combat */
+const music=on=>{window.SG_DRAFTMUSIC=on;guard(()=>window.MUSYNC&&MUSYNC())};
+
 /* ---------- État local ---------- */
 const V={open:false,screen:"home",d:null,prev:null,off:0,sel:null,q:"",busy:false,err:"",join:"",poll:0,fx:null,handed:false,hand:0,id:null,title:null};
 let root=null;
@@ -105,7 +108,8 @@ async function act(card){
  V.busy=false;V.sel=null;draw()}
 function closeAll(){
  clearTimeout(V.poll);clearTimeout(V.hand);V.open=false;V.id=null;V.d=null;V.prev=null;V.handed=false;V.sel=null;V.busy=false;V.title=null;
- if(root){root.style.display="none";root.innerHTML=""}}
+ if(root){root.style.display="none";root.innerHTML=""}
+ music(false)}
 async function leave(){
  const id=V.id;closeAll();
  if(id)guard(()=>rpc("sg_draft_leave",{p_id:id}).catch(()=>{}))}
@@ -115,8 +119,8 @@ async function handoff(d){
  try{
   const f=d.state.final,me=d.me;
   if(!f||f[1].length!=4||f[2].length!=4)throw new Error("Équipes finales invalides.");
-  const used=new Set([...f[1],...f[2]]);
-  if([d.state.pre[1],d.state.pre[2],d.state.ban[1],d.state.ban[2]].some(x=>used.has(x)&&(f[1].includes(x)||f[2].includes(x))))throw new Error("Un personnage banni est présent dans les équipes.");
+  /* un preban / ban de J1 ne vise que l'équipe de J2, et inversement */
+  if([1,2].some(p=>[d.state.pre[p],d.state.ban[p]].some(x=>f[C.opp(p)].includes(x))))throw new Error("Un personnage banni est présent dans les équipes.");
   await OL.draftStart({code:d.code,role:me==1?"host":"guest",mine:f[me],foe:f[C.opp(me)]});
   V.title="⚔️ Combat en cours…";draw()}
  catch(e){V.handed=false;V.err=errMsg(e)+" ";V.screen="fail";draw()}}
@@ -164,7 +168,7 @@ function panel(s){
   items=s.pool[o].map(n=>({n,ok:mine&&s.pre[me]===null&&true,tag:""}));note=`Collection de ${nameOf(o)} · ${items.length} personnages`}
  else if(s.phase=="select"){
   const av=new Set(C.avail(s,me));
-  items=s.pool[me].map(n=>{const pre=s.pre[o]===n,got=s.picks[me].includes(n);return{n,ok:mine&&av.has(n),tag:pre?"🚫 PREBAN":got?"✔ PRIS":"",dim:!av.has(n)}});
+  items=s.pool[me].map(n=>{const pre=s.pre[o]===n,got=s.picks[me].includes(n),taken=s.picks[o].includes(n);return{n,ok:mine&&av.has(n),tag:pre?"🚫 PREBAN":got?"✔ PRIS":taken?"✖ ADVERSAIRE":"",dim:!av.has(n)}});
   note=`Ta collection · ${av.size} disponibles`}
  else if(s.phase=="ban"){
   items=s.picks[o].map((n,i)=>({n,ok:mine&&i!==C.ANTI,tag:i===C.ANTI?"🛡️ ANTI-BAN":"",dim:i===C.ANTI}));note=`Équipe de ${nameOf(o)} — choisis le ban`}
@@ -223,7 +227,7 @@ function draw(){
  root.dataset.ph=V.d&&V.d.state?V.d.state.phase:"";
  if(keepQ){const q=document.getElementById("drq");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
  if(V.fx&&V.fx.phase)sfx("click");
- V.fx=null;tick()}
+ V.fx=null;music(V.screen=="wait"||V.screen=="play");tick()}
 
 /* ---------- Style ---------- */
 const CSS=`

@@ -14,7 +14,7 @@
 })(typeof window!="undefined"?window:globalThis,function(){
 "use strict";
 const SEQ_P=[1,2,1,2,1,2],SEQ_N=[1,2,2,2,2,1];   /* joueur / nombre de picks de chaque tour de sélection */
-const SLOTS=5,ANTI=2,MIN_POOL=6,MAX_POOL=400,SECS={preban:45,select:40,ban:30};
+const SLOTS=5,ANTI=2,MIN_POOL=11,MAX_POOL=400,SECS={preban:45,select:40,ban:30};
 const opp=p=>p==1?2:1;
 const isNull=v=>v==null;
 
@@ -28,10 +28,11 @@ function cleanPool(a){
 function init(a,b){
  return{phase:"preban",pool:{1:cleanPool(a),2:cleanPool(b)},pre:{1:null,2:null},picks:{1:[],2:[]},ban:{1:null,2:null},si:0,left:1,turn:null}}
 
-/* Cartes que p peut encore sélectionner : sa collection, sans le preban adverse ni ses propres picks */
+/* Cartes que p peut encore sélectionner : sa collection, sans le preban adverse, ses propres picks ni ceux de l'adversaire
+   (un personnage pris est exclusif). MIN_POOL=11 garantit qu'il reste toujours un choix (1 preban + 5 adverses + 4 à soi). */
 function avail(s,p){
  const pre=s.pre[opp(p)];
- return s.pool[p].filter(x=>x!==pre&&!s.picks[p].includes(x))}
+ return s.pool[p].filter(x=>x!==pre&&!s.picks[p].includes(x)&&!s.picks[opp(p)].includes(x))}
 /* Cartes de l'adversaire que p peut prébannir : toute sa collection */
 function prebanTargets(s,p){return s.pool[opp(p)].slice()}
 /* Cartes bannissables par p : picks adverses sauf l'emplacement ANTI-BAN (3e) */
