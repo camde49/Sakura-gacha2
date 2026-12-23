@@ -98,7 +98,8 @@ fiche=function(u){
  const sk=moves(u).map(([m,k])=>{
   const t=isFree(k)?"u":kind(m),s=state(u,k),e=lines(m.ds)[0]||(pct(m)?`Inflige ${pct(m)} % de son ${m.t=="p"?"Attaque":"Att. spé"}`:"");
   return`<button class="dmk" style="--tc:${t=="u"?TCOL.u:t=="p"?TCOL.p:TCOL.s}${k==2?";--tc:"+TCOL.x:""}" onclick="dt('f',${k})"><i>${mi(m,k)}</i><span><b>${m.nm}</b><small>${isFree(k)?"Action libre · sans perdre son tour":KIND[k]+" · "+tname[t]}</small><em>${strip(e)}</em></span>${s?`<u class="${s.c}">${s.t}</u>`:""}<s>›</s></button>`}).join("");
- const pn=(u.ps||[]).map(p=>PS[p]?PS[p][0]:p);
+ const PL=window.SG_PERM_PASSIVES?window.SG_PERM_PASSIVES(u):(u.ps||[]);
+ const pn=PL.map(p=>PS[p]?PS[p][0]:p);
  const pas=`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dt('f','p')"><i>${PI}</i><span><b>Passif${pn.length>1?"s":""}</b><small>${pn.length?pn.join(" · "):"Aucun passif"}</small></span><s>›</s></button>`;
  const trf=safe(()=>window.trfInfo&&window.trfInfo(u),null)?`<button class="dmk" style="--tc:${TCOL.pa}" onclick="dtr('f')"><i>🔄</i><span><b>Formes</b><small>Illustration, attaques et passifs de chaque forme</small></span><s>›</s></button>`:"";
  dbx(`<div class="dmh" style="--rc:${rc}"><button class="dmx" onclick="dc()" aria-label="Fermer">✕</button>
@@ -126,7 +127,7 @@ dt=function(s,k){
  let col,head,body;
  if(k=="p"){
   col=TCOL.pa;
-  const L=u.ps||[];
+  const L=window.SG_PERM_PASSIVES?window.SG_PERM_PASSIVES(u):(u.ps||[]);
   head=`<div class="dmhd"><div class="dmic">${PI}</div><div><h3>Passif${L.length>1?"s":""}</h3><div class="chips"><span class="chip">Toujours actif${L.length>1?"s":""}</span></div></div></div>`;
   body=L.length?L.map(p=>{const q=PS[p]||[p,""];return`<div class="dmc2"><h4>${q[0]}</h4>${rows(q[1])}</div>`}).join(""):`<div class="dmempty"><span>🌫️</span>Cette carte n’a aucun passif.</div>`}
  else{

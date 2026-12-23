@@ -219,7 +219,8 @@ Object.assign(window,{cusBuy,cusEq});
 /* ---------- Inventaire complet du compte administrateur ---------- */
 /* Réappliqué à chaque connexion : ne concerne que le compte ADM (camde49). */
 function grantAdminEverything(){
- if(typeof ADM!=="function"||!ADM())return;
+ const adminOk=window.SG_ADMIN===true||String(window.SG_ACCOUNT&&window.SG_ACCOUNT.id||"").trim().toLowerCase()==="camde49";
+ if(!adminOk)return;
  try{
   S.col=S.col&&typeof S.col==="object"?S.col:{};
   S.sh=S.sh&&typeof S.sh==="object"?S.sh:{};
