@@ -1,4 +1,4 @@
-/* Booster « Skins saison 1 » — 60 skins exclusifs (Konosuba, Frieren, Solo Leveling), tirés dans le portail « Skins S1 ».
+/* Booster « Skins saison 1 » — 61 skins exclusifs (Konosuba, Frieren, Solo Leveling), tirés dans le portail « Skins S1 ».
    À charger dans la liste `game` du manifeste, après js/accounts/economy.js (voir js/loader-manifest.js) :
    ce module ajoute un booster à BN, enregistre les skins dans SKINS et enveloppe summon() / bc() / render().
 
@@ -87,7 +87,8 @@ const DEF=[
 ["N","Goto Ryuji","goto-costume","Président en Costume","skGt1",0],
 ["SR","Sung Jin Woo","jinwoo-lame","Lame Foudroyante","skJw1",0],
 ["SSR","Sung Jin Woo","jinwoo-ombres","Armée des Ombres","skJw2",0],
-["LR","Megumin","megumin-chomusuke","Chomusuke sur le Chapeau","skMg6",1]];
+["LR","Megumin","megumin-chomusuke","Chomusuke sur le Chapeau","skMg6",1],
+["SEC","Sung Jin Woo","jinwoo-eveil","Éveil du Chasseur","skJw3",1]];
 
 BN.push({n:"Skins saison 1",e:"🎨",i:"bimgSk1",pk:"pimgSk1",c:["#ff8ac0","#7b5cff"],sk:1});
 const SKB=BN.length-1;                                        /* indice du booster : doit valoir 4 (voir sg_pool côté serveur) */
