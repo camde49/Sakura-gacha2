@@ -59,9 +59,25 @@ window.sknBack=function(){sfx("click");SKN=null;MSG="";render()};
 window.sknEq=function(id){if(!SKN)return;if(id&&cnt(id)<1)return;sfx("click");if(id)S.eq[SKN]=id;else delete S.eq[SKN];MSG="";save();render()};
 /* vente : toujours 1 exemplaire gardé ; 💚 versés selon la rareté du skin */
 function sell(id,all){const d=cnt(id)-1,p=price(id);if(d<=0||!p)return 0;const q=all?d:1;S.sk[id]=cnt(id)-q;S.em=(S.em||0)+p*q;return p*q}
-window.sknSell=function(id,all){const k=SKINS.find(x=>x.id==id),g=sell(id,all);if(!g)return;
+/* Version test : la vente est faite et payée par le serveur (sg_sell_skin). */
+const srvOn=()=>!!(window.SG_TEST&&window.SGE&&SGE.on&&SGE.sellSkin);
+let BUSY=0;
+async function sellSrv(ids,all){
+ if(BUSY)return;BUSY=1;let g=0,q=0,err="";
+ try{for(const id of ids){const d=all?cnt(id)-1:Math.min(1,cnt(id)-1),c=SKINS_S1.CARDS.find(x=>x.sk==id);
+   if(d<=0||!c||!price(id))continue;
+   const r=await SGE.sellSkin(c.n,d);
+   if(r&&r.ok){S.sk[id]=r.qty;g+=r.gain;q+=d}else err="Vente refusée par le serveur."}}
+ catch(e){console.warn("[skins] vente impossible",e);err="Serveur injoignable : réessaie dans un instant."}
+ BUSY=0;
+ MSG=(g?`+${g} 💚 (${q} doublon${q>1?"s":""} vendu${q>1?"s":""}) `:"")+err;
+ if(g){save();try{coin()}catch(e){}}
+ else if(err&&window.SKINS_S1.pull)SKINS_S1.pull();
+ render()}
+
+window.sknSell=function(id,all){if(srvOn())return sellSrv([id],all);const k=SKINS.find(x=>x.id==id),g=sell(id,all);if(!g)return;
  MSG=`+${g} 💚 (${k?k.name:"skin"})`;save();try{coin()}catch(e){}render()};
-window.sknSellAll=function(){if(!SKN)return;let g=0,q=0;SKINS.filter(k=>k.c==SKN).forEach(k=>{const d=Math.max(0,cnt(k.id)-1),x=sell(k.id,1);if(x){g+=x;q+=d}});
+window.sknSellAll=function(){if(!SKN)return;if(srvOn())return sellSrv(SKINS.filter(k=>k.c==SKN).map(k=>k.id),1);let g=0,q=0;SKINS.filter(k=>k.c==SKN).forEach(k=>{const d=Math.max(0,cnt(k.id)-1),x=sell(k.id,1);if(x){g+=x;q+=d}});
  if(!g)return;MSG=`+${g} 💚 (${q} doublon${q>1?"s":""} vendu${q>1?"s":""})`;save();try{coin()}catch(e){}render()};
 
 const st=document.createElement("style");st.id="skins-inv-css";

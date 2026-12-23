@@ -62,7 +62,10 @@ const SGE=window.SGE={
  ready:null,
  flush:()=>flush("manual"),
  rsh:()=>W&&W.rsh||null,next:()=>W&&W.next||0,own:()=>W&&W.own||{},
- async summon(n,bst,tp){const r=await call("sg_summon",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},
+ /* Version test : sg_summon2 enregistre en plus chaque carte tirée dans la collection serveur (sg_cards). */
+ async summon(n,bst,tp){const r=await call(window.SG_TEST?"sg_summon2":"sg_summon",{p_n:n,p_bst:bst,p_tp:tp||null});if(r&&r.w)applyW(r.w);return r},
+ async cards(){await ensure();return SGCloud.select("sg_cards?select=n,qty,sh")},
+ async sellSkin(name,q){const r=await call("sg_sell_skin",{p_name:name,p_qty:q});if(r&&r.w)applyW(r.w);return r},
  async raidBuy(raid,item,q){const r=await call("sg_raid_buy",{p_raid:raid,p_item:item,p_q:q||0});if(r&&r.w)applyW(r.w);return r}
 };
 const boot=()=>ensure().catch(e=>{console.warn("[économie] serveur injoignable, nouvel essai dans 15 s",e);if(!dead)setTimeout(boot,15000)});

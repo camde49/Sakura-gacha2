@@ -123,9 +123,21 @@ function claimWaiting(){
  for(const n in w){const c=byN(n);if(c){S.sk=S.sk||{};S.sk[c.sk]=(+S.sk[c.sk]||0)+w[n];delete w[n];got=1}}
  if(got)save()}
 
+/* Version test : pour les skins du portail (qui ne s'obtiennent que par tirage), la collection serveur fait foi. */
+let GEN=0;
+async function pull(){
+ if(!(window.SG_TEST&&window.SGE&&SGE.on&&SGE.cards))return;
+ const g=GEN;
+ try{const rows=await SGE.cards();
+  if(g!==GEN||!Array.isArray(rows))return pull();   /* un tirage a eu lieu entre-temps : on relit */
+  const q={};rows.forEach(r=>q[r.n]=+r.qty||0);S.sk=S.sk||{};
+  for(const c of CARDS){if(q[c.n])S.sk[c.sk]=q[c.n];else delete S.sk[c.sk]}
+  save();if(!(typeof B!="undefined"&&B))render()}
+ catch(e){console.warn("[skins S1] collection serveur injoignable, nouvel essai dans 15 s",e);setTimeout(pull,15000)}}
+
 /* Fin de tirage : +1 exemplaire du skin (rien dans S.col), puis même annonce que summonFinish */
 function skFinish(res){
- claimWaiting();let waiting=0;
+ GEN++;claimWaiting();let waiting=0;
  res=res.map(c=>{
   if(c.wait){S.skw=S.skw||{};const n=+S.skw[c.n]||0;S.skw[c.n]=n+1;waiting++;return{...c,sh:false,nw:!n}}
   const n=+S.sk[c.sk]||0;S.sk[c.sk]=n+1;return{...c,sh:false,nw:!n}});
@@ -177,5 +189,6 @@ bc=function(){
   +(CARDS.some(c=>c.r=="SEC")?`<h4 class="bh">SEC · ${f(R.SEC.w)} %</h4><p class="hint">❓ Skin secret : ???</p>`:"")
   +`<p class="hint">Chaque carte est un skin : il se débloque pour le personnage et s’équipe depuis sa fiche. Les doublons sont gardés : tu peux les vendre contre des 💚 dans Inventaire → Skins.</p><div class="fl"><button onclick="cm2()">Fermer</button></div></div>`};
 
-window.SKINS_S1={BST:SKB,CARDS,REFUND,COST1,COST10,rar:id=>RARID[id]||null};
+setTimeout(pull,0);
+window.SKINS_S1={pull,BST:SKB,CARDS,REFUND,COST1,COST10,rar:id=>RARID[id]||null};
 })();
