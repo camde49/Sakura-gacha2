@@ -19,14 +19,17 @@ const CFG={
   {id:"spiegel",name:"Spiegel",e:"🪞",tok:"Tokens Spiegel",te:"🪙",art:"carSpg"}
  ],
  /* Boutique du raid : se remet à zéro chaque mercredi à 12 h (heure de l'appareil).
-    t = skin | item | dia | em · price = prix en tokens (pour dia/em : prix d'UNE part de per, plafonnée à cap par semaine)
-    objets : 1 seul exemplaire de chaque par semaine · skins : une seule fois (possédés) */
+    t = skin | item | box | dia | em · price = prix en tokens (pour dia/em : prix d'UNE part de per, plafonnée à cap par semaine)
+    objets : 1 seul exemplaire de chaque par semaine · box : 1 pièce d'équipement (set et emplacement au hasard) · skins : une seule fois (possédés) */
  shop:[
   {id:"skin",   t:"skin", ref:"frieren-spiegel", price:150},
   {id:"sense",  t:"skin", ref:"sense-souvenir",  price:60 },
   {id:"insigne",t:"item", ref:"insigne",         price:80 },
   {id:"mimic",  t:"item", ref:"mimic",           price:40 },
   {id:"stille", t:"item", ref:"stille",          price:40 },
+  {id:"boxr",   t:"box",  ref:"R",  price:20,  max:3},   /* boîtes d'équipement : max = achats par semaine */
+  {id:"boxe",   t:"box",  ref:"E",  price:45,  max:2},
+  {id:"boxl",   t:"box",  ref:"L",  price:100, max:1},
   {id:"dia",    t:"dia",  per:450, cap:4500,     price:1  },   /* 1 token = 450 💎, max 4 500 par semaine */
   {id:"em",     t:"em",   per:200, cap:2000,     price:1  }    /* 1 token = 200 💚, max 2 000 par semaine */
  ],
@@ -287,8 +290,8 @@ roll=function(){const c=POOL.find(x=>x.n=="Spiegel"),i=c?POOL.indexOf(c):-1;if(i
 /* succès « Maître du miroir » (onglet Quêtes) : gagner le raid dans les 3 difficultés → la carte Spiegel (1 exemplaire) */
 const ACH={id:"a_spiegel",c:"🪞 Raid",ic:"🪞",n:"Maître du miroir",t:"Bats le raid Spiegel dans les 3 difficultés (Facile, Normal, Difficile) · récompense : la carte Spiegel (1 exemplaire)",g:3,v:()=>DK.filter(d=>S.rv&&S.rv[d]).length,d:0,e:0,secret:false,sk:""};
 /* succès « Collectionneur de miroirs » : récupérer tous les articles de la boutique du raid (chaque skin possédé, chaque objet et chaque ressource achetés au moins une fois) */
-const ACH2={id:"a_rshop",c:"🪞 Raid",ic:'<img src="assets/images/raidAch.webp" alt="🛒" style="width:40px;height:40px;border-radius:50%;object-fit:cover">',n:"Collectionneur de miroirs",t:"Récupère tous les articles de la boutique du raid : les 2 skins, les 3 objets, des diamants et des émeraudes",g:()=>CFG.shop.length,
- v:()=>{const rb=S.rbt||{};return CFG.shop.filter(x=>x.t=="skin"?(S.sk&&S.sk[x.ref]):rb[x.id]).length},d:2000,e:400,secret:false,sk:""};
+const ACH2={id:"a_rshop",c:"🪞 Raid",ic:'<img src="assets/images/raidAch.webp" alt="🛒" style="width:40px;height:40px;border-radius:50%;object-fit:cover">',n:"Collectionneur de miroirs",t:"Récupère tous les articles de la boutique du raid : les 2 skins, les 3 objets, des diamants et des émeraudes",g:()=>CFG.shop.filter(x=>x.t!="box").length,
+ v:()=>{const rb=S.rbt||{};return CFG.shop.filter(x=>x.t!="box").filter(x=>x.t=="skin"?(S.sk&&S.sk[x.ref]):rb[x.id]).length},d:2000,e:400,secret:false,sk:""};
 let tr=0;const iv=setInterval(()=>{
  if(window.SGQ&&window.SGQ.AC){clearInterval(iv);const A=window.SGQ.AC;
   const last=A.length&&A[A.length-1].id=="a_all"?A.pop():null;for(const x of[ACH,ACH2])if(!A.some(a=>a.id==x.id))A.push(x);if(last)A.push(last)}

@@ -7,6 +7,15 @@ const A="assets/images/",CS=document.createElement("style");let css="";
 /* ---------- Objets ---------- */
 ITEMS.push({id:"oeuf_teyvat",name:"Œuf frit de Teyvat",e:"🍳",p:0,r:"LR",s:{},d:"Après un K.O. : revient au tour suivant avec 50 % des PV (1 fois par combat)"},
  {id:"delice_adepte",name:"Délice de l’Adepte",e:"🍲",p:0,r:"LR",s:{},d:"Les bonus d’ATK reçus sont 25 % plus efficaces"});
+/* objets exclusifs au Battle Pass : jamais vendus au shop (retirés aussi d'un tirage déjà enregistré) */
+const BPIT=["oeuf_teyvat","delice_adepte"];
+if(typeof shopGen=="function"){const _sg=shopGen;
+ shopGen=function(){const sh=_sg.apply(this,arguments);
+  if(sh&&Array.isArray(sh.items)&&sh.items.some(i=>BPIT.includes(i))){
+   sh.items=sh.items.filter(i=>!BPIT.includes(i));
+   const pool=ITEMS.filter(k=>k.p>0&&!sh.items.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5);
+   while(sh.items.length<6&&pool.length)sh.items.push(pool.pop());save()}
+  return sh}}
 /* fixIt() a tourné avant l'ajout de ces objets : on les remet sur les cartes qui les portaient */
 try{const old=JSON.parse(localStorage.getItem(K)).ci||{};for(const n in old)if((old[n]||[]).some(x=>x=="oeuf_teyvat"||x=="delice_adepte"))(S.ci=S.ci||{})[n]=old[n];fixIt()}catch(e){}
 const _apply=applyIt;
