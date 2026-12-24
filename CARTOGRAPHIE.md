@@ -57,6 +57,7 @@ Cela explique pourquoi le découpage physique en dossiers ne suffit pas à rendr
 | `aqua-fx.js` | Effets visuels d'Aqua. |
 | `baggy-fx.js` | Kit et effets/mécaniques de Baggy. |
 | `byakuya.js` | Kit et animations de Byakuya. |
+| `renji.js` / `renji-fx.js` | Kit, mode Rage, contre, Bankai et animations de Renji Abarai. |
 | `chidori-fx.js` | Animation Chidori de Sasuke. |
 | `chopper.js` | Kit, formes et passif de Chopper. |
 | `franky.js` | Kit, passif et animations de Franky. |
